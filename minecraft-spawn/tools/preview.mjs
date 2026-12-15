@@ -3,10 +3,11 @@
 // Usage: node tools/preview.mjs [phases] [outDir]
 import { writeFileSync, mkdirSync } from "node:fs";
 import { deflateSync } from "node:zlib";
-import { Grid, generate, M, MAT_NAMES, HALF, SIZE, Y0, YTOP } from "../behavior_pack/scripts/generator.js";
+import { Grid, M, MAT_NAMES, HALF, SIZE, Y0, YTOP } from "../behavior_pack/scripts/generator.js";
+import { generate } from "../behavior_pack/scripts/spawn.js";
 import { sectionBoxes } from "../behavior_pack/scripts/boxes.js";
 
-const phases = Number(process.argv[2] || 1);
+const phases = Number(process.argv[2] || 2);
 const out = process.argv[3] || "preview";
 mkdirSync(out, { recursive: true });
 
@@ -23,6 +24,18 @@ const COLORS = {
   smooth_stone: [190, 190, 190], podzol: [92, 63, 24], calcite: [223, 224, 220],
   quartz: [236, 230, 223], smooth_quartz: [236, 230, 223], white_concrete: [207, 213, 214],
   purple_concrete: [100, 31, 156], amethyst: [133, 97, 191], sea_lantern: [172, 199, 190],
+  quartz_pillar: [233, 228, 220], quartz_bricks: [230, 224, 216], chiseled_quartz: [228, 222, 212],
+  cyan_concrete: [21, 119, 136], light_gray_concrete: [142, 142, 134], amethyst_cluster: [170, 130, 220],
+  purpur: [169, 125, 169], stripped_birch: [196, 176, 118], leaves_oak: [60, 120, 40],
+  leaves_azalea: [80, 135, 55], leaves_dark: [45, 95, 35], leaves_flower: [110, 130, 80],
+  stairs_n: [236, 230, 223], stairs_s: [236, 230, 223], stairs_e: [236, 230, 223], stairs_w: [236, 230, 223],
+  purple_glass: [150, 70, 220], cyan_glass: [60, 200, 220], crying_obsidian: [70, 20, 110],
+  iron_block: [220, 220, 220], beacon: [120, 220, 220], spruce_planks: [114, 84, 48],
+  dark_oak_planks: [66, 43, 20], spruce_log: [58, 37, 16], spruce_fence: [114, 84, 48],
+  white_wool: [234, 236, 237], purple_wool: [122, 42, 173], blue_wool: [53, 57, 157],
+  deepslate_tiles: [54, 54, 55], deepslate_bricks: [70, 70, 71], polished_deepslate: [72, 72, 73],
+  polished_andesite: [132, 135, 134], red_terracotta: [143, 61, 46], gold_block: [246, 208, 61],
+  iron_bars: [140, 140, 140], barrel: [134, 100, 58],
 };
 const colorOf = (m) => COLORS[MAT_NAMES[m]] || [255, 0, 255];
 const transparent = (m) => m === M.air || m === M.water || m === M.lily;

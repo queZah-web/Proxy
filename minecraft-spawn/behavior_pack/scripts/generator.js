@@ -26,6 +26,14 @@ export const MAT_NAMES = [
   "andesite", "tuff", "gravel", "sand", "clay", "water", "stone_bricks",
   "mossy_stone_bricks", "cracked_stone_bricks", "lily", "coarse_dirt", "smooth_stone",
   "podzol", "calcite",
+  // phase 2+
+  "quartz", "smooth_quartz", "quartz_pillar", "quartz_bricks", "chiseled_quartz", "white_concrete",
+  "purple_concrete", "cyan_concrete", "light_gray_concrete", "amethyst", "amethyst_cluster", "purpur",
+  "stripped_birch", "leaves_oak", "leaves_azalea", "leaves_dark", "leaves_flower",
+  "stairs_n", "stairs_s", "stairs_e", "stairs_w", "purple_glass", "cyan_glass", "sea_lantern",
+  "crying_obsidian", "iron_block", "beacon", "spruce_planks", "dark_oak_planks", "spruce_log",
+  "spruce_fence", "white_wool", "purple_wool", "blue_wool", "deepslate_tiles", "deepslate_bricks",
+  "polished_deepslate", "polished_andesite", "red_terracotta", "gold_block", "iron_bars", "barrel",
 ];
 export const M = Object.fromEntries(MAT_NAMES.map((n, i) => [n, i]));
 
@@ -203,7 +211,7 @@ function deepMat(x, y, z) {
 }
 
 // ---------- PHASE 1: terrain, water, borders ----------
-function* phase1(G) {
+export function* phase1(G) {
   const cols = new Array(SIZE * SIZE);
   const ci = (x, z) => (x + HALF) * SIZE + (z + HALF);
   for (let x = -HALF; x < HALF; x++) {
@@ -291,7 +299,7 @@ function* phase1(G) {
 // Hidden blocks don't need variety: make fully enclosed blocks plain
 // stone/deepslate so the in-game build needs far fewer /fill commands.
 const SEE_THROUGH = new Set([M.air, M.water, M.lily]);
-function* simplifyInterior(G) {
+export function* simplifyInterior(G) {
   const d = G.d;
   for (let x = -HALF; x < HALF; x++) {
     for (let z = -HALF; z < HALF; z++) {
@@ -311,12 +319,4 @@ function* simplifyInterior(G) {
     }
     if ((x & 7) === 0) yield;
   }
-}
-
-// ---------- public entry ----------
-// phases: highest phase to include (1..3)
-export function* generate(G, phases = 1) {
-  yield* phase1(G);
-  yield* simplifyInterior(G);
-  // phase 2 and 3 are added in later stages
 }

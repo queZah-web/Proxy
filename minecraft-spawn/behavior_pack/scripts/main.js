@@ -6,10 +6,10 @@
 import {
   system, world, BlockTypes, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus,
 } from "@minecraft/server";
-import { Grid, generate, HALF, BASE, LAYOUT, MAT_NAMES } from "./generator.js";
+import { Grid, HALF, BASE, LAYOUT, MAT_NAMES } from "./generator.js";
+import { generate, AVAILABLE_PHASES } from "./spawn.js";
 import { sectionBoxes } from "./boxes.js";
 
-const AVAILABLE_PHASES = 1; // grows as later phases are added
 const SECTION = 64; // 64x64 blocks -> at most 25 chunks per ticking area
 const TA_NAME = "spawn_build";
 
@@ -26,12 +26,51 @@ const BLOCKS = {
   cracked_stone_bricks: ["minecraft:cracked_stone_bricks", "minecraft:stone_bricks", "minecraft:stonebrick"],
   lily: ["minecraft:waterlily", "minecraft:lily_pad"], coarse_dirt: ["minecraft:coarse_dirt", "minecraft:dirt"],
   smooth_stone: ["minecraft:smooth_stone"], podzol: ["minecraft:podzol"], calcite: ["minecraft:calcite"],
+  // phase 2+
+  quartz: ["minecraft:quartz_block"],
+  smooth_quartz: ["minecraft:smooth_quartz", "minecraft:quartz_block"],
+  quartz_pillar: ["minecraft:quartz_pillar", 'minecraft:quartz_block ["chisel_type"="lines","pillar_axis"="y"]', "minecraft:quartz_block"],
+  quartz_bricks: ["minecraft:quartz_bricks", "minecraft:quartz_block"],
+  chiseled_quartz: ["minecraft:chiseled_quartz_block", "minecraft:quartz_block"],
+  white_concrete: ["minecraft:white_concrete", 'minecraft:concrete ["color"="white"]'],
+  purple_concrete: ["minecraft:purple_concrete", 'minecraft:concrete ["color"="purple"]'],
+  cyan_concrete: ["minecraft:cyan_concrete", 'minecraft:concrete ["color"="cyan"]'],
+  light_gray_concrete: ["minecraft:light_gray_concrete", 'minecraft:concrete ["color"="silver"]'],
+  amethyst: ["minecraft:amethyst_block"],
+  amethyst_cluster: ["minecraft:amethyst_cluster"],
+  purpur: ["minecraft:purpur_block"],
+  stripped_birch: ["minecraft:stripped_birch_log", "minecraft:birch_log"],
+  leaves_oak: ['minecraft:oak_leaves ["persistent_bit"=true]', 'minecraft:leaves ["old_leaf_type"="oak","persistent_bit"=true]'],
+  leaves_azalea: ['minecraft:azalea_leaves ["persistent_bit"=true]'],
+  leaves_dark: ['minecraft:dark_oak_leaves ["persistent_bit"=true]', 'minecraft:leaves2 ["new_leaf_type"="dark_oak","persistent_bit"=true]'],
+  leaves_flower: ['minecraft:azalea_leaves_flowered ["persistent_bit"=true]'],
+  stairs_n: ['minecraft:quartz_stairs ["weirdo_direction"=3]'],
+  stairs_s: ['minecraft:quartz_stairs ["weirdo_direction"=2]'],
+  stairs_e: ['minecraft:quartz_stairs ["weirdo_direction"=0]'],
+  stairs_w: ['minecraft:quartz_stairs ["weirdo_direction"=1]'],
+  purple_glass: ["minecraft:purple_stained_glass", 'minecraft:stained_glass ["color"="purple"]'],
+  cyan_glass: ["minecraft:cyan_stained_glass", 'minecraft:stained_glass ["color"="cyan"]'],
+  sea_lantern: ["minecraft:sea_lantern", "minecraft:sealantern"],
+  crying_obsidian: ["minecraft:crying_obsidian"],
+  iron_block: ["minecraft:iron_block"], beacon: ["minecraft:beacon"],
+  spruce_planks: ["minecraft:spruce_planks", 'minecraft:planks ["wood_type"="spruce"]'],
+  dark_oak_planks: ["minecraft:dark_oak_planks", 'minecraft:planks ["wood_type"="dark_oak"]'],
+  spruce_log: ["minecraft:spruce_log"],
+  spruce_fence: ["minecraft:spruce_fence", 'minecraft:fence ["wood_type"="spruce"]'],
+  white_wool: ["minecraft:white_wool", 'minecraft:wool ["color"="white"]'],
+  purple_wool: ["minecraft:purple_wool", 'minecraft:wool ["color"="purple"]'],
+  blue_wool: ["minecraft:blue_wool", 'minecraft:wool ["color"="blue"]'],
+  deepslate_tiles: ["minecraft:deepslate_tiles"], deepslate_bricks: ["minecraft:deepslate_bricks"],
+  polished_deepslate: ["minecraft:polished_deepslate"],
+  polished_andesite: ["minecraft:polished_andesite", "minecraft:andesite"],
+  red_terracotta: ["minecraft:red_terracotta", 'minecraft:stained_hardened_clay ["color"="red"]'],
+  gold_block: ["minecraft:gold_block"], iron_bars: ["minecraft:iron_bars"], barrel: ["minecraft:barrel"],
 };
 
 function resolvePalette() {
   return MAT_NAMES.map((name) => {
     const list = BLOCKS[name] || ["minecraft:stone"];
-    return list.find((id) => BlockTypes.get(id)) || "minecraft:stone";
+    return list.find((id) => BlockTypes.get(id.split(" ")[0])) || "minecraft:stone";
   });
 }
 
