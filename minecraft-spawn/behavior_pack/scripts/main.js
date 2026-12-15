@@ -1,17 +1,19 @@
 // =============================================================
-//  /build  — builds the 300x300 spawn centered at [0, 0]
-//  /build <phase>  — builds only up to that phase (1..3)
-//  Requires operator permission. Works on Bedrock 1.21.100+.
+//  /build  — builds the whole 300x300 spawn centered at [0, 0]
+//  in one go: the full area is loaded at once and everything rises
+//  together, layer by layer. Requires operator permission.
 // =============================================================
 import {
-  system, world, BlockTypes, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus,
+  system, world, BlockTypes, CommandPermissionLevel, CustomCommandStatus,
 } from "@minecraft/server";
-import { Grid, HALF, BASE, LAYOUT, MAT_NAMES } from "./generator.js";
-import { generate, AVAILABLE_PHASES } from "./spawn.js";
-import { sectionBoxes } from "./boxes.js";
+import { Grid, M, HALF, Y0, YTOP, LAYOUT, MAT_NAMES } from "./generator.js";
+import { generate } from "./spawn.js";
+import { boxes } from "./boxes.js";
 
-const SECTION = 64; // 64x64 blocks -> at most 25 chunks per ticking area
-const TA_NAME = "spawn_build";
+const BUDGET_MS = 38; // work per tick (a tick is 50 ms)
+const TA = ["spawn_q1", "spawn_q2", "spawn_q3", "spawn_q4"];
+// 4 quadrants of exactly 10x10 chunks each (ticking-area limit is 100 chunks)
+const QUADS = [[-HALF, -HALF, -1, -1], [0, -HALF, HALF - 1, -1], [-HALF, 0, -1, HALF - 1], [0, 0, HALF - 1, HALF - 1]];
 
 // material -> candidate Bedrock block ids (first one that exists wins)
 const BLOCKS = {
@@ -88,72 +90,106 @@ function resolvePalette() {
 let busy = false;
 const say = (msg) => world.sendMessage(`§b[Spawn]§r ${msg}`);
 const bar = (msg) => { for (const p of world.getAllPlayers()) p.onScreenDisplay.setActionBar(msg); };
+const run = (dim, cmd) => { try { return dim.runCommand(cmd).successCount > 0; } catch { return false; } };
 
-function runJob(gen) {
+// Runs a generator as fast as possible: ~BUDGET_MS of work every tick.
+function pump(gen) {
   return new Promise((resolve, reject) => {
-    system.runJob((function* () {
-      try { yield* gen; resolve(); } catch (e) { reject(e); }
-    })());
+    const id = system.runInterval(() => {
+      const t = Date.now();
+      try {
+        while (Date.now() - t < BUDGET_MS) {
+          if (gen.next().done) { system.clearRun(id); resolve(); return; }
+        }
+      } catch (e) { system.clearRun(id); reject(e); }
+    }, 1);
   });
 }
 
-function sectionLoaded(dim, x1, z1, x2, z2) {
-  for (let x = x1; x <= x2 + 15; x += 16)
-    for (let z = z1; z <= z2 + 15; z += 16)
-      if (!dim.getBlock({ x: Math.min(x, x2), y: BASE, z: Math.min(z, z2) })) return false;
-  return true;
+function allLoaded(dim) {
+  for (let cx = -HALF; cx < HALF; cx += 16)
+    for (let cz = -HALF; cz < HALF; cz += 16)
+      if (!dim.getBlock({ x: cx, y: 64, z: cz })) return false;
+  return !!dim.getBlock({ x: HALF - 1, y: 64, z: HALF - 1 });
 }
 
-async function build(phases) {
+// Pass order avoids glitches: solids bottom-up, then clear air top-down
+// (so old sand/gravel never falls in), then water & plants bottom-up.
+const LATE = new Set(["water", "lily", "sand", "gravel", "flower_red", "flower_yellow", "flower_allium",
+  "flower_blue", "flower_white", "flower_bluet", "flower_lily", "short_grass", "fern", "bush", "bush_flower",
+  "lantern", "end_rod", "amethyst_cluster"].map((n) => M[n]));
+const PASSES = [
+  { include: (m) => m !== M.air && !LATE.has(m), topDown: false },
+  { include: (m) => m === M.air, topDown: true },
+  { include: (m) => LATE.has(m), topDown: false },
+];
+
+async function build(player) {
   busy = true;
   const dim = world.getDimension("overworld");
   const t0 = Date.now();
+  const viewY = YTOP + 3;
   try {
-    say(`Generating spawn (phase 1-${phases})...`);
-    const G = new Grid();
-    await runJob(generate(G, phases));
-    const pal = resolvePalette();
-
-    try { dim.runCommand(`tickingarea remove ${TA_NAME}`); } catch {}
-    const sections = [];
-    for (let x = -HALF; x < HALF; x += SECTION)
-      for (let z = -HALF; z < HALF; z += SECTION)
-        sections.push([x, z, Math.min(HALF - 1, x + SECTION - 1), Math.min(HALF - 1, z + SECTION - 1)]);
-
-    let done = 0, failed = 0;
-    for (const [x1, z1, x2, z2] of sections) {
-      // load the chunks of this section
-      if (!sectionLoaded(dim, x1, z1, x2, z2)) {
-        dim.runCommand(`tickingarea add ${x1} 0 ${z1} ${x2} 0 ${z2} ${TA_NAME}`);
-        let waited = 0;
-        while (!sectionLoaded(dim, x1, z1, x2, z2) && waited < 400) { await system.waitTicks(5); waited += 5; }
-      }
-      // place blocks
-      await runJob((function* () {
-        for (const b of sectionBoxes(G, x1, z1, x2, z2)) {
-          if (!b) { yield; continue; }
-          try {
-            dim.runCommand(`fill ${b.x1} ${b.y1} ${b.z1} ${b.x2} ${b.y2} ${b.z2} ${pal[b.m]}`);
-          } catch { failed++; }
-          yield;
-        }
-      })());
-      try { dim.runCommand(`tickingarea remove ${TA_NAME}`); } catch {}
-      done++;
-      bar(`§aBuilding spawn: ${Math.round((done / sections.length) * 100)}%`);
-    }
-
-    // move everyone in the area to the top of the central platform
+    // 1) viewing platform high above the spawn, so nobody gets stuck inside blocks
+    run(dim, `fill -2 ${viewY} -2 2 ${viewY} 2 glass`);
     for (const p of world.getAllPlayers()) {
       const l = p.location;
-      if (p.dimension.id === dim.id && Math.abs(l.x) < HALF && Math.abs(l.z) < HALF)
-        p.teleport({ x: 0.5, y: LAYOUT.platformTop + 1, z: 0.5 });
+      if (p.dimension.id === dim.id && Math.abs(l.x) < HALF + 8 && Math.abs(l.z) < HALF + 8)
+        p.teleport({ x: 0.5, y: viewY + 1, z: 0.5 });
+    }
+
+    // 2) load the whole 300x300 area at once
+    say("Loading the area...");
+    TA.forEach((n) => run(dim, `tickingarea remove ${n}`));
+    QUADS.forEach(([x1, z1, x2, z2], i) => run(dim, `tickingarea add ${x1} 0 ${z1} ${x2} 0 ${z2} ${TA[i]}`));
+
+    // 3) design the spawn in memory (while chunks load)
+    say("Designing the spawn...");
+    const G = new Grid();
+    await pump(generate(G));
+    const pal = resolvePalette();
+    for (let i = 0; i < 600 && !allLoaded(dim); i += 10) await system.waitTicks(10);
+
+    // 4) place everything in one go
+    say("Building...");
+    const failed = [];
+    const layers = YTOP - Y0 + 2;
+    let done = 0;
+    await pump((function* () {
+      for (const pass of PASSES) {
+        for (const b of boxes(G, -HALF, -HALF, HALF - 1, HALF - 1, pass.include, pass.topDown)) {
+          if (!b) {
+            done++;
+            if (done % 3 === 0) bar(`§aBuilding spawn: ${Math.min(100, Math.round((done / (layers * 3)) * 100))}%`);
+            yield;
+            continue;
+          }
+          const cmd = `fill ${b.x1} ${b.y1} ${b.z1} ${b.x2} ${b.y2} ${b.z2} ${pal[b.m]}`;
+          if (!run(dim, cmd)) failed.push(cmd);
+          yield;
+        }
+      }
+    })());
+
+    // 5) retry anything that failed (e.g. a chunk that loaded late)
+    if (failed.length) {
+      await system.waitTicks(40);
+      const again = failed.splice(0);
+      await pump((function* () { for (const c of again) { if (!run(dim, c)) failed.push(c); yield; } })());
+    }
+
+    run(dim, `fill -2 ${viewY} -2 2 ${viewY} 2 air`);
+    for (const p of world.getAllPlayers()) {
+      const l = p.location;
+      if (p.dimension.id === dim.id && Math.abs(l.x) < HALF + 8 && Math.abs(l.z) < HALF + 8)
+        p.teleport({ x: 0.5, y: LAYOUT.platformTop + 1, z: 12.5 });
     }
     const secs = Math.round((Date.now() - t0) / 1000);
-    say(`§aDone!§r Spawn built in ${secs}s${failed ? ` (${failed} fills failed)` : ""}.`);
+    say(`§aDone!§r Spawn built in ${secs}s${failed.length ? ` (${failed.length} parts failed, run /build again)` : ""}.`);
   } catch (e) {
     say(`§cBuild failed:§r ${e}`);
   } finally {
+    TA.forEach((n) => run(dim, `tickingarea remove ${n}`));
     busy = false;
   }
 }
@@ -162,16 +198,14 @@ system.beforeEvents.startup.subscribe((ev) => {
   ev.customCommandRegistry.registerCommand(
     {
       name: "spawn:build",
-      description: "Build the 300x300 spawn at 0,0",
+      description: "Build the whole 300x300 spawn at 0,0",
       permissionLevel: CommandPermissionLevel.GameDirectors,
       cheatsRequired: false,
-      optionalParameters: [{ name: "phase", type: CustomCommandParamType.Integer }],
     },
-    (origin, phase) => {
+    (origin) => {
       if (busy) return { status: CustomCommandStatus.Failure, message: "Already building, please wait." };
-      const p = Math.max(1, Math.min(AVAILABLE_PHASES, phase ?? AVAILABLE_PHASES));
-      system.run(() => build(p));
-      return { status: CustomCommandStatus.Success, message: `Building spawn (phase 1-${p}). This takes a few minutes.` };
+      system.run(() => build(origin.sourceEntity));
+      return { status: CustomCommandStatus.Success, message: "Building the spawn..." };
     },
   );
 });

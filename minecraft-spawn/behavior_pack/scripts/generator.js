@@ -135,7 +135,7 @@ function column(x, z) {
   const coast = (z < -100 ? 3 : 10) + (fbm(x, z, 18, 1) + 1) * 2.5;
   if (e < coast && mountainH < 6) {
     col = { top: 40 + Math.round(fbm(x, z, 12, 2) * 3), water: SEA, zone: Z_SEA };
-    if (e === 0) col = { top: SEA + 1, water: -1, zone: Z_SEA, rim: true };
+    if (e === 0) col = { top: BASE - 1, water: -1, zone: Z_SEA, rim: true }; // sea wall keeps outside water out
     return col;
   }
 

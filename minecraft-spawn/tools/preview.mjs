@@ -1,18 +1,17 @@
 // Renders the generated spawn to PNG images (isometric + top-down map)
 // and prints how many /fill commands the in-game build will need.
-// Usage: node tools/preview.mjs [phases] [outDir]
+// Usage: node tools/preview.mjs [outDir]
 import { writeFileSync, mkdirSync } from "node:fs";
 import { deflateSync } from "node:zlib";
 import { Grid, M, MAT_NAMES, HALF, SIZE, Y0, YTOP } from "../behavior_pack/scripts/generator.js";
 import { generate } from "../behavior_pack/scripts/spawn.js";
-import { sectionBoxes } from "../behavior_pack/scripts/boxes.js";
+import { boxes } from "../behavior_pack/scripts/boxes.js";
 
-const phases = Number(process.argv[2] || 3);
-const out = process.argv[3] || "preview";
+const out = process.argv[2] || "preview";
 mkdirSync(out, { recursive: true });
 
 const G = new Grid();
-for (const _ of generate(G, phases));
+for (const _ of generate(G));
 
 // ---------- colors ----------
 const COLORS = {
@@ -147,7 +146,7 @@ for (const k of [...buckets.keys()].sort((a, b) => a - b)) {
     if (showT) fillQuad([P(x, y + 1, z), P(x + 1, y + 1, z), P(x + 1, y + 1, z + 1), P(x, y + 1, z + 1)], shade(c, 1, x, y, z), alpha);
   }
 }
-savePNG(`${out}/iso_phase${phases}.png`, W, HH, img);
+savePNG(`${out}/spawn_view.png`, W, HH, img);
 
 // ---------- top-down map ----------
 const S = 3, mw = SIZE * S;
@@ -166,12 +165,13 @@ for (let x = -HALF; x < HALF; x++)
       map[o] = c[0]; map[o + 1] = c[1]; map[o + 2] = c[2];
     }
   }
-savePNG(`${out}/map_phase${phases}.png`, mw, mw, map);
+savePNG(`${out}/spawn_map.png`, mw, mw, map);
 
-// ---------- fill command count ----------
-let boxes = 0;
-const SEC = 64;
-for (let sx = -HALF; sx < HALF; sx += SEC)
-  for (let sz = -HALF; sz < HALF; sz += SEC)
-    for (const b of sectionBoxes(G, sx, sz, Math.min(HALF - 1, sx + SEC - 1), Math.min(HALF - 1, sz + SEC - 1))) if (b) boxes++;
-console.log(`phase ${phases}: ${boxes} fill commands`);
+// ---------- fill command count (same 3 passes as in-game) ----------
+const LATE = new Set(["water", "lily", "sand", "gravel", "flower_red", "flower_yellow", "flower_allium",
+  "flower_blue", "flower_white", "flower_bluet", "flower_lily", "short_grass", "fern", "bush", "bush_flower",
+  "lantern", "end_rod", "amethyst_cluster"].map((n) => M[n]));
+let n = 0;
+for (const [inc, td] of [[(m) => m !== M.air && !LATE.has(m), false], [(m) => m === M.air, true], [(m) => LATE.has(m), false]])
+  for (const b of boxes(G, -HALF, -HALF, HALF - 1, HALF - 1, inc, td)) if (b) n++;
+console.log(`${n} fill commands`);
