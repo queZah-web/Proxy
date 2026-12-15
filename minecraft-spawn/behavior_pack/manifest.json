@@ -2,7 +2,7 @@
   "format_version": 2,
   "header": {
     "name": "Spawn Builder",
-    "description": "Type /build to build the whole 300x300 spawn at 0,0",
+    "description": "Type /build to build the floating purple lobby at 0,0",
     "uuid": "f2a59b74-7bad-401c-be5b-108c21365e35",
     "version": [
       1,

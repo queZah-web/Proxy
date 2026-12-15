@@ -1,13 +1,15 @@
 // =============================================================
-//  /build  — builds the whole 300x300 spawn centered at [0, 0]
+//  /build  — wipes the 300x300 area at [0, 0] and builds the
+//  floating purple lobby (sky island at y=180) in one go
 //  in one go: the full area is loaded at once and everything rises
 //  together, layer by layer. Requires operator permission.
 // =============================================================
 import {
   system, world, BlockTypes, CommandPermissionLevel, CustomCommandStatus,
 } from "@minecraft/server";
-import { Grid, M, HALF, Y0, YTOP, LAYOUT, MAT_NAMES } from "./generator.js";
+import { Grid, M, HALF, Y0, YTOP, MAT_NAMES } from "./generator.js";
 import { generate } from "./spawn.js";
+import { SPAWN_POINT } from "./lobby.js";
 import { boxes } from "./boxes.js";
 
 const BUDGET_MS = 38; // work per tick (a tick is 50 ms)
@@ -39,7 +41,7 @@ const BLOCKS = {
   cyan_concrete: ["minecraft:cyan_concrete", 'minecraft:concrete ["color"="cyan"]'],
   light_gray_concrete: ["minecraft:light_gray_concrete", 'minecraft:concrete ["color"="silver"]'],
   amethyst: ["minecraft:amethyst_block"],
-  amethyst_cluster: ["minecraft:amethyst_cluster"],
+  amethyst_cluster: ['minecraft:amethyst_cluster ["minecraft:block_face"="up"]', "minecraft:amethyst_cluster"],
   purpur: ["minecraft:purpur_block"],
   stripped_birch: ["minecraft:stripped_birch_log", "minecraft:birch_log"],
   leaves_oak: ['minecraft:oak_leaves ["persistent_bit"=true]', 'minecraft:leaves ["old_leaf_type"="oak","persistent_bit"=true]'],
@@ -78,6 +80,28 @@ const BLOCKS = {
   flower_lily: ["minecraft:lily_of_the_valley"],
   short_grass: ["minecraft:short_grass", "minecraft:tallgrass"], fern: ["minecraft:fern", "minecraft:short_grass"],
   bush: ["minecraft:azalea"], bush_flower: ["minecraft:flowering_azalea"], hay_block: ["minecraft:hay_block"],
+  // floating lobby
+  end_stone: ["minecraft:end_stone"], end_bricks: ["minecraft:end_bricks"],
+  end_stairs_n: ['minecraft:end_brick_stairs ["weirdo_direction"=3]'],
+  end_stairs_s: ['minecraft:end_brick_stairs ["weirdo_direction"=2]'],
+  end_stairs_e: ['minecraft:end_brick_stairs ["weirdo_direction"=0]'],
+  end_stairs_w: ['minecraft:end_brick_stairs ["weirdo_direction"=1]'],
+  purpur_pillar: ['minecraft:purpur_pillar ["pillar_axis"="y"]', "minecraft:purpur_block"],
+  blackstone: ["minecraft:blackstone"], polished_blackstone: ["minecraft:polished_blackstone"],
+  blackstone_bricks: ["minecraft:polished_blackstone_bricks"],
+  chiseled_blackstone: ["minecraft:chiseled_polished_blackstone", "minecraft:polished_blackstone"],
+  gilded_blackstone: ["minecraft:gilded_blackstone", "minecraft:gold_block"],
+  obsidian: ["minecraft:obsidian"], glowstone: ["minecraft:glowstone"], shroomlight: ["minecraft:shroomlight", "minecraft:glowstone"],
+  ochre_froglight: ["minecraft:ochre_froglight", "minecraft:glowstone"],
+  pearl_froglight: ["minecraft:pearlescent_froglight", "minecraft:sea_lantern"],
+  magenta_glass: ["minecraft:magenta_stained_glass", 'minecraft:stained_glass ["color"="magenta"]'],
+  iron_chain: ['minecraft:iron_chain ["pillar_axis"="y"]', "minecraft:chain", "minecraft:iron_bars"],
+  dark_oak_fence: ["minecraft:dark_oak_fence", 'minecraft:fence ["wood_type"="dark_oak"]'],
+  smooth_sandstone: ["minecraft:smooth_sandstone"], cut_sandstone: ["minecraft:cut_sandstone"],
+  moss_carpet: ["minecraft:moss_carpet"], purple_terracotta: ["minecraft:purple_terracotta"],
+  cluster_down: ['minecraft:amethyst_cluster ["minecraft:block_face"="down"]'],
+  cherry_log: ['minecraft:cherry_log ["pillar_axis"="y"]', "minecraft:dark_oak_log"],
+  tinted_glass: ["minecraft:tinted_glass"], budding_amethyst: ["minecraft:budding_amethyst", "minecraft:amethyst_block"],
 };
 
 function resolvePalette() {
@@ -117,7 +141,7 @@ function allLoaded(dim) {
 // (so old sand/gravel never falls in), then water & plants bottom-up.
 const LATE = new Set(["water", "lily", "sand", "gravel", "flower_red", "flower_yellow", "flower_allium",
   "flower_blue", "flower_white", "flower_bluet", "flower_lily", "short_grass", "fern", "bush", "bush_flower",
-  "lantern", "end_rod", "amethyst_cluster"].map((n) => M[n]));
+  "lantern", "end_rod", "amethyst_cluster", "cluster_down", "moss_carpet"].map((n) => M[n]));
 const PASSES = [
   { include: (m) => m !== M.air && !LATE.has(m), topDown: false },
   { include: (m) => m === M.air, topDown: true },
@@ -182,7 +206,7 @@ async function build(player) {
     for (const p of world.getAllPlayers()) {
       const l = p.location;
       if (p.dimension.id === dim.id && Math.abs(l.x) < HALF + 8 && Math.abs(l.z) < HALF + 8)
-        p.teleport({ x: 0.5, y: LAYOUT.platformTop + 1, z: 12.5 });
+        p.teleport(SPAWN_POINT);
     }
     const secs = Math.round((Date.now() - t0) / 1000);
     say(`§aDone!§r Spawn built in ${secs}s${failed.length ? ` (${failed.length} parts failed, run /build again)` : ""}.`);
@@ -198,7 +222,7 @@ system.beforeEvents.startup.subscribe((ev) => {
   ev.customCommandRegistry.registerCommand(
     {
       name: "spawn:build",
-      description: "Build the whole 300x300 spawn at 0,0",
+      description: "Build the floating purple lobby at 0,0",
       permissionLevel: CommandPermissionLevel.GameDirectors,
       cheatsRequired: false,
     },

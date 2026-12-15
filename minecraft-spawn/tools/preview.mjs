@@ -54,9 +54,17 @@ const COLORS = {
   flower_white: [235, 235, 225], flower_bluet: [200, 220, 240], flower_lily: [240, 240, 240],
   short_grass: [96, 150, 58], fern: [80, 130, 50], bush: [90, 130, 50], bush_flower: [150, 120, 160],
   hay_block: [200, 170, 40],
+  end_stone: [219, 222, 158], end_bricks: [218, 224, 162], end_stairs_n: [218, 224, 162], end_stairs_s: [218, 224, 162],
+  end_stairs_e: [218, 224, 162], end_stairs_w: [218, 224, 162], purpur_pillar: [171, 129, 171],
+  blackstone: [42, 35, 40], polished_blackstone: [53, 48, 56], blackstone_bricks: [47, 41, 48],
+  chiseled_blackstone: [54, 49, 57], gilded_blackstone: [90, 70, 40], obsidian: [20, 18, 30],
+  glowstone: [252, 220, 130], shroomlight: [240, 146, 70], ochre_froglight: [250, 230, 160], pearl_froglight: [235, 200, 240],
+  magenta_glass: [200, 90, 210], iron_chain: [60, 65, 75], dark_oak_fence: [66, 43, 20], smooth_sandstone: [223, 214, 170],
+  cut_sandstone: [217, 206, 159], moss_carpet: [89, 109, 45], purple_terracotta: [118, 70, 86], cluster_down: [170, 130, 220],
+  cherry_log: [55, 33, 44], tinted_glass: [44, 38, 54], budding_amethyst: [132, 96, 186],
 };
 const colorOf = (m) => COLORS[MAT_NAMES[m]] || [255, 0, 255];
-const PLANT = new Set([M.air, M.water, M.lily, M.flower_red, M.flower_yellow, M.flower_allium, M.flower_blue, M.flower_white, M.flower_bluet, M.flower_lily, M.short_grass, M.fern, M.end_rod, M.lantern]);
+const PLANT = new Set([M.air, M.water, M.lily, M.flower_red, M.flower_yellow, M.flower_allium, M.flower_blue, M.flower_white, M.flower_bluet, M.flower_lily, M.short_grass, M.fern, M.end_rod, M.lantern, M.iron_chain, M.moss_carpet, M.cluster_down, M.amethyst_cluster]);
 const transparent = (m) => PLANT.has(m);
 
 // ---------- PNG ----------
