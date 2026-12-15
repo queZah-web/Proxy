@@ -1,0 +1,157 @@
+// Renders the generated spawn to PNG images (isometric + top-down map)
+// and prints how many /fill commands the in-game build will need.
+// Usage: node tools/preview.mjs [phases] [outDir]
+import { writeFileSync, mkdirSync } from "node:fs";
+import { deflateSync } from "node:zlib";
+import { Grid, generate, M, MAT_NAMES, HALF, SIZE, Y0, YTOP } from "../behavior_pack/scripts/generator.js";
+import { sectionBoxes } from "../behavior_pack/scripts/boxes.js";
+
+const phases = Number(process.argv[2] || 1);
+const out = process.argv[3] || "preview";
+mkdirSync(out, { recursive: true });
+
+const G = new Grid();
+for (const _ of generate(G, phases));
+
+// ---------- colors ----------
+const COLORS = {
+  stone: [125, 125, 125], deepslate: [77, 77, 82], dirt: [134, 96, 67], grass: [104, 156, 64],
+  moss: [89, 109, 45], mossy_cobble: [100, 118, 90], cobble: [118, 118, 118], andesite: [136, 136, 137],
+  tuff: [108, 109, 102], gravel: [131, 127, 126], sand: [219, 207, 163], clay: [160, 166, 179],
+  water: [52, 110, 200], stone_bricks: [122, 121, 122], mossy_stone_bricks: [108, 122, 95],
+  cracked_stone_bricks: [117, 116, 117], lily: [32, 128, 48], coarse_dirt: [119, 85, 59],
+  smooth_stone: [190, 190, 190], podzol: [92, 63, 24], calcite: [223, 224, 220],
+  quartz: [236, 230, 223], smooth_quartz: [236, 230, 223], white_concrete: [207, 213, 214],
+  purple_concrete: [100, 31, 156], amethyst: [133, 97, 191], sea_lantern: [172, 199, 190],
+};
+const colorOf = (m) => COLORS[MAT_NAMES[m]] || [255, 0, 255];
+const transparent = (m) => m === M.air || m === M.water || m === M.lily;
+
+// ---------- PNG ----------
+const CRC = new Uint32Array(256).map((_, n) => {
+  let c = n;
+  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+  return c >>> 0;
+});
+function crc32(buf) {
+  let c = 0xffffffff;
+  for (const b of buf) c = CRC[(c ^ b) & 255] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+function chunk(type, data) {
+  const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
+  const td = Buffer.concat([Buffer.from(type), data]);
+  const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(td));
+  return Buffer.concat([len, td, crc]);
+}
+function savePNG(file, w, h, rgb) {
+  const raw = Buffer.alloc((w * 3 + 1) * h);
+  for (let y = 0; y < h; y++) {
+    raw[y * (w * 3 + 1)] = 0;
+    rgb.copy(raw, y * (w * 3 + 1) + 1, y * w * 3, (y + 1) * w * 3);
+  }
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 2;
+  writeFileSync(file, Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ihdr),
+    chunk("IDAT", deflateSync(raw, { level: 9 })), chunk("IEND", Buffer.alloc(0)),
+  ]));
+}
+
+// ---------- 3/4 render (camera south-south-east, looking north) ----------
+const A = 3.2, TH = 28 * Math.PI / 180, EL = 38 * Math.PI / 180;
+const ct = Math.cos(TH), st = Math.sin(TH), ce = Math.cos(EL), se = Math.sin(EL);
+const proj = (X, Y, Z) => [(X * ct - Z * st) * A, ((X * st + Z * ct) * se - Y * ce) * A];
+let mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9;
+for (const X of [-HALF, HALF]) for (const Z of [-HALF, HALF]) for (const Y of [Y0, YTOP + 1]) {
+  const [a, b] = proj(X, Y, Z); mnx = Math.min(mnx, a); mxx = Math.max(mxx, a); mny = Math.min(mny, b); mxy = Math.max(mxy, b);
+}
+const W = Math.ceil(mxx - mnx) + 40, HH = Math.ceil(mxy - mny) + 40;
+const img = Buffer.alloc(W * HH * 3);
+for (let i = 0; i < W * HH; i++) { img[i * 3] = 228; img[i * 3 + 1] = 236; img[i * 3 + 2] = 242; }
+const P = (X, Y, Z) => { const [a, b] = proj(X, Y, Z); return [a - mnx + 20, b - mny + 20]; };
+
+function fillQuad(pts, col, alpha = 1) {
+  const ys = pts.map((p) => p[1]);
+  const y0 = Math.max(0, Math.floor(Math.min(...ys))), y1 = Math.min(HH - 1, Math.ceil(Math.max(...ys)));
+  for (let y = y0; y < y1; y++) {
+    const yc = y + 0.5, xs = [];
+    for (let i = 0; i < pts.length; i++) {
+      const [ax, ay] = pts[i], [bx, by] = pts[(i + 1) % pts.length];
+      if ((ay <= yc && by > yc) || (by <= yc && ay > yc)) xs.push(ax + ((yc - ay) / (by - ay)) * (bx - ax));
+    }
+    if (xs.length < 2) continue;
+    const xa = Math.max(0, Math.round(Math.min(...xs))), xb = Math.min(W, Math.round(Math.max(...xs)));
+    for (let x = xa; x < xb; x++) {
+      const o = (y * W + x) * 3;
+      for (let k = 0; k < 3; k++) img[o + k] = alpha >= 1 ? col[k] : img[o + k] * (1 - alpha) + col[k] * alpha;
+    }
+  }
+}
+const shade = (c, f, x, y, z) => {
+  const v = 0.94 + ((x * 7 + y * 13 + z * 5) % 7) * 0.02;
+  return c.map((ch) => Math.min(255, ch * f * v));
+};
+
+// collect visible blocks, sort far -> near (painter's algorithm)
+const vis = [];
+for (let x = -HALF; x < HALF; x++)
+  for (let z = -HALF; z < HALF; z++)
+    for (let y = Y0; y <= YTOP; y++) {
+      const m = G.get(x, y, z);
+      if (m === M.air) continue;
+      const up = G.get(x, y + 1, z), s = G.get(x, y, z + 1), e = G.get(x + 1, y, z);
+      const v = m === M.water || m === M.lily
+        ? up === M.air || up === M.lily || s === M.air || e === M.air
+        : transparent(up) || transparent(s) || transparent(e) || z === HALF - 1 || x === HALF - 1;
+      if (v) vis.push([(x * st + z * ct) * ce + y * se, x, y, z, m]);
+    }
+vis.sort((a, b) => a[0] - b[0]);
+const buckets = new Map([[0, vis.flatMap((v) => v.slice(1))]]);
+for (const k of [...buckets.keys()].sort((a, b) => a - b)) {
+  const b = buckets.get(k);
+  for (let i = 0; i < b.length; i += 4) {
+    const [x, y, z, m] = [b[i], b[i + 1], b[i + 2], b[i + 3]];
+    const c = colorOf(m);
+    const alpha = m === M.water ? 0.78 : 1;
+    if (m === M.lily) {
+      fillQuad([P(x + 0.2, y + 0.1, z + 0.2), P(x + 0.8, y + 0.1, z + 0.2), P(x + 0.8, y + 0.1, z + 0.8), P(x + 0.2, y + 0.1, z + 0.8)], c);
+      continue;
+    }
+    const s = G.get(x, y, z + 1), e = G.get(x + 1, y, z), up = G.get(x, y + 1, z);
+    const showS = m === M.water ? s === M.air : transparent(s) || z === HALF - 1;
+    const showE = m === M.water ? e === M.air : transparent(e) || x === HALF - 1;
+    const showT = m === M.water ? up !== M.water : transparent(up);
+    if (showS) fillQuad([P(x, y, z + 1), P(x + 1, y, z + 1), P(x + 1, y + 1, z + 1), P(x, y + 1, z + 1)], shade(c, 0.78, x, y, z), alpha);
+    if (showE) fillQuad([P(x + 1, y, z), P(x + 1, y, z + 1), P(x + 1, y + 1, z + 1), P(x + 1, y + 1, z)], shade(c, 0.62, x, y, z), alpha);
+    if (showT) fillQuad([P(x, y + 1, z), P(x + 1, y + 1, z), P(x + 1, y + 1, z + 1), P(x, y + 1, z + 1)], shade(c, 1, x, y, z), alpha);
+  }
+}
+savePNG(`${out}/iso_phase${phases}.png`, W, HH, img);
+
+// ---------- top-down map ----------
+const S = 3, mw = SIZE * S;
+const map = Buffer.alloc(mw * mw * 3);
+for (let x = -HALF; x < HALF; x++)
+  for (let z = -HALF; z < HALF; z++) {
+    let y = YTOP;
+    while (y > Y0 && G.get(x, y, z) === M.air) y--;
+    const m = G.get(x, y, z);
+    let yw = y; // look below lily
+    const hN = (() => { let t = YTOP; while (t > Y0 && G.get(x, t, z - 1) === M.air) t--; return t; })();
+    const f = Math.max(0.55, Math.min(1.25, 1 + (y - hN) * 0.08)) * (0.75 + (yw - Y0) / (YTOP - Y0) * 0.5);
+    const c = colorOf(m).map((v) => Math.min(255, v * f));
+    for (let i = 0; i < S; i++) for (let j = 0; j < S; j++) {
+      const o = (((z + HALF) * S + j) * mw + (x + HALF) * S + i) * 3;
+      map[o] = c[0]; map[o + 1] = c[1]; map[o + 2] = c[2];
+    }
+  }
+savePNG(`${out}/map_phase${phases}.png`, mw, mw, map);
+
+// ---------- fill command count ----------
+let boxes = 0;
+const SEC = 64;
+for (let sx = -HALF; sx < HALF; sx += SEC)
+  for (let sz = -HALF; sz < HALF; sz += SEC)
+    for (const b of sectionBoxes(G, sx, sz, Math.min(HALF - 1, sx + SEC - 1), Math.min(HALF - 1, sz + SEC - 1))) if (b) boxes++;
+console.log(`phase ${phases}: ${boxes} fill commands`);
