@@ -34,6 +34,10 @@ export const MAT_NAMES = [
   "crying_obsidian", "iron_block", "beacon", "spruce_planks", "dark_oak_planks", "spruce_log",
   "spruce_fence", "white_wool", "purple_wool", "blue_wool", "deepslate_tiles", "deepslate_bricks",
   "polished_deepslate", "polished_andesite", "red_terracotta", "gold_block", "iron_bars", "barrel",
+  // phase 3
+  "end_rod", "lantern", "oak_log", "dark_oak_log", "cherry_leaves", "magenta_wool", "flower_red",
+  "flower_yellow", "flower_allium", "flower_blue", "flower_white", "flower_bluet", "flower_lily",
+  "short_grass", "fern", "bush", "bush_flower", "hay_block",
 ];
 export const M = Object.fromEntries(MAT_NAMES.map((n, i) => [n, i]));
 

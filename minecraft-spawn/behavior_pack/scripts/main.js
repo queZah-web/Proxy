@@ -65,6 +65,17 @@ const BLOCKS = {
   polished_andesite: ["minecraft:polished_andesite", "minecraft:andesite"],
   red_terracotta: ["minecraft:red_terracotta", 'minecraft:stained_hardened_clay ["color"="red"]'],
   gold_block: ["minecraft:gold_block"], iron_bars: ["minecraft:iron_bars"], barrel: ["minecraft:barrel"],
+  // phase 3
+  end_rod: ["minecraft:end_rod"], lantern: ["minecraft:lantern"],
+  oak_log: ["minecraft:oak_log"], dark_oak_log: ["minecraft:dark_oak_log"],
+  cherry_leaves: ['minecraft:cherry_leaves ["persistent_bit"=true]'],
+  magenta_wool: ["minecraft:magenta_wool", 'minecraft:wool ["color"="magenta"]'],
+  flower_red: ["minecraft:poppy"], flower_yellow: ["minecraft:dandelion", "minecraft:yellow_flower"],
+  flower_allium: ["minecraft:allium"], flower_blue: ["minecraft:cornflower"],
+  flower_white: ["minecraft:oxeye_daisy"], flower_bluet: ["minecraft:azure_bluet"],
+  flower_lily: ["minecraft:lily_of_the_valley"],
+  short_grass: ["minecraft:short_grass", "minecraft:tallgrass"], fern: ["minecraft:fern", "minecraft:short_grass"],
+  bush: ["minecraft:azalea"], bush_flower: ["minecraft:flowering_azalea"], hay_block: ["minecraft:hay_block"],
 };
 
 function resolvePalette() {

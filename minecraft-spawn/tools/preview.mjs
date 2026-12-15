@@ -7,7 +7,7 @@ import { Grid, M, MAT_NAMES, HALF, SIZE, Y0, YTOP } from "../behavior_pack/scrip
 import { generate } from "../behavior_pack/scripts/spawn.js";
 import { sectionBoxes } from "../behavior_pack/scripts/boxes.js";
 
-const phases = Number(process.argv[2] || 2);
+const phases = Number(process.argv[2] || 3);
 const out = process.argv[3] || "preview";
 mkdirSync(out, { recursive: true });
 
@@ -36,9 +36,16 @@ const COLORS = {
   deepslate_tiles: [54, 54, 55], deepslate_bricks: [70, 70, 71], polished_deepslate: [72, 72, 73],
   polished_andesite: [132, 135, 134], red_terracotta: [143, 61, 46], gold_block: [246, 208, 61],
   iron_bars: [140, 140, 140], barrel: [134, 100, 58],
+  end_rod: [250, 250, 240], lantern: [255, 200, 90], oak_log: [100, 78, 46], dark_oak_log: [60, 46, 26],
+  cherry_leaves: [229, 160, 210], magenta_wool: [190, 70, 180], flower_red: [200, 30, 30],
+  flower_yellow: [240, 220, 40], flower_allium: [180, 110, 230], flower_blue: [90, 120, 230],
+  flower_white: [235, 235, 225], flower_bluet: [200, 220, 240], flower_lily: [240, 240, 240],
+  short_grass: [96, 150, 58], fern: [80, 130, 50], bush: [90, 130, 50], bush_flower: [150, 120, 160],
+  hay_block: [200, 170, 40],
 };
 const colorOf = (m) => COLORS[MAT_NAMES[m]] || [255, 0, 255];
-const transparent = (m) => m === M.air || m === M.water || m === M.lily;
+const PLANT = new Set([M.air, M.water, M.lily, M.flower_red, M.flower_yellow, M.flower_allium, M.flower_blue, M.flower_white, M.flower_bluet, M.flower_lily, M.short_grass, M.fern, M.end_rod, M.lantern]);
+const transparent = (m) => PLANT.has(m);
 
 // ---------- PNG ----------
 const CRC = new Uint32Array(256).map((_, n) => {
