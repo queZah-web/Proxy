@@ -12,6 +12,19 @@ mkdirSync(out, { recursive: true });
 
 const G = new Grid();
 for (const _ of generate(G));
+// optional view rotation (0 = front, 1/2/3 = rotated 90/180/270 degrees)
+const ROT = Number(process.env.ROT || 0);
+if (ROT) {
+  const src = G.d.slice();
+  const rot = (x, z) => { for (let i = 0; i < ROT; i++) [x, z] = [-1 - z, x]; return [x, z]; };
+  for (let x = -HALF; x < HALF; x++)
+    for (let z = -HALF; z < HALF; z++) {
+      const [sx, sz] = rot(x, z);
+      const a = G.idx(x, Y0, z), b = G.idx(sx, Y0, sz);
+      for (let k = 0; k < YTOP - Y0 + 1; k++) G.d[a + k] = src[b + k];
+    }
+}
+const SUF = ROT ? `_rot${ROT}` : "";
 
 // ---------- colors ----------
 const COLORS = {
@@ -78,7 +91,7 @@ function savePNG(file, w, h, rgb) {
 }
 
 // ---------- 3/4 render (camera south-south-east, looking north) ----------
-const A = 3.2, TH = 28 * Math.PI / 180, EL = 38 * Math.PI / 180;
+const A = 3.2, TH = 45 * Math.PI / 180, EL = 42 * Math.PI / 180;
 const ct = Math.cos(TH), st = Math.sin(TH), ce = Math.cos(EL), se = Math.sin(EL);
 const proj = (X, Y, Z) => [(X * ct - Z * st) * A, ((X * st + Z * ct) * se - Y * ce) * A];
 let mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9;
@@ -146,7 +159,7 @@ for (const k of [...buckets.keys()].sort((a, b) => a - b)) {
     if (showT) fillQuad([P(x, y + 1, z), P(x + 1, y + 1, z), P(x + 1, y + 1, z + 1), P(x, y + 1, z + 1)], shade(c, 1, x, y, z), alpha);
   }
 }
-savePNG(`${out}/spawn_view.png`, W, HH, img);
+savePNG(`${out}/spawn_view${SUF}.png`, W, HH, img);
 
 // ---------- top-down map ----------
 const S = 3, mw = SIZE * S;
@@ -165,7 +178,7 @@ for (let x = -HALF; x < HALF; x++)
       map[o] = c[0]; map[o + 1] = c[1]; map[o + 2] = c[2];
     }
   }
-savePNG(`${out}/spawn_map.png`, mw, mw, map);
+savePNG(`${out}/spawn_map${SUF}.png`, mw, mw, map);
 
 // ---------- fill command count (same 3 passes as in-game) ----------
 const LATE = new Set(["water", "lily", "sand", "gravel", "flower_red", "flower_yellow", "flower_allium",

@@ -1,10 +1,9 @@
 // =============================================================
-//  PHASE 2 — structures & main architecture
-//  Pure JS: writes material ids into the Grid built by phase 1.
+//  Structures — platform & tree, bridges, mountain sanctuary,
+//  arena, harbor & market, gardens. Follows the reference images.
 // =============================================================
-import { M, HALF, Y0, YTOP, BASE, SEA, LAYOUT } from "./generator.js";
+import { M, Y0, YTOP, BASE, LAYOUT, uv, riverX } from "./generator.js";
 
-// ---------- small helpers ----------
 function hash(x, y, z, s) {
   let h = (x * 374761393 + y * 668265263 + z * 2147483647 + s * 1274126177) | 0;
   h = Math.imul(h ^ (h >>> 13), 1274126177);
@@ -12,131 +11,129 @@ function hash(x, y, z, s) {
   return (h >>> 0) / 4294967296;
 }
 const cell = (x, y, z, n, s) => hash(Math.floor(x / n), Math.floor(y / n), Math.floor(z / n), s);
-const SOFT = new Set(); // filled lazily (air / water / lily)
 const soft = (m) => m === M.air || m === M.water || m === M.lily;
+const POOL = LAYOUT.pool;
 
 export function groundTop(G, x, z) {
   let y = YTOP;
   while (y > Y0 && soft(G.get(x, y, z))) y--;
   return y;
 }
-// fill downwards from y until hitting solid ground
 function support(G, x, y, z, m) {
   for (let yy = y; yy > Y0 && soft(G.get(x, yy, z)); yy--) G.set(x, yy, z, m);
 }
 function clearAbove(G, x, y, z, h) {
   for (let yy = y; yy < y + h; yy++) G.set(x, yy, z, M.air);
 }
-const STAIR = { n: "stairs_n", s: "stairs_s", e: "stairs_e", w: "stairs_w" };
-const brick = (x, y, z) => {
-  const n = hash(x, y, z, 5);
-  return n < 0.78 ? M.stone_bricks : n < 0.92 ? M.mossy_stone_bricks : M.cracked_stone_bricks;
-};
 const whiteStone = (x, y, z) => {
   const n = cell(x, y, z, 2, 9);
   return n < 0.55 ? M.smooth_quartz : n < 0.8 ? M.calcite : M.quartz_bricks;
 };
 const pathMat = (x, z) => {
   const n = hash(x, 0, z, 77);
-  return n < 0.55 ? M.smooth_quartz : n < 0.8 ? M.calcite : M.polished_andesite;
+  return n < 0.5 ? M.smooth_quartz : n < 0.75 ? M.calcite : n < 0.9 ? M.polished_andesite : M.quartz_bricks;
 };
-// replace the grass/dirt surface of a column with a path block
 function pave(G, x, z, m) {
   const y = groundTop(G, x, z);
   const cur = G.get(x, y, z);
-  if (cur === M.grass || cur === M.moss || cur === M.dirt || cur === M.coarse_dirt)
-    G.set(x, y, z, m ?? pathMat(x, z));
+  if (cur === M.grass || cur === M.moss || cur === M.dirt) G.set(x, y, z, m ?? pathMat(x, z));
 }
-function paveRect(G, x1, z1, x2, z2, m) {
-  for (let x = x1; x <= x2; x++) for (let z = z1; z <= z2; z++) pave(G, x, z, m);
+
+// Mirror about the x = z diagonal (left half <-> right half of the images)
+const MIRROR = () => ({ [M.stairs_n]: M.stairs_w, [M.stairs_w]: M.stairs_n, [M.stairs_s]: M.stairs_e, [M.stairs_e]: M.stairs_s });
+function mirrored(G, swap) {
+  const mm = MIRROR();
+  return {
+    set: (x, y, z, m) => (swap ? G.set(z, y, x, mm[m] ?? m) : G.set(x, y, z, m)),
+    get: (x, y, z) => (swap ? G.get(z, y, x) : G.get(x, y, z)),
+    support: (x, y, z, m) => (swap ? support(G, z, y, x, m) : support(G, x, y, z, m)),
+    clear: (x, y, z, h) => (swap ? clearAbove(G, z, y, x, h) : clearAbove(G, x, y, z, h)),
+  };
+}
+
+// railing post: purpur rail, every few blocks an amethyst post (lantern added in decor)
+function rail(S, x, y, z, k) {
+  S.set(x, y, z, M.quartz_bricks);
+  S.set(x, y + 1, z, k % 4 === 0 ? M.amethyst : M.purpur);
+  S.support(x, y - 1, z, M.stone_bricks);
 }
 
 // =============================================================
-//  1) CENTER SPAWN — platform, stairs, bridges, mystical tree
+//  1) CENTER — platform, front stairs, back bridges, tree
 // =============================================================
 function platform(G) {
   const R = LAYOUT.platformR, T = LAYOUT.platformTop;
-  for (let x = -R; x <= R; x++)
-    for (let z = -R; z <= R; z++) {
+  for (let x = -R - 1; x <= R + 1; x++)
+    for (let z = -R - 1; z <= R + 1; z++) {
       const r = Math.hypot(x, z);
       if (r > R + 0.5) continue;
       let m = M.smooth_quartz;
-      if (r > R - 1.5) m = M.quartz_bricks;
+      const arm = Math.abs(x) <= 8 || Math.abs(z) <= 8;
+      if (r > R - 1.2) m = M.quartz_bricks;
       else if (r > R - 3.5) m = M.purple_concrete;
-      else if (r > 9 && r < R - 4) {
-        const n = cell(x, 0, z, 2, 11), ring = Math.abs(r - 20) < 7 ? 1 : 0.4;
-        if (n < 0.22 * ring) m = M.purple_concrete;
-        else if (n < 0.3 * ring) m = M.amethyst;
+      else if (r > 8 && r < R - 5) {
+        // purple pixel ring around the trunk (2x2 cells, denser in the middle of the ring)
+        const n = cell(x, 0, z, 2, 11), w = Math.max(0, 1 - Math.abs(r - 17) / 9);
+        if (n < 0.42 * w) m = M.purple_concrete;
+        else if (n < 0.52 * w) m = M.amethyst;
+        else if (n < 0.58 * w) m = M.purpur;
       }
       G.set(x, T, z, m);
-      // dark trim band on the side wall
-      if (r > R - 1.5) G.set(x, T - 1, z, M.polished_deepslate);
-      // balustrade (gaps for stairs / bridges)
-      if (r > R - 0.9 && Math.abs(x) > 10 && Math.abs(z) > 6) {
-        const post = hash(x, 1, z, 3) < 0.12;
-        G.set(x, T + 1, z, post ? M.quartz_pillar : M.purpur);
-        if (post) G.set(x, T + 2, z, M.amethyst);
+      if (r > R - 1.2) { G.set(x, T - 1, z, M.purple_concrete); G.set(x, T - 2, z, M.polished_deepslate); }
+      // stepped purple balustrade
+      if (r > R - 0.9 && !arm) {
+        const post = Math.round(Math.atan2(z, x) * 30) % 3 === 0;
+        G.set(x, T + 1, z, post ? M.amethyst : M.purpur);
+        if (post) G.set(x, T + 2, z, M.purpur);
       }
     }
 }
 
-// straight staircase going DOWN from (x1..x2, startY) along +dz or +dx
-function stairRun(G, { x1, x2, z1, z2, axis, dir, yStart, steps, rail = true }) {
-  // axis "z": steps advance along z by dir; width is x1..x2. axis "x": vice versa.
-  const climb = axis === "z" ? (dir > 0 ? STAIR.n : STAIR.s) : dir > 0 ? STAIR.w : STAIR.e;
-  for (let k = 0; k < steps; k++) {
-    const y = yStart - k;
-    for (let w = axis === "z" ? x1 : z1; w <= (axis === "z" ? x2 : z2); w++) {
-      const x = axis === "z" ? w : (dir > 0 ? x1 : x2) + dir * k;
-      const z = axis === "z" ? (dir > 0 ? z1 : z2) + dir * k : w;
-      clearAbove(G, x, y + 1, z, 6);
-      G.set(x, y, z, M[climb]);
-      support(G, x, y - 1, z, M.stone_bricks);
-    }
-    if (rail) {
-      for (const side of [-1, 1]) {
-        const w = side < 0 ? (axis === "z" ? x1 : z1) - 1 : (axis === "z" ? x2 : z2) + 1;
-        const x = axis === "z" ? w : (dir > 0 ? x1 : x2) + dir * k;
-        const z = axis === "z" ? (dir > 0 ? z1 : z2) + dir * k : w;
-        G.set(x, y, z, M.quartz_bricks);
-        G.set(x, y + 1, z, k % 4 === 0 ? M.amethyst : M.purpur);
-        support(G, x, y - 1, z, M.stone_bricks);
+function frontStairs(G) {
+  const T = LAYOUT.platformTop, drop = T - BASE; // 16 steps
+  for (const swap of [false, true]) {
+    const S = mirrored(G, swap);
+    // stairs go +z (down-left in the images); mirrored copy goes +x
+    for (let k = 0; k <= drop; k++) {
+      const z = LAYOUT.platformR + k, y = T - k;
+      for (let x = -8; x <= 8; x++) {
+        S.clear(x, y + 1, z, 6);
+        S.set(x, y, z, k === 0 ? M.smooth_quartz : M.stairs_n);
+        S.support(x, y - 1, z, M.deepslate_bricks);
       }
+      for (const x of [-9, 9]) rail(S, x, y, z, k);
     }
+    for (let z = LAYOUT.platformR + drop + 1; z <= LAYOUT.platformR + drop + 4; z++)
+      for (let x = -9; x <= 9; x++) { S.set(x, BASE, z, M.smooth_quartz); S.clear(x, BASE + 1, z, 4); }
   }
 }
 
-function centerStairsAndBridges(G) {
+function backBridges(G) {
   const T = LAYOUT.platformTop;
-  const drop = T - BASE; // 12
-  // South grand staircase (towards the arena)
-  for (let x = -8; x <= 8; x++) for (let z = 28; z <= 35; z++) { G.set(x, T, z, M.smooth_quartz); G.set(x, T + 1, z, M.air); }
-  stairRun(G, { x1: -8, x2: 8, z1: 36, axis: "z", dir: 1, yStart: T - 1, steps: drop });
-  for (let x = -8; x <= 8; x++) for (let z = 36 + drop - 1; z <= 50; z++) { G.set(x, BASE, z, M.smooth_quartz); support(G, x, BASE - 1, z, M.stone_bricks); }
-
-  // East & West arched bridges over the moat, then stairs down
-  for (const s of [1, -1]) {
-    const xa = 30, xb = 62;
-    for (let i = xa; i <= xb; i++) {
-      const x = s * i;
-      // arch profile between piers every 10 blocks
-      const t = ((i - xa) % 10) / 10; // 0..1 inside a span
-      const bottom = Math.round(LAYOUT.moatWater - 4 + 12 * Math.sin(Math.PI * t) ** 0.6);
-      for (let z = -4; z <= 4; z++) {
-        G.set(x, T, z, Math.abs(z) === 4 ? M.quartz_bricks : z === 0 ? M.purple_concrete : M.smooth_quartz);
-        for (let y = bottom; y < T; y++) if (y > LAYOUT.moatWater - 5) G.set(x, y, z, Math.abs(z) === 4 ? M.quartz_bricks : M.stone_bricks);
-        clearAbove(G, x, T + 1, z, 5);
+  for (const swap of [false, true]) {
+    const S = mirrored(G, swap);
+    // bridge goes -x (up-left in the images); mirrored copy goes -z
+    for (let i = LAYOUT.platformR - 2; i <= 100; i++) {
+      const x = -i;
+      const t = ((i - 36) % 16 + 16) % 16 / 16; // 16-block arch spans
+      const bottom = Math.round(POOL + 1 + 12 * Math.pow(Math.sin(Math.PI * t), 0.5));
+      for (let z = -7; z <= 7; z++) {
+        S.clear(x, T + 1, z, 6);
+        S.set(x, T, z, Math.abs(z) === 7 ? M.quartz_bricks : z === 0 || Math.abs(z) === 4 ? M.purple_concrete : M.smooth_quartz);
+        const water = S.get(x, POOL, z) === M.water || S.get(x, T - 6, z) === M.air;
+        for (let y = water ? bottom : T - 3; y < T; y++) S.set(x, y, z, Math.abs(z) >= 6 ? M.quartz_bricks : M.smooth_quartz);
+        if (!water) S.support(x, T - 4, z, M.stone_bricks);
+        if (t === 0) S.support(x, T - 1, z, M.quartz_pillar); // piers
       }
-      for (const z of [-5, 5]) {
-        G.set(x, T, z, M.quartz_bricks);
-        G.set(x, T + 1, z, i % 5 === 0 ? M.quartz_pillar : M.purpur);
-        if (i % 5 === 0) G.set(x, T + 2, z, M.amethyst);
-      }
-      if ((i - xa) % 10 === 0) for (let z = -5; z <= 5; z++) support(G, x, T - 1, z, M.quartz_pillar);
+      if (i > LAYOUT.platformR + 1) for (const z of [-8, 8]) rail(S, x, T, z, i);
     }
-    stairRun(G, s > 0
-      ? { x1: xb + 1, z1: -4, z2: 4, axis: "x", dir: 1, yStart: T - 1, steps: drop }
-      : { x2: -(xb + 1), z1: -4, z2: 4, axis: "x", dir: -1, yStart: T - 1, steps: drop });
+    // landing at the mountain foot
+    for (let x = -114; x <= -98; x++)
+      for (let z = -9; z <= 9; z++) {
+        S.clear(x, T + 1, z, 8);
+        S.set(x, T, z, whiteStone(x, T, z));
+        S.support(x, T - 1, z, M.stone_bricks);
+      }
   }
 }
 
@@ -144,14 +141,14 @@ function tree(G) {
   const T = LAYOUT.platformTop, by = T + 1;
   const trunkMat = (x, y, z) => {
     const n = cell(x, y, z, 2, 21);
-    return n < 0.4 ? M.white_concrete : n < 0.7 ? M.calcite : n < 0.9 ? M.stripped_birch : M.quartz;
+    return n < 0.35 ? M.white_concrete : n < 0.65 ? M.calcite : n < 0.85 ? M.quartz : M.stripped_birch;
   };
   const ball = (cx, cy, cz, r, mfn, ry = r) => {
     for (let x = Math.floor(cx - r); x <= cx + r; x++)
       for (let z = Math.floor(cz - r); z <= cz + r; z++)
         for (let y = Math.floor(cy - ry); y <= cy + ry; y++) {
           const d = ((x - cx) / r) ** 2 + ((y - cy) / ry) ** 2 + ((z - cz) / r) ** 2;
-          if (d <= 1) G.set(x, y, z, mfn(x, y, z, d));
+          if (d <= 1) { const m = mfn(x, y, z, d); if (m !== undefined) G.set(x, y, z, m); }
         }
   };
   const line = (a, b, r0, r1, mfn) => {
@@ -161,333 +158,374 @@ function tree(G) {
       ball(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, r0 + (r1 - r0) * t, mfn);
     }
   };
+  // blocky leaf clumps: mix of oak / azalea / dark oak
   const leaf = (x, y, z, d) => {
-    if (d > 0.82 && hash(x, y, z, 31) < 0.35) return G.get(x, y, z); // ragged edge
+    if (d > 0.8 && hash(x, y, z, 31) < 0.3) return undefined;
     const n = cell(x, y, z, 3, 33);
-    return n < 0.38 ? M.leaves_oak : n < 0.68 ? M.leaves_azalea : n < 0.9 ? M.leaves_dark : M.leaves_flower;
+    return n < 0.35 ? M.leaves_oak : n < 0.7 ? M.leaves_azalea : n < 0.92 ? M.leaves_dark : M.leaves_flower;
   };
-
-  // trunk with flared roots
-  const trunkH = 32;
+  // trunk (thick, flared, twisting a little)
+  const trunkH = 30;
   for (let y = by; y < by + trunkH; y++) {
     const h = y - by;
-    const r = 3 + 5 * Math.exp(-h / 4) + Math.sin(h / 3) * 0.3;
-    for (let x = -Math.ceil(r); x <= r; x++)
-      for (let z = -Math.ceil(r); z <= r; z++)
-        if (Math.hypot(x + Math.sin(h / 5) * 0.6, z) <= r) G.set(x, y, z, trunkMat(x, y, z));
+    const r = 3.2 + 6 * Math.exp(-h / 4.5);
+    const ox = Math.sin(h / 6) * 0.8, oz = Math.cos(h / 7) * 0.6;
+    for (let x = -Math.ceil(r) - 1; x <= r + 1; x++)
+      for (let z = -Math.ceil(r) - 1; z <= r + 1; z++)
+        if (Math.hypot(x - ox, z - oz) <= r) G.set(x, y, z, trunkMat(x, y, z));
   }
-  // surface roots
-  for (let i = 0; i < 7; i++) {
-    const a = (i / 7) * Math.PI * 2 + 0.4;
-    line([Math.cos(a) * 5, by + 2, Math.sin(a) * 5], [Math.cos(a) * 15, by - 0.4, Math.sin(a) * 15], 1.8, 0.7, trunkMat);
+  // roots spreading over the platform
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * Math.PI * 2 + 0.3, len = 14 + hash(i, 0, 0, 40) * 6;
+    line([Math.cos(a) * 5, by + 3, Math.sin(a) * 5], [Math.cos(a) * len, by - 0.3, Math.sin(a) * len], 2, 0.6, trunkMat);
   }
   const top = by + trunkH;
-  // branches + leaf clusters
+  // big branches
   const tips = [];
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2 + hash(i, 0, 0, 41) * 0.5;
-    const len = 20 + hash(i, 1, 0, 42) * 8, rise = 5 + hash(i, 2, 0, 43) * 7;
-    const start = [Math.cos(a) * 2, top - 6 + (i % 3) * 2, Math.sin(a) * 2];
-    const end = [Math.cos(a) * len, top + rise - 4, Math.sin(a) * len];
-    line(start, end, 2.8, 1.2, trunkMat);
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2 + hash(i, 0, 0, 41) * 0.4;
+    const len = 22 + hash(i, 1, 0, 42) * 10, rise = 4 + hash(i, 2, 0, 43) * 8;
+    const start = [Math.cos(a) * 2, top - 8 + (i % 3) * 2, Math.sin(a) * 2];
+    const end = [Math.cos(a) * len, top + rise - 2, Math.sin(a) * len];
+    line(start, end, 3, 1.2, trunkMat);
     tips.push(end);
   }
-  line([0, top - 4, 0], [0, top + 10, 0], 2.5, 1.2, trunkMat);
-  ball(0, top + 10, 0, 15, leaf, 8);
-  for (const [x, y, z] of tips) ball(x, y + 2, z, 10 + hash(x | 0, 0, z | 0, 44) * 3, leaf, 6);
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2 + 0.39;
-    ball(Math.cos(a) * 14, top + 5, Math.sin(a) * 14, 9, leaf, 5);
+  line([0, top - 4, 0], [0, top + 12, 0], 3, 1.5, trunkMat);
+  // canopy made of many clumps
+  ball(0, top + 12, 0, 15, leaf, 9);
+  for (const [x, y, z] of tips) ball(x, y + 3, z, 11 + hash(x | 0, 0, z | 0, 44) * 3, leaf, 7);
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * Math.PI * 2 + 0.2, rr = 16 + hash(i, 5, 0, 45) * 10;
+    ball(Math.cos(a) * rr, top + 6 + hash(i, 6, 0, 46) * 8, Math.sin(a) * rr, 9, leaf, 6);
   }
-  // beacon at the crown (beam shoots up through the canopy top)
+  // beacon at the crown
   let yb = YTOP - 3;
   while (yb > top && G.get(0, yb, 0) === M.air) yb--;
   for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++) G.set(x, yb, z, M.iron_block);
   G.set(0, yb + 1, 0, M.beacon);
   for (let y = yb + 2; y <= YTOP; y++) G.set(0, y, 0, M.air);
-  LAYOUT.treeTop = top; // used by phase 3 (light strands)
 }
 
 // =============================================================
-//  2) NORTH MOUNTAIN SANCTUARY — portals, arches, stairways
+//  2) MOUNTAIN — twin stairways, portals, summit arches
 // =============================================================
-function arch(G, cx, y, cz, kind) {
-  // frame faces south (+z); back wall at cz-1
+// Arch / portal facing +x: back plane at x = bx-2..bx, centered on z = cz.
+function portal(S, bx, y, cz, kind) {
   const glass = kind === "cyan" ? M.cyan_glass : M.purple_glass;
   const glow = kind === "cyan" ? M.sea_lantern : M.crying_obsidian;
   const trim = kind === "cyan" ? M.cyan_concrete : M.purpur;
-  const archTop = (dx) => 9 + Math.round(3 * Math.cos((dx / 4) * (Math.PI / 2))); // pointed-ish arch
-  for (let dx = -5; dx <= 5; dx++) {
-    const x = cx + dx;
-    for (let dz = -2; dz <= 0; dz++) {
-      const z = cz + dz;
-      const inner = Math.abs(dx) <= 2;
-      const topY = y + archTop(Math.min(Math.abs(dx), 4)) + (Math.abs(dx) >= 4 ? 0 : 1);
-      for (let yy = y + 1; yy <= y + 14; yy++) {
+  const archTop = (a) => 10 + Math.round(3 * Math.cos((Math.min(a, 4) / 4) * (Math.PI / 2)));
+  for (let a = -6; a <= 6; a++) {
+    const z = cz + a, aa = Math.abs(a);
+    for (let d = 0; d <= 2; d++) {
+      const x = bx - 2 + d; // d=2 is the front face
+      const topY = y + archTop(aa) + (aa >= 5 ? 0 : 1);
+      for (let yy = y + 1; yy <= y + 16; yy++) {
         let m = M.air;
-        if (Math.abs(dx) === 5 || Math.abs(dx) === 4) m = yy <= y + 9 ? M.quartz_pillar : yy <= topY ? M.quartz_bricks : M.air;
+        if (aa >= 5) m = yy <= y + 10 ? M.quartz_pillar : yy <= y + 12 ? M.quartz_bricks : M.air;
         else if (yy > topY - 2 && yy <= topY) m = M.quartz_bricks;
-        else if (yy === topY - 2 || (Math.abs(dx) === 3 && yy <= topY)) m = trim;
-        else if (inner && yy <= topY - 3) {
-          if (kind === "open") m = dz === -2 ? M.quartz_bricks : M.air;
-          else m = dz === 0 ? M.air : dz === -1 ? glass : glow;
+        else if (yy > topY && yy <= topY + 1 && aa <= 2) m = M.quartz_bricks;
+        else if (yy === topY - 2 || (aa === 4 && yy <= topY) || (aa === 3 && yy >= topY - 3 && yy <= topY)) m = trim;
+        else if (aa <= 3 && yy <= topY - 3) m = d === 2 ? M.air : d === 1 ? glass : glow;
+        if (yy <= topY + 1 || m !== M.air) S.set(x, yy, z, m);
+      }
+    }
+  }
+  S.set(bx - 1, y + archTop(0) + 3, cz, M.amethyst);
+}
+
+function pad(S, x1, x2, z1, z2, y) {
+  for (let x = x1; x <= x2; x++)
+    for (let z = z1; z <= z2; z++) {
+      S.set(x, y, z, (x * 3 + z) % 9 === 0 ? M.purple_concrete : whiteStone(x, y, z));
+      S.clear(x, y + 1, z, 18);
+      S.support(x, y - 1, z, M.stone_bricks);
+    }
+}
+
+function mountain(G) {
+  const T = LAYOUT.platformTop, SY = LAYOUT.summitY;
+  for (const swap of [false, true]) {
+    const S = mirrored(G, swap);
+    // main flight: climbs -z along the left side of the gorge (mirror: -x on the right)
+    const x1 = -112, x2 = -100;
+    const steps = SY - T;
+    for (let k = 0; k < steps; k++) {
+      const z = -10 - k, y = T + 1 + k;
+      for (let x = x1; x <= x2; x++) {
+        S.clear(x, y + 1, z, 7);
+        S.set(x, y, z, M.stairs_n);
+        S.support(x, y - 1, z, M.stone_bricks);
+      }
+      const padHere = (y >= 98 && y <= 102) || (y >= 118 && y <= 122);
+      if (!padHere) rail(S, x1 - 1, y, z, k);
+      rail(S, x2 + 1, y, z, k);
+      if (padHere) S.clear(x1 - 1, y + 1, z, 3);
+    }
+    // walkway to the summit
+    for (let z = -10 - steps; z >= -96; z--)
+      for (let x = x1 - 1; x <= x2 + 1; x++) {
+        S.clear(x, SY + 1, z, 8);
+        S.set(x, SY, z, x === x1 - 1 || x === x2 + 1 ? M.quartz_bricks : whiteStone(x, SY, z));
+        S.support(x, SY - 1, z, M.stone_bricks);
+        if (x === x1 - 1 || x === x2 + 1) S.set(x, SY + 1, z, z % 4 === 0 ? M.amethyst : M.purpur);
+      }
+    // portal terraces off the outer side of the flight
+    const lowZ = -10 - (100 - T - 1), highZ = -10 - (120 - T - 1);
+    pad(S, -134, x1 - 1, lowZ - 6, lowZ + 6, 100);
+    pad(S, -132, x1 - 1, highZ - 6, highZ + 6, 120);
+    portal(S, -132, 100, lowZ, "purple");
+    portal(S, -130, 120, highZ, swap ? "purple" : "cyan");
+  }
+  summit(G);
+}
+
+// summit: wide terrace with a row of four open arches facing the spawn (diagonal)
+function summit(G) {
+  const SY = LAYOUT.summitY;
+  for (let x = -150; x <= -60; x++)
+    for (let z = -150; z <= -60; z++) {
+      const [u, v] = uv(x, z);
+      if (u > -128 || u < -168 || Math.abs(v) > 44) continue;
+      G.set(x, SY, z, Math.abs(v) < 2 || (Math.round(u) % 8 === 0) ? M.purple_concrete : whiteStone(x, SY, z));
+      clearAbove(G, x, SY + 1, z, 22);
+      support(G, x, SY - 1, z, M.stone_bricks);
+      // front balustrade over the upper pool
+      if (u > -129.5 && Math.abs(v) < 17) { G.set(x, SY + 1, z, hash(x, 0, z, 3) < 0.3 ? M.amethyst : M.purpur); }
+      // arches: a wall 3 blocks thick at u = -152, openings every 14 blocks along v
+      if (u <= -150.5 && u >= -153.5 && Math.abs(v) <= 30) {
+        const a = ((v + 30) % 15 + 15) % 15 - 7.5; // -7.5..7.5 within one arch
+        const opening = Math.abs(a) < 5.2;
+        const archTop = 10 + Math.round(4 * Math.sqrt(Math.max(0, 1 - (a / 5.2) ** 2)));
+        for (let y = SY + 1; y <= SY + 18; y++) {
+          let m = M.air;
+          if (!opening) m = y <= SY + 13 ? M.quartz_pillar : M.quartz_bricks;
+          else if (y > SY + archTop) m = y >= SY + 17 ? M.chiseled_quartz : M.quartz_bricks;
+          if (y === SY + 18) m = Math.round(v) % 3 === 0 ? M.quartz_bricks : M.air;
+          G.set(x, y, z, m);
         }
-        if (m !== M.air || yy <= topY) G.set(x, yy, z, m);
       }
+      // back wall (dark interior behind the arches)
+      if (u < -153.5 && u > -158 && Math.abs(v) <= 30)
+        for (let y = SY + 1; y <= SY + 16; y++) G.set(x, y, z, y === SY + 1 ? M.deepslate_tiles : M.polished_deepslate);
     }
-    if (kind !== "open") G.set(x, y + 15, cz - 1, Math.abs(dx) <= 1 ? M.amethyst : M.air);
-  }
-  G.set(cx, y + 14, cz - 1, M.chiseled_quartz);
-}
-
-// terrace pad that a portal stands on
-function pad(G, cx, y, cz, hw, d1, d2) {
-  for (let x = cx - hw; x <= cx + hw; x++)
-    for (let z = cz - d1; z <= cz + d2; z++) {
-      G.set(x, y, z, (x + z) % 7 === 0 ? M.purple_concrete : whiteStone(x, y, z));
-      clearAbove(G, x, y + 1, z, 16);
-      support(G, x, y - 1, z, M.stone_bricks);
-    }
-}
-
-// staircase from (x, yTop, zTop) down towards the south until it reaches ground level
-function mountainStairs(G, xc, half, yTop, zTop) {
-  let y = yTop - 1, z = zTop + 1;
-  while (y > BASE) {
-    for (let x = xc - half; x <= xc + half; x++) {
-      clearAbove(G, x, y + 1, z, 6);
-      G.set(x, y, z, M.stairs_n);
-      support(G, x, y - 1, z, M.stone_bricks);
-    }
-    for (const x of [xc - half - 1, xc + half + 1]) {
-      if (G.get(x, y + 1, z) === M.air || G.get(x, y, z) === M.air) {
-        G.set(x, y, z, M.quartz_bricks);
-        G.set(x, y + 1, z, (z & 3) === 0 ? M.amethyst : M.purpur);
-        support(G, x, y - 1, z, M.stone_bricks);
-      }
-    }
-    y--; z++;
-  }
-  // flat exit path until the trench opens to ground level
-  for (let i = 0; i < 60; i++, z++) {
-    let open = true;
-    for (let x = xc - half; x <= xc + half; x++) {
-      if (groundTop(G, x, z) > BASE) open = false;
-      clearAbove(G, x, BASE + 1, z, 6);
-      G.set(x, BASE, z, pathMat(x, z));
-    }
-    if (open) break;
-  }
-}
-
-function sanctuary(G) {
-  // summit temple: three arches in the peak, reached by twin stairways
-  const SY = 130, cz = -128;
-  pad(G, 0, SY, cz, 28, 8, 10);
-  arch(G, -14, SY, cz - 4, "open");
-  arch(G, 0, SY, cz - 4, "cyan");
-  arch(G, 14, SY, cz - 4, "open");
-  mountainStairs(G, 18, 2, SY, cz + 10);
-  mountainStairs(G, -18, 2, SY, cz + 10);
-  // side portals on the mountain terraces
-  for (const [px, pz, kind] of [[-90, -110, "purple"], [-50, -110, "cyan"], [50, -110, "purple"], [90, -110, "purple"]]) {
-    const y = groundTop(G, px, pz);
-    pad(G, px, y, pz, 7, 4, 5);
-    arch(G, px, y, pz - 2, kind);
-    mountainStairs(G, px, 2, y, pz + 5);
-  }
 }
 
 // =============================================================
-//  3) SOUTH COMBAT ARENA
+//  3) ARENA (front corner)
 // =============================================================
-const octDist = (dx, dz) => Math.max(Math.abs(dx), Math.abs(dz), (Math.abs(dx) + Math.abs(dz)) / 1.35);
-
 function arena(G) {
   const A = LAYOUT.arena, ax = A.x, az = A.z;
   for (let x = ax - A.outerR - 2; x <= ax + A.outerR + 2; x++)
     for (let z = az - A.outerR - 2; z <= az + A.outerR + 2; z++) {
-      const dx = x - ax, dz = z - az, od = octDist(dx, dz);
-      // mosaic floor
-      if (od < A.floorR) {
-        const r = Math.hypot(dx, dz), ang = Math.atan2(dz, dx);
+      const dx = x - ax, dz = z - az, r = Math.hypot(dx, dz), ang = Math.atan2(dz, dx);
+      // local u (towards front corner) / v (towards right corner)
+      const lu = (dx + dz) * Math.SQRT1_2, lv = (dx - dz) * Math.SQRT1_2;
+      if (r < A.floorR - 1) {
+        // mosaic: rings + three white spokes + gold accents + crystal center
         let m;
-        if (od >= A.floorR - 2) m = M.deepslate_bricks;
-        else if (r < 2.5) m = M.amethyst;
+        if (r < 2.5) m = M.amethyst;
         else if (r < 4.5) m = M.gold_block;
         else {
-          const band = Math.floor((r - 4.5) / 3) % 4;
-          m = [M.deepslate_tiles, M.smooth_quartz, M.polished_andesite, M.red_terracotta][band];
-          // three bright spokes
-          for (const a0 of [-Math.PI / 2, Math.PI / 6, (5 * Math.PI) / 6]) {
-            let da = Math.abs(ang - a0); da = Math.min(da, Math.PI * 2 - da);
-            if (da * r < 1.2 && r < A.floorR - 4) m = M.quartz;
+          const band = Math.floor((r - 4.5) / 2.5) % 5;
+          m = [M.deepslate_tiles, M.smooth_quartz, M.red_terracotta, M.polished_andesite, M.smooth_quartz][band];
+          const la = Math.atan2(lv, -lu); // 0 = towards the platform
+          for (const a0 of [0, (2 * Math.PI) / 3, (-2 * Math.PI) / 3]) {
+            let da = Math.abs(la - a0); da = Math.min(da, Math.PI * 2 - da);
+            if (da * r < 1.3) m = M.quartz;
           }
-          if (band === 1 && hash(x, 0, z, 61) < 0.06) m = M.gold_block;
+          if (band === 2 && Math.round(ang * 24) % 4 === 0) m = M.gold_block;
         }
         G.set(x, A.floor, z, m);
-      }
-      // seating tiers (alternating white / gray)
-      else if (od < A.outerR - 6) {
+      } else if (r < A.floorR + 1) {
+        // inner podium wall with purple panels and dark tunnels
+        const tunnel = Math.abs(((ang * 4) / Math.PI) % 2) < 0.12;
+        for (let y = A.floor; y <= A.floor + 3; y++)
+          G.set(x, y, z, tunnel && y > A.floor && y < A.floor + 3 ? M.air
+            : y === A.floor + 3 ? M.quartz_bricks : Math.round(ang * 20) % 5 === 0 && y === A.floor + 2 ? M.purple_glass : M.deepslate_bricks);
+      } else if (r < A.seatR) {
         const y = groundTop(G, x, z);
-        const tier = y - A.floor;
-        G.set(x, y, z, tier % 2 ? M.smooth_quartz : M.light_gray_concrete);
+        G.set(x, y, z, (y - A.floor) % 2 ? M.smooth_quartz : M.light_gray_concrete);
         G.set(x, y - 1, z, M.stone_bricks);
-      }
-      // walkway ring + arcade
-      else if (od < A.outerR - 2) {
-        G.set(x, BASE, z, pathMat(x, z));
-        const ring = od >= A.outerR - 6 && od < A.outerR - 5;
-        const perim = Math.round(Math.atan2(dz, dx) * 40);
-        if (ring && perim % 4 === 0) for (let y = BASE + 1; y <= BASE + 7; y++) G.set(x, y, z, M.quartz_pillar);
-        G.set(x, BASE + 8, z, M.quartz_bricks);
-      }
-      // outer wall with glowing purple windows and gates
-      else if (od < A.outerR + 1) {
-        const gate = (Math.abs(dz) < 4 && Math.abs(dx) > 30) || (Math.abs(dx) < 5 && dz < -30);
-        const perim = Math.round(Math.atan2(dz, dx) * 40);
-        for (let y = BASE - 6; y <= BASE + 10; y++) {
-          let m = y < BASE + 1 ? M.deepslate_bricks : brick(x, y, z) === M.stone_bricks ? M.quartz_bricks : M.smooth_quartz;
-          if (y === BASE + 9) m = M.polished_deepslate;
-          if (y === BASE + 10) m = perim % 2 === 0 ? M.quartz_bricks : M.air; // crenellations
-          if (!gate && y >= BASE + 3 && y <= BASE + 6 && Math.abs(perim % 8) === 4) m = y === BASE + 3 ? M.crying_obsidian : M.purple_glass;
-          if (gate && y >= BASE + 1 && y <= BASE + 6) m = Math.abs(dx) < 5 ? M.air : M.iron_bars;
+      } else if (r < A.outerR) {
+        // outer wall with windows, gates on the +x and +z sides, walkway on top
+        const gate = (Math.abs(dz) < 4 && dx > 0) || (Math.abs(dx) < 4 && dz > 0);
+        const perim = Math.round(ang * 28);
+        for (let y = A.floor; y <= 74; y++) {
+          let m = y < BASE + 2 ? M.deepslate_bricks : (hash(x, y, z, 7) < 0.7 ? M.quartz_bricks : M.smooth_quartz);
+          if (r > A.outerR - 1.2 && y >= BASE + 3 && y <= BASE + 6 && perim % 4 === 0) m = y === BASE + 3 ? M.crying_obsidian : M.purple_glass;
+          if (gate && y >= BASE + 1 && y <= BASE + 6) m = r > A.outerR - 1.2 ? M.iron_bars : M.air;
+          if (y === 74) m = M.smooth_quartz;
+          if (y === 73) m = M.polished_deepslate;
           G.set(x, y, z, m);
         }
+        if (r > A.outerR - 1.2) {
+          G.set(x, 75, z, perim % 3 === 0 ? M.quartz_pillar : M.quartz_bricks);
+          // colonnade on the back half (towards the platform)
+          if (lu < 0) {
+            if (perim % 3 === 0) for (let y = 76; y <= 80; y++) G.set(x, y, z, M.quartz_pillar);
+            G.set(x, 81, z, M.quartz_bricks);
+          }
+        }
+        if (lu < 0 && r < A.outerR - 1.2 && r > A.outerR - 3.5) G.set(x, 81, z, M.smooth_quartz);
       }
     }
-  // four corner towers with amethyst crowns
-  const d = Math.round((A.outerR + 1) / 1.35 * 0.95);
-  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) tower(G, ax + sx * d, az + sz * d);
-  // north gate arch towards the spawn
-  for (let x = ax - 6; x <= ax + 6; x++)
-    for (let y = BASE + 7; y <= BASE + 13; y++) {
-      const edge = Math.abs(x - ax) >= 5 || y >= BASE + 12;
-      for (const z of [az - A.outerR, az - A.outerR - 1]) if (edge) G.set(x, y, z, y === BASE + 13 ? M.amethyst : M.quartz_bricks);
-    }
-  paveRect(G, -30, 49, 30, az - A.outerR - 2);
+  // four towers: front, back, left, right (diagonals of the grid)
+  const d = Math.round(A.outerR * 0.71);
+  for (const [sx, sz] of [[1, 1], [-1, -1], [-1, 1], [1, -1]]) tower(G, ax + sx * d, az + sz * d);
+  // gate arches
+  for (const [gx, gz, alongX] of [[ax + A.outerR - 1, az, false], [ax, az + A.outerR - 1, true]])
+    for (let i = -5; i <= 5; i++)
+      for (let y = BASE + 7; y <= BASE + 9; y++) {
+        const x = alongX ? gx + i : gx, z = alongX ? gz : gz + i;
+        if (Math.abs(i) >= 4 || y === BASE + 9) G.set(x, y, z, y === BASE + 9 && Math.abs(i) <= 1 ? M.amethyst : M.quartz_bricks);
+      }
 }
 
 function tower(G, cx, cz) {
-  const y0 = BASE - 6, h = 26;
+  const y0 = LAYOUT.arena.floor - 2, top = 90;
   for (let x = cx - 4; x <= cx + 4; x++)
     for (let z = cz - 4; z <= cz + 4; z++) {
-      const edge = Math.abs(x - cx) === 4 || Math.abs(z - cz) === 4;
-      const corner = Math.abs(x - cx) === 4 && Math.abs(z - cz) === 4;
-      for (let y = y0; y <= BASE + h; y++) {
-        let m = edge ? (y < BASE + 2 || y > BASE + h - 5 ? M.deepslate_bricks : M.quartz_bricks) : y === BASE + h - 4 ? M.polished_deepslate : M.air;
-        if (corner && y <= BASE + h - 5) m = M.quartz_pillar;
+      const ex = Math.abs(x - cx) === 4, ez = Math.abs(z - cz) === 4, edge = ex || ez, corner = ex && ez;
+      for (let y = y0; y <= top; y++) {
+        let m = edge ? (y < BASE + 2 || y > top - 6 ? M.deepslate_bricks : M.quartz_bricks) : y === top - 5 || y === 75 ? M.polished_deepslate : M.air;
+        if (corner && y > BASE + 1 && y <= top - 6) m = M.quartz_pillar;
         const mid = Math.abs(x - cx) <= 1 || Math.abs(z - cz) <= 1;
-        if (edge && !corner && mid && (y - BASE) % 7 >= 3 && (y - BASE) % 7 <= 5 && y < BASE + h - 6) m = M.purple_glass;
-        if (y === BASE + h && edge && (x + z) % 2) m = M.air;
+        if (edge && !corner && mid && (y - BASE) % 8 >= 3 && (y - BASE) % 8 <= 5 && y < top - 7) m = M.purple_glass;
+        if (y === top && edge && (x + z) % 2) m = M.air;
         G.set(x, y, z, m);
       }
     }
-  // crystal crown
-  for (let x = cx - 1; x <= cx + 1; x++) for (let z = cz - 1; z <= cz + 1; z++) G.set(x, BASE + h - 3, z, M.amethyst);
-  G.set(cx, BASE + h - 2, cz, M.amethyst);
-  G.set(cx, BASE + h - 1, cz, M.amethyst);
-  G.set(cx, BASE + h, cz, M.amethyst_cluster);
-  for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) G.set(cx + dx, BASE + h - 2, cz + dz, M.amethyst_cluster);
+  // amethyst crown
+  for (let x = cx - 1; x <= cx + 1; x++) for (let z = cz - 1; z <= cz + 1; z++) G.set(x, top - 4, z, M.amethyst);
+  for (let y = top - 3; y <= top - 1; y++) G.set(cx, y, cz, M.amethyst);
+  G.set(cx, top, cz, M.amethyst_cluster);
+  for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { G.set(cx + dx, top - 3, cz + dz, M.amethyst); G.set(cx + dx, top - 2, cz + dz, M.amethyst_cluster); }
 }
 
 // =============================================================
-//  4) EAST HARBOR & MARKET
+//  4) HARBOR, PERGOLA TERRACE & MARKET (right / front-right)
 // =============================================================
 function harbor(G) {
-  const deck = SEA + 1;
+  const deck = POOL + 1;
   const plank = (x, z) => (hash(x, 0, z, 91) < 0.8 ? M.spruce_planks : M.dark_oak_planks);
   const dock = (x1, z1, x2, z2) => {
     for (let x = x1; x <= x2; x++)
       for (let z = z1; z <= z2; z++) {
-        if (G.get(x, deck, z) !== M.air && G.get(x, deck - 1, z) !== M.water) continue;
+        if (G.get(x, POOL, z) !== M.water && G.get(x, deck, z) !== M.air) continue;
         G.set(x, deck, z, plank(x, z));
-        const post = (x === x1 || x === x2 || x % 6 === 0) && (z === z1 || z === z2);
+        const post = (x === x1 || x === x2 || x % 5 === 0) && (z === z1 || z === z2 || z % 5 === 0) && (x === x1 || x === x2 || z === z1 || z === z2);
         if (post) { support(G, x, deck - 1, z, M.spruce_log); G.set(x, deck + 1, z, M.spruce_fence); }
       }
   };
-  // stairs from the quay down to the docks
-  stairRun(G, { x1: 44, z1: 4, z2: 8, axis: "x", dir: 1, yStart: BASE, steps: BASE - deck + 1 });
-  dock(56, 4, 92, 8);
-  dock(86, -8, 92, 20);
-  dock(56, 30, 80, 33);
-  dock(56, -26, 74, -23);
-  // rowboats
-  for (const [bx, bz] of [[66, 12], [74, 12], [70, 26], [64, -20]]) {
+  // cross-shaped pier from the market quay, plus side jetties
+  dock(76, -82, 81, -24);
+  dock(58, -60, 118, -55);
+  dock(110, -70, 114, -45);
+  dock(60, -42, 72, -39);
+  for (const [bx, bz] of [[86, -50], [86, -44], [96, -50], [64, -72]]) {
     for (let x = bx; x <= bx + 4; x++)
       for (let z = bz; z <= bz + 2; z++) {
         const rim = x === bx || x === bx + 4 || z === bz || z === bz + 2;
-        G.set(x, SEA, z, M.dark_oak_planks);
-        G.set(x, SEA + 1, z, rim ? M.spruce_planks : M.air);
+        G.set(x, POOL, z, M.dark_oak_planks);
+        G.set(x, POOL + 1, z, rim ? M.spruce_planks : M.air);
       }
   }
-  ship(G, 88, 42);
+  ship(G, 96, -82);
 }
 
 function ship(G, sx, cz) {
-  const L = 34;
+  const L = 34, W = POOL;
   for (let i = 0; i < L; i++) {
     const x = sx + i;
-    const bow = i > L - 8 ? (L - i) / 8 : 1, stern = i < 3 ? 0.85 : 1;
-    const hw = 4.5 * Math.sqrt(bow) * stern;
-    for (let y = SEA - 4; y <= SEA + 4; y++) {
-      const w = hw - Math.max(0, SEA + 1 - y) * 0.6;
+    const bow = i > L - 9 ? (L - i) / 9 : 1, stern = i < 3 ? 0.85 : 1;
+    const hw = 5 * Math.sqrt(bow) * stern;
+    for (let y = W - 4; y <= W + 4; y++) {
+      const w = hw - Math.max(0, W + 1 - y) * 0.6;
       if (w < 0.5) continue;
       for (let z = Math.round(cz - w); z <= Math.round(cz + w); z++) {
-        const shell = Math.abs(z - cz) > w - 1.2 || y === SEA - 4;
-        if (y === SEA + 3) G.set(x, y, z, shell ? M.dark_oak_planks : M.spruce_planks); // deck
-        else if (y === SEA + 4) G.set(x, y, z, shell ? M.spruce_fence : M.air);
-        else G.set(x, y, z, shell ? (y === SEA + 1 ? M.purple_concrete : M.dark_oak_planks) : M.air);
+        const shell = Math.abs(z - cz) > w - 1.2 || y === W - 4;
+        if (y === W + 3) G.set(x, y, z, shell ? M.dark_oak_planks : M.spruce_planks);
+        else if (y === W + 4) G.set(x, y, z, shell ? M.spruce_fence : M.air);
+        else G.set(x, y, z, shell ? (y === W + 1 ? M.purple_concrete : M.dark_oak_planks) : M.air);
       }
     }
   }
-  // stern castle
-  for (let x = sx; x <= sx + 5; x++)
-    for (let z = cz - 3; z <= cz + 3; z++) {
-      const wall = x === sx || x === sx + 5 || Math.abs(z - cz) === 3;
-      for (let y = SEA + 4; y <= SEA + 6; y++) G.set(x, y, z, wall ? (y === SEA + 5 && x === sx ? M.purple_glass : M.dark_oak_planks) : M.air);
-      G.set(x, SEA + 7, z, wall ? M.spruce_fence : M.spruce_planks);
+  for (let x = sx; x <= sx + 6; x++)
+    for (let z = cz - 4; z <= cz + 4; z++) {
+      const wall = x === sx || x === sx + 6 || Math.abs(z - cz) === 4;
+      for (let y = W + 4; y <= W + 6; y++) G.set(x, y, z, wall ? (y === W + 5 && x === sx + 6 ? M.purple_glass : M.dark_oak_planks) : M.air);
+      G.set(x, W + 7, z, wall ? M.spruce_fence : M.spruce_planks);
     }
-  // masts + sails (white with purple stripes)
-  for (const [mx, h, half] of [[sx + 11, 24, 6], [sx + 19, 20, 5]]) {
-    for (let y = SEA + 4; y <= SEA + 4 + h; y++) G.set(mx, y, cz, M.spruce_log);
-    for (let y = SEA + 8; y <= SEA + h; y++) {
-      const w = half - Math.max(0, (y - (SEA + h - 4))) ;
-      for (let z = cz - w; z <= cz + w; z++) {
-        if (z === cz) continue;
-        G.set(mx + 1, y, z, (y - SEA) % 5 === 0 ? M.purple_wool : M.white_wool);
-      }
+  for (const [mx, h, half] of [[sx + 13, 26, 7], [sx + 23, 21, 6]]) {
+    for (let y = W + 4; y <= W + 4 + h; y++) G.set(mx, y, cz, M.spruce_log);
+    for (let y = W + 8; y <= W + h; y++) {
+      const w = half - Math.max(0, y - (W + h - 5));
+      for (let z = cz - w; z <= cz + w; z++) if (z !== cz) G.set(mx + 1, y, z, (y - W) % 5 === 0 || Math.abs(z - cz) === w ? M.purple_wool : M.white_wool);
     }
-    G.set(mx, SEA + 5 + h, cz, M.purple_wool);
-    G.set(mx + 1, SEA + 5 + h, cz, M.purple_wool);
+    G.set(mx, W + 5 + h, cz, M.purple_wool); G.set(mx + 1, W + 5 + h, cz, M.purple_wool); G.set(mx + 2, W + 5 + h, cz, M.purple_wool);
   }
-  // bowsprit
-  for (let i = 0; i < 7; i++) G.set(sx + L + i, SEA + 4 + Math.floor(i / 2), cz, M.spruce_fence);
+  for (let i = 0; i < 8; i++) G.set(sx + L + i, W + 4 + Math.floor(i / 2), cz, M.spruce_fence);
+}
+
+function pergola(G, cx, cz, y) {
+  for (let x = cx - 6; x <= cx + 6; x++)
+    for (let z = cz - 5; z <= cz + 5; z++) {
+      G.set(x, y, z, whiteStone(x, y, z));
+      clearAbove(G, x, y + 1, z, 8);
+      const post = (x === cx - 6 || x === cx + 6 || x === cx) && (z === cz - 5 || z === cz + 5);
+      if (post) for (let yy = y + 1; yy <= y + 5; yy++) G.set(x, yy, z, M.quartz_pillar);
+      if (z === cz - 5 || z === cz + 5 || x % 2 === 0) G.set(x, y + 6, z, M.smooth_quartz);
+      // wisteria and leaves draped over the top
+      if (hash(x, 1, z, 95) < 0.45) G.set(x, y + 7, z, hash(x, 2, z, 96) < 0.5 ? M.leaves_azalea : M.cherry_leaves);
+      if ((z === cz - 5 || z === cz + 5) && hash(x, 3, z, 97) < 0.4) G.set(x, y + 5, z + (z < cz ? -1 : 1), M.purple_wool);
+    }
+}
+
+function terraceGardens(G) {
+  const y = BASE + 12;
+  pergola(G, 72, -118, y);
+  pergola(G, 100, -126, y);
+  pergola(G, 128, -114, y);
+  // balustrade along the terrace edge above the harbor
+  for (let x = 46; x <= 148; x++)
+    for (let z = -110; z <= -92; z++)
+      if (groundTop(G, x, z) === y && groundTop(G, x, z + 1) < y - 2) {
+        G.set(x, y + 1, z, x % 4 === 0 ? M.quartz_pillar : M.quartz_bricks);
+        if (x % 4 === 0) G.set(x, y + 2, z, M.amethyst);
+      }
+  // stairs from the market up to the terrace (east edge)
+  for (let k = 0; k < 12; k++) {
+    const z = -88 - k, yy = BASE + 1 + k;
+    for (let x = 142; x <= 147; x++) { clearAbove(G, x, yy + 1, z, 5); G.set(x, yy, z, M.stairs_n); support(G, x, yy - 1, z, M.stone_bricks); }
+  }
 }
 
 function market(G) {
-  const X1 = 52, X2 = 128, Z1 = 66, Z2 = 124;
-  for (let x = X1; x <= X2; x++)
-    for (let z = Z1; z <= Z2; z++) if (groundTop(G, x, z) === BASE) pave(G, x, z);
+  for (let x = 94; x <= 148; x++)
+    for (let z = -24; z <= 46; z++) {
+      const ra = Math.hypot(x - LAYOUT.arena.x, z - LAYOUT.arena.z);
+      if (ra > LAYOUT.arena.outerR + 2) pave(G, x, z);
+    }
+  // two rows of striped stalls
   const colors = [M.purple_wool, M.blue_wool];
   let k = 0;
-  for (const sz of [76, 96]) {
-    for (const sx of [60, 74, 88, 102, 116]) {
-      if (groundTop(G, sx + 2, sz + 2) !== BASE) continue;
+  for (const sz of [-12, 6]) {
+    for (const sx of [98, 110, 122, 134]) {
       const stripe = colors[k++ % 2];
-      for (let x = sx; x <= sx + 5; x++)
-        for (let z = sz; z <= sz + 4; z++) {
-          const corner = (x === sx || x === sx + 5) && (z === sz || z === sz + 4);
+      for (let x = sx; x <= sx + 6; x++)
+        for (let z = sz; z <= sz + 5; z++) {
+          const corner = (x === sx || x === sx + 6) && (z === sz || z === sz + 5);
           if (corner) for (let y = BASE + 1; y <= BASE + 3; y++) G.set(x, y, z, M.spruce_fence);
-          if (z === sz + 4 && !corner) G.set(x, BASE + 1, z, M.spruce_planks); // counter
-          if (z === sz && !corner) G.set(x, BASE + 1, z, M.barrel);
-          G.set(x, BASE + 4, z, x % 2 ? stripe : M.white_wool); // striped canopy
-          if (z === sz + 4 || z === sz) G.set(x, BASE + 4, z + (z === sz ? -1 : 1), x % 2 ? stripe : M.white_wool);
+          if (z === sz + 5 && !corner) G.set(x, BASE + 1, z, M.spruce_planks);
+          if (z === sz && !corner) G.set(x, BASE + 1, z, x % 2 ? M.barrel : M.spruce_planks);
+          G.set(x, BASE + 4, z, x % 2 ? stripe : M.white_wool);
         }
+      for (let x = sx; x <= sx + 6; x++) for (const z of [sz - 1, sz + 6]) G.set(x, BASE + 4, z, x % 2 ? stripe : M.white_wool);
     }
   }
   // fountain
-  const fx = 90, fz = 116;
+  const fx = 124, fz = 32;
   for (let x = fx - 4; x <= fx + 4; x++)
     for (let z = fz - 4; z <= fz + 4; z++) {
       const r = Math.hypot(x - fx, z - fz);
@@ -495,31 +533,12 @@ function market(G) {
       G.set(x, BASE, z, M.stone_bricks);
       G.set(x, BASE + 1, z, r > 3.4 ? M.quartz_bricks : M.water);
     }
-  for (let y = BASE + 1; y <= BASE + 4; y++) G.set(fx, y, fz, M.quartz_pillar);
-  G.set(fx, BASE + 5, fz, M.water);
-  // paths: east bridge -> harbor quay -> market
-  paveRect(G, 75, -3, 140, 3);
-  paveRect(G, 36, -3, 48, 12);
-  paveRect(G, 60, 3, 66, 70);
-  // terraced pergola gardens north of the harbor
-  for (const [px, pz] of [[72, -52], [100, -46]]) pergola(G, px, pz);
-}
-
-function pergola(G, cx, cz) {
-  const y = groundTop(G, cx, cz);
-  for (let x = cx - 5; x <= cx + 5; x++)
-    for (let z = cz - 4; z <= cz + 4; z++) {
-      G.set(x, y, z, whiteStone(x, y, z));
-      support(G, x, y - 1, z, M.stone_bricks);
-      clearAbove(G, x, y + 1, z, 6);
-      const post = (x === cx - 5 || x === cx + 5 || x === cx) && (z === cz - 4 || z === cz + 4);
-      if (post) for (let yy = y + 1; yy <= y + 4; yy++) G.set(x, yy, z, M.quartz_pillar);
-      if (z === cz - 4 || z === cz + 4 || x % 2 === 0) G.set(x, y + 5, z, M.smooth_quartz);
-    }
+  for (let y = BASE + 1; y <= BASE + 3; y++) G.set(fx, y, fz, M.quartz_pillar);
+  G.set(fx, BASE + 4, fz, M.water);
 }
 
 // =============================================================
-//  5) WEST GARDENS — gazebos, bridges, waterwheel, stepping stones
+//  5) GARDENS (left) — gazebos, river bridges, waterwheel, stepping stones
 // =============================================================
 function gazebo(G, cx, cz) {
   const y = groundTop(G, cx, cz);
@@ -530,91 +549,92 @@ function gazebo(G, cx, cz) {
       G.set(x, y, z, r > 5 ? M.quartz_bricks : whiteStone(x, y, z));
       support(G, x, y - 1, z, M.stone_bricks);
       clearAbove(G, x, y + 1, z, 12);
-      // 8 pillars
-      if (Math.abs(r - 4.5) < 0.6 && ((x - cx) === 0 || (z - cz) === 0 || Math.abs(x - cx) === Math.abs(z - cz)))
+      if (Math.abs(r - 4.5) < 0.6 && (x === cx || z === cz || Math.abs(x - cx) === Math.abs(z - cz)))
         for (let yy = y + 1; yy <= y + 5; yy++) G.set(x, yy, z, M.quartz_pillar);
-      // stepped dome roof
-      for (let k = 0; k < 5; k++) if (r <= 5.5 - k) G.set(x, y + 6 + k, z, k === 0 ? M.quartz_bricks : M.white_concrete);
+      for (let k = 0; k < 5; k++) if (r <= 5.8 - k * 1.1) G.set(x, y + 6 + k, z, k === 0 ? M.quartz_bricks : M.white_concrete);
     }
   G.set(cx, y + 11, cz, M.chiseled_quartz);
 }
 
-function westGardens(G) {
-  const wc = (z) => -100 + 8 * Math.sin(z / 23);
-  gazebo(G, -72, -62);
-  gazebo(G, -72, -8);
+function gardens(G) {
   gazebo(G, -130, 2);
-  // wooden bridges across the channel
-  for (const bz of [-58, -10, 52]) {
-    let x1 = Math.round(wc(bz)), x2 = x1;
-    const surf = groundTop(G, x1, bz);
-    while (x1 > -HALF + 2 && (G.get(x1, groundTop(G, x1, bz) + 1, bz) === M.water || G.get(x1, groundTop(G, x1, bz), bz) === M.water)) x1--;
-    while (x2 < 0 && (G.get(x2, groundTop(G, x2, bz) + 1, bz) === M.water || G.get(x2, groundTop(G, x2, bz), bz) === M.water)) x2++;
-    let y = 0;
-    for (let x = x1; x <= x2; x++) y = Math.max(y, groundTop(G, x, bz));
-    for (let x = x1; x <= x2; x++)
+  gazebo(G, -128, 52);
+  // rope bridges over the river
+  for (const bz of [18, 50, 76]) {
+    const cx = Math.round(riverX(bz));
+    let x1 = cx, x2 = cx;
+    while (G.get(x1, groundTop(G, x1, bz) + 1, bz) === M.water || G.get(x1, groundTop(G, x1, bz), bz) === M.water || G.get(x1, groundTop(G, x1, bz), bz) === M.lily) x1--;
+    while (G.get(x2, groundTop(G, x2, bz) + 1, bz) === M.water || G.get(x2, groundTop(G, x2, bz), bz) === M.water || G.get(x2, groundTop(G, x2, bz), bz) === M.lily) x2++;
+    const y = Math.max(groundTop(G, x1, bz), groundTop(G, x2, bz));
+    for (let x = x1; x <= x2; x++) {
+      const sag = Math.round(1.5 * Math.sin(((x - x1) / Math.max(1, x2 - x1)) * Math.PI));
       for (let z = bz - 1; z <= bz + 1; z++) {
-        G.set(x, y + 1, z, M.spruce_planks);
-        if (z !== bz) G.set(x, y + 2, z, M.spruce_fence);
+        G.set(x, y + 1 - sag, z, M.spruce_planks);
+        if (z !== bz) G.set(x, y + 2 - sag, z, M.spruce_fence);
       }
-    for (const x of [x1, x2]) for (const z of [bz - 1, bz + 1]) G.set(x, y + 3, z, M.spruce_fence);
-    void surf;
-  }
-  // stepping stones across the lower lake
-  for (const sz of [72, 104]) {
-    for (let x = -132; x <= -70; x += 3) {
-      const z = sz + Math.round(Math.sin(x / 6) * 3);
-      for (let dx = 0; dx <= 1; dx++)
-        for (let dz = 0; dz <= 1; dz++) {
-          const tx = x + dx, tz = z + dz;
-          const top = groundTop(G, tx, tz);
-          const w = G.get(tx, top + 1, tz);
-          if (w !== M.water && w !== M.lily) continue;
-          let wy = top + 1;
-          while (G.get(tx, wy + 1, tz) === M.water) wy++;
-          G.set(tx, wy + 1, tz, M.air);
-          for (let yy = top + 1; yy <= wy; yy++) G.set(tx, yy, tz, yy === wy ? M.calcite : M.stone);
-        }
     }
+    for (const x of [x1, x2]) for (const z of [bz - 1, bz + 1]) { G.set(x, y + 2, z, M.spruce_fence); G.set(x, y + 3, z, M.spruce_fence); }
   }
-  // waterwheel at the drop between the middle and lower channel
-  const cz = 24, cy = BASE - 2, cx = Math.round(wc(cz)) + 16;
+  // waterwheel at the lower river drop (z ~ 62)
+  const wz = 62, wy = LAYOUT.lake + 3, wx = Math.round(riverX(wz)) + 11;
   for (let dz = -7; dz <= 7; dz++)
     for (let dy = -7; dy <= 7; dy++) {
       const r = Math.hypot(dz, dy);
       if (r > 7.4) continue;
-      const rim = r > 6.2;
-      const spoke = dy === 0 || dz === 0 || Math.abs(dy) === Math.abs(dz);
-      const paddle = rim && (Math.round(Math.atan2(dy, dz) * 8 / Math.PI) & 1) === 0;
-      for (const x of [cx, cx + 1]) {
-        if (rim) G.set(x, cy + dy, cz + dz, paddle ? M.dark_oak_planks : M.spruce_planks);
-        else if (spoke && r > 1.5) G.set(x, cy + dy, cz + dz, M.spruce_log);
-        else if (r <= 1.5) G.set(x, cy + dy, cz + dz, M.dark_oak_planks);
+      const rim = r > 6.2, spoke = dy === 0 || dz === 0 || Math.abs(dy) === Math.abs(dz);
+      const paddle = rim && (Math.round((Math.atan2(dy, dz) * 8) / Math.PI) & 1) === 0;
+      for (const x of [wx, wx + 1]) {
+        if (rim) G.set(x, wy + dy, wz + dz, paddle ? M.dark_oak_planks : M.spruce_planks);
+        else if (spoke && r > 1.5) G.set(x, wy + dy, wz + dz, M.spruce_log);
+        else if (r <= 1.5) G.set(x, wy + dy, wz + dz, M.dark_oak_planks);
       }
     }
-  for (let x = cx + 2; x <= cx + 6; x++) G.set(x, cy, cz, M.spruce_log); // axle
-  // small mill house on the bank
-  for (let x = cx + 5; x <= cx + 11; x++)
-    for (let z = cz - 4; z <= cz + 4; z++) {
-      const g = groundTop(G, cx + 8, cz);
-      const wall = x === cx + 5 || x === cx + 11 || Math.abs(z - cz) === 4;
-      for (let y = g + 1; y <= g + 6; y++) G.set(x, y, z, wall ? (y === g + 3 && z === cz ? M.air : M.spruce_planks) : M.air);
-      for (let k = 0; k < 4; k++) if (Math.abs(z - cz) <= 4 - k) G.set(x, g + 7 + k, z, M.dark_oak_planks);
-      support(G, x, g, z, M.stone_bricks);
+  for (let x = wx + 2; x <= wx + 5; x++) G.set(x, wy, wz, M.spruce_log);
+  // stepping stones across the lake (white, a few purple)
+  for (let i = 0; i < 140; i++) {
+    const x = -112 + Math.floor(hash(i, 0, 0, 201) * 100), z = 86 + Math.floor(hash(i, 1, 0, 202) * 54);
+    const purple = hash(i, 2, 0, 203) < 0.15;
+    for (let dx = 0; dx <= 1; dx++)
+      for (let dz = 0; dz <= 1; dz++) {
+        const tx = x + dx, tz = z + dz;
+        if (G.get(tx, LAYOUT.lake, tz) !== M.water) continue;
+        G.set(tx, LAYOUT.lake + 1, tz, M.air);
+        G.set(tx, LAYOUT.lake, tz, purple ? M.purpur : M.calcite);
+        for (let y = LAYOUT.lake - 1; y > LAYOUT.lake - 6 && G.get(tx, y, tz) === M.water; y--) G.set(tx, y, tz, M.stone);
+      }
+  }
+}
+
+// =============================================================
+//  6) PATHS
+// =============================================================
+function paths(G) {
+  const A = LAYOUT.arena;
+  for (let x = -20; x <= 148; x++)
+    for (let z = -20; z <= 148; z++) {
+      const [u, v] = uv(x, z);
+      const ra = Math.hypot(x - A.x, z - A.z);
+      // plaza between the front stairs and the arena + ring around the arena
+      if ((u > 34 && u < 70 && Math.abs(v) < 44) || (ra > A.outerR && ra < A.outerR + 4)) pave(G, x, z);
     }
-  // path from the west bridge to the gardens
-  paveRect(G, -74, -3, -60, 3);
+  // avenue from the right stairs to the market
+  for (let x = 50; x <= 100; x++) for (let z = -6; z <= 6; z++) pave(G, x, z);
+  // path from the left stairs towards the lake and gardens
+  for (let z = 50; z <= 82; z++) for (let x = -6; x <= 6; x++) pave(G, x, z);
+  for (let x = -70; x <= 0; x++) for (let z = 66; z <= 72; z++) pave(G, x, z);
 }
 
 // =============================================================
 export function* phase2(G) {
+  mountain(G); yield;
   platform(G); yield;
-  centerStairsAndBridges(G); yield;
-  sanctuary(G); yield;
+  frontStairs(G); yield;
+  backBridges(G); yield;
   arena(G); yield;
   harbor(G); yield;
+  terraceGardens(G); yield;
   market(G); yield;
-  westGardens(G); yield;
+  gardens(G); yield;
+  paths(G); yield;
   tree(G); yield; // last, so nothing cuts through the canopy
 }
-void SOFT;

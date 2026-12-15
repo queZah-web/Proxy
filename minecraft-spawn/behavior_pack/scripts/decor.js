@@ -1,7 +1,7 @@
 // =============================================================
 //  PHASE 3 — lighting, foliage, decor & final polish
 // =============================================================
-import { M, HALF, Y0, YTOP, BASE, SEA, LAYOUT } from "./generator.js";
+import { M, HALF, Y0, YTOP, BASE, SEA, LAYOUT, uv } from "./generator.js";
 
 function hash(x, y, z, s) {
   let h = (x * 374761393 + y * 668265263 + z * 2147483647 + s * 1274126177) | 0;
@@ -25,27 +25,29 @@ const octDist = (dx, dz) => Math.max(Math.abs(dx), Math.abs(dz), (Math.abs(dx) +
 // areas where no trees / bushes should grow (built-up places)
 function reserved(x, z) {
   const A = LAYOUT.arena;
-  if (Math.hypot(x, z) < LAYOUT.moatR + 6) return true;
-  if (octDist(x - A.x, z - A.z) < A.outerR + 6) return true;
-  if (x > 46 && x < 132 && z > 62 && z < 128) return true; // market
-  if (x > 40 && z > -32 && z < 70) return true; // harbor quay & bay
-  if (Math.abs(x) < 34 && z > 40) return true; // plaza
-  if (Math.abs(z) < 8 && Math.abs(x) < 145) return true; // east/west avenue
+  const [u, v] = uv(x, z);
+  if (Math.hypot(x, z) < LAYOUT.moatR + 4) return true;
+  if (Math.hypot(x - A.x, z - A.z) < A.outerR + 6) return true;
+  if (x > 90 && z > -28 && z < 50) return true; // market
+  if (u > 30 && u < 72 && Math.abs(v) < 46) return true; // plaza
+  if (Math.abs(z) < 11 && x > 40) return true; // avenue
+  if (u < -125 && Math.abs(v) < 48) return true; // summit
+  if ((x <= -97 && x >= -136 && z < 12 && z > -100) || (z <= -97 && z >= -136 && x < 12 && x > -100)) return true; // stairways
   return false;
 }
 
 // ---------- 1) glowing strands under the tree + crystal pedestals ----------
 function treeLights(G) {
   const T = LAYOUT.platformTop;
-  for (let x = -32; x <= 32; x++)
-    for (let z = -32; z <= 32; z++) {
+  for (let x = -40; x <= 40; x++)
+    for (let z = -40; z <= 40; z++) {
       const r = Math.hypot(x, z);
-      if (r < 9 || r > 30 || hash(x, 0, z, 101) > 0.045) continue;
+      if (r < 9 || r > 38 || hash(x, 0, z, 101) > 0.07) continue;
       // find the underside of the canopy
       let y = T + 4;
       while (y < YTOP && !isLeaf(G.get(x, y, z))) y++;
       if (y >= YTOP - 1) continue;
-      const len = 3 + Math.floor(hash(x, 1, z, 102) * 9);
+      const len = 4 + Math.floor(hash(x, 1, z, 102) * 12);
       for (let k = 1; k <= len; k++) {
         const yy = y - k;
         if (yy <= T + 3 || G.get(x, yy, z) !== M.air) break;
@@ -83,15 +85,18 @@ function lampPost(G, x, z) {
   G.set(x, y + 5, z, M.amethyst_cluster);
 }
 function lamps(G) {
-  for (let x = 78; x <= 140; x += 10) { lampPost(G, x, -5); lampPost(G, x, 5); } // east avenue
-  for (let x = -140; x <= -78; x += 10) { lampPost(G, x, -5); lampPost(G, x, 5); } // west avenue
-  for (let x = -28; x <= 28; x += 14) lampPost(G, x, 50); // arena plaza
-  for (let x = 54; x <= 126; x += 12) { lampPost(G, x, 66); lampPost(G, x, 124); } // market edges
-  for (let z = 10; z <= 64; z += 9) lampPost(G, 58, z); // quay path
+  for (let x = 52; x <= 92; x += 10) { lampPost(G, x, -8); lampPost(G, x, 8); } // avenue to the market
+  for (let z = 54; z <= 82; z += 9) { lampPost(G, -8, z); lampPost(G, 8, z); } // path to the lake
+  for (let x = 96; x <= 146; x += 10) { lampPost(G, x, -26); lampPost(G, x, 46); } // market edges
+  const A = LAYOUT.arena;
+  for (let i = 0; i < 16; i++) { // around the arena
+    const a = (i / 16) * Math.PI * 2;
+    lampPost(G, Math.round(A.x + Math.cos(a) * (A.outerR + 5)), Math.round(A.z + Math.sin(a) * (A.outerR + 5)));
+  }
   // lanterns on dock fence posts
-  for (let x = 50; x <= 100; x++)
-    for (let z = -30; z <= 36; z++)
-      if (G.get(x, SEA + 2, z) === M.spruce_fence && G.get(x, SEA + 3, z) === M.air && hash(x, 0, z, 121) < 0.5)
+  for (let x = 50; x <= 135; x++)
+    for (let z = -100; z <= -20; z++)
+      if (G.get(x, SEA + 2, z) === M.spruce_fence && G.get(x, SEA + 3, z) === M.air && hash(x, 0, z, 121) < 0.6)
         G.set(x, SEA + 3, z, M.lantern);
 }
 
@@ -166,11 +171,11 @@ function* groundCover(G) {
       const near = reserved(x, z) ? 0.35 : 1; // fewer plants in built-up areas
       if (n < 0.006 * near && !reserved(x, z)) {
         G.set(x, y + 1, z, hash(x, 4, z, 172) < 0.4 ? M.bush_flower : M.bush);
-      } else if (n < 0.05 * near) {
+      } else if (n < 0.022 * near) {
         // flowers in small clusters (purple/blue themed)
         const patch = Math.floor(hash(Math.floor(x / 6), 0, Math.floor(z / 6), 173) * flowers.length);
         G.set(x, y + 1, z, flowers[patch]);
-      } else if (n < 0.16 * near) {
+      } else if (n < 0.12 * near) {
         G.set(x, y + 1, z, hash(x, 5, z, 174) < 0.8 ? M.short_grass : M.fern);
       }
     }
@@ -201,38 +206,29 @@ function* cliffDrapes(G) {
 
 // ---------- 7) props: barrels, crates, hay, arena racks ----------
 function props(G) {
-  // harbor crates on the docks and quay
-  for (const [x, z] of [[58, 5], [59, 5], [58, 6], [88, -6], [89, -6], [88, 18], [60, 31], [61, 31], [57, -25]]) {
+  // crates & barrels on the docks and quay
+  for (const [x, z] of [[77, -30], [78, -30], [77, -31], [80, -58], [81, -58], [112, -58], [113, -57], [62, -41], [63, -41], [100, -24], [101, -24]]) {
     const y = top(G, x, z);
     G.set(x, y + 1, z, hash(x, 0, z, 191) < 0.5 ? M.barrel : M.hay_block);
     if (hash(x, 1, z, 192) < 0.4) G.set(x, y + 2, z, M.barrel);
   }
-  // market: barrels & hay between stalls
-  for (let x = 58; x <= 124; x += 7)
-    for (const z of [88, 108]) {
-      const y = top(G, x, z);
-      if (G.get(x, y + 1, z) === M.air) G.set(x, y + 1, z, (x / 7) % 2 ? M.barrel : M.hay_block);
-    }
-  // arena: weapon racks (fences + iron bars) and barrels near the gates
+  // crates on the pergola terrace
+  for (const [x, z] of [[84, -112], [85, -112], [114, -120], [140, -108]]) G.set(x, BASE + 13, z, M.barrel);
+  // arena: weapon racks and barrels around the floor, crystal posts on the wall top
   const A = LAYOUT.arena;
-  for (const s of [-1, 1]) {
-    for (let dz = -6; dz <= 6; dz += 3) {
-      const x = A.x + s * (A.outerR - 4), z = A.z + dz;
-      if (Math.abs(dz) < 4) continue;
-      G.set(x, BASE + 1, z, M.spruce_fence);
-      G.set(x, BASE + 2, z, M.iron_bars);
-      G.set(x, BASE + 3, z, M.spruce_fence);
-    }
-    G.set(A.x + s * (A.outerR - 4), BASE + 1, A.z + 8, M.barrel);
-    G.set(A.x + s * (A.outerR - 4), BASE + 1, A.z - 8, M.barrel);
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2 + 0.2;
+    const x = Math.round(A.x + Math.cos(a) * (A.floorR - 3)), z = Math.round(A.z + Math.sin(a) * (A.floorR - 3));
+    if (i % 3 === 0) G.set(x, A.floor + 1, z, M.barrel);
+    else { G.set(x, A.floor + 1, z, M.spruce_fence); G.set(x, A.floor + 2, z, M.iron_bars); }
   }
-  // crystal braziers on the arena walkway
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
-    const x = Math.round(A.x + Math.cos(a) * (A.outerR - 4.5)), z = Math.round(A.z + Math.sin(a) * (A.outerR - 4.5));
-    G.set(x, BASE + 1, z, M.quartz_pillar);
-    G.set(x, BASE + 2, z, M.sea_lantern);
-    G.set(x, BASE + 3, z, M.amethyst_cluster);
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2 + Math.PI / 12;
+    const x = Math.round(A.x + Math.cos(a) * (A.outerR - 2.5)), z = Math.round(A.z + Math.sin(a) * (A.outerR - 2.5));
+    if (G.get(x, 75, z) !== M.air) continue;
+    G.set(x, 75, z, M.quartz_pillar);
+    G.set(x, 76, z, M.sea_lantern);
+    G.set(x, 77, z, M.amethyst_cluster);
   }
 }
 
