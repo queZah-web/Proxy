@@ -25,6 +25,8 @@ if (ROT) {
     }
 }
 const SUF = ROT ? `_rot${ROT}` : "";
+// optional cut-away: YCUT=70 removes everything above that height
+if (process.env.YCUT) for (let x = -HALF; x < HALF; x++) for (let z = -HALF; z < HALF; z++) for (let y = Number(process.env.YCUT) + 1; y <= YTOP; y++) G.d[G.idx(x, y, z)] = M.air;
 
 // ---------- colors ----------
 const COLORS = {
@@ -69,9 +71,14 @@ const COLORS = {
   red_wool: [160, 39, 34], yellow_wool: [248, 197, 39], lime_wool: [112, 185, 25], orange_wool: [240, 118, 19],
   blue_glass: [60, 80, 220], lime_glass: [120, 200, 40], red_glass: [200, 50, 50], orange_glass: [230, 130, 40],
   chiseled_stone_bricks: [118, 118, 118], fall_water: [90, 150, 230], lantern_hang: [255, 200, 90], pumpkin: [227, 140, 26], melon: [120, 160, 40], grass_path: [148, 122, 72],
+  bookshelf: [120, 90, 60], crafting_table: [150, 110, 70], chest: [160, 110, 40], cauldron: [70, 70, 75], enchanting_table: [160, 40, 50],
+  brewing_stand: [120, 110, 90], composter: [110, 80, 50], cartography_table: [100, 80, 60], ws_n: [114, 84, 48], ws_s: [114, 84, 48],
+  ws_e: [114, 84, 48], ws_w: [114, 84, 48], ladder_n: [150, 120, 70], ladder_s: [150, 120, 70], ladder_e: [150, 120, 70], ladder_w: [150, 120, 70],
+  furnace_n: [110, 110, 110], furnace_s: [110, 110, 110], furnace_e: [110, 110, 110], furnace_w: [110, 110, 110],
+  red_carpet: [160, 39, 34], brown_carpet: [114, 71, 40], pressure_plate: [114, 84, 48],
 };
 const colorOf = (m) => COLORS[MAT_NAMES[m]] || [255, 0, 255];
-const PLANT = new Set([M.air, M.water, M.lily, M.flower_red, M.flower_yellow, M.flower_allium, M.flower_blue, M.flower_white, M.flower_bluet, M.flower_lily, M.short_grass, M.fern, M.end_rod, M.lantern, M.iron_chain, M.moss_carpet, M.cluster_down, M.amethyst_cluster, M.lantern_hang, M.campfire, M.wheat]);
+const PLANT = new Set([M.air, M.water, M.lily, M.flower_red, M.flower_yellow, M.flower_allium, M.flower_blue, M.flower_white, M.flower_bluet, M.flower_lily, M.short_grass, M.fern, M.end_rod, M.lantern, M.iron_chain, M.moss_carpet, M.cluster_down, M.amethyst_cluster, M.lantern_hang, M.campfire, M.wheat, M.red_carpet, M.brown_carpet, M.pressure_plate, M.ladder_n, M.ladder_s, M.ladder_e, M.ladder_w, M.bush, M.bush_flower]);
 const transparent = (m) => PLANT.has(m);
 
 // ---------- PNG ----------

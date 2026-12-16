@@ -1,15 +1,15 @@
 // =============================================================
-//  /build  — wipes the 300x300 area at [0, 0] and builds the
-//  floating purple lobby (sky island at y=180) in one go
-//  in one go: the full area is loaded at once and everything rises
-//  together, layer by layer. Requires operator permission.
+//  /build  — builds the 200x200 medieval village lobby centred on
+//  [0, 0] in one go (everything rises together, layer by layer),
+//  then clears the sky above the old 300x300 spawn area.
+//  Requires operator permission.
 // =============================================================
 import {
   system, world, BlockTypes, CommandPermissionLevel, CustomCommandStatus,
 } from "@minecraft/server";
 import { Grid, M, HALF, Y0, YTOP, MAT_NAMES } from "./generator.js";
 import { generate } from "./spawn.js";
-import { SPAWN_POINT } from "./lobby.js";
+import { SPAWN_POINT } from "./village.js";
 import { boxes } from "./boxes.js";
 
 const BUDGET_MS = 38; // work per tick (a tick is 50 ms)
@@ -102,6 +102,35 @@ const BLOCKS = {
   cluster_down: ['minecraft:amethyst_cluster ["minecraft:block_face"="down"]'],
   cherry_log: ['minecraft:cherry_log ["pillar_axis"="y"]', "minecraft:dark_oak_log"],
   tinted_glass: ["minecraft:tinted_glass"], budding_amethyst: ["minecraft:budding_amethyst", "minecraft:amethyst_block"],
+  // medieval village
+  spruce_leaves: ['minecraft:spruce_leaves ["persistent_bit"=true]', 'minecraft:leaves ["old_leaf_type"="spruce","persistent_bit"=true]'],
+  birch_log: ["minecraft:birch_log"], birch_leaves: ['minecraft:birch_leaves ["persistent_bit"=true]'],
+  glass_pane: ["minecraft:glass_pane"], mangrove_planks: ["minecraft:mangrove_planks", "minecraft:red_terracotta"],
+  roof_n: ['minecraft:mangrove_stairs ["weirdo_direction"=3]'], roof_s: ['minecraft:mangrove_stairs ["weirdo_direction"=2]'],
+  roof_e: ['minecraft:mangrove_stairs ["weirdo_direction"=0]'], roof_w: ['minecraft:mangrove_stairs ["weirdo_direction"=1]'],
+  sb_stairs_n: ['minecraft:stone_brick_stairs ["weirdo_direction"=3]'], sb_stairs_s: ['minecraft:stone_brick_stairs ["weirdo_direction"=2]'],
+  sb_stairs_e: ['minecraft:stone_brick_stairs ["weirdo_direction"=0]'], sb_stairs_w: ['minecraft:stone_brick_stairs ["weirdo_direction"=1]'],
+  ws_n: ['minecraft:spruce_stairs ["weirdo_direction"=3]'], ws_s: ['minecraft:spruce_stairs ["weirdo_direction"=2]'],
+  ws_e: ['minecraft:spruce_stairs ["weirdo_direction"=0]'], ws_w: ['minecraft:spruce_stairs ["weirdo_direction"=1]'],
+  ladder_n: ['minecraft:ladder ["facing_direction"=2]'], ladder_s: ['minecraft:ladder ["facing_direction"=3]'],
+  ladder_w: ['minecraft:ladder ["facing_direction"=4]'], ladder_e: ['minecraft:ladder ["facing_direction"=5]'],
+  furnace_n: ['minecraft:furnace ["minecraft:cardinal_direction"="north"]', "minecraft:furnace"],
+  furnace_s: ['minecraft:furnace ["minecraft:cardinal_direction"="south"]', "minecraft:furnace"],
+  furnace_e: ['minecraft:furnace ["minecraft:cardinal_direction"="east"]', "minecraft:furnace"],
+  furnace_w: ['minecraft:furnace ["minecraft:cardinal_direction"="west"]', "minecraft:furnace"],
+  campfire: ["minecraft:campfire"], wheat: ['minecraft:wheat ["growth"=7]'],
+  farmland: ['minecraft:farmland ["moisturized_amount"=7]'], snow: ["minecraft:snow"], oak_planks: ["minecraft:oak_planks"],
+  red_wool: ["minecraft:red_wool"], yellow_wool: ["minecraft:yellow_wool"], lime_wool: ["minecraft:lime_wool"], orange_wool: ["minecraft:orange_wool"],
+  blue_glass: ["minecraft:blue_stained_glass"], lime_glass: ["minecraft:lime_stained_glass"],
+  red_glass: ["minecraft:red_stained_glass"], orange_glass: ["minecraft:orange_stained_glass"],
+  chiseled_stone_bricks: ["minecraft:chiseled_stone_bricks", "minecraft:stone_bricks"],
+  fall_water: ["minecraft:air"], lantern_hang: ['minecraft:lantern ["hanging"=true]', "minecraft:lantern"],
+  pumpkin: ["minecraft:pumpkin"], melon: ["minecraft:melon_block"], grass_path: ["minecraft:grass_path", "minecraft:coarse_dirt"],
+  bookshelf: ["minecraft:bookshelf"], crafting_table: ["minecraft:crafting_table"], chest: ["minecraft:chest"],
+  cauldron: ["minecraft:cauldron"], enchanting_table: ["minecraft:enchanting_table"], brewing_stand: ["minecraft:brewing_stand"],
+  composter: ["minecraft:composter"], cartography_table: ["minecraft:cartography_table"],
+  red_carpet: ["minecraft:red_carpet"], brown_carpet: ["minecraft:brown_carpet"],
+  pressure_plate: ["minecraft:spruce_pressure_plate"],
 };
 
 function resolvePalette() {
@@ -141,7 +170,8 @@ function allLoaded(dim) {
 // (so old sand/gravel never falls in), then water & plants bottom-up.
 const LATE = new Set(["water", "lily", "sand", "gravel", "flower_red", "flower_yellow", "flower_allium",
   "flower_blue", "flower_white", "flower_bluet", "flower_lily", "short_grass", "fern", "bush", "bush_flower",
-  "lantern", "end_rod", "amethyst_cluster", "cluster_down", "moss_carpet"].map((n) => M[n]));
+  "lantern", "end_rod", "amethyst_cluster", "cluster_down", "moss_carpet", "lantern_hang", "red_carpet", "brown_carpet",
+  "pressure_plate", "ladder_n", "ladder_s", "ladder_e", "ladder_w", "wheat", "campfire"].map((n) => M[n]));
 const PASSES = [
   { include: (m) => m !== M.air && !LATE.has(m), topDown: false },
   { include: (m) => m === M.air, topDown: true },
@@ -211,12 +241,24 @@ async function build(player) {
       if (p.dimension.id === dim.id && Math.abs(l.x) < HALF + 8 && Math.abs(l.z) < HALF + 8)
         p.teleport(SPAWN_POINT);
     }
+    // clear the sky over the old 300x300 spawn (removes the old floating lobby)
+    for (let tx = -150; tx < 150; tx += 100)
+      for (let tz = -150; tz < 150; tz += 100) {
+        bar(`§aClearing the old spawn...`);
+        run(dim, `tickingarea add ${tx} 0 ${tz} ${tx + 99} 0 ${tz + 99} spawn_wipe`);
+        for (let i = 0; i < 200 && !dim.getBlock({ x: tx + 99, y: 200, z: tz + 99 }); i += 10) await system.waitTicks(10);
+        await pump((function* () {
+          for (let y = YTOP + 1; y <= 240; y += 3) { run(dim, `fill ${tx} ${y} ${tz} ${tx + 99} ${Math.min(240, y + 2)} ${tz + 99} air`); yield; }
+        })());
+        run(dim, "tickingarea remove spawn_wipe");
+      }
     const secs = Math.round((Date.now() - t0) / 1000);
     say(`§aDone!§r Spawn built in ${secs}s${failed.length ? ` (${failed.length} parts failed, run /build again)` : ""}.`);
   } catch (e) {
     say(`§cBuild failed:§r ${e}`);
   } finally {
     TA.forEach((n) => run(dim, `tickingarea remove ${n}`));
+    run(dim, "tickingarea remove spawn_wipe");
     busy = false;
   }
 }
@@ -225,7 +267,7 @@ system.beforeEvents.startup.subscribe((ev) => {
   ev.customCommandRegistry.registerCommand(
     {
       name: "spawn:build",
-      description: "Build the floating purple lobby at 0,0",
+      description: "Build the medieval village lobby at 0,0",
       permissionLevel: CommandPermissionLevel.GameDirectors,
       cheatsRequired: false,
     },

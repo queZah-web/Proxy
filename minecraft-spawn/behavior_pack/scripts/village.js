@@ -408,14 +408,12 @@ function house(G, hs) {
     for (let lx = -ow; lx <= ow; lx++) for (const lz of [-od, od]) if (lx % 3 && Math.abs(lx) < ow) P(lx, y0 + 7, lz, M.glass_pane);
     for (let lz = -od; lz <= od; lz++) for (const lx of [-ow, ow]) if (lz % 3 && Math.abs(lz) < od) P(lx, y0 + 7, lz, M.glass_pane);
     P(0, y0 + 4, hd + 1, M.lantern_hang);
-    P(0, y0 + 5, 0, M.shroomlight);
   }
   // ground-floor windows and door
   for (let lx = -hw + 1; lx < hw; lx++) for (const lz of [-hd, hd]) if (Math.abs(lx) >= 2 && lx % 2 === 0) P(lx, y0 + 2, lz, M.glass_pane);
   for (let lz = -hd + 1; lz < hd; lz++) for (const lx of [-hw, hw]) if (lz % 2 === 0) P(lx, y0 + 2, lz, M.glass_pane);
   P(0, y0 + 1, hd, M.air); P(0, y0 + 2, hd, M.air);
   P(0, y0, hd + 1, M.cobble);
-  if (fl === 1) P(0, y0 + 4, 0, M.shroomlight);
   // steep roof (ridge along local x or z)
   const alongX = ridge === "x";
   const La = alongX ? ow : od, Ca = alongX ? od : ow;
@@ -448,7 +446,116 @@ function house(G, hs) {
   // props by the door
   P(2, y0 + 1, hd + 1, sh(1, 1, 1) < 0.5 ? M.barrel : M.hay_block);
   if (fl === 1) { P(-2, y0 + 1, hd + 1, M.spruce_fence); P(-2, y0 + 2, hd + 1, M.lantern); }
+  furnish(G, F, hs, { hw, hd, ow, od, y0, fl, chx, chz });
+  garden(G, F, hs, hw, hd, y0);
   if (hs.tower) tower(G, F, -ow - 2, -od + 2, y0);
+}
+
+// ---------- furniture inside the houses ----------
+function furnish(G, F, hs, o) {
+  const { y0, fl } = o;
+  const P = (lx, y, lz, m) => F.p(G, lx, y, lz, m);
+  const g = (lx, y, lz) => F.g(G, lx, y, lz);
+  const S = (lx, y, lz, m) => { if (g(lx, y, lz) === M.air) P(lx, y, lz, m); };
+  const h = (a, b, c) => hash(hs.x * 13 + a, b, hs.z * 13 + c, 77);
+  const big = o.hw >= 5;
+
+  // one room: interior half sizes A x B, floor at fy, ceiling block at cy
+  const room = (A, B, fy, cy, upper) => {
+    // wooden floor with a darker border
+    for (let X = -A; X <= A; X++)
+      for (let Z = -B; Z <= B; Z++)
+        if (g(X, fy, Z) !== M.ladder_n && g(X, fy, Z) !== M.ladder_s && g(X, fy, Z) !== M.ladder_e && g(X, fy, Z) !== M.ladder_w)
+          P(X, fy, Z, Math.abs(X) === A || Math.abs(Z) === B ? M.dark_oak_planks : (X + Z) % 4 === 0 ? M.oak_planks : M.spruce_planks);
+    const y = fy + 1;
+    const free = (X, Z) => g(X, y, Z) === M.air && g(X, y + 1, Z) === M.air;
+    const planter = (X, Z) => { if (!free(X, Z)) return; P(X, y, Z, M.moss); P(X, y + 1, Z, h(X, 1, Z) < 0.5 ? M.bush_flower : M.bush); };
+    // back wall: shelves, kitchen or library
+    for (let X = -A; X <= A; X++) {
+      const Z = -B;
+      if (!free(X, Z)) continue;
+      const k = X + A;
+      if (!upper && k === 0) P(X, y, Z, F.dir("furnace", 0, 1));
+      else if (!upper && k === 1) P(X, y, Z, M.crafting_table);
+      else if (!upper && k === 2 && A >= 2) { P(X, y, Z, M.barrel); P(X, y + 1, Z, M.lantern); continue; }
+      else P(X, y, Z, M.bookshelf);
+      if (g(X, y + 1, Z - 1) !== M.glass_pane) S(X, y + 1, Z, M.bookshelf);
+    }
+    // left wall: bookshelves with a planter in the middle
+    for (let Z = -B + 1; Z <= B - 1; Z++) {
+      if (!free(-A, Z)) continue;
+      if (Z === 0) { planter(-A, Z); continue; }
+      P(-A, y, Z, upper ? M.bookshelf : h(1, 2, Z) < 0.5 ? M.barrel : M.chest);
+      if (g(-A - 1, y + 1, Z) !== M.glass_pane) S(-A, y + 1, Z, M.bookshelf);
+    }
+    // right wall: storage
+    for (let Z = -B + 1; Z <= B - 1; Z++) {
+      if (!free(A, Z)) continue;
+      if (Z === B - 1) { planter(A, Z); continue; }
+      P(A, y, Z, upper ? (Z % 2 ? M.bookshelf : M.cartography_table) : Z % 2 ? M.barrel : M.composter);
+      if (upper && Z % 2 === 0) S(A, y + 1, Z, M.lantern);
+    }
+    // front corners: planters
+    planter(-A, B); planter(A, B);
+    // table(s) with chairs
+    const tables = big ? [[-2, -1], [-2, 1], [2, -1], [2, 1]] : [[0, upper ? -1 : 0]];
+    for (const [tx, tz] of tables) {
+      if (!free(tx, tz)) continue;
+      if (upper && !big && A >= 2) { P(tx, y, tz, M.enchanting_table); }
+      else { P(tx, y, tz, M.spruce_fence); P(tx, y + 1, tz, M.pressure_plate); }
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, -1]])
+        if (Math.abs(tx + dx) < A && Math.abs(tz + dz) < B && free(tx + dx, tz + dz) && !(tx + dx === 0 && tz + dz > 0))
+          P(tx + dx, y, tz + dz, F.dir("ws", dx, dz));
+    }
+    if (upper && A >= 3) { P(0, y, -B + 1, M.brewing_stand); }
+    // rug
+    const RA = Math.max(1, A - 2), RB = Math.max(1, B - 2);
+    for (let X = -RA; X <= RA; X++)
+      for (let Z = -RB; Z <= RB; Z++) {
+        const edge = Math.abs(X) === RA || Math.abs(Z) === RB;
+        if (free(X, Z)) S(X, y, Z, edge ? M.brown_carpet : M.red_carpet);
+      }
+    // lights and hanging leaves
+    for (let X = -A; X <= A; X++) if (g(X, cy, 0) === M.air) P(X, cy, 0, M.dark_oak_planks);
+    P(0, cy - 1, 0, M.lantern_hang);
+    for (const [X, Z] of [[-A, -B], [A, -B], [-A, B], [A, B]]) if (g(X, cy, Z) === M.air) P(X, cy, Z, h(X, 3, Z) < 0.5 ? M.leaves_flower : M.leaves_azalea);
+  };
+
+  // ladder between the floors
+  let lx = 0;
+  if (fl === 2) {
+    const A = o.hw - 1, B = o.hd - 1;
+    lx = o.chx === A || o.chx === A + 1 ? -A : A;
+    for (let y = y0 + 1; y <= y0 + 5; y++) P(lx, y, -B, F.dir("ladder", 0, 1));
+  }
+  room(o.hw - 1, o.hd - 1, y0, y0 + 4, false);
+  if (fl === 2) {
+    // keep the space around the ladder open upstairs
+    room(o.ow - 1, o.od - 1, y0 + 5, y0 + 9, true);
+    const B = o.hd - 1;
+    for (const [dx, dz] of [[0, 0], [0, 1], [Math.sign(-lx), 0]]) { P(lx + dx, y0 + 6, -B + dz, M.air); P(lx + dx, y0 + 7, -B + dz, M.air); }
+    P(lx, y0 + 5, -B, F.dir("ladder", 0, 1));
+  }
+}
+
+// ---------- little front gardens ----------
+function garden(G, F, hs, hw, hd, y0) {
+  const P = (lx, y, lz, m) => F.p(G, lx, y, lz, m);
+  const g = (lx, y, lz) => F.g(G, lx, y, lz);
+  const flowers = [M.flower_red, M.flower_yellow, M.flower_blue, M.flower_white, M.flower_allium, M.flower_bluet, M.bush_flower, M.fern];
+  for (let X = -hw - 1; X <= hw + 1; X++)
+    for (const Z of [hd + 1, -hd - 1]) {
+      if (Math.abs(X) <= 2 && Z > 0) continue;
+      if (g(X, y0, Z) !== M.grass || g(X, y0 + 1, Z) !== M.air) continue;
+      const k = hash(hs.x * 5 + X, 0, hs.z * 5 + Z, 78);
+      P(X, y0 + 1, Z, Math.abs(X) === hw + 1 ? M.leaves_oak : k < 0.75 ? flowers[Math.floor(k * 10) % flowers.length] : M.air);
+    }
+  for (let Z = -hd; Z <= hd; Z++)
+    for (const X of [-hw - 1, hw + 1]) {
+      if (g(X, y0, Z) !== M.grass || g(X, y0 + 1, Z) !== M.air) continue;
+      const k = hash(hs.x * 5 + X, 1, hs.z * 5 + Z, 78);
+      if (k < 0.5) P(X, y0 + 1, Z, flowers[Math.floor(k * 20) % flowers.length]);
+    }
 }
 
 function tower(G, F, tx, tz, y0) {

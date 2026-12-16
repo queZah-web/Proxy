@@ -2,11 +2,11 @@
   "format_version": 2,
   "header": {
     "name": "Spawn Builder",
-    "description": "Type /build to build the floating purple lobby at 0,0",
+    "description": "Type /build to build the medieval village lobby at 0,0",
     "uuid": "f2a59b74-7bad-401c-be5b-108c21365e35",
     "version": [
-      1,
-      1,
+      2,
+      0,
       0
     ],
     "min_engine_version": [
@@ -21,7 +21,7 @@
       "language": "javascript",
       "uuid": "6ed6ba24-16c9-4b0c-93e9-65b3dc13d2c7",
       "version": [
-        1,
+        2,
         0,
         0
       ],
