@@ -106,11 +106,13 @@ function savePNG(file, w, h, rgb) {
 }
 
 // ---------- 3/4 render (camera south-south-east, looking north) ----------
-const A = 3.2, TH = 45 * Math.PI / 180, EL = 42 * Math.PI / 180;
+// optional close-up: CROP="x1,z1,x2,z2" SCALE=8
+const [CX1, CZ1, CX2, CZ2] = process.env.CROP ? process.env.CROP.split(",").map(Number) : [-HALF, -HALF, HALF - 1, HALF - 1];
+const A = Number(process.env.SCALE || 3.2), TH = 45 * Math.PI / 180, EL = 42 * Math.PI / 180;
 const ct = Math.cos(TH), st = Math.sin(TH), ce = Math.cos(EL), se = Math.sin(EL);
 const proj = (X, Y, Z) => [(X * ct - Z * st) * A, ((X * st + Z * ct) * se - Y * ce) * A];
 let mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9;
-for (const X of [-HALF, HALF]) for (const Z of [-HALF, HALF]) for (const Y of [Y0, YTOP + 1]) {
+for (const X of [CX1, CX2 + 1]) for (const Z of [CZ1, CZ2 + 1]) for (const Y of [Y0, YTOP + 1]) {
   const [a, b] = proj(X, Y, Z); mnx = Math.min(mnx, a); mxx = Math.max(mxx, a); mny = Math.min(mny, b); mxy = Math.max(mxy, b);
 }
 const W = Math.ceil(mxx - mnx) + 40, HH = Math.ceil(mxy - mny) + 40;
@@ -142,15 +144,15 @@ const shade = (c, f, x, y, z) => {
 
 // collect visible blocks, sort far -> near (painter's algorithm)
 const vis = [];
-for (let x = -HALF; x < HALF; x++)
-  for (let z = -HALF; z < HALF; z++)
+for (let x = CX1; x <= CX2; x++)
+  for (let z = CZ1; z <= CZ2; z++)
     for (let y = Y0; y <= YTOP; y++) {
       const m = G.get(x, y, z);
       if (m === M.air) continue;
       const up = G.get(x, y + 1, z), s = G.get(x, y, z + 1), e = G.get(x + 1, y, z);
       const v = m === M.water || m === M.lily
         ? up === M.air || up === M.lily || s === M.air || e === M.air
-        : transparent(up) || transparent(s) || transparent(e) || z === HALF - 1 || x === HALF - 1;
+        : transparent(up) || transparent(s) || transparent(e) || z === CZ2 || x === CX2;
       if (v) vis.push([(x * st + z * ct) * ce + y * se, x, y, z, m]);
     }
 vis.sort((a, b) => a[0] - b[0]);

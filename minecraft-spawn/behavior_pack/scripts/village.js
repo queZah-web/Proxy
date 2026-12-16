@@ -28,8 +28,8 @@ const FALLS = [
   { x: 50, z: -68, top: 88, w: 1 }, // into the river pool
   { x: -60, z: -62, top: 84, w: 1 }, // into the west pond
 ];
-const PORTAL_X = [-28, -14, 0, 14, 28];
-const PORTAL_GLASS = ["blue_glass", "lime_glass", "purple_glass", "red_glass", "orange_glass"];
+const GATE = { x: 0, z: -58 }; // the server portal
+const ARENA = { x: -54, z: 50, y: 64 };
 const WINDMILL = { x: 70, z: -30, y: 70 };
 const FARM = { x1: 48, z1: 24, x2: 84, z2: 52 };
 // houses: centre, facing (0:+z 1:-x 2:-z 3:+x), width, depth, floors, ridge axis, tower
@@ -49,7 +49,6 @@ const HOUSES = [
   { x: 54, z: -12, f: 0, w: 7, d: 9, fl: 1, ridge: "z" },
   { x: 78, z: 11, f: 2, w: 7, d: 7, fl: 1, ridge: "x" },
   { x: -27, z: 44, f: 3, w: 9, d: 9, fl: 1, ridge: "z" },
-  { x: -44, z: 32, f: 0, w: 9, d: 7, fl: 2, ridge: "x" },
   { x: -14, z: 62, f: 3, w: 7, d: 9, fl: 2, ridge: "z" },
   { x: -14, z: 82, f: 3, w: 9, d: 9, fl: 1, ridge: "x" },
 ];
@@ -88,6 +87,7 @@ function heights() {
       const wd = Math.hypot(x - WINDMILL.x, z - WINDMILL.z);
       if (wd < 11) h = WINDMILL.y;
       if (x >= WINDMILL.x - 2 && x <= WINDMILL.x + 2 && z >= WINDMILL.z + 11 && z <= WINDMILL.z + 16) h = WINDMILL.y - (z - (WINDMILL.z + 10));
+      if (Math.hypot(x - ARENA.x, z - ARENA.z) < 21) h = ARENA.y;
       for (const f of FALLS) // rock cliff behind each waterfall
         if (Math.abs(x - f.x) <= 6 && z <= f.z) h = Math.max(h, f.top + (Math.abs(x - f.x) > 2 ? 1 + Math.floor(hash(x, 0, z, 6) * 3) : 0));
       HM[ci(x, z)] = Math.round(h);
@@ -111,7 +111,8 @@ function roads() {
   for (let x = -HALF; x <= -14; x++) for (let z = -2; z <= 2; z++) set(x, z); // west
   for (let x = 14; x < HALF; x++) for (let z = -2; z <= 2; z++) set(x, z); // east (bridge over the river)
   for (let z = 14; z < HALF; z++) for (let x = -2; x <= 2; x++) set(x, z); // south / market street
-  for (let x = -40; x <= 40; x++) for (let z = -52; z <= -49; z++) set(x, z); // along the portals
+  for (let x = -10; x <= 10; x++) for (let z = -54; z <= -47; z++) set(x, z); // square in front of the portal
+  for (let x = -36; x <= -3; x++) for (let z = 50; z <= 52; z++) set(x, z); // to the arena
   for (let z = -20; z <= -14; z++) for (let x = WINDMILL.x - 1; x <= WINDMILL.x + 1; x++) set(x, z); // windmill
   for (let z = 3; z <= 23; z++) for (let x = 60; x <= 62; x++) set(x, z); // to the farm
   // soften steps along the roads (never more than 1 block)
@@ -204,7 +205,8 @@ function roadLamps(G) {
   for (let x = 48; x < HALF - 2; x += 10) { lampPost(G, x, 4); lampPost(G, x + 5, -4); }
   for (let z = 56; z < HALF - 2; z += 10) { lampPost(G, 4, z); lampPost(G, -4, z + 5); }
   for (let z = -38; z <= -18; z += 10) { lampPost(G, 4, z); lampPost(G, -4, z); }
-  for (const x of [-36, -21, -7, 7, 21, 36]) lampPost(G, x, -54);
+  for (const x of [-30, -18, 18, 30]) lampPost(G, x, -52);
+  for (let x = -32; x <= -8; x += 8) lampPost(G, x, 54);
 }
 
 // ---------- plaza with the big tree in a fountain ----------
@@ -428,38 +430,162 @@ function market(G) {
   for (let dx = -2; dx <= 2; dx++) for (let k = 0; k <= 1; k++) { G.set(9 + dx, wy + 4 + k, wz - 1 + k, k ? M.mangrove_planks : M.roof_n); G.set(9 + dx, wy + 4, wz + 1, M.roof_s); }
 }
 
-// ---------- server portals on the terrace ----------
-function portals(G) {
-  const y = TER, z = -58;
-  for (let x = -40; x <= 40; x++) for (let zz = -64; zz <= -47; zz++) if (!ROAD[ci(x, zz)] && hash(x, 0, zz, 61) < 0.3) G.set(x, y, zz, M.coarse_dirt);
-  for (let x = -40; x <= 40; x++) if (Math.abs(x) > 3) { G.set(x, y + 1, -47, M.spruce_fence); mark(x, -47); }
-  PORTAL_X.forEach((px, i) => {
-    const big = i === 2, hw = big ? 5 : 4, ih = big ? 8 : 6, ir = big ? 3 : 2;
-    for (let x = px - hw - 1; x <= px + hw + 1; x++) for (let zz = z - 3; zz <= z + 4; zz++) mark(x, zz);
-    for (let dx = -hw; dx <= hw; dx++)
-      for (let dy = 1; dy <= ih + hw + 2; dy++) {
-        const ad = Math.abs(dx);
-        const inside = ad <= ir && (dy <= ih || Math.hypot(ad, dy - ih) <= ir + 0.3);
-        const shell = dy <= ih ? ad <= hw : Math.hypot(ad, dy - ih) <= hw + 0.3;
-        if (!shell) continue;
-        for (let t = 0; t <= 1; t++) {
-          let m = inside ? M[PORTAL_GLASS[i]] : pick([M.stone_bricks, M.stone_bricks, M.mossy_stone_bricks, M.cracked_stone_bricks], hash(px + dx, dy, t, 62));
-          if (!inside && dx === 0 && dy > ih) m = M.chiseled_stone_bricks;
-          if (inside && t === 1) m = M.air;
-          if (inside && t === 0 && dy === 1) m = M.chiseled_stone_bricks;
-          G.set(px + dx, y + dy, z + t, m);
-        }
+// ---------- the server portal: a grand gatehouse on the terrace ----------
+function pointedRoof(G, cx, y, cz, r0) {
+  for (let k = 0; k <= 2 * r0 + 1; k++) {
+    const r = r0 - Math.floor(k / 2);
+    if (r < 0) break;
+    for (let dx = -r; dx <= r; dx++)
+      for (let dz = -r; dz <= r; dz++) {
+        const edge = Math.max(Math.abs(dx), Math.abs(dz)) === r;
+        if (!edge && k % 2 === 0 && r > 0) continue;
+        let m = M.mangrove_planks;
+        if (edge && k % 2 === 0 && Math.abs(dx) !== Math.abs(dz))
+          m = Math.abs(dx) === r ? (dx > 0 ? M.roof_w : M.roof_e) : (dz > 0 ? M.roof_n : M.roof_s);
+        G.set(cx + dx, y + k, cz + dz, m);
       }
-    // little gable roof on top
-    const ry = y + ih + hw + 1;
-    for (let k = 0; k <= 2; k++) for (let dx = -2 + k; dx <= 2 - k; dx++) {
-      G.set(px + dx, ry + k, z - 1, M.roof_n); G.set(px + dx, ry + k, z + 2, M.roof_s);
-      G.set(px + dx, ry + k, z, M.mangrove_planks); G.set(px + dx, ry + k, z + 1, M.mangrove_planks);
+  }
+  const top = y + 2 * r0 + 2;
+  G.box(cx, top, cz, cx, top + 1, cz, M.spruce_fence);
+  G.set(cx, top + 2, cz, M.gold_block);
+}
+
+function gateTower(G, cx, y, cz) {
+  const H = 15;
+  for (let dx = -2; dx <= 2; dx++)
+    for (let dz = -2; dz <= 2; dz++) {
+      const wall = Math.abs(dx) === 2 || Math.abs(dz) === 2, corner = Math.abs(dx) === 2 && Math.abs(dz) === 2;
+      for (let yy = y + 1; yy <= y + H; yy++) {
+        let m = wall ? (corner ? M.stone_bricks : pick([M.stone_bricks, M.stone_bricks, M.mossy_stone_bricks, M.cracked_stone_bricks, M.cobble], hash(cx + dx, yy, cz + dz, 63))) : M.air;
+        if (wall && yy >= y + 11) m = corner || yy === y + H ? M.spruce_log : M.white_concrete;
+        if (wall && !corner && (dx === 0 || dz === 0) && (yy === y + 6 || yy === y + 7 || yy === y + 13)) m = M.glass_pane;
+        G.set(cx + dx, yy, cz + dz, m);
+      }
+      G.set(cx + dx, y + 11, cz + dz, wall ? M.dark_oak_planks : M.spruce_planks);
     }
-    // steps and lanterns
-    for (let dx = -ir - 1; dx <= ir + 1; dx++) { G.set(px + dx, y, z + 2, M.polished_andesite); G.set(px + dx, y, z + 3, M.polished_andesite); }
-    for (const sx of [-hw - 1, hw + 1]) { G.box(px + sx, y + 1, z + 2, px + sx, y + 2, z + 2, M.spruce_fence); G.set(px + sx, y + 3, z + 2, M.lantern); }
-  });
+  // jettied overhang under the roof
+  for (let dx = -3; dx <= 3; dx++) for (let dz = -3; dz <= 3; dz++) if (Math.max(Math.abs(dx), Math.abs(dz)) === 3) G.set(cx + dx, y + 11, cz + dz, M.dark_oak_planks);
+  pointedRoof(G, cx, y + H + 1, cz, 3);
+  G.set(cx, y + 10, cz + 3, M.lantern_hang);
+}
+
+function portalGate(G) {
+  const { x: cx, z } = GATE, y = TER;
+  for (let x = cx - 16; x <= cx + 16; x++) for (let zz = z - 5; zz <= z + 6; zz++) mark(x, zz);
+  // raised stone dais with steps
+  for (let x = cx - 12; x <= cx + 12; x++)
+    for (let zz = z - 4; zz <= z + 4; zz++) G.set(x, y, zz, (x + zz) % 2 ? M.polished_andesite : M.stone_bricks);
+  for (let x = cx - 7; x <= cx + 7; x++) {
+    for (let zz = z - 3; zz <= z + 2; zz++) G.set(x, y + 1, zz, Math.abs(x - cx) <= 3 ? M.chiseled_stone_bricks : M.stone_bricks);
+    G.set(x, y + 1, z + 3, M.sb_stairs_n);
+  }
+  // great arch between two towers
+  const hw = 6, ir = 3, ih = 8, base = y + 1;
+  for (let dx = -hw; dx <= hw; dx++)
+    for (let dy = 1; dy <= ih + hw + 1; dy++) {
+      const ad = Math.abs(dx);
+      const inside = ad <= ir && (dy <= ih || Math.hypot(ad, dy - ih) <= ir + 0.4);
+      const rim = !inside && (ad <= ir + 1 && (dy <= ih || Math.hypot(ad, dy - ih) <= ir + 1.4));
+      const shell = dy <= ih + 1 ? true : Math.hypot(ad, dy - ih) <= hw + 0.4;
+      if (!shell) continue;
+      for (let t = -1; t <= 1; t++) {
+        let m = pick([M.stone_bricks, M.stone_bricks, M.mossy_stone_bricks, M.cracked_stone_bricks], hash(dx, dy, t, 64));
+        if (rim) m = t === 0 ? M.pearl_froglight : M.chiseled_stone_bricks;
+        if (inside) m = t === 0 ? M.purple_glass : M.air;
+        if (!inside && !rim && dx === 0 && dy > ih) m = M.gold_block;
+        G.set(cx + dx, base + dy, z + t, m);
+      }
+    }
+  // roof over the arch
+  const ry = base + ih + hw + 1;
+  for (let k = 0; k <= 3; k++)
+    for (let dx = -hw - 1 + k; dx <= hw + 1 - k; dx++) {
+      for (let t = -2 + k; t <= 2 - k; t++) G.set(cx + dx, ry + k, z + t, Math.abs(t) === 2 - k && k < 3 ? (t < 0 ? M.roof_s : M.roof_n) : M.mangrove_planks);
+    }
+  G.set(cx, ry + 4, z, M.spruce_fence);
+  G.set(cx, ry + 5, z, M.lantern);
+  gateTower(G, cx - 9, base, z);
+  gateTower(G, cx + 9, base, z);
+  // banners on the towers
+  for (const sx of [-9, 9])
+    for (let k = 0; k < 5; k++) G.set(cx + sx, base + 9 - k, z + 3, k === 4 ? M.yellow_wool : k % 2 ? M.purple_wool : M.red_wool);
+  // fire bowls and lanterns
+  for (const sx of [-5, 5]) {
+    G.set(cx + sx, y + 2, z + 4, M.chiseled_stone_bricks);
+    G.set(cx + sx, y + 3, z + 4, M.campfire);
+  }
+  for (const sx of [-12, 12]) { G.box(cx + sx, y + 1, z + 4, cx + sx, y + 3, z + 4, M.spruce_fence); G.set(cx + sx, y + 4, z + 4, M.lantern); }
+  // gardens on the rest of the terrace
+  for (const sx of [-1, 1])
+    for (let x = 18; x <= 38; x++)
+      for (let zz = -62; zz <= -54; zz++) {
+        const X = sx * x;
+        if ((x === 18 || x === 38 || zz === -62 || zz === -54) && (x + zz) % 4) { G.set(X, y + 1, zz, M.leaves_oak); mark(X, zz); }
+      }
+  for (const sx of [-28, 28]) { oak(G, sx, y, -58, 1, sx, false); mark(sx, -58); }
+  for (const sx of [-1, 1]) for (let x = 20; x <= 36; x += 4) { G.set(sx * x, y + 1, -56, M.spruce_planks); G.set(sx * x, y + 1, -60, M.spruce_planks); }
+}
+
+// ---------- arena ----------
+function arena(G) {
+  const { x: cx, z: cz, y } = ARENA;
+  const R = 17;
+  for (let x = cx - 21; x <= cx + 21; x++) for (let z = cz - 21; z <= cz + 21; z++) if (Math.hypot(x - cx, z - cz) <= 20.5) mark(x, z);
+  const gate = (x, z) => Math.abs(z - cz) <= 2 && (x - cx > 8 || cx - x > 8); // east = entrance, west = fighters' gate
+  for (let x = cx - R - 1; x <= cx + R + 1; x++)
+    for (let z = cz - R - 1; z <= cz + R + 1; z++) {
+      const r = Math.hypot(x - cx, z - cz);
+      if (r > R + 0.5) continue;
+      const h = hash(x, 0, z, 65);
+      if (r <= 10) { // fighting pit
+        G.set(x, y, z, r < 2.5 ? M.chiseled_stone_bricks : r > 3.5 && r < 4.5 ? M.stone_bricks : h < 0.6 ? M.sand : M.coarse_dirt);
+        G.set(x, y - 1, z, M.stone);
+      } else if (r <= 11) { // low wall with a fence around the pit
+        G.set(x, y, z, M.stone_bricks);
+        G.set(x, y + 1, z, M.stone_bricks);
+        G.set(x, y + 2, z, M.spruce_fence);
+      } else if (r <= 15.5) { // stands
+        const tier = Math.floor(r - 11) + 2;
+        G.box(x, y, z, x, y + tier - 1, z, M.stone_bricks);
+        G.set(x, y + tier, z, (Math.floor(r) % 2) ? M.spruce_planks : M.stone_bricks);
+        if (tier === 5 && hash(x, 2, z, 66) < 0.5) G.set(x, y + tier, z, M.red_wool);
+      } else { // outer wall with arches and battlements
+        const a = Math.atan2(z - cz, x - cx), seg = Math.floor((a + Math.PI) * R / 4);
+        for (let yy = y; yy <= y + 9; yy++) {
+          let m = pick([M.stone_bricks, M.stone_bricks, M.mossy_stone_bricks, M.cracked_stone_bricks], hash(x, yy, z, 67));
+          const local = ((a + Math.PI) * R / 4) - seg;
+          if (r > R - 0.5 && yy >= y + 2 && yy <= y + 5 && local > 0.3 && local < 0.7) m = yy === y + 5 ? M.stone_bricks : M.air;
+          G.set(x, yy, z, m);
+        }
+        G.set(x, y + 6, z, M.spruce_planks);
+        if (r > R - 0.5 && seg % 2 === 0) G.set(x, y + 10, z, M.stone_bricks);
+        if (r > R - 0.5 && seg % 4 === 1) G.set(x, y + 10, z, M.lantern);
+      }
+      if (gate(x, z) && r > 10) { // gate passages
+        G.box(x, y + 1, z, x, y + 5, z, M.air);
+        G.set(x, y, z, cx - x > 8 ? M.stone_bricks : M.cobble);
+        if (Math.abs(z - cz) === 2) G.box(x, y + 1, z, x, y + 5, z, M.stone_bricks);
+        if (r > R - 0.5 || r <= 11) { G.set(x, y + 6, z, M.stone_bricks); G.set(x, y + 7, z, M.chiseled_stone_bricks); }
+        if (cx - x > 8 && r <= 11) G.box(x, y + 1, z, x, y + 5, z, Math.abs(z - cz) < 2 ? M.iron_bars : M.stone_bricks);
+      }
+    }
+  // four towers with pointed roofs and banners
+  for (const a of [45, 135, 225, 315]) {
+    const tx = cx + Math.round(Math.cos(a * Math.PI / 180) * (R - 0.5)), tz = cz + Math.round(Math.sin(a * Math.PI / 180) * (R - 0.5));
+    for (let dx = -2; dx <= 2; dx++)
+      for (let dz = -2; dz <= 2; dz++)
+        for (let yy = y; yy <= y + 13; yy++) {
+          const wall = Math.abs(dx) === 2 || Math.abs(dz) === 2;
+          G.set(tx + dx, yy, tz + dz, wall ? (yy === y + 7 && (dx === 0 || dz === 0) ? M.glass_pane : pick([M.stone_bricks, M.cobble, M.stone_bricks, M.mossy_stone_bricks], hash(tx + dx, yy, tz + dz, 68))) : yy === y ? M.stone_bricks : M.air);
+        }
+    pointedRoof(G, tx, y + 14, tz, 3);
+    const ox = Math.sign(Math.cos(a * Math.PI / 180)) * 3;
+    for (let k = 0; k < 4; k++) G.set(tx + ox, y + 11 - k, tz, k === 3 ? M.yellow_wool : M.red_wool);
+  }
+  // banners over the entrance and the champion's emblem
+  for (let k = 0; k < 4; k++) { G.set(cx + R + 1, y + 9 - k, cz - 3, k === 3 ? M.yellow_wool : M.red_wool); G.set(cx + R + 1, y + 9 - k, cz + 3, k === 3 ? M.yellow_wool : M.blue_wool); }
+  for (const sz of [-4, 4]) { G.set(cx + R + 2, y + 1, cz + sz, M.chiseled_stone_bricks); G.set(cx + R + 2, y + 2, cz + sz, M.campfire); }
+  G.set(cx, y, cz, M.gold_block);
 }
 
 // ---------- windmill ----------
@@ -653,7 +779,8 @@ export function* generate(G) {
   for (const hs of HOUSES) house(G, hs);
   yield;
   market(G);
-  portals(G);
+  portalGate(G);
+  arena(G);
   windmill(G);
   farm(G);
   falls(G);
