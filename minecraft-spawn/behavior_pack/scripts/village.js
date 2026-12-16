@@ -1,0 +1,664 @@
+// =============================================================
+//  Medieval village lobby, 200x200 centred on [0, 0].
+//  North (-z): mountains with waterfalls and the server-portal
+//  terrace. Centre: plaza with a big tree in a fountain. A river
+//  runs from the mountain pool down to a lake in the south.
+// =============================================================
+import { M, HALF, SIZE, Y0, YTOP, hash, fbm, simplifyInterior } from "./generator.js";
+
+export const SPAWN_POINT = { x: 0.5, y: 67, z: 10.5 };
+const WL = 63; // water level of the river / lakes
+const PLAT = 66; // village plateau
+const TER = 72; // portal terrace
+
+let HM, ROAD, BUSY, WATER;
+const ci = (x, z) => (x + HALF) * SIZE + (z + HALF);
+const inA = (x, z) => x >= -HALF && x < HALF && z >= -HALF && z < HALF;
+const hm = (x, z) => HM[ci(clampX(x), clampX(z))];
+const clampX = (v) => Math.max(-HALF, Math.min(HALF - 1, v));
+const busy = (x, z) => !inA(x, z) || BUSY[ci(x, z)] === 1;
+const mark = (x, z) => { if (inA(x, z)) BUSY[ci(x, z)] = 1; };
+const pick = (list, h) => list[Math.min(list.length - 1, Math.floor(h * list.length))];
+const gauss = (v, c, s) => Math.exp(-(((v - c) / s) ** 2));
+
+// ---------- layout ----------
+const RIVER = [[50, -60], [47, -32], [39, -4], [31, 22], [24, 48], [22, 70]];
+const LAKES = [{ x: 50, z: -60, r: 8.5 }, { x: 22, z: 80, r: 13 }, { x: -60, z: -55, r: 6.5 }];
+const FALLS = [
+  { x: 50, z: -68, top: 88, w: 1 }, // into the river pool
+  { x: -60, z: -62, top: 84, w: 1 }, // into the west pond
+];
+const PORTAL_X = [-28, -14, 0, 14, 28];
+const PORTAL_GLASS = ["blue_glass", "lime_glass", "purple_glass", "red_glass", "orange_glass"];
+const WINDMILL = { x: 70, z: -30, y: 70 };
+const FARM = { x1: 48, z1: 24, x2: 84, z2: 52 };
+// houses: centre, facing (0:+z 1:-x 2:-z 3:+x), width, depth, floors, ridge axis, tower
+const HOUSES = [
+  { x: -25, z: -24, f: 3, w: 11, d: 13, fl: 2, ridge: "z", tower: true },
+  { x: 23, z: -24, f: 1, w: 9, d: 11, fl: 2, ridge: "x" },
+  { x: -25, z: 23, f: 3, w: 9, d: 9, fl: 2, ridge: "x" },
+  { x: 20, z: 23, f: 1, w: 9, d: 7, fl: 1, ridge: "z" },
+  { x: -34, z: -11, f: 0, w: 7, d: 9, fl: 1, ridge: "z" },
+  { x: -36, z: 12, f: 2, w: 9, d: 9, fl: 2, ridge: "z" },
+  { x: -54, z: -12, f: 0, w: 9, d: 9, fl: 2, ridge: "x" },
+  { x: -54, z: 13, f: 2, w: 7, d: 9, fl: 1, ridge: "z" },
+  { x: -74, z: -12, f: 0, w: 7, d: 7, fl: 1, ridge: "x" },
+  { x: -73, z: 13, f: 2, w: 9, d: 9, fl: 2, ridge: "z" },
+  { x: -56, z: -34, f: 0, w: 9, d: 9, fl: 1, ridge: "x" },
+  { x: 58, z: 12, f: 2, w: 9, d: 9, fl: 2, ridge: "z" },
+  { x: 54, z: -12, f: 0, w: 7, d: 9, fl: 1, ridge: "z" },
+  { x: 78, z: 11, f: 2, w: 7, d: 7, fl: 1, ridge: "x" },
+  { x: -27, z: 44, f: 3, w: 9, d: 9, fl: 1, ridge: "z" },
+  { x: -44, z: 32, f: 0, w: 9, d: 7, fl: 2, ridge: "x" },
+  { x: -14, z: 62, f: 3, w: 7, d: 9, fl: 2, ridge: "z" },
+  { x: -14, z: 82, f: 3, w: 9, d: 9, fl: 1, ridge: "x" },
+];
+const STALL_Z = [22, 31, 40, 49];
+
+// distance from (x, z) to the river polyline
+function riverDist(x, z) {
+  let best = 1e9;
+  for (let i = 0; i < RIVER.length - 1; i++) {
+    const [ax, az] = RIVER[i], [bx, bz] = RIVER[i + 1];
+    const dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2));
+    best = Math.min(best, Math.hypot(x - ax - dx * t, z - az - dz * t));
+  }
+  return best + fbm(x, z, 9, 5) * 0.8;
+}
+const inPlateau = (x, z) => Math.hypot(x, z) < 44 || (Math.abs(x) <= 40 && z >= -46 && z <= 0);
+const inTerrace = (x, z) => Math.abs(x) <= 40 && z <= -47 && z >= -64;
+const isMountain = (x, z) => z < -50 && !inTerrace(x, z);
+
+// ---------- height map ----------
+function heights() {
+  for (let x = -HALF; x < HALF; x++)
+    for (let z = -HALF; z < HALF; z++) {
+      let h = 64 + fbm(x, z, 40, 1) * 1.4;
+      const e = Math.max(0, (Math.max(Math.abs(x), Math.abs(z)) - 74) / 26);
+      if (z > -50) h += e * e * 12 * (0.7 + 0.3 * fbm(x, z, 15, 2));
+      if (z < -50) {
+        const m = (-50 - z) / 50;
+        const peak = Math.max(gauss(x, -45, 30), 0.9 * gauss(x, 42, 26), 0.5);
+        h += Math.pow(m, 1.1) * 84 * peak + fbm(x, z, 14, 3) * 9 * m + Math.max(0, fbm(x, z, 6, 4)) * 5 * m;
+      }
+      if (inPlateau(x, z)) h = PLAT;
+      if (inTerrace(x, z)) h = TER;
+      if (Math.abs(x) <= 3 && z <= -41 && z >= -46) h = PLAT + (-40 - z); // stairs up to the portals
+      const wd = Math.hypot(x - WINDMILL.x, z - WINDMILL.z);
+      if (wd < 11) h = WINDMILL.y;
+      if (x >= WINDMILL.x - 2 && x <= WINDMILL.x + 2 && z >= WINDMILL.z + 11 && z <= WINDMILL.z + 16) h = WINDMILL.y - (z - (WINDMILL.z + 10));
+      for (const f of FALLS) // rock cliff behind each waterfall
+        if (Math.abs(x - f.x) <= 6 && z <= f.z) h = Math.max(h, f.top + (Math.abs(x - f.x) > 2 ? 1 + Math.floor(hash(x, 0, z, 6) * 3) : 0));
+      HM[ci(x, z)] = Math.round(h);
+    }
+  // flat pads under the houses, market and farm
+  for (const hs of HOUSES) {
+    const [ex, ez] = hs.f % 2 === 0 ? [hs.w, hs.d] : [hs.d, hs.w];
+    const y = HM[ci(hs.x, hs.z)];
+    hs.y = y;
+    for (let x = hs.x - (ex >> 1) - 3; x <= hs.x + (ex >> 1) + 3; x++)
+      for (let z = hs.z - (ez >> 1) - 3; z <= hs.z + (ez >> 1) + 3; z++) if (inA(x, z)) HM[ci(x, z)] = y;
+  }
+  for (let x = FARM.x1 - 1; x <= FARM.x2 + 1; x++) for (let z = FARM.z1 - 1; z <= FARM.z2 + 1; z++) HM[ci(x, z)] = 64;
+}
+
+// ---------- roads ----------
+function roads() {
+  const set = (x, z) => { if (inA(x, z)) ROAD[ci(x, z)] = 1; };
+  for (let z = -40; z <= -15; z++) for (let x = -2; x <= 2; x++) set(x, z); // north to the portal stairs
+  for (let z = -46; z <= -41; z++) for (let x = -3; x <= 3; x++) set(x, z);
+  for (let x = -HALF; x <= -14; x++) for (let z = -2; z <= 2; z++) set(x, z); // west
+  for (let x = 14; x < HALF; x++) for (let z = -2; z <= 2; z++) set(x, z); // east (bridge over the river)
+  for (let z = 14; z < HALF; z++) for (let x = -2; x <= 2; x++) set(x, z); // south / market street
+  for (let x = -40; x <= 40; x++) for (let z = -52; z <= -49; z++) set(x, z); // along the portals
+  for (let z = -20; z <= -14; z++) for (let x = WINDMILL.x - 1; x <= WINDMILL.x + 1; x++) set(x, z); // windmill
+  for (let z = 3; z <= 23; z++) for (let x = 60; x <= 62; x++) set(x, z); // to the farm
+  // soften steps along the roads (never more than 1 block)
+  for (let pass = 0; pass < 4; pass++)
+    for (let x = -HALF; x < HALF; x++)
+      for (let z = -HALF; z < HALF; z++) {
+        if (!ROAD[ci(x, z)]) continue;
+        for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          if (!inA(x + dx, z + dz) || !ROAD[ci(x + dx, z + dz)]) continue;
+          const n = HM[ci(x + dx, z + dz)];
+          if (HM[ci(x, z)] < n - 1) HM[ci(x, z)] = n - 1;
+        }
+      }
+}
+
+// ---------- water ----------
+function water() {
+  for (let x = -HALF; x < HALF; x++)
+    for (let z = -HALF; z < HALF; z++) {
+      let bed = 99;
+      const rd = z >= -62 && z <= 72 ? riverDist(x, z) : 99;
+      if (rd < 3.6) bed = rd < 2.2 ? WL - 3 : WL - 2;
+      for (const l of LAKES) {
+        const d = Math.hypot(x - l.x, z - l.z) / (l.r * (1 + 0.1 * fbm(x, z, 6, 8)));
+        if (d < 1) bed = Math.min(bed, d < 0.6 ? WL - 4 : WL - 2);
+      }
+      if (bed === 99) continue;
+      WATER[ci(x, z)] = 1;
+      HM[ci(x, z)] = bed;
+    }
+}
+
+// ---------- terrain ----------
+function* terrain(G) {
+  const d = G.d;
+  for (let x = -HALF; x < HALF; x++) {
+    for (let z = -HALF; z < HALF; z++) {
+      const h = HM[ci(x, z)], b = G.idx(x, Y0, z);
+      let nmin = h;
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) nmin = Math.min(nmin, hm(x + dx, z + dz));
+      const steep = h - nmin;
+      const mount = isMountain(x, z) || (Math.max(Math.abs(x), Math.abs(z)) > 80 && steep >= 3);
+      for (let y = Y0; y <= h; y++) {
+        let m = y < h - 3 ? M.stone : M.dirt;
+        if (WATER[ci(x, z)]) m = y === h ? (hash(x, y, z, 3) < 0.5 ? M.sand : M.clay) : y >= nmin ? M.stone_bricks : M.stone;
+        else if (mount) {
+          if (steep >= 3 || h > 112) m = y >= h - 3 ? pick([M.stone, M.andesite, M.stone, M.tuff, M.cobble], hash(x, y, z, 4)) : M.stone;
+          else if (y === h) m = h > 124 ? M.snow : hash(x, 1, z, 4) < 0.15 ? M.coarse_dirt : M.grass;
+          if (y === h && h > 128) m = M.snow;
+        } else if (steep >= 2 && y > nmin && y < h) {
+          m = pick([M.stone_bricks, M.mossy_stone_bricks, M.cracked_stone_bricks, M.stone_bricks, M.cobble, M.mossy_cobble], hash(x, y, z, 7));
+        } else if (y === h) m = M.grass;
+        d[b + (y - Y0)] = m;
+      }
+    }
+    if ((x & 7) === 0) yield;
+  }
+}
+
+// ---------- surfaces ----------
+function roadSurface(G) {
+  for (let x = -HALF; x < HALF; x++)
+    for (let z = -HALF; z < HALF; z++) {
+      if (!ROAD[ci(x, z)] || WATER[ci(x, z)]) continue;
+      const y = HM[ci(x, z)];
+      const h = hash(x, y, z, 21);
+      G.set(x, y, z, pick([M.cobble, M.cobble, M.andesite, M.stone, M.coarse_dirt, M.mossy_cobble, M.polished_andesite], h));
+      mark(x, z);
+    }
+  // stairs up to the portal terrace
+  for (let z = -46; z <= -41; z++)
+    for (let x = -3; x <= 3; x++) G.set(x, HM[ci(x, z)], z, Math.abs(x) === 3 ? M.stone_bricks : M.sb_stairs_n);
+  for (let z = WINDMILL.z + 11; z <= WINDMILL.z + 16; z++)
+    for (let x = WINDMILL.x - 2; x <= WINDMILL.x + 2; x++)
+      if (HM[ci(x, z)] > 64 || z === WINDMILL.z + 11) G.set(x, HM[ci(x, z)], z, Math.abs(x - WINDMILL.x) === 2 ? M.stone_bricks : M.sb_stairs_n);
+}
+
+function lampPost(G, x, z) {
+  if (!inA(x, z) || WATER[ci(x, z)]) return;
+  const y = HM[ci(x, z)];
+  if (G.get(x, y + 1, z) !== M.air) return;
+  G.set(x, y + 1, z, M.cobble);
+  G.box(x, y + 2, z, x, y + 3, z, M.spruce_fence);
+  G.set(x, y + 4, z, M.lantern);
+  mark(x, z);
+}
+
+function roadLamps(G) {
+  for (let x = -HALF + 4; x <= -16; x += 10) { lampPost(G, x, -4); lampPost(G, x + 5, 4); }
+  for (let x = 48; x < HALF - 2; x += 10) { lampPost(G, x, 4); lampPost(G, x + 5, -4); }
+  for (let z = 56; z < HALF - 2; z += 10) { lampPost(G, 4, z); lampPost(G, -4, z + 5); }
+  for (let z = -38; z <= -18; z += 10) { lampPost(G, 4, z); lampPost(G, -4, z); }
+  for (const x of [-36, -21, -7, 7, 21, 36]) lampPost(G, x, -54);
+}
+
+// ---------- plaza with the big tree in a fountain ----------
+function plaza(G) {
+  const y = PLAT;
+  for (let x = -15; x <= 15; x++)
+    for (let z = -15; z <= 15; z++) {
+      const r = Math.hypot(x, z);
+      if (r > 14.5) continue;
+      mark(x, z);
+      const h = hash(x, 0, z, 31);
+      let m = pick([M.stone_bricks, M.andesite, M.polished_andesite, M.cobble, M.stone], h);
+      if (r > 13.5) m = M.stone_bricks;
+      else if (r > 9.5 && r <= 10.5) m = M.polished_andesite;
+      G.set(x, y, z, m);
+      // fountain
+      if (r <= 6.5 && r > 5.5) { G.set(x, y + 1, z, M.stone_bricks); G.set(x, y, z, M.stone_bricks); }
+      else if (r <= 5.5 && r > 2.5) { G.set(x, y - 1, z, M.stone_bricks); G.set(x, y, z, M.water); }
+      else if (r <= 2.5) { G.set(x, y, z, M.grass); G.set(x, y - 1, z, M.dirt); }
+      if (r <= 5.5 && r > 2.5 && hash(x, 2, z, 31) < 0.1) G.set(x, y + 1, z, M.lily);
+    }
+  for (const [x, z] of [[11, 11], [-11, 11], [11, -11], [-11, -11]]) {
+    G.set(x, y + 1, z, M.chiseled_stone_bricks);
+    G.box(x, y + 2, z, x, y + 3, z, M.spruce_fence);
+    G.set(x, y + 4, z, M.lantern);
+  }
+  bigTree(G, 0, y, 0);
+}
+
+function bigTree(G, cx, y, cz) {
+  for (let dy = 1; dy <= 9; dy++)
+    for (const [dx, dz] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]])
+      if (dy <= 5 || (dx === 0 && dz === 0)) G.set(cx + dx, y + dy, cz + dz, M.oak_log);
+  for (const [dx, dz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) G.set(cx + dx, y + 1, cz + dz, M.oak_log);
+  const tips = [];
+  for (let i = 0; i < 5; i++) {
+    const a = i * 72 * Math.PI / 180 + 0.4;
+    for (let k = 1; k <= 4; k++) G.set(cx + Math.round(Math.cos(a) * k), y + 7 + Math.floor(k / 2), cz + Math.round(Math.sin(a) * k), M.oak_log);
+    tips.push([cx + Math.round(Math.cos(a) * 5), y + 10, cz + Math.round(Math.sin(a) * 5)]);
+  }
+  tips.push([cx, y + 13, cz]);
+  for (const [tx, ty, tz] of tips) blob(G, tx, ty, tz, 4.2, 3.2, 41);
+  blob(G, cx, y + 11, cz, 6, 3.5, 42);
+}
+
+function blob(G, cx, cy, cz, rx, ry, seed) {
+  const R = Math.ceil(rx);
+  for (let dx = -R; dx <= R; dx++)
+    for (let dz = -R; dz <= R; dz++)
+      for (let dy = -Math.ceil(ry); dy <= Math.ceil(ry); dy++) {
+        const e = (dx * dx + dz * dz) / (rx * rx) + (dy * dy) / (ry * ry);
+        const h = hash(cx + dx, cy + dy, cz + dz, seed);
+        if (e > 1 - (h - 0.5) * 0.3) continue;
+        if (G.get(cx + dx, cy + dy, cz + dz) !== M.air) continue;
+        G.set(cx + dx, cy + dy, cz + dz, h < 0.75 ? M.leaves_oak : M.leaves_dark);
+      }
+}
+
+// ---------- houses ----------
+// local frame: x = width, z = depth, front door at +z
+function frame(cx, cz, f) {
+  const T = [(lx, lz) => [lx, lz], (lx, lz) => [-lz, lx], (lx, lz) => [-lx, -lz], (lx, lz) => [lz, -lx]][f];
+  const dirMat = (base, ldx, ldz) => {
+    const [wx, wz] = T(ldx, ldz);
+    return M[base + (wz < 0 ? "_n" : wz > 0 ? "_s" : wx > 0 ? "_e" : "_w")];
+  };
+  return {
+    p: (G, lx, y, lz, m) => { const [wx, wz] = T(lx, lz); G.set(cx + wx, y, cz + wz, m); },
+    g: (G, lx, y, lz) => { const [wx, wz] = T(lx, lz); return G.get(cx + wx, y, cz + wz); },
+    dir: dirMat,
+  };
+}
+
+function house(G, hs) {
+  const { x: cx, z: cz, f, w, d, fl, ridge } = hs, y0 = hs.y;
+  const F = frame(cx, cz, f), P = (lx, y, lz, m) => F.p(G, lx, y, lz, m);
+  const hw = (w - 1) >> 1, hd = (d - 1) >> 1;
+  const [ex, ez] = f % 2 === 0 ? [hw, hd] : [hd, hw];
+  for (let x = cx - ex - 2; x <= cx + ex + 2; x++) for (let z = cz - ez - 2; z <= cz + ez + 2; z++) mark(x, z);
+  const sh = (lx, y, lz) => hash(cx * 7 + lx, y, cz * 7 + lz, 51);
+  // ground floor
+  const stone = (lx, y, lz) => pick([M.cobble, M.stone_bricks, M.cobble, M.mossy_cobble, M.andesite], sh(lx, y, lz));
+  for (let lx = -hw; lx <= hw; lx++)
+    for (let lz = -hd; lz <= hd; lz++) {
+      P(lx, y0, lz, M.spruce_planks);
+      const wall = Math.abs(lx) === hw || Math.abs(lz) === hd;
+      for (let y = y0 + 1; y <= y0 + 4; y++) {
+        if (!wall) { P(lx, y, lz, M.air); continue; }
+        const corner = Math.abs(lx) === hw && Math.abs(lz) === hd;
+        if (fl === 2) P(lx, y, lz, corner ? M.stone_bricks : stone(lx, y, lz));
+        else P(lx, y, lz, corner ? M.spruce_log : y === y0 + 1 ? stone(lx, y, lz) : (Math.abs(lx) === hw ? lz : lx) % 3 === 0 ? M.spruce_log : M.white_concrete);
+      }
+    }
+  let top = y0 + 4, ow = hw, od = hd;
+  if (fl === 2) {
+    // jettied upper floor, white plaster with timber frame
+    ow = hw + 1; od = hd + 1;
+    for (let lx = -ow; lx <= ow; lx++)
+      for (let lz = -od; lz <= od; lz++) {
+        const wall = Math.abs(lx) === ow || Math.abs(lz) === od;
+        P(lx, y0 + 5, lz, wall ? M.dark_oak_planks : M.spruce_planks);
+        for (let y = y0 + 6; y <= y0 + 9; y++) {
+          if (!wall) { P(lx, y, lz, M.air); continue; }
+          const corner = Math.abs(lx) === ow && Math.abs(lz) === od;
+          const post = corner || (Math.abs(lx) === ow ? lz : lx) % 3 === 0;
+          P(lx, y, lz, post ? M.spruce_log : y === y0 + 9 ? M.dark_oak_planks : M.white_concrete);
+        }
+      }
+    top = y0 + 9;
+    for (let lx = -ow; lx <= ow; lx++) for (const lz of [-od, od]) if (lx % 3 && Math.abs(lx) < ow) P(lx, y0 + 7, lz, M.glass_pane);
+    for (let lz = -od; lz <= od; lz++) for (const lx of [-ow, ow]) if (lz % 3 && Math.abs(lz) < od) P(lx, y0 + 7, lz, M.glass_pane);
+    P(0, y0 + 4, hd + 1, M.lantern_hang);
+    P(0, y0 + 5, 0, M.shroomlight);
+  }
+  // ground-floor windows and door
+  for (let lx = -hw + 1; lx < hw; lx++) for (const lz of [-hd, hd]) if (Math.abs(lx) >= 2 && lx % 2 === 0) P(lx, y0 + 2, lz, M.glass_pane);
+  for (let lz = -hd + 1; lz < hd; lz++) for (const lx of [-hw, hw]) if (lz % 2 === 0) P(lx, y0 + 2, lz, M.glass_pane);
+  P(0, y0 + 1, hd, M.air); P(0, y0 + 2, hd, M.air);
+  P(0, y0, hd + 1, M.cobble);
+  if (fl === 1) P(0, y0 + 4, 0, M.shroomlight);
+  // steep roof (ridge along local x or z)
+  const alongX = ridge === "x";
+  const La = alongX ? ow : od, Ca = alongX ? od : ow;
+  for (let k = 0; k <= Ca + 1; k++) {
+    const c = Ca + 1 - k, y = top + k;
+    for (let a = -La - 1; a <= La + 1; a++)
+      for (const sgn of c === 0 ? [1] : [1, -1]) {
+        const [lx, lz] = alongX ? [a, sgn * c] : [sgn * c, a];
+        let m;
+        if (c === 0) m = M.mangrove_planks;
+        else m = alongX ? F.dir("roof", 0, -sgn) : F.dir("roof", -sgn, 0);
+        P(lx, y, lz, m);
+        if (c > 0 && k > 0) { // plank underlay so the roof looks solid from the side
+          const [ux, uz] = alongX ? [a, sgn * (c + 1)] : [sgn * (c + 1), a];
+          if (Math.abs(a) <= La + 1 && F.g(G, ux, y - 1, uz) !== M.air) P(ux, y - 1, uz, M.mangrove_planks);
+        }
+      }
+    // gable walls
+    if (k >= 1)
+      for (const a of [-La, La])
+        for (let cc = -c + 1; cc <= c - 1; cc++) {
+          const [lx, lz] = alongX ? [a, cc] : [cc, a];
+          P(lx, y, lz, cc === 0 ? M.spruce_log : k === 2 && Math.abs(cc) === 1 && c > 2 ? M.glass_pane : M.white_concrete);
+        }
+  }
+  // chimney with smoke
+  const chx = alongX ? ow - 2 : ow - 1, chz = alongX ? -od + 1 : -od + 2;
+  for (let y = y0 + 1; y <= top + Ca + 2; y++) P(chx, y, chz, M.cobble);
+  P(chx, top + Ca + 3, chz, M.campfire);
+  // props by the door
+  P(2, y0 + 1, hd + 1, sh(1, 1, 1) < 0.5 ? M.barrel : M.hay_block);
+  if (fl === 1) { P(-2, y0 + 1, hd + 1, M.spruce_fence); P(-2, y0 + 2, hd + 1, M.lantern); }
+  if (hs.tower) tower(G, F, -ow - 2, -od + 2, y0);
+}
+
+function tower(G, F, tx, tz, y0) {
+  const P = (lx, y, lz, m) => F.p(G, lx, y, lz, m);
+  const H = 17;
+  for (let dx = -2; dx <= 2; dx++)
+    for (let dz = -2; dz <= 2; dz++) {
+      const wall = Math.abs(dx) === 2 || Math.abs(dz) === 2, corner = Math.abs(dx) === 2 && Math.abs(dz) === 2;
+      for (let y = y0; y <= y0 + H; y++) {
+        let m = M.air;
+        if (y === y0) m = M.stone_bricks;
+        else if (wall) m = y <= y0 + 9 ? (corner ? M.stone_bricks : pick([M.cobble, M.stone_bricks, M.mossy_cobble], hash(tx + dx, y, tz + dz, 9))) : corner || y === y0 + H ? M.spruce_log : M.white_concrete;
+        if (wall && !corner && (dx === 0 || dz === 0) && (y === y0 + 7 || y === y0 + 13)) m = M.glass_pane;
+        P(tx + dx, y, tz + dz, m);
+      }
+    }
+  // tall pointed roof
+  for (let k = 0; k <= 7; k++) {
+    const r = 3 - Math.floor(k / 2);
+    if (r < 0) break;
+    for (let dx = -r; dx <= r; dx++)
+      for (let dz = -r; dz <= r; dz++) {
+        const edge = Math.max(Math.abs(dx), Math.abs(dz)) === r;
+        if (!edge && k % 2 === 0) continue;
+        let m = M.mangrove_planks;
+        if (edge && k % 2 === 0 && Math.abs(dx) !== Math.abs(dz)) m = Math.abs(dx) === r ? F.dir("roof", -Math.sign(dx), 0) : F.dir("roof", 0, -Math.sign(dz));
+        P(tx + dx, y0 + H + 1 + k, tz + dz, m);
+      }
+  }
+  P(tx, y0 + H + 8, tz, M.spruce_fence);
+  P(tx, y0 + H + 9, tz, M.spruce_fence);
+}
+
+// ---------- market street ----------
+function market(G) {
+  const colors = [M.red_wool, M.yellow_wool, M.blue_wool, M.lime_wool, M.orange_wool, M.purple_wool, M.red_wool, M.yellow_wool];
+  let n = 0;
+  for (const z of STALL_Z)
+    for (const side of [-1, 1]) {
+      const cx = side * 7, y = HM[ci(cx, z)], col = colors[n++ % colors.length];
+      for (let x = cx - 3; x <= cx + 3; x++) for (let zz = z - 3; zz <= z + 3; zz++) mark(x, zz);
+      for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) G.set(cx + dx, y, z + dz, M.spruce_planks);
+      for (const [dx, dz] of [[-2, -2], [2, -2], [-2, 2], [2, 2]]) G.box(cx + dx, y + 1, z + dz, cx + dx, y + 3, z + dz, M.spruce_fence);
+      // striped canopy sloping toward the street
+      for (let dx = -3; dx <= 3; dx++)
+        for (let dz = -3; dz <= 3; dz++) {
+          const out = -side * dx; // distance toward the street
+          G.set(cx + dx, y + 4 + (out < 0 ? 1 : 0), z + dz, (dz & 1) ? col : M.white_wool);
+        }
+      // counter facing the street
+      const fx = cx - side * 2;
+      for (let dz = -1; dz <= 1; dz++) G.set(fx, y + 1, z + dz, dz === 0 ? M.barrel : M.spruce_planks);
+      const goods = [M.pumpkin, M.melon, M.hay_block, M.barrel];
+      G.set(cx + side, y + 1, z - 1, goods[n % 4]);
+      G.set(cx + side, y + 1, z + 1, goods[(n + 1) % 4]);
+      G.set(cx + side * 2, y + 1, z, M.barrel);
+      G.set(cx + side * 2, y + 2, z, M.lantern);
+    }
+  // well at the end of the street
+  const wz = 57, wy = HM[ci(9, wz)];
+  for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) {
+    const edge = Math.max(Math.abs(dx), Math.abs(dz)) === 2;
+    G.set(9 + dx, wy + 1, wz + dz, edge ? M.cobble : M.water);
+    G.set(9 + dx, wy, wz + dz, edge ? M.cobble : M.water);
+    mark(9 + dx, wz + dz);
+  }
+  for (const [dx, dz] of [[-2, -2], [2, -2], [-2, 2], [2, 2]]) G.box(9 + dx, wy + 2, wz + dz, 9 + dx, wy + 3, wz + dz, M.spruce_fence);
+  for (let dx = -2; dx <= 2; dx++) for (let k = 0; k <= 1; k++) { G.set(9 + dx, wy + 4 + k, wz - 1 + k, k ? M.mangrove_planks : M.roof_n); G.set(9 + dx, wy + 4, wz + 1, M.roof_s); }
+}
+
+// ---------- server portals on the terrace ----------
+function portals(G) {
+  const y = TER, z = -58;
+  for (let x = -40; x <= 40; x++) for (let zz = -64; zz <= -47; zz++) if (!ROAD[ci(x, zz)] && hash(x, 0, zz, 61) < 0.3) G.set(x, y, zz, M.coarse_dirt);
+  for (let x = -40; x <= 40; x++) if (Math.abs(x) > 3) { G.set(x, y + 1, -47, M.spruce_fence); mark(x, -47); }
+  PORTAL_X.forEach((px, i) => {
+    const big = i === 2, hw = big ? 5 : 4, ih = big ? 8 : 6, ir = big ? 3 : 2;
+    for (let x = px - hw - 1; x <= px + hw + 1; x++) for (let zz = z - 3; zz <= z + 4; zz++) mark(x, zz);
+    for (let dx = -hw; dx <= hw; dx++)
+      for (let dy = 1; dy <= ih + hw + 2; dy++) {
+        const ad = Math.abs(dx);
+        const inside = ad <= ir && (dy <= ih || Math.hypot(ad, dy - ih) <= ir + 0.3);
+        const shell = dy <= ih ? ad <= hw : Math.hypot(ad, dy - ih) <= hw + 0.3;
+        if (!shell) continue;
+        for (let t = 0; t <= 1; t++) {
+          let m = inside ? M[PORTAL_GLASS[i]] : pick([M.stone_bricks, M.stone_bricks, M.mossy_stone_bricks, M.cracked_stone_bricks], hash(px + dx, dy, t, 62));
+          if (!inside && dx === 0 && dy > ih) m = M.chiseled_stone_bricks;
+          if (inside && t === 1) m = M.air;
+          if (inside && t === 0 && dy === 1) m = M.chiseled_stone_bricks;
+          G.set(px + dx, y + dy, z + t, m);
+        }
+      }
+    // little gable roof on top
+    const ry = y + ih + hw + 1;
+    for (let k = 0; k <= 2; k++) for (let dx = -2 + k; dx <= 2 - k; dx++) {
+      G.set(px + dx, ry + k, z - 1, M.roof_n); G.set(px + dx, ry + k, z + 2, M.roof_s);
+      G.set(px + dx, ry + k, z, M.mangrove_planks); G.set(px + dx, ry + k, z + 1, M.mangrove_planks);
+    }
+    // steps and lanterns
+    for (let dx = -ir - 1; dx <= ir + 1; dx++) { G.set(px + dx, y, z + 2, M.polished_andesite); G.set(px + dx, y, z + 3, M.polished_andesite); }
+    for (const sx of [-hw - 1, hw + 1]) { G.box(px + sx, y + 1, z + 2, px + sx, y + 2, z + 2, M.spruce_fence); G.set(px + sx, y + 3, z + 2, M.lantern); }
+  });
+}
+
+// ---------- windmill ----------
+function windmill(G) {
+  const { x: cx, z: cz, y } = WINDMILL;
+  for (let x = cx - 11; x <= cx + 11; x++) for (let z = cz - 11; z <= cz + 11; z++) if (Math.hypot(x - cx, z - cz) < 10.5) mark(x, z);
+  for (let x = cx - 5; x <= cx + 5; x++)
+    for (let z = cz - 5; z <= cz + 5; z++) {
+      const r = Math.hypot(x - cx, z - cz);
+      for (let yy = y + 1; yy <= y + 16; yy++) {
+        const rr = yy <= y + 8 ? 4.6 : 4.1;
+        if (r > rr) continue;
+        let m = M.air;
+        if (r > rr - 1) m = yy <= y + 8 ? pick([M.cobble, M.stone_bricks, M.mossy_cobble], hash(x, yy, z, 71))
+          : (Math.abs(x - cx) <= 0.5 || Math.abs(z - cz) <= 0.5 || yy === y + 9 || yy === y + 16) ? M.spruce_log : M.white_concrete;
+        G.set(x, yy, z, m);
+      }
+      if (r <= 4.6) G.set(x, y, z, M.spruce_planks);
+    }
+  G.set(cx, y + 6, cz + 4, M.glass_pane); G.set(cx - 4, y + 12, cz, M.glass_pane); G.set(cx + 4, y + 12, cz, M.glass_pane);
+  G.box(cx, y + 1, cz + 4, cx, y + 2, cz + 4, M.air);
+  G.box(cx, y + 1, cz + 5, cx, y + 1, cz + 5, M.air);
+  for (let k = 0; k <= 8; k++) {
+    const rr = 5 - k * 0.6;
+    for (let x = cx - 5; x <= cx + 5; x++)
+      for (let z = cz - 5; z <= cz + 5; z++)
+        if (Math.hypot(x - cx, z - cz) <= rr) G.set(x, y + 17 + k, z, k % 3 === 2 ? M.red_terracotta : M.mangrove_planks);
+  }
+  // sails in an X, facing the village (+z)
+  const hy = y + 13, hz = cz + 5;
+  G.set(cx, hy, cz + 4, M.spruce_log); G.set(cx, hy, hz, M.spruce_log);
+  for (let u = -11; u <= 11; u++)
+    for (let v = -11; v <= 11; v++)
+      for (let i = 0; i < 4; i++) {
+        const a = (45 + i * 90) * Math.PI / 180, al = u * Math.cos(a) + v * Math.sin(a), p = -u * Math.sin(a) + v * Math.cos(a);
+        if (al < 0.8 || al > 11) continue;
+        if (Math.abs(p) < 0.55) G.set(cx + u, hy + v, hz + 1, M.spruce_planks);
+        else if (p > 0.55 && p < 2.9 && al > 2.5) G.set(cx + u, hy + v, hz + 1, Math.round(al) % 3 === 0 ? M.spruce_fence : M.white_wool);
+      }
+}
+
+// ---------- farm ----------
+function farm(G) {
+  const { x1, z1, x2, z2 } = FARM, y = 64;
+  for (let x = x1; x <= x2; x++)
+    for (let z = z1; z <= z2; z++) {
+      mark(x, z);
+      if (ROAD[ci(x, z)]) continue;
+      const edge = x === x1 || x === x2 || z === z1 || z === z2;
+      if (edge) { G.set(x, y, z, M.grass); if ((x + z) % 9 && !(x >= 60 && x <= 62)) G.set(x, y + 1, z, M.spruce_fence); continue; }
+      if ((z - z1) % 5 === 0) { G.set(x, y, z, M.water); continue; }
+      G.set(x, y, z, M.farmland);
+      G.set(x, y + 1, z, x > 73 && (z - z1) % 10 > 5 ? M.pumpkin : M.wheat);
+    }
+  for (const [x, z] of [[x2 - 3, z2 + 3], [x2 - 2, z2 + 3], [x2 - 3, z2 + 4]]) G.set(x, y + 1, z, M.hay_block);
+}
+
+// ---------- bridges ----------
+function bridges(G) {
+  // stone arch bridge for the east road
+  for (let x = 30; x <= 48; x++)
+    for (let z = -3; z <= 3; z++) {
+      if (!WATER[ci(x, z)] && !WATER[ci(x - 1, z)] && !WATER[ci(x + 1, z)]) continue;
+      const deck = Math.max(HM[ci(x, -4)], HM[ci(x, 4)], PLAT) ;
+      const y = deck;
+      mark(x, z);
+      if (Math.abs(z) === 3) { G.box(x, WL - 2, z, x, y + 1, z, M.stone_bricks); if (x % 4 === 0) G.set(x, y + 2, z, M.lantern); continue; }
+      G.set(x, y, z, Math.abs(z) <= 1 ? M.spruce_planks : M.stone_bricks);
+      G.set(x, y - 1, z, M.stone_bricks);
+      ROAD[ci(x, z)] = 0;
+    }
+  // wooden footbridge toward the farm
+  for (let z = 36; z <= 46; z++)
+    for (let x = 25; x <= 38; x++) {
+      const rd = riverDist(x, z);
+      if (Math.abs(z - 41) > 1 || rd > 5) continue;
+      G.set(x, 65, z, M.spruce_planks);
+      if (Math.abs(z - 41) === 1) G.set(x, 66, z, M.spruce_fence);
+      mark(x, z);
+    }
+}
+
+// ---------- waterfalls ----------
+// The real fall is made by a few water sources at the top: the water
+// then flows down the cliff by itself. "fall_water" only shows it in
+// the preview images; in game it is placed as air.
+function falls(G) {
+  for (const f of FALLS) {
+    for (let x = f.x - f.w; x <= f.x + f.w; x++) {
+      for (let z = f.z - 4; z <= f.z; z++) { G.set(x, f.top, z, M.water); G.set(x, f.top + 1, z, M.air); }
+      for (let y = WL + 1; y < f.top; y++) G.set(x, y, f.z + 1, M.fall_water);
+    }
+  }
+}
+
+// ---------- trees ----------
+function spruce(G, x, y, z, h, seed) {
+  for (let i = 1; i <= h; i++) G.set(x, y + i, z, M.spruce_log);
+  let r = 0;
+  for (let i = h + 1; i >= 3; i--) {
+    const k = h + 1 - i; // from the top
+    r = k === 0 ? 0 : Math.min(4, Math.floor(k / 2.2) + (k % 3 === 0 ? 0 : 1));
+    for (let dx = -r; dx <= r; dx++)
+      for (let dz = -r; dz <= r; dz++) {
+        if (Math.abs(dx) + Math.abs(dz) > r + (r > 2 ? 1 : 0)) continue;
+        if (G.get(x + dx, y + i, z + dz) !== M.air) continue;
+        if (r > 1 && Math.abs(dx) + Math.abs(dz) === r + 1 && hash(x + dx, y + i, z + dz, seed) < 0.4) continue;
+        G.set(x + dx, y + i, z + dz, M.spruce_leaves);
+      }
+  }
+  G.set(x, y + h + 1, z, M.spruce_leaves);
+  G.set(x, y + h + 2, z, M.spruce_leaves);
+}
+
+function oak(G, x, y, z, s, seed, birch) {
+  const h = 4 + Math.round(s * 2);
+  for (let i = 1; i <= h; i++) G.set(x, y + i, z, birch ? M.birch_log : M.oak_log);
+  const rx = 2.4 + s, ry = 2 + s * 0.6, cy = y + h;
+  const R = Math.ceil(rx);
+  for (let dx = -R; dx <= R; dx++)
+    for (let dz = -R; dz <= R; dz++)
+      for (let dy = -2; dy <= Math.ceil(ry); dy++) {
+        const e = (dx * dx + dz * dz) / (rx * rx) + (dy * dy) / (ry * ry);
+        if (e > 1 - (hash(x + dx, cy + dy, z + dz, seed) - 0.5) * 0.35) continue;
+        if (G.get(x + dx, cy + dy, z + dz) === M.air) G.set(x + dx, cy + dy, z + dz, birch ? M.birch_leaves : M.leaves_oak);
+      }
+}
+
+function treeOk(x, z, rad) {
+  for (let dx = -rad; dx <= rad; dx++)
+    for (let dz = -rad; dz <= rad; dz++) {
+      const xx = x + dx, zz = z + dz;
+      if (!inA(xx, zz) || BUSY[ci(xx, zz)] || ROAD[ci(xx, zz)] || WATER[ci(xx, zz)]) return false;
+    }
+  return true;
+}
+
+function forest(G) {
+  for (let gx = -HALF + 2; gx < HALF - 2; gx += 4)
+    for (let gz = -HALF + 2; gz < HALF - 2; gz += 4) {
+      const x = gx + Math.floor(hash(gx, 1, gz, 81) * 3) - 1, z = gz + Math.floor(hash(gx, 2, gz, 81) * 3) - 1;
+      const y = HM[ci(x, z)], edge = Math.max(Math.abs(x), Math.abs(z));
+      if (y > 118 || (z < -48 && y > 96)) continue;
+      const village = inPlateau(x, z) || inTerrace(x, z);
+      let p = village ? 0.05 : edge > 70 ? 0.7 : z < -48 ? 0.4 : Math.hypot(x, z) > 60 ? 0.3 : 0.12;
+      if (hash(gx, 3, gz, 81) > p || !treeOk(x, z, village ? 3 : 2)) continue;
+      if (G.get(x, y, z) !== M.grass && G.get(x, y, z) !== M.coarse_dirt) continue;
+      const kind = hash(gx, 4, gz, 81);
+      if (z < -48 || edge > 74 || kind < 0.55) spruce(G, x, y, z, 7 + Math.floor(hash(gx, 5, gz, 81) * 8), gx + gz);
+      else oak(G, x, y, z, 0.5 + hash(gx, 6, gz, 81), gx * 3 + gz, kind > 0.85);
+    }
+}
+
+function cover(G) {
+  for (let x = -HALF; x < HALF; x++)
+    for (let z = -HALF; z < HALF; z++) {
+      const y = HM[ci(x, z)];
+      if (BUSY[ci(x, z)] || ROAD[ci(x, z)] || WATER[ci(x, z)]) continue;
+      if (G.get(x, y, z) !== M.grass || G.get(x, y + 1, z) !== M.air) continue;
+      const h = hash(x, y, z, 91);
+      const m = h < 0.16 ? M.short_grass : h < 0.2 ? M.fern : h < 0.207 ? M.flower_red : h < 0.214 ? M.flower_yellow
+        : h < 0.219 ? M.flower_blue : h < 0.224 ? M.flower_white : h < 0.227 ? M.flower_bluet : 0;
+      if (m) G.set(x, y + 1, z, m);
+      if (WATER[ci(x + 1, z)] + WATER[ci(Math.max(-HALF, x - 1), z)] > 0 && hash(x, 3, z, 92) < 0.25) G.set(x, y + 1, z, M.fern);
+    }
+}
+
+export function* generate(G) {
+  HM = new Int16Array(SIZE * SIZE);
+  ROAD = new Uint8Array(SIZE * SIZE);
+  BUSY = new Uint8Array(SIZE * SIZE);
+  WATER = new Uint8Array(SIZE * SIZE);
+  heights();
+  roads();
+  water();
+  yield;
+  yield* terrain(G);
+  yield* simplifyInterior(G);
+  // water bodies
+  for (let x = -HALF; x < HALF; x++)
+    for (let z = -HALF; z < HALF; z++)
+      if (WATER[ci(x, z)]) {
+        for (let y = HM[ci(x, z)] + 1; y <= WL; y++) G.set(x, y, z, M.water);
+        if (hash(x, 0, z, 33) < 0.03 && HM[ci(x, z)] < WL - 1) G.set(x, WL + 1, z, M.lily);
+      }
+  yield;
+  bridges(G);
+  roadSurface(G);
+  plaza(G);
+  yield;
+  for (const hs of HOUSES) house(G, hs);
+  yield;
+  market(G);
+  portals(G);
+  windmill(G);
+  farm(G);
+  falls(G);
+  roadLamps(G);
+  yield;
+  forest(G);
+  cover(G);
+}

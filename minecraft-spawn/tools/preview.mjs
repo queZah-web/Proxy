@@ -62,9 +62,16 @@ const COLORS = {
   magenta_glass: [200, 90, 210], iron_chain: [60, 65, 75], dark_oak_fence: [66, 43, 20], smooth_sandstone: [223, 214, 170],
   cut_sandstone: [217, 206, 159], moss_carpet: [89, 109, 45], purple_terracotta: [118, 70, 86], cluster_down: [170, 130, 220],
   cherry_log: [55, 33, 44], tinted_glass: [44, 38, 54], budding_amethyst: [132, 96, 186],
+  spruce_leaves: [52, 88, 52], birch_log: [216, 215, 210], birch_leaves: [110, 150, 70], glass_pane: [190, 220, 230],
+  mangrove_planks: [140, 52, 44], roof_n: [150, 56, 46], roof_s: [128, 46, 38], roof_e: [140, 52, 42], roof_w: [134, 49, 40],
+  sb_stairs_n: [122, 121, 122], sb_stairs_s: [122, 121, 122], sb_stairs_e: [122, 121, 122], sb_stairs_w: [122, 121, 122],
+  campfire: [230, 150, 60], wheat: [200, 180, 80], farmland: [100, 66, 40], snow: [245, 250, 250], oak_planks: [162, 130, 78],
+  red_wool: [160, 39, 34], yellow_wool: [248, 197, 39], lime_wool: [112, 185, 25], orange_wool: [240, 118, 19],
+  blue_glass: [60, 80, 220], lime_glass: [120, 200, 40], red_glass: [200, 50, 50], orange_glass: [230, 130, 40],
+  chiseled_stone_bricks: [118, 118, 118], fall_water: [90, 150, 230], lantern_hang: [255, 200, 90], pumpkin: [227, 140, 26], melon: [120, 160, 40],
 };
 const colorOf = (m) => COLORS[MAT_NAMES[m]] || [255, 0, 255];
-const PLANT = new Set([M.air, M.water, M.lily, M.flower_red, M.flower_yellow, M.flower_allium, M.flower_blue, M.flower_white, M.flower_bluet, M.flower_lily, M.short_grass, M.fern, M.end_rod, M.lantern, M.iron_chain, M.moss_carpet, M.cluster_down, M.amethyst_cluster]);
+const PLANT = new Set([M.air, M.water, M.lily, M.flower_red, M.flower_yellow, M.flower_allium, M.flower_blue, M.flower_white, M.flower_bluet, M.flower_lily, M.short_grass, M.fern, M.end_rod, M.lantern, M.iron_chain, M.moss_carpet, M.cluster_down, M.amethyst_cluster, M.lantern_hang, M.campfire, M.wheat]);
 const transparent = (m) => PLANT.has(m);
 
 // ---------- PNG ----------

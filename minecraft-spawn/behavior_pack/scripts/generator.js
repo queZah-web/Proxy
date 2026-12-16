@@ -5,10 +5,10 @@
 //
 // =============================================================
 
-export const HALF = 150; // x,z in [-150, 149]
-export const SIZE = 300;
-export const Y0 = 20; // bottom of the build volume
-export const H = 212; // volume height -> top y = Y0 + H - 1 = 231
+export const HALF = 100; // x,z in [-100, 99]
+export const SIZE = 200;
+export const Y0 = 40; // bottom of the build volume
+export const H = 111; // volume height -> top y = Y0 + H - 1 = 150
 export const YTOP = Y0 + H - 1;
 export const BASE = 64; // main ground level (top block)
 export const SEA = 62; // harbor / pool water level
@@ -37,6 +37,12 @@ export const MAT_NAMES = [
   "obsidian", "glowstone", "shroomlight", "ochre_froglight", "pearl_froglight", "magenta_glass", "iron_chain",
   "dark_oak_fence", "smooth_sandstone", "cut_sandstone", "moss_carpet", "purple_terracotta", "cluster_down",
   "cherry_log", "tinted_glass", "budding_amethyst",
+  // medieval village
+  "spruce_leaves", "birch_log", "birch_leaves", "glass_pane", "mangrove_planks",
+  "roof_n", "roof_s", "roof_e", "roof_w", "sb_stairs_n", "sb_stairs_s", "sb_stairs_e", "sb_stairs_w",
+  "campfire", "wheat", "farmland", "snow", "oak_planks", "red_wool", "yellow_wool", "lime_wool", "orange_wool",
+  "blue_glass", "lime_glass", "red_glass", "orange_glass", "chiseled_stone_bricks", "fall_water", "lantern_hang",
+  "pumpkin", "melon",
 ];
 export const M = Object.fromEntries(MAT_NAMES.map((n, i) => [n, i]));
 
