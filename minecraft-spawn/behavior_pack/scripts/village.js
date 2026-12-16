@@ -6,7 +6,7 @@
 // =============================================================
 import { M, HALF, SIZE, Y0, YTOP, hash, fbm, simplifyInterior } from "./generator.js";
 
-export const SPAWN_POINT = { x: 0.5, y: 67, z: 10.5 };
+export const SPAWN_POINT = { x: 0.5, y: 68, z: 4.5 };
 const WL = 63; // water level of the river / lakes
 const PLAT = 66; // village plateau
 const TER = 72; // portal terrace
@@ -29,29 +29,40 @@ const FALLS = [
   { x: -60, z: -62, top: 84, w: 1 }, // into the west pond
 ];
 const GATE = { x: 0, z: -58 }; // the server portal
-const ARENA = { x: -54, z: 50, y: 64 };
+const ARENA = { x: -54, z: 57, y: 64 };
 const WINDMILL = { x: 70, z: -30, y: 70 };
 const FARM = { x1: 48, z1: 24, x2: 84, z2: 52 };
 // houses: centre, facing (0:+z 1:-x 2:-z 3:+x), width, depth, floors, ridge axis, tower
 const HOUSES = [
-  { x: -25, z: -24, f: 3, w: 11, d: 13, fl: 2, ridge: "z", tower: true },
-  { x: 23, z: -24, f: 1, w: 9, d: 11, fl: 2, ridge: "x" },
-  { x: -25, z: 23, f: 3, w: 9, d: 9, fl: 2, ridge: "x" },
-  { x: 20, z: 23, f: 1, w: 9, d: 7, fl: 1, ridge: "z" },
-  { x: -34, z: -11, f: 0, w: 7, d: 9, fl: 1, ridge: "z" },
-  { x: -36, z: 12, f: 2, w: 9, d: 9, fl: 2, ridge: "z" },
-  { x: -54, z: -12, f: 0, w: 9, d: 9, fl: 2, ridge: "x" },
-  { x: -54, z: 13, f: 2, w: 7, d: 9, fl: 1, ridge: "z" },
-  { x: -74, z: -12, f: 0, w: 7, d: 7, fl: 1, ridge: "x" },
-  { x: -73, z: 13, f: 2, w: 9, d: 9, fl: 2, ridge: "z" },
-  { x: -56, z: -34, f: 0, w: 9, d: 9, fl: 1, ridge: "x" },
-  { x: 58, z: 12, f: 2, w: 9, d: 9, fl: 2, ridge: "z" },
-  { x: 54, z: -12, f: 0, w: 7, d: 9, fl: 1, ridge: "z" },
-  { x: 78, z: 11, f: 2, w: 7, d: 7, fl: 1, ridge: "x" },
-  { x: -27, z: 44, f: 3, w: 9, d: 9, fl: 1, ridge: "z" },
-  { x: -14, z: 62, f: 3, w: 7, d: 9, fl: 2, ridge: "z" },
-  { x: -14, z: 82, f: 3, w: 9, d: 9, fl: 1, ridge: "x" },
+  // around the spawn square, inside the ring road
+  { x: 17, z: -17, f: 1, w: 7, d: 7, fl: 2, ridge: "z" },
+  { x: -17, z: -17, f: 3, w: 7, d: 7, fl: 2, ridge: "z" },
+  { x: 17, z: 17, f: 1, w: 7, d: 7, fl: 2, ridge: "x" },
+  { x: -17, z: 17, f: 3, w: 7, d: 7, fl: 2, ridge: "x" },
+  // the inn with its tower, north-west
+  { x: -24, z: -38, f: 0, w: 11, d: 13, fl: 2, ridge: "z", tower: true },
+  // west street
+  { x: -54, z: -9, f: 0, w: 9, d: 9, fl: 2, ridge: "x" },
+  { x: -54, z: 9, f: 2, w: 9, d: 9, fl: 2, ridge: "x" },
+  { x: -70, z: -9, f: 0, w: 7, d: 9, fl: 1, ridge: "z" },
+  { x: -70, z: 9, f: 2, w: 7, d: 9, fl: 1, ridge: "z" },
+  { x: -86, z: -9, f: 0, w: 9, d: 9, fl: 1, ridge: "x" },
+  { x: -86, z: 9, f: 2, w: 9, d: 9, fl: 1, ridge: "x" },
+  // east street, across the river
+  { x: 58, z: -9, f: 0, w: 9, d: 9, fl: 2, ridge: "x" },
+  { x: 58, z: 9, f: 2, w: 9, d: 9, fl: 2, ridge: "x" },
+  { x: 77, z: -9, f: 0, w: 7, d: 9, fl: 1, ridge: "z" },
+  { x: 77, z: 9, f: 2, w: 7, d: 9, fl: 1, ridge: "z" },
+  // south street, past the market
+  { x: -10, z: 64, f: 3, w: 9, d: 9, fl: 2, ridge: "z" },
+  { x: 10, z: 64, f: 1, w: 9, d: 9, fl: 1, ridge: "z" },
+  { x: -10, z: 78, f: 3, w: 9, d: 7, fl: 1, ridge: "z" },
+  { x: -10, z: 92, f: 3, w: 7, d: 7, fl: 2, ridge: "x" },
+  // south-west, between the ring and the arena
+  { x: -30, z: 30, f: 2, w: 9, d: 9, fl: 1, ridge: "z" },
 ];
+const PARK = { x: 24, z: -38 }; // big tree in a fountain
+const RING = 32; // ring road radius
 const STALL_Z = [22, 31, 40, 49];
 
 // distance from (x, z) to the river polyline
@@ -105,23 +116,41 @@ function heights() {
 
 // ---------- roads ----------
 function roads() {
-  const set = (x, z) => { if (inA(x, z)) ROAD[ci(x, z)] = 1; };
-  for (let z = -40; z <= -15; z++) for (let x = -2; x <= 2; x++) set(x, z); // north to the portal stairs
+  const set = (x, z) => { if (inA(x, z) && !WATER[ci(x, z)]) ROAD[ci(x, z)] = 1; };
+  for (let z = -40; z <= -16; z++) for (let x = -1; x <= 1; x++) set(x, z); // north to the portal stairs
   for (let z = -46; z <= -41; z++) for (let x = -3; x <= 3; x++) set(x, z);
-  for (let x = -HALF; x <= -14; x++) for (let z = -2; z <= 2; z++) set(x, z); // west
-  for (let x = 14; x < HALF; x++) for (let z = -2; z <= 2; z++) set(x, z); // east (bridge over the river)
-  for (let z = 14; z < HALF; z++) for (let x = -2; x <= 2; x++) set(x, z); // south / market street
-  for (let x = -10; x <= 10; x++) for (let z = -54; z <= -47; z++) set(x, z); // square in front of the portal
-  for (let x = -36; x <= -3; x++) for (let z = 50; z <= 52; z++) set(x, z); // to the arena
-  for (let z = -20; z <= -14; z++) for (let x = WINDMILL.x - 1; x <= WINDMILL.x + 1; x++) set(x, z); // windmill
-  for (let z = 3; z <= 23; z++) for (let x = 60; x <= 62; x++) set(x, z); // to the farm
+  for (let x = -HALF; x <= -16; x++) for (let z = -1; z <= 1; z++) set(x, z); // west street
+  for (let x = 16; x < HALF; x++) for (let z = -1; z <= 1; z++) set(x, z); // east street
+  for (let z = 16; z < HALF; z++) for (let x = -1; x <= 1; x++) set(x, z); // south street / market
+  for (let x = -8; x <= 8; x++) for (let z = -53; z <= -47; z++) set(x, z); // square in front of the portal
+  for (let x = -37; x <= -2; x++) for (let z = 56; z <= 58; z++) set(x, z); // to the arena
+  for (let z = -18; z <= -2; z++) for (let x = WINDMILL.x - 1; x <= WINDMILL.x + 1; x++) set(x, z); // windmill
+  for (let z = 2; z <= 23; z++) for (let x = 66; x <= 68; x++) set(x, z); // to the farm
+  for (let x = -RING - 2; x <= RING + 2; x++) // ring road around the centre
+    for (let z = -RING - 2; z <= RING + 2; z++) {
+      const r = Math.hypot(x, z);
+      if (r >= RING - 1 && r <= RING + 1) set(x, z);
+    }
+  // footpaths from every door (and the park) to the nearest road
+  const trace = (x, z, dx, dz) => {
+    for (let k = 0; k < 30; k++, x += dx, z += dz) {
+      if (!inA(x, z) || WATER[ci(x, z)] || ROAD[ci(x, z)] || Math.hypot(x, z) < 16) return;
+      ROAD[ci(x, z)] = 2;
+    }
+  };
+  for (const hs of HOUSES) {
+    const hd = (hs.d - 1) >> 1;
+    const [dx, dz] = [[0, 1], [-1, 0], [0, -1], [1, 0]][hs.f];
+    trace(hs.x + dx * (hd + 1), hs.z + dz * (hd + 1), dx, dz);
+  }
+  trace(PARK.x, PARK.z + 8, 0, 1);
   // soften steps along the roads (never more than 1 block)
   for (let pass = 0; pass < 4; pass++)
     for (let x = -HALF; x < HALF; x++)
       for (let z = -HALF; z < HALF; z++) {
         if (!ROAD[ci(x, z)]) continue;
         for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-          if (!inA(x + dx, z + dz) || !ROAD[ci(x + dx, z + dz)]) continue;
+          if (!inA(x + dx, z + dz) || !ROAD[ci(x + dx, z + dz)] || WATER[ci(x + dx, z + dz)]) continue;
           const n = HM[ci(x + dx, z + dz)];
           if (HM[ci(x, z)] < n - 1) HM[ci(x, z)] = n - 1;
         }
@@ -179,7 +208,7 @@ function roadSurface(G) {
       if (!ROAD[ci(x, z)] || WATER[ci(x, z)]) continue;
       const y = HM[ci(x, z)];
       const h = hash(x, y, z, 21);
-      G.set(x, y, z, pick([M.cobble, M.cobble, M.andesite, M.stone, M.coarse_dirt, M.mossy_cobble, M.polished_andesite], h));
+      G.set(x, y, z, h < 0.12 ? M.cobble : h < 0.18 ? M.coarse_dirt : M.grass_path);
       mark(x, z);
     }
   // stairs up to the portal terrace
@@ -201,39 +230,99 @@ function lampPost(G, x, z) {
 }
 
 function roadLamps(G) {
-  for (let x = -HALF + 4; x <= -16; x += 10) { lampPost(G, x, -4); lampPost(G, x + 5, 4); }
-  for (let x = 48; x < HALF - 2; x += 10) { lampPost(G, x, 4); lampPost(G, x + 5, -4); }
-  for (let z = 56; z < HALF - 2; z += 10) { lampPost(G, 4, z); lampPost(G, -4, z + 5); }
-  for (let z = -38; z <= -18; z += 10) { lampPost(G, 4, z); lampPost(G, -4, z); }
+  for (let x = -HALF + 6; x <= -36; x += 16) { lampPost(G, x, -3); lampPost(G, x + 8, 3); }
+  for (let x = 46; x < HALF - 2; x += 16) { lampPost(G, x, 3); lampPost(G, x + 8, -3); }
+  for (let z = 56; z < HALF - 2; z += 14) { lampPost(G, 3, z); lampPost(G, -3, z + 7); }
+  for (const z of [-24, -36]) { lampPost(G, 3, z); lampPost(G, -3, z); }
+  for (let i = 0; i < 8; i++) { const a = (i * 45 + 22.5) * Math.PI / 180; lampPost(G, Math.round(Math.cos(a) * (RING + 3)), Math.round(Math.sin(a) * (RING + 3))); }
   for (const x of [-30, -18, 18, 30]) lampPost(G, x, -52);
   for (let x = -32; x <= -8; x += 8) lampPost(G, x, 54);
 }
 
-// ---------- plaza with the big tree in a fountain ----------
+// ---------- spawn square with the respawn pavilion ----------
 function plaza(G) {
   const y = PLAT;
-  for (let x = -15; x <= 15; x++)
-    for (let z = -15; z <= 15; z++) {
+  for (let x = -17; x <= 17; x++)
+    for (let z = -17; z <= 17; z++) {
       const r = Math.hypot(x, z);
-      if (r > 14.5) continue;
+      if (r > 16.5) continue;
       mark(x, z);
-      const h = hash(x, 0, z, 31);
-      let m = pick([M.stone_bricks, M.andesite, M.polished_andesite, M.cobble, M.stone], h);
-      if (r > 13.5) m = M.stone_bricks;
-      else if (r > 9.5 && r <= 10.5) m = M.polished_andesite;
+      const a = Math.atan2(z, x), spoke = Math.abs(Math.sin(a * 4)) * r < 0.8;
+      let m = (Math.floor(r) % 2) ? M.stone_bricks : M.polished_andesite;
+      if (r > 15.5) m = M.stone_bricks;
+      else if (r > 14.5) m = M.chiseled_stone_bricks;
+      else if (spoke && r > 7.5) m = M.smooth_stone;
       G.set(x, y, z, m);
-      // fountain
-      if (r <= 6.5 && r > 5.5) { G.set(x, y + 1, z, M.stone_bricks); G.set(x, y, z, M.stone_bricks); }
-      else if (r <= 5.5 && r > 2.5) { G.set(x, y - 1, z, M.stone_bricks); G.set(x, y, z, M.water); }
-      else if (r <= 2.5) { G.set(x, y, z, M.grass); G.set(x, y - 1, z, M.dirt); }
-      if (r <= 5.5 && r > 2.5 && hash(x, 2, z, 31) < 0.1) G.set(x, y + 1, z, M.lily);
+      // flower beds on the diagonals
+      const bx = Math.abs(x) - 9.5, bz = Math.abs(z) - 9.5;
+      if (Math.max(Math.abs(bx), Math.abs(bz)) <= 2.5 && r < 15) {
+        const rim = Math.max(Math.abs(bx), Math.abs(bz)) > 1.5;
+        G.set(x, y, z, rim ? M.stone_bricks : M.grass);
+        G.set(x, y + 1, z, rim ? M.air : pick([M.flower_red, M.flower_yellow, M.flower_blue, M.flower_white, M.flower_allium, M.bush_flower], hash(x, 1, z, 32)));
+      }
     }
-  for (const [x, z] of [[11, 11], [-11, 11], [11, -11], [-11, -11]]) {
+  // raised round dais with steps on four sides
+  for (let x = -8; x <= 8; x++)
+    for (let z = -8; z <= 8; z++) {
+      const r = Math.hypot(x, z);
+      if (r > 7.5) continue;
+      const step = (Math.abs(x) <= 1 || Math.abs(z) <= 1) && r > 6.5;
+      let m = r > 6.5 ? M.stone_bricks : r > 5.5 ? M.chiseled_stone_bricks : (Math.floor(r) % 2 ? M.polished_andesite : M.smooth_stone);
+      if (r <= 2.5 && r > 1.5) m = M.gold_block;
+      if (step) m = Math.abs(x) <= 1 ? (z > 0 ? M.sb_stairs_n : M.sb_stairs_s) : (x > 0 ? M.sb_stairs_w : M.sb_stairs_e);
+      G.set(x, y + 1, z, m);
+    }
+  // beacon at the centre marks the spawn from far away
+  G.box(-1, y, -1, 1, y, 1, M.iron_block);
+  G.set(0, y + 1, 0, M.beacon);
+  // open pavilion: 8 pillars and a tall red roof with a glass skylight
+  for (let i = 0; i < 8; i++) {
+    const a = (i * 45 + 22.5) * Math.PI / 180, px = Math.round(Math.cos(a) * 6), pz = Math.round(Math.sin(a) * 6);
+    G.set(px, y + 2, pz, M.chiseled_stone_bricks);
+    G.box(px, y + 3, pz, px, y + 6, pz, M.spruce_log);
+  }
+  for (let x = -8; x <= 8; x++)
+    for (let z = -8; z <= 8; z++) {
+      const r = Math.hypot(x, z);
+      if (r <= 7.5 && r > 5.5) G.set(x, y + 7, z, M.dark_oak_planks);
+    }
+  for (let k = 0; k <= 9; k++) {
+    const rr = 8 - k * 0.85;
+    for (let x = -8; x <= 8; x++)
+      for (let z = -8; z <= 8; z++) {
+        const r = Math.hypot(x, z);
+        if (r > rr || r < rr - 1.6) continue;
+        G.set(x, y + 8 + k, z, Math.abs(x) <= 0 && Math.abs(z) <= 0 ? M.orange_glass : k % 3 === 2 ? M.dark_oak_planks : M.mangrove_planks);
+      }
+  }
+  for (let k = 0; k <= 10; k++) if (G.get(0, y + 8 + k, 0) !== M.air) G.set(0, y + 8 + k, 0, M.orange_glass);
+  for (let i = 0; i < 8; i++) {
+    const a = (i * 45) * Math.PI / 180;
+    G.set(Math.round(Math.cos(a) * 6), y + 6, Math.round(Math.sin(a) * 6), M.lantern_hang);
+  }
+  // lanterns around the square
+  for (let i = 0; i < 8; i++) {
+    const a = (i * 45 + 22.5) * Math.PI / 180, x = Math.round(Math.cos(a) * 14), z = Math.round(Math.sin(a) * 14);
     G.set(x, y + 1, z, M.chiseled_stone_bricks);
     G.box(x, y + 2, z, x, y + 3, z, M.spruce_fence);
     G.set(x, y + 4, z, M.lantern);
   }
-  bigTree(G, 0, y, 0);
+}
+
+// ---------- park: the big tree in a fountain ----------
+function park(G) {
+  const { x: cx, z: cz } = PARK, y = PLAT;
+  for (let x = cx - 9; x <= cx + 9; x++)
+    for (let z = cz - 9; z <= cz + 9; z++) {
+      const r = Math.hypot(x - cx, z - cz);
+      if (r > 8.5) continue;
+      mark(x, z);
+      if (r > 6.5) G.set(x, y, z, hash(x, 0, z, 34) < 0.7 ? M.grass_path : M.cobble);
+      else if (r > 5.5) { G.set(x, y + 1, z, M.stone_bricks); G.set(x, y, z, M.stone_bricks); }
+      else if (r > 2.5) { G.set(x, y - 1, z, M.stone_bricks); G.set(x, y, z, M.water); if (hash(x, 2, z, 31) < 0.1) G.set(x, y + 1, z, M.lily); }
+      else { G.set(x, y, z, M.grass); G.set(x, y - 1, z, M.dirt); }
+    }
+  bigTree(G, cx, y, cz);
 }
 
 function bigTree(G, cx, y, cz) {
@@ -419,7 +508,7 @@ function market(G) {
       G.set(cx + side * 2, y + 2, z, M.lantern);
     }
   // well at the end of the street
-  const wz = 57, wy = HM[ci(9, wz)];
+  const wz = 55, wy = HM[ci(9, wz)];
   for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) {
     const edge = Math.max(Math.abs(dx), Math.abs(dz)) === 2;
     G.set(9 + dx, wy + 1, wz + dz, edge ? M.cobble : M.water);
@@ -775,6 +864,7 @@ export function* generate(G) {
   bridges(G);
   roadSurface(G);
   plaza(G);
+  park(G);
   yield;
   for (const hs of HOUSES) house(G, hs);
   yield;

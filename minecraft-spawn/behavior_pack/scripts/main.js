@@ -203,6 +203,9 @@ async function build(player) {
     }
 
     run(dim, `fill -2 ${viewY} -2 2 ${viewY} 2 air`);
+    // players respawn on the spawn square
+    run(dim, `setworldspawn ${Math.floor(SPAWN_POINT.x)} ${SPAWN_POINT.y} ${Math.floor(SPAWN_POINT.z)}`);
+    run(dim, "gamerule spawnradius 0");
     for (const p of world.getAllPlayers()) {
       const l = p.location;
       if (p.dimension.id === dim.id && Math.abs(l.x) < HALF + 8 && Math.abs(l.z) < HALF + 8)

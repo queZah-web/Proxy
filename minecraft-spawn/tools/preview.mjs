@@ -68,7 +68,7 @@ const COLORS = {
   campfire: [230, 150, 60], wheat: [200, 180, 80], farmland: [100, 66, 40], snow: [245, 250, 250], oak_planks: [162, 130, 78],
   red_wool: [160, 39, 34], yellow_wool: [248, 197, 39], lime_wool: [112, 185, 25], orange_wool: [240, 118, 19],
   blue_glass: [60, 80, 220], lime_glass: [120, 200, 40], red_glass: [200, 50, 50], orange_glass: [230, 130, 40],
-  chiseled_stone_bricks: [118, 118, 118], fall_water: [90, 150, 230], lantern_hang: [255, 200, 90], pumpkin: [227, 140, 26], melon: [120, 160, 40],
+  chiseled_stone_bricks: [118, 118, 118], fall_water: [90, 150, 230], lantern_hang: [255, 200, 90], pumpkin: [227, 140, 26], melon: [120, 160, 40], grass_path: [148, 122, 72],
 };
 const colorOf = (m) => COLORS[MAT_NAMES[m]] || [255, 0, 255];
 const PLANT = new Set([M.air, M.water, M.lily, M.flower_red, M.flower_yellow, M.flower_allium, M.flower_blue, M.flower_white, M.flower_bluet, M.flower_lily, M.short_grass, M.fern, M.end_rod, M.lantern, M.iron_chain, M.moss_carpet, M.cluster_down, M.amethyst_cluster, M.lantern_hang, M.campfire, M.wheat]);
