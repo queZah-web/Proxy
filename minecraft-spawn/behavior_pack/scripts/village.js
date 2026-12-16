@@ -29,7 +29,7 @@ const FALLS = [
   { x: -60, z: -62, top: 84, w: 1 }, // into the west pond
 ];
 const GATE = { x: 0, z: -58 }; // the server portal
-const ARENA = { x: -54, z: 57, y: 64 };
+const ARENA = { x: -60, z: 60, y: 64, R: 32 };
 const WINDMILL = { x: 70, z: -30, y: 70 };
 const FARM = { x1: 48, z1: 24, x2: 84, z2: 52 };
 // houses: centre, facing (0:+z 1:-x 2:-z 3:+x), width, depth, floors, ridge axis, tower
@@ -59,7 +59,7 @@ const HOUSES = [
   { x: -10, z: 78, f: 3, w: 9, d: 7, fl: 1, ridge: "z" },
   { x: -10, z: 92, f: 3, w: 7, d: 7, fl: 2, ridge: "x" },
   // south-west, between the ring and the arena
-  { x: -30, z: 30, f: 2, w: 9, d: 9, fl: 1, ridge: "z" },
+  { x: -38, z: 24, f: 2, w: 9, d: 9, fl: 1, ridge: "z" },
 ];
 const PARK = { x: 24, z: -38 }; // big tree in a fountain
 const RING = 32; // ring road radius
@@ -98,7 +98,7 @@ function heights() {
       const wd = Math.hypot(x - WINDMILL.x, z - WINDMILL.z);
       if (wd < 11) h = WINDMILL.y;
       if (x >= WINDMILL.x - 2 && x <= WINDMILL.x + 2 && z >= WINDMILL.z + 11 && z <= WINDMILL.z + 16) h = WINDMILL.y - (z - (WINDMILL.z + 10));
-      if (Math.hypot(x - ARENA.x, z - ARENA.z) < 21) h = ARENA.y;
+      if (Math.hypot(x - ARENA.x, z - ARENA.z) < ARENA.R + 4.5) h = ARENA.y;
       for (const f of FALLS) // rock cliff behind each waterfall
         if (Math.abs(x - f.x) <= 6 && z <= f.z) h = Math.max(h, f.top + (Math.abs(x - f.x) > 2 ? 1 + Math.floor(hash(x, 0, z, 6) * 3) : 0));
       HM[ci(x, z)] = Math.round(h);
@@ -123,7 +123,7 @@ function roads() {
   for (let x = 16; x < HALF; x++) for (let z = -1; z <= 1; z++) set(x, z); // east street
   for (let z = 16; z < HALF; z++) for (let x = -1; x <= 1; x++) set(x, z); // south street / market
   for (let x = -8; x <= 8; x++) for (let z = -53; z <= -47; z++) set(x, z); // square in front of the portal
-  for (let x = -37; x <= -2; x++) for (let z = 56; z <= 58; z++) set(x, z); // to the arena
+  for (let x = ARENA.x + ARENA.R + 1; x <= -2; x++) for (let z = 58; z <= 62; z++) if (z >= 59 && z <= 61 || x > ARENA.x + ARENA.R + 4) set(x, z); // to the arena
   for (let z = -18; z <= -2; z++) for (let x = WINDMILL.x - 1; x <= WINDMILL.x + 1; x++) set(x, z); // windmill
   for (let z = 2; z <= 23; z++) for (let x = 66; x <= 68; x++) set(x, z); // to the farm
   for (let x = -RING - 2; x <= RING + 2; x++) // ring road around the centre
@@ -236,7 +236,7 @@ function roadLamps(G) {
   for (const z of [-24, -36]) { lampPost(G, 3, z); lampPost(G, -3, z); }
   for (let i = 0; i < 8; i++) { const a = (i * 45 + 22.5) * Math.PI / 180; lampPost(G, Math.round(Math.cos(a) * (RING + 3)), Math.round(Math.sin(a) * (RING + 3))); }
   for (const x of [-30, -18, 18, 30]) lampPost(G, x, -52);
-  for (let x = -32; x <= -8; x += 8) lampPost(G, x, 54);
+  for (let x = -24; x <= -8; x += 8) lampPost(G, x, 57);
 }
 
 // ---------- spawn square with the respawn pavilion ----------
@@ -408,6 +408,7 @@ function house(G, hs) {
     for (let lx = -ow; lx <= ow; lx++) for (const lz of [-od, od]) if (lx % 3 && Math.abs(lx) < ow) P(lx, y0 + 7, lz, M.glass_pane);
     for (let lz = -od; lz <= od; lz++) for (const lx of [-ow, ow]) if (lz % 3 && Math.abs(lz) < od) P(lx, y0 + 7, lz, M.glass_pane);
     P(0, y0 + 4, hd + 1, M.lantern_hang);
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) P(sx * (hw + 1), y0 + 4, sz * (hd + 1), M.lantern_hang);
   }
   // ground-floor windows and door
   for (let lx = -hw + 1; lx < hw; lx++) for (const lz of [-hd, hd]) if (Math.abs(lx) >= 2 && lx % 2 === 0) P(lx, y0 + 2, lz, M.glass_pane);
@@ -448,6 +449,7 @@ function house(G, hs) {
   if (fl === 1) { P(-2, y0 + 1, hd + 1, M.spruce_fence); P(-2, y0 + 2, hd + 1, M.lantern); }
   furnish(G, F, hs, { hw, hd, ow, od, y0, fl, chx, chz });
   garden(G, F, hs, hw, hd, y0);
+  backyard(G, F, hs, hw, hd, y0);
   if (hs.tower) tower(G, F, -ow - 2, -od + 2, y0);
 }
 
@@ -538,6 +540,28 @@ function furnish(G, F, hs, o) {
   }
 }
 
+// ---------- backyards: firewood, barrels and a small vegetable patch ----------
+function backyard(G, F, hs, hw, hd, y0) {
+  const P = (lx, y, lz, m) => F.p(G, lx, y, lz, m);
+  const g = (lx, y, lz) => F.g(G, lx, y, lz);
+  const ok = (X, Z) => g(X, y0, Z) === M.grass && g(X, y0 + 1, Z) === M.air && g(X, y0 + 2, Z) === M.air;
+  const Zb = -hd - 2;
+  // firewood pile and storage against the back wall
+  if (ok(-hw, Zb) && ok(-hw + 1, Zb)) { P(-hw, y0 + 1, Zb, M.oak_log); P(-hw + 1, y0 + 1, Zb, M.oak_log); P(-hw, y0 + 2, Zb, M.oak_log); }
+  if (ok(hw, Zb)) { P(hw, y0 + 1, Zb, M.barrel); if (ok(hw - 1, Zb)) P(hw - 1, y0 + 1, Zb, M.composter); }
+  // vegetable patch: 3 x 2 with water in the middle
+  const cells = [];
+  for (let X = -1; X <= 1; X++) for (const Z of [Zb - 1, Zb - 2]) cells.push([X, Z]);
+  if (!cells.every(([X, Z]) => ok(X, Z) && ok(X, Z - 1))) return;
+  for (const [X, Z] of cells) {
+    if (X === 0 && Z === Zb - 1) { P(X, y0, Z, M.water); continue; }
+    P(X, y0, Z, M.farmland);
+    P(X, y0 + 1, Z, hash(hs.x + X, 2, hs.z + Z, 79) < 0.25 ? M.pumpkin : M.wheat);
+  }
+  for (let X = -2; X <= 2; X++) for (const Z of [Zb - 3]) if (ok(X, Z)) P(X, y0 + 1, Z, M.spruce_fence);
+  for (const X of [-2, 2]) for (const Z of [Zb - 1, Zb - 2]) if (ok(X, Z)) P(X, y0 + 1, Z, M.spruce_fence);
+}
+
 // ---------- little front gardens ----------
 function garden(G, F, hs, hw, hd, y0) {
   const P = (lx, y, lz, m) => F.p(G, lx, y, lz, m);
@@ -554,7 +578,8 @@ function garden(G, F, hs, hw, hd, y0) {
     for (const X of [-hw - 1, hw + 1]) {
       if (g(X, y0, Z) !== M.grass || g(X, y0 + 1, Z) !== M.air) continue;
       const k = hash(hs.x * 5 + X, 1, hs.z * 5 + Z, 78);
-      if (k < 0.5) P(X, y0 + 1, Z, flowers[Math.floor(k * 20) % flowers.length]);
+      if (k < 0.12) { P(X, y0 + 1, Z, M.leaves_oak); P(X, y0 + 2, Z, M.leaves_oak); if (k < 0.06) P(X, y0 + 3, Z, M.leaves_azalea); }
+      else if (k < 0.5) P(X, y0 + 1, Z, flowers[Math.floor(k * 20) % flowers.length]);
     }
 }
 
@@ -724,64 +749,103 @@ function portalGate(G) {
 
 // ---------- arena ----------
 function arena(G) {
-  const { x: cx, z: cz, y } = ARENA;
-  const R = 17;
-  for (let x = cx - 21; x <= cx + 21; x++) for (let z = cz - 21; z <= cz + 21; z++) if (Math.hypot(x - cx, z - cz) <= 20.5) mark(x, z);
-  const gate = (x, z) => Math.abs(z - cz) <= 2 && (x - cx > 8 || cx - x > 8); // east = entrance, west = fighters' gate
+  const { x: cx, z: cz, y, R } = ARENA;
+  const PIT = 19.5, STAND = 28.5, WALL = 29.5;
+  const stone = (x, yy, z) => pick([M.stone_bricks, M.stone_bricks, M.mossy_stone_bricks, M.cracked_stone_bricks], hash(x, yy, z, 67));
+  for (let x = cx - R - 5; x <= cx + R + 5; x++) for (let z = cz - R - 5; z <= cz + R + 5; z++) if (Math.hypot(x - cx, z - cz) <= R + 4) mark(x, z);
   for (let x = cx - R - 1; x <= cx + R + 1; x++)
     for (let z = cz - R - 1; z <= cz + R + 1; z++) {
       const r = Math.hypot(x - cx, z - cz);
       if (r > R + 0.5) continue;
       const h = hash(x, 0, z, 65);
-      if (r <= 10) { // fighting pit
-        G.set(x, y, z, r < 2.5 ? M.chiseled_stone_bricks : r > 3.5 && r < 4.5 ? M.stone_bricks : h < 0.6 ? M.sand : M.coarse_dirt);
+      if (r <= PIT) { // fighting pit
+        G.set(x, y, z, r < 1.5 ? M.gold_block : r < 3.5 ? M.chiseled_stone_bricks : r > 4.5 && r < 5.5 ? M.stone_bricks : r > 18.5 ? M.stone_bricks : h < 0.6 ? M.sand : M.coarse_dirt);
         G.set(x, y - 1, z, M.stone);
-      } else if (r <= 11) { // low wall with a fence around the pit
-        G.set(x, y, z, M.stone_bricks);
-        G.set(x, y + 1, z, M.stone_bricks);
-        G.set(x, y + 2, z, M.spruce_fence);
-      } else if (r <= 15.5) { // stands
-        const tier = Math.floor(r - 11) + 2;
-        G.box(x, y, z, x, y + tier - 1, z, M.stone_bricks);
-        G.set(x, y + tier, z, (Math.floor(r) % 2) ? M.spruce_planks : M.stone_bricks);
-        if (tier === 5 && hash(x, 2, z, 66) < 0.5) G.set(x, y + tier, z, M.red_wool);
-      } else { // outer wall with arches and battlements
-        const a = Math.atan2(z - cz, x - cx), seg = Math.floor((a + Math.PI) * R / 4);
-        for (let yy = y; yy <= y + 9; yy++) {
-          let m = pick([M.stone_bricks, M.stone_bricks, M.mossy_stone_bricks, M.cracked_stone_bricks], hash(x, yy, z, 67));
-          const local = ((a + Math.PI) * R / 4) - seg;
-          if (r > R - 0.5 && yy >= y + 2 && yy <= y + 5 && local > 0.3 && local < 0.7) m = yy === y + 5 ? M.stone_bricks : M.air;
+      } else if (r <= PIT + 1) { // high pit wall: fighters can't climb out
+        for (let yy = y; yy <= y + 4; yy++) G.set(x, yy, z, yy === y + 4 ? M.chiseled_stone_bricks : stone(x, yy, z));
+        G.set(x, y + 5, z, M.spruce_fence);
+      } else if (r <= STAND) { // raised stands for the spectators
+        const t = Math.floor(r - (PIT + 1));
+        const top = y + 5 + t;
+        for (let yy = y; yy < top; yy++) G.set(x, yy, z, M.stone_bricks);
+        G.set(x, top, z, t % 2 ? M.spruce_planks : M.stone_bricks);
+      } else if (r <= WALL) { // walkway on top
+        for (let yy = y; yy <= y + 13; yy++) G.set(x, yy, z, M.stone_bricks);
+        G.set(x, y + 13, z, M.polished_andesite);
+      } else { // outer wall with two rows of arches and battlements
+        const a = Math.atan2(z - cz, x - cx), u = ((a + Math.PI) * R / 5) % 1;
+        for (let yy = y; yy <= y + 16; yy++) {
+          let m = stone(x, yy, z);
+          const outer = r > R - 0.5;
+          if (outer && u > 0.25 && u < 0.75 && ((yy >= y + 2 && yy <= y + 5) || (yy >= y + 9 && yy <= y + 11))) m = M.air;
+          if (outer && (yy === y + 7 || yy === y + 13)) m = M.chiseled_stone_bricks;
           G.set(x, yy, z, m);
         }
-        G.set(x, y + 6, z, M.spruce_planks);
-        if (r > R - 0.5 && seg % 2 === 0) G.set(x, y + 10, z, M.stone_bricks);
-        if (r > R - 0.5 && seg % 4 === 1) G.set(x, y + 10, z, M.lantern);
-      }
-      if (gate(x, z) && r > 10) { // gate passages
-        G.box(x, y + 1, z, x, y + 5, z, M.air);
-        G.set(x, y, z, cx - x > 8 ? M.stone_bricks : M.cobble);
-        if (Math.abs(z - cz) === 2) G.box(x, y + 1, z, x, y + 5, z, M.stone_bricks);
-        if (r > R - 0.5 || r <= 11) { G.set(x, y + 6, z, M.stone_bricks); G.set(x, y + 7, z, M.chiseled_stone_bricks); }
-        if (cx - x > 8 && r <= 11) G.box(x, y + 1, z, x, y + 5, z, Math.abs(z - cz) < 2 ? M.iron_bars : M.stone_bricks);
+        if (r > R - 0.5 && Math.floor((a + Math.PI) * R / 2) % 2 === 0) G.set(x, y + 17, z, stone(x, 99, z));
       }
     }
-  // four towers with pointed roofs and banners
-  for (const a of [45, 135, 225, 315]) {
-    const tx = cx + Math.round(Math.cos(a * Math.PI / 180) * (R - 0.5)), tz = cz + Math.round(Math.sin(a * Math.PI / 180) * (R - 0.5));
-    for (let dx = -2; dx <= 2; dx++)
-      for (let dz = -2; dz <= 2; dz++)
-        for (let yy = y; yy <= y + 13; yy++) {
-          const wall = Math.abs(dx) === 2 || Math.abs(dz) === 2;
-          G.set(tx + dx, yy, tz + dz, wall ? (yy === y + 7 && (dx === 0 || dz === 0) ? M.glass_pane : pick([M.stone_bricks, M.cobble, M.stone_bricks, M.mossy_stone_bricks], hash(tx + dx, yy, tz + dz, 68))) : yy === y ? M.stone_bricks : M.air);
-        }
-    pointedRoof(G, tx, y + 14, tz, 3);
-    const ox = Math.sign(Math.cos(a * Math.PI / 180)) * 3;
-    for (let k = 0; k < 4; k++) G.set(tx + ox, y + 11 - k, tz, k === 3 ? M.yellow_wool : M.red_wool);
+  // lanterns on the pit wall and the walkway
+  for (let i = 0; i < 24; i++) {
+    const a = i * 15 * Math.PI / 180;
+    G.set(cx + Math.round(Math.cos(a) * (PIT + 0.5)), y + 6, cz + Math.round(Math.sin(a) * (PIT + 0.5)), M.lantern);
+    G.set(cx + Math.round(Math.cos(a) * WALL), y + 14, cz + Math.round(Math.sin(a) * WALL), M.lantern);
   }
-  // banners over the entrance and the champion's emblem
-  for (let k = 0; k < 4; k++) { G.set(cx + R + 1, y + 9 - k, cz - 3, k === 3 ? M.yellow_wool : M.red_wool); G.set(cx + R + 1, y + 9 - k, cz + 3, k === 3 ? M.yellow_wool : M.blue_wool); }
+  // fighters' tunnels: east (open) and west (barred)
+  for (let x = cx - R - 1; x <= cx + R + 1; x++)
+    for (let z = cz - 2; z <= cz + 2; z++) {
+      const d = Math.abs(x - cx);
+      if (d < PIT || d > R + 0.5) continue;
+      for (let yy = y + 1; yy <= y + 5; yy++) G.set(x, yy, z, Math.abs(z - cz) === 2 && yy <= y + 4 ? M.stone_bricks : yy === y + 5 && Math.abs(z - cz) >= 1 ? M.stone_bricks : M.air);
+      G.set(x, y, z, M.cobble);
+      if (d < PIT + 1.5 && x < cx) for (let yy = y + 1; yy <= y + 4; yy++) G.set(x, yy, z, Math.abs(z - cz) < 2 ? M.iron_bars : M.stone_bricks);
+    }
+  // spectator staircases (north and south) climbing up onto the stands
+  for (const sg of [-1, 1]) {
+    for (let d = R + 1; d >= 22; d--) {
+      const z = cz + sg * d, f = y + 1 + (R - d);
+      for (let x = cx - 1; x <= cx + 1; x++) {
+        if (d === R + 1) { G.set(x, y, z, M.cobble); continue; }
+        G.set(x, f, z, sg < 0 ? M.sb_stairs_s : M.sb_stairs_n);
+        for (let yy = f + 1; yy <= f + 3; yy++) G.set(x, yy, z, M.air);
+        G.set(x, f - 1, z, M.stone_bricks);
+      }
+      if (d === R + 1) for (const sx of [-2, 2]) { G.box(cx + sx, y + 1, z, cx + sx, y + 2, z, M.spruce_fence); G.set(cx + sx, y + 3, z, M.lantern); }
+    }
+  }
+  // royal box on the west stands, over the barred gate
+  for (let d = 22; d <= 28; d++)
+    for (let z = cz - 4; z <= cz + 4; z++) {
+      const x = cx - d, edge = Math.abs(z - cz) === 4;
+      const top = y + 5 + Math.floor(d - (PIT + 1));
+      G.set(x, top, z, edge ? M.stone_bricks : M.red_wool);
+      if (edge && (d === 22 || d === 28)) G.box(x, top + 1, z, x, y + 17, z, M.spruce_log);
+      G.set(x, y + 18, z, (d + z) % 2 ? M.red_wool : M.yellow_wool);
+    }
+  for (let z = cz - 4; z <= cz + 4; z++) G.set(cx - 21, y + 5, z, M.gold_block);
+  // obstacles in the pit
+  for (const [dx, dz] of [[9, 9], [-9, 9], [9, -9], [-9, -9]]) {
+    G.box(cx + dx, y + 1, cz + dz, cx + dx + 1, y + 3, cz + dz + 1, M.mossy_stone_bricks);
+    G.set(cx + dx, y + 4, cz + dz, M.chiseled_stone_bricks);
+  }
+  // four big towers with pointed roofs and banners
+  for (const a of [45, 135, 225, 315]) {
+    const ar = a * Math.PI / 180, tx = cx + Math.round(Math.cos(ar) * (R - 1)), tz = cz + Math.round(Math.sin(ar) * (R - 1));
+    for (let dx = -3; dx <= 3; dx++)
+      for (let dz = -3; dz <= 3; dz++)
+        for (let yy = y; yy <= y + 22; yy++) {
+          const wall = Math.abs(dx) === 3 || Math.abs(dz) === 3;
+          let m = wall ? stone(tx + dx, yy, tz + dz) : yy === y ? M.stone_bricks : M.air;
+          if (wall && (dx === 0 || dz === 0) && (yy - y) % 6 === 4) m = M.glass_pane;
+          if (wall && yy === y + 22) m = M.chiseled_stone_bricks;
+          G.set(tx + dx, yy, tz + dz, m);
+        }
+    pointedRoof(G, tx, y + 23, tz, 4);
+    const ox = Math.sign(Math.cos(ar)) * 4, oz = Math.sign(Math.sin(ar)) * 4;
+    for (let k = 0; k < 6; k++) { G.set(tx + ox, y + 19 - k, tz, k === 5 ? M.yellow_wool : M.red_wool); G.set(tx, y + 19 - k, tz + oz, k === 5 ? M.yellow_wool : M.blue_wool); }
+  }
+  // grand entrance on the east side
+  for (let k = 0; k < 7; k++) { G.set(cx + R + 1, y + 15 - k, cz - 4, k === 6 ? M.yellow_wool : M.red_wool); G.set(cx + R + 1, y + 15 - k, cz + 4, k === 6 ? M.yellow_wool : M.blue_wool); }
   for (const sz of [-4, 4]) { G.set(cx + R + 2, y + 1, cz + sz, M.chiseled_stone_bricks); G.set(cx + R + 2, y + 2, cz + sz, M.campfire); }
-  G.set(cx, y, cz, M.gold_block);
 }
 
 // ---------- windmill ----------
@@ -877,6 +941,106 @@ function falls(G) {
   }
 }
 
+// ---------- extra details around the village ----------
+function bench(G, x, z, dx, dz) {
+  // three seats in a row along (dx, dz) rotated 90 degrees, backs facing away from (dx, dz)
+  const y = HM[ci(x, z)];
+  const tx = -dz, tz = dx;
+  const seat = dz > 0 ? M.ws_n : dz < 0 ? M.ws_s : dx > 0 ? M.ws_w : M.ws_e;
+  for (let k = -1; k <= 1; k++) {
+    const bx = x + tx * k, bz = z + tz * k;
+    if (!inA(bx, bz) || G.get(bx, y + 1, bz) !== M.air || ROAD[ci(bx, bz)] || WATER[ci(bx, bz)] || HM[ci(bx, bz)] !== y) return;
+  }
+  for (let k = -1; k <= 1; k++) { G.set(x + tx * k, y + 1, z + tz * k, seat); mark(x + tx * k, z + tz * k); }
+  for (const k of [-2, 2]) if (G.get(x + tx * k, y + 1, z + tz * k) === M.air && !ROAD[ci(x + tx * k, z + tz * k)]) G.set(x + tx * k, y + 1, z + tz * k, M.leaves_oak);
+}
+
+function wagon(G, x, z, alongX) {
+  const y = HM[ci(x, z)];
+  const L = alongX ? [1, 0] : [0, 1], Wd = alongX ? [0, 1] : [1, 0];
+  for (let a = -2; a <= 1; a++)
+    for (let w = 0; w <= 1; w++) {
+      const bx = x + L[0] * a + Wd[0] * w, bz = z + L[1] * a + Wd[1] * w;
+      G.set(bx, y + 2, bz, M.spruce_planks);
+      mark(bx, bz);
+    }
+  for (const a of [-2, 1]) for (const w of [-1, 2]) G.set(x + L[0] * a + Wd[0] * w, y + 1, z + L[1] * a + Wd[1] * w, M.dark_oak_log);
+  G.set(x - L[0] * 2, y + 3, z - L[1] * 2, M.hay_block);
+  G.set(x - L[0] * 1, y + 3, z - L[1] * 1, M.barrel);
+  G.set(x + Wd[0], y + 3, z + Wd[1], M.pumpkin);
+  G.set(x + L[0] * 2, y + 2, z + L[1] * 2, M.spruce_fence);
+  G.set(x + L[0] * 3, y + 1, z + L[1] * 3, M.spruce_fence);
+}
+
+function scarecrow(G, x, z) {
+  const y = HM[ci(x, z)];
+  G.set(x, y, z, M.grass);
+  G.set(x, y + 1, z, M.spruce_fence);
+  G.set(x, y + 2, z, M.hay_block);
+  G.set(x, y + 3, z, M.carved_pumpkin);
+  G.set(x - 1, y + 2, z, M.spruce_fence); G.set(x + 1, y + 2, z, M.spruce_fence);
+}
+
+function camp(G, x, z) {
+  if (!treeOk(x, z, 3)) return;
+  const y = HM[ci(x, z)];
+  for (let dx = -3; dx <= 3; dx++) for (let dz = -3; dz <= 3; dz++) {
+    if (HM[ci(x + dx, z + dz)] !== y) return;
+    if (Math.hypot(dx, dz) <= 3.2) { G.set(x + dx, y, z + dz, Math.hypot(dx, dz) < 1.5 ? M.cobble : M.coarse_dirt); mark(x + dx, z + dz); }
+  }
+  G.set(x, y + 1, z, M.campfire);
+  for (const [dx, dz] of [[2, 0], [-2, 0], [0, 2], [0, -2]]) G.set(x + dx, y + 1, z + dz, M.oak_log);
+  // small canvas tent
+  for (let k = -1; k <= 1; k++) { G.set(x + 3, y + 1, z + k, M.white_wool); G.set(x + 3, y + 2, z + k, M.white_wool); G.set(x + 2, y + 2, z + k + 0, M.air); }
+}
+
+function pier(G) {
+  const y = WL + 1, z0 = 80;
+  for (let x = 4; x <= 20; x++)
+    for (let z = z0 - 1; z <= z0 + 1; z++) {
+      if (!WATER[ci(x, z)] && x > 12) continue;
+      G.set(x, y, z, M.spruce_planks);
+      if (WATER[ci(x, z)]) G.set(x, y - 1, z, (x % 4 === 0 && z !== z0) ? M.spruce_log : G.get(x, y - 1, z));
+      mark(x, z);
+    }
+  for (let x = 6; x <= 20; x++) for (const z of [z0 - 2, z0 + 2]) if (WATER[ci(x, z)]) { G.set(x, y, z, M.spruce_planks); G.set(x, y + 1, z, x % 5 === 0 ? M.spruce_log : M.spruce_fence); if (x % 5 === 0) G.set(x, y + 2, z, M.lantern); }
+  G.set(19, y + 1, z0 - 1, M.barrel); G.set(19, y + 1, z0 + 1, M.barrel); G.set(20, y + 1, z0, M.barrel); G.set(20, y + 2, z0, M.lantern);
+}
+
+function reeds(G) {
+  for (let x = -HALF + 1; x < HALF - 1; x++)
+    for (let z = -HALF + 1; z < HALF - 1; z++) {
+      if (WATER[ci(x, z)] || BUSY[ci(x, z)] || ROAD[ci(x, z)]) continue;
+      const y = HM[ci(x, z)];
+      if (y !== WL + 1 || G.get(x, y + 1, z) !== M.air) continue;
+      let wet = false;
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (WATER[ci(x + dx, z + dz)] && G.get(x + dx, WL, z + dz) === M.water) wet = true;
+      if (!wet || hash(x, 5, z, 94) > 0.22) continue;
+      const n = 1 + Math.floor(hash(x, 6, z, 94) * 3);
+      for (let k = 1; k <= n; k++) G.set(x, y + k, z, M.reeds);
+    }
+}
+
+function details(G) {
+  // benches by the lamps on the ring road and around the spawn square
+  for (let i = 0; i < 8; i++) {
+    const a = (i * 45 + 22.5) * Math.PI / 180, r = RING + 3;
+    const x = Math.round(Math.cos(a) * r), z = Math.round(Math.sin(a) * r);
+    const [dx, dz] = Math.abs(Math.cos(a)) > Math.abs(Math.sin(a)) ? [Math.sign(Math.cos(a)), 0] : [0, Math.sign(Math.sin(a))];
+    bench(G, x + dz * 3, z - dx * 3, dx, dz);
+  }
+  for (const [x, z, dx, dz] of [[4, 18, 1, 0], [-4, -18, -1, 0], [18, -4, 0, -1], [-18, 4, 0, 1]]) bench(G, x, z, dx, dz);
+  wagon(G, 14, 42, false);
+  wagon(G, 62, 19, true);
+  scarecrow(G, 60, 37); scarecrow(G, 76, 44);
+  for (const [x, z] of [[WINDMILL.x - 4, WINDMILL.z + 7], [WINDMILL.x + 5, WINDMILL.z + 6]]) { G.set(x, WINDMILL.y + 1, z, M.hay_block); G.set(x + 1, WINDMILL.y + 1, z, M.barrel); G.set(x, WINDMILL.y + 2, z, M.hay_block); }
+  pier(G);
+  camp(G, -78, -40);
+  camp(G, 84, -62);
+  camp(G, -88, 34);
+  reeds(G);
+}
+
 // ---------- trees ----------
 function spruce(G, x, y, z, h, seed) {
   for (let i = 1; i <= h; i++) G.set(x, y + i, z, M.spruce_log);
@@ -942,6 +1106,7 @@ function cover(G) {
       if (BUSY[ci(x, z)] || ROAD[ci(x, z)] || WATER[ci(x, z)]) continue;
       if (G.get(x, y, z) !== M.grass || G.get(x, y + 1, z) !== M.air) continue;
       const h = hash(x, y, z, 91);
+      if (fbm(x, z, 12, 93) > 0.4 && h < 0.45) { G.set(x, y + 1, z, pick([M.flower_allium, M.flower_blue, M.flower_white, M.flower_bluet, M.flower_yellow, M.short_grass], h / 0.45)); continue; }
       const m = h < 0.16 ? M.short_grass : h < 0.2 ? M.fern : h < 0.207 ? M.flower_red : h < 0.214 ? M.flower_yellow
         : h < 0.219 ? M.flower_blue : h < 0.224 ? M.flower_white : h < 0.227 ? M.flower_bluet : 0;
       if (m) G.set(x, y + 1, z, m);
@@ -982,6 +1147,7 @@ export function* generate(G) {
   farm(G);
   falls(G);
   roadLamps(G);
+  details(G);
   yield;
   forest(G);
   cover(G);

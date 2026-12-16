@@ -131,6 +131,7 @@ const BLOCKS = {
   composter: ["minecraft:composter"], cartography_table: ["minecraft:cartography_table"],
   red_carpet: ["minecraft:red_carpet"], brown_carpet: ["minecraft:brown_carpet"],
   pressure_plate: ["minecraft:spruce_pressure_plate"],
+  reeds: ["minecraft:reeds", "minecraft:sugar_cane"], carved_pumpkin: ["minecraft:carved_pumpkin", "minecraft:pumpkin"],
 };
 
 function resolvePalette() {
@@ -171,7 +172,7 @@ function allLoaded(dim) {
 const LATE = new Set(["water", "lily", "sand", "gravel", "flower_red", "flower_yellow", "flower_allium",
   "flower_blue", "flower_white", "flower_bluet", "flower_lily", "short_grass", "fern", "bush", "bush_flower",
   "lantern", "end_rod", "amethyst_cluster", "cluster_down", "moss_carpet", "lantern_hang", "red_carpet", "brown_carpet",
-  "pressure_plate", "ladder_n", "ladder_s", "ladder_e", "ladder_w", "wheat", "campfire"].map((n) => M[n]));
+  "pressure_plate", "ladder_n", "ladder_s", "ladder_e", "ladder_w", "wheat", "campfire", "reeds"].map((n) => M[n]));
 const PASSES = [
   { include: (m) => m !== M.air && !LATE.has(m), topDown: false },
   { include: (m) => m === M.air, topDown: true },
