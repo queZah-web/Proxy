@@ -1099,6 +1099,9 @@ function forest(G) {
     }
 }
 
+const village = (x, z) => inPlateau(x, z) || inTerrace(x, z);
+const wild = (x, z) => !village(x, z) && (Math.max(Math.abs(x), Math.abs(z)) > 66 || z < -48 || Math.hypot(x, z) > 58);
+
 function cover(G) {
   for (let x = -HALF; x < HALF; x++)
     for (let z = -HALF; z < HALF; z++) {
@@ -1106,12 +1109,131 @@ function cover(G) {
       if (BUSY[ci(x, z)] || ROAD[ci(x, z)] || WATER[ci(x, z)]) continue;
       if (G.get(x, y, z) !== M.grass || G.get(x, y + 1, z) !== M.air) continue;
       const h = hash(x, y, z, 91);
+      let wet = false;
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (inA(x + dx, z + dz) && WATER[ci(x + dx, z + dz)]) wet = true;
+      if (wet) { if (h < 0.3) G.set(x, y + 1, z, h < 0.06 ? M.firefly_bush : M.fern); continue; }
+      // forest floor: podzol, leaf litter, mushrooms, ferns and glowing firefly bushes
+      if (wild(x, z) && fbm(x, z, 10, 95) > -0.1 && y < 100) {
+        if (fbm(x, z, 6, 96) > 0.15) G.set(x, y, z, M.podzol);
+        else if (hash(x, 1, z, 96) < 0.2) G.set(x, y, z, M.coarse_dirt);
+        const m = h < 0.18 ? M.leaf_litter : h < 0.3 ? M.fern : h < 0.36 ? M.short_grass : h < 0.375 ? M.mushroom_brown
+          : h < 0.383 ? M.mushroom_red : h < 0.395 ? M.firefly_bush : h < 0.42 ? M.moss_carpet : h < 0.44 ? M.leafy_bush : 0;
+        if (m) G.set(x, y + 1, z, m);
+        continue;
+      }
+      // meadows: patches of wildflowers and colourful flower fields
       if (fbm(x, z, 12, 93) > 0.4 && h < 0.45) { G.set(x, y + 1, z, pick([M.flower_allium, M.flower_blue, M.flower_white, M.flower_bluet, M.flower_yellow, M.short_grass], h / 0.45)); continue; }
+      if (fbm(x, z, 8, 97) > 0.35 && h < 0.5) { G.set(x, y + 1, z, h < 0.3 ? M.wildflowers : M.pink_petals); continue; }
       const m = h < 0.16 ? M.short_grass : h < 0.2 ? M.fern : h < 0.207 ? M.flower_red : h < 0.214 ? M.flower_yellow
-        : h < 0.219 ? M.flower_blue : h < 0.224 ? M.flower_white : h < 0.227 ? M.flower_bluet : 0;
+        : h < 0.219 ? M.flower_blue : h < 0.224 ? M.flower_white : h < 0.227 ? M.flower_bluet : h < 0.24 ? M.leafy_bush
+        : h < 0.245 ? M.leaf_litter : 0;
       if (m) G.set(x, y + 1, z, m);
-      if (WATER[ci(x + 1, z)] + WATER[ci(Math.max(-HALF, x - 1), z)] > 0 && hash(x, 3, z, 92) < 0.25) G.set(x, y + 1, z, M.fern);
     }
+}
+
+// ---------- ground details: boulders, fallen logs, ruins, fences, stepping stones ----------
+function freeArea(x, z, r) {
+  for (let dx = -r; dx <= r; dx++)
+    for (let dz = -r; dz <= r; dz++) {
+      const xx = x + dx, zz = z + dz;
+      if (!inA(xx, zz) || BUSY[ci(xx, zz)] || ROAD[ci(xx, zz)] || WATER[ci(xx, zz)]) return false;
+    }
+  return true;
+}
+
+function boulder(G, x, z, r, seed) {
+  const y = HM[ci(x, z)];
+  for (let dx = -r - 1; dx <= r + 1; dx++)
+    for (let dz = -r - 1; dz <= r + 1; dz++)
+      for (let dy = -1; dy <= r; dy++) {
+        const e = Math.hypot(dx, dz * 1.1, dy * 1.3) + (hash(x + dx, y + dy, z + dz, seed) - 0.5) * 0.9;
+        if (e > r + 0.3) continue;
+        const top = dy >= r - 1 && hash(x + dx, 9, z + dz, seed) < 0.6;
+        G.set(x + dx, y + dy, z + dz, top ? M.mossy_cobble : pick([M.cobble, M.andesite, M.stone, M.mossy_cobble, M.tuff], hash(x + dx, y + dy, z + dz, seed + 1)));
+      }
+  for (let dx = -r - 1; dx <= r + 1; dx++) for (let dz = -r - 1; dz <= r + 1; dz++) mark(x + dx, z + dz);
+}
+
+function fallenLog(G, x, z, len, alongX, seed) {
+  const y = HM[ci(x, z)];
+  for (let k = 0; k < len; k++) {
+    const bx = alongX ? x + k : x, bz = alongX ? z : z + k;
+    if (!inA(bx, bz) || HM[ci(bx, bz)] !== y || BUSY[ci(bx, bz)] || ROAD[ci(bx, bz)] || WATER[ci(bx, bz)]) return;
+  }
+  for (let k = 0; k < len; k++) {
+    const bx = alongX ? x + k : x, bz = alongX ? z : z + k;
+    G.set(bx, y + 1, bz, alongX ? M.log_x : M.log_z);
+    const h = hash(bx, 2, bz, seed);
+    if (h < 0.45) G.set(bx, y + 2, bz, h < 0.15 ? M.mushroom_brown : h < 0.22 ? M.mushroom_red : M.moss_carpet);
+    mark(bx, bz);
+  }
+}
+
+function ruin(G, x, z, seed) {
+  if (!freeArea(x, z, 5)) return;
+  const y = HM[ci(x, z)];
+  const wall = (x1, z1, x2, z2) => {
+    for (let bx = Math.min(x1, x2); bx <= Math.max(x1, x2); bx++)
+      for (let bz = Math.min(z1, z2); bz <= Math.max(z1, z2); bz++) {
+        const h = 1 + Math.floor(hash(bx, 0, bz, seed) * 4) - (Math.abs(bx - x) + Math.abs(bz - z) > 6 ? 1 : 0);
+        for (let k = 0; k <= h; k++) G.set(bx, y + k, bz, pick([M.mossy_stone_bricks, M.cracked_stone_bricks, M.stone_bricks, M.mossy_cobble], hash(bx, k, bz, seed + 1)));
+        if (hash(bx, 5, bz, seed) < 0.4) G.set(bx, y + h + 1, bz, M.leaves_oak);
+      }
+  };
+  wall(x - 4, z - 4, x + 4, z - 4);
+  wall(x - 4, z - 4, x - 4, z + 3);
+  G.box(x + 3, y + 1, z + 1, x + 3, y + 3, z + 1, M.mossy_stone_bricks); // lone pillar
+  G.set(x + 3, y + 4, z + 1, M.chiseled_stone_bricks);
+  for (let dx = -3; dx <= 2; dx++) for (let dz = -3; dz <= 3; dz++) if (hash(x + dx, 7, z + dz, seed) < 0.5) G.set(x + dx, y, z + dz, pick([M.mossy_cobble, M.cobble, M.coarse_dirt, M.gravel], hash(x + dx, 8, z + dz, seed)));
+  G.set(x, y + 1, z, M.lantern);
+  for (let dx = -5; dx <= 5; dx++) for (let dz = -5; dz <= 5; dz++) mark(x + dx, z + dz);
+}
+
+function groundDetails(G) {
+  // mossy boulders in the meadows and at the foot of the mountains
+  for (let i = 0, n = 0; i < 200 && n < 26; i++) {
+    const x = Math.floor((hash(i, 0, 0, 101) - 0.5) * 190), z = Math.floor((hash(i, 1, 0, 101) - 0.5) * 190);
+    if (village(x, z) || HM[ci(x, z)] > 96 || !freeArea(x, z, 3)) continue;
+    boulder(G, x, z, 1 + Math.floor(hash(i, 2, 0, 101) * 2), i);
+    // a few small stones around it
+    for (let k = 0; k < 3; k++) {
+      const sx = x + Math.round((hash(i, k, 3, 101) - 0.5) * 9), sz = z + Math.round((hash(i, k, 4, 101) - 0.5) * 9);
+      if (freeArea(sx, sz, 0) && HM[ci(sx, sz)] < 100) { G.set(sx, HM[ci(sx, sz)] + 1, sz, M.mossy_cobble); mark(sx, sz); }
+    }
+    n++;
+  }
+  // fallen logs in the forest
+  for (let i = 0, n = 0; i < 200 && n < 16; i++) {
+    const x = Math.floor((hash(i, 0, 1, 103) - 0.5) * 190), z = Math.floor((hash(i, 1, 1, 103) - 0.5) * 190);
+    if (!wild(x, z) || HM[ci(x, z)] > 96) continue;
+    const before = BUSY[ci(x, z)];
+    fallenLog(G, x, z, 4 + Math.floor(hash(i, 2, 1, 103) * 3), hash(i, 3, 1, 103) < 0.5, i);
+    if (!before && BUSY[ci(x, z)]) n++;
+  }
+  // old ruins hidden in the woods
+  ruin(G, -84, -30, 1);
+  ruin(G, 88, 70, 2);
+  ruin(G, -40, -66, 3);
+  // split-rail fences along the country roads
+  for (let x = -HALF + 2; x < HALF - 2; x++)
+    for (const z of [-3, 3]) {
+      if (village(x, z) || Math.abs(x) < 46 || (x + 200) % 14 > 9) continue;
+      if (!freeArea(x, z, 0) || HM[ci(x, z)] !== HM[ci(x, z - Math.sign(z))]) continue;
+      G.set(x, HM[ci(x, z)] + 1, z, M.spruce_fence);
+      mark(x, z);
+    }
+  for (let z = 50; z < HALF - 2; z++)
+    for (const x of [-3, 3]) {
+      if ((z + 200) % 14 > 9 || !freeArea(x, z, 0)) continue;
+      G.set(x, HM[ci(x, z)] + 1, z, M.spruce_fence);
+      mark(x, z);
+    }
+  // stepping stones across the river, south of the bridge
+  for (let k = 0; k < 12; k++) {
+    const t = k / 11;
+    const x = Math.round(28 + t * 14), zz = Math.round(10 + t * 2);
+    if (inA(x, zz) && WATER[ci(x, zz)] && k % 2 === 0) G.set(x, WL, zz, M.mossy_cobble);
+  }
 }
 
 export function* generate(G) {
@@ -1149,6 +1271,7 @@ export function* generate(G) {
   roadLamps(G);
   details(G);
   yield;
+  groundDetails(G);
   forest(G);
   cover(G);
 }

@@ -46,6 +46,7 @@ export const MAT_NAMES = [
   "bookshelf", "crafting_table", "chest", "cauldron", "enchanting_table", "brewing_stand", "composter", "cartography_table",
   "ws_n", "ws_s", "ws_e", "ws_w", "ladder_n", "ladder_s", "ladder_e", "ladder_w", "furnace_n", "furnace_s", "furnace_e", "furnace_w",
   "red_carpet", "brown_carpet", "pressure_plate", "reeds", "carved_pumpkin",
+  "leaf_litter", "wildflowers", "pink_petals", "firefly_bush", "leafy_bush", "mushroom_brown", "mushroom_red", "log_x", "log_z",
 ];
 export const M = Object.fromEntries(MAT_NAMES.map((n, i) => [n, i]));
 
