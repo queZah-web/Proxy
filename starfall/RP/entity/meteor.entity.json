@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "sf:meteor",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/meteor"
+      },
+      "geometry": {
+        "default": "geometry.sf_meteor"
+      },
+      "animations": {
+        "spin": "animation.sf_meteor.spin"
+      },
+      "scripts": {
+        "animate": [
+          "spin"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.sf_meteor"
+      ]
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.sf_meteor.spin": {
+      "loop": true,
+      "bones": {
+        "core": {
+          "rotation": [
+            "q.life_time * 410",
+            "q.life_time * 290",
+            "q.life_time * 170"
+          ]
+        }
+      }
+    }
+  }
+}

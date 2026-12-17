@@ -1,0 +1,101 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "sf:meteor",
+      "is_spawnable": false,
+      "is_summonable": true
+    },
+    "component_groups": {
+      "sf:size_small": {
+        "minecraft:scale": {
+          "value": 0.7
+        }
+      },
+      "sf:size_medium": {
+        "minecraft:scale": {
+          "value": 1.2
+        }
+      },
+      "sf:size_large": {
+        "minecraft:scale": {
+          "value": 2.0
+        }
+      },
+      "sf:size_cataclysm": {
+        "minecraft:scale": {
+          "value": 3.2
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "sf_meteor",
+          "inanimate"
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 0.2,
+        "height": 0.2
+      },
+      "minecraft:physics": {
+        "has_gravity": false,
+        "has_collision": false
+      },
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": false
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "all",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:fire_immune": true,
+      "minecraft:health": {
+        "value": 1000,
+        "max": 1000
+      },
+      "minecraft:knockback_resistance": {
+        "value": 1
+      },
+      "minecraft:scale": {
+        "value": 1.2
+      }
+    },
+    "events": {
+      "sf:size_small": {
+        "add": {
+          "component_groups": [
+            "sf:size_small"
+          ]
+        }
+      },
+      "sf:size_medium": {
+        "add": {
+          "component_groups": [
+            "sf:size_medium"
+          ]
+        }
+      },
+      "sf:size_large": {
+        "add": {
+          "component_groups": [
+            "sf:size_large"
+          ]
+        }
+      },
+      "sf:size_cataclysm": {
+        "add": {
+          "component_groups": [
+            "sf:size_cataclysm"
+          ]
+        }
+      }
+    }
+  }
+}

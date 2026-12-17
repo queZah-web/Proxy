@@ -1,0 +1,24 @@
+{
+  "format_version": "1.21.40",
+  "sf:core_ember": {
+    "sound": "amethyst_block"
+  },
+  "sf:core_storm": {
+    "sound": "amethyst_block"
+  },
+  "sf:core_verdant": {
+    "sound": "amethyst_block"
+  },
+  "sf:core_void": {
+    "sound": "amethyst_block"
+  },
+  "sf:core_gale": {
+    "sound": "amethyst_block"
+  },
+  "sf:meteorite_rock": {
+    "sound": "stone"
+  },
+  "sf:molten_meteorite": {
+    "sound": "stone"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "resource_pack_name": "starfall",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "sf_shard_ember": {
+      "textures": "textures/items/shard_ember"
+    },
+    "sf_shard_storm": {
+      "textures": "textures/items/shard_storm"
+    },
+    "sf_shard_verdant": {
+      "textures": "textures/items/shard_verdant"
+    },
+    "sf_shard_void": {
+      "textures": "textures/items/shard_void"
+    },
+    "sf_shard_gale": {
+      "textures": "textures/items/shard_gale"
+    },
+    "sf_meteorite_fragment": {
+      "textures": "textures/items/meteorite_fragment"
+    },
+    "sf_star_compass": {
+      "textures": "textures/items/star_compass"
+    },
+    "sf_meteorite_blade": {
+      "textures": "textures/items/meteorite_blade"
+    }
+  }
+}

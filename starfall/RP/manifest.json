@@ -1,0 +1,39 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "§6Starfall §7- §dCelestial Shards",
+    "description": "§7Models, particles and textures.\n§8Resource pack",
+    "uuid": "8e4d2a1b-3c5f-4a6e-b7d8-9f0a1b2c3d62",
+    "version": [
+      2,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c25",
+      "version": [
+        2,
+        0,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "5b2f1c3e-7a41-4e8b-9c6d-2f1a8b3c4d51",
+      "version": [
+        2,
+        0,
+        0
+      ]
+    }
+  ]
+}

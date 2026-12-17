@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "sf:meteorite_rock_from_fragments"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "FF",
+      "FF"
+    ],
+    "key": {
+      "F": {
+        "item": "sf:meteorite_fragment"
+      }
+    },
+    "unlock": [
+      {
+        "item": "sf:meteorite_fragment"
+      }
+    ],
+    "result": {
+      "item": "sf:meteorite_rock"
+    }
+  }
+}

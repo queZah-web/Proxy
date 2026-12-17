@@ -1,0 +1,29 @@
+{
+  "resource_pack_name": "starfall",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "sf_core_ember": {
+      "textures": "textures/blocks/core_ember"
+    },
+    "sf_core_storm": {
+      "textures": "textures/blocks/core_storm"
+    },
+    "sf_core_verdant": {
+      "textures": "textures/blocks/core_verdant"
+    },
+    "sf_core_void": {
+      "textures": "textures/blocks/core_void"
+    },
+    "sf_core_gale": {
+      "textures": "textures/blocks/core_gale"
+    },
+    "sf_meteorite_rock": {
+      "textures": "textures/blocks/meteorite_rock"
+    },
+    "sf_molten_meteorite": {
+      "textures": "textures/blocks/molten_meteorite"
+    }
+  }
+}

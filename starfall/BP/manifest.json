@@ -1,0 +1,58 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "§6Starfall §7- §dCelestial Shards",
+    "description": "§7Meteors with real models, glowing craters and five shards of power.\n§8Behavior pack",
+    "uuid": "5b2f1c3e-7a41-4e8b-9c6d-2f1a8b3c4d51",
+    "version": [
+      2,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "0c7e5a9d-1b2f-4c3d-8e4f-5a6b7c8d9e03",
+      "version": [
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "entry": "scripts/main.js",
+      "uuid": "3f9a8b7c-6d5e-4f1a-9b2c-3d4e5f6a7b14",
+      "version": [
+        2,
+        0,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.11.0"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.3.0"
+    },
+    {
+      "uuid": "8e4d2a1b-3c5f-4a6e-b7d8-9f0a1b2c3d62",
+      "version": [
+        2,
+        0,
+        0
+      ]
+    }
+  ]
+}

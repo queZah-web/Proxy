@@ -1,0 +1,32 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "sf:star_compass"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " F ",
+      "FCF",
+      " F "
+    ],
+    "key": {
+      "F": {
+        "item": "sf:meteorite_fragment"
+      },
+      "C": {
+        "item": "minecraft:compass"
+      }
+    },
+    "unlock": [
+      {
+        "item": "sf:meteorite_fragment"
+      }
+    ],
+    "result": {
+      "item": "sf:star_compass"
+    }
+  }
+}

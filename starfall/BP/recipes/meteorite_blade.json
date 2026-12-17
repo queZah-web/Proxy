@@ -1,0 +1,32 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "sf:meteorite_blade"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "F",
+      "F",
+      "S"
+    ],
+    "key": {
+      "F": {
+        "item": "sf:meteorite_fragment"
+      },
+      "S": {
+        "item": "minecraft:stick"
+      }
+    },
+    "unlock": [
+      {
+        "item": "sf:meteorite_fragment"
+      }
+    ],
+    "result": {
+      "item": "sf:meteorite_blade"
+    }
+  }
+}
