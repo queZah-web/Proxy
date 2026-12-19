@@ -30,6 +30,7 @@ export const LOOT = {
     rolls: [4, 7],
     disk: 0.5,
     entries: [
+      [B + "research_data", 1, 2, 6],
       [B + "circuit_board", 1, 3, 8],
       [B + "copper_coil", 1, 3, 8],
       [B + "machine_frame", 1, 1, 4],
@@ -50,6 +51,7 @@ export const LOOT = {
     rolls: [3, 5],
     disk: 0.85,
     entries: [
+      [B + "research_data", 1, 3, 8],
       [B + "machine_frame", 1, 2, 6],
       [B + "circuit_board", 2, 4, 6],
       [B + "uranium_chunk", 1, 3, 5],
@@ -97,6 +99,7 @@ export const LOOT = {
     rolls: [3, 5],
     disk: 0.85,
     entries: [
+      [B + "research_data", 1, 1, 4],
       ["minecraft:redstone", 3, 9, 8],
       ["minecraft:copper_ingot", 2, 6, 8],
       ["minecraft:gold_nugget", 2, 6, 6],

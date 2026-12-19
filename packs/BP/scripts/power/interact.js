@@ -5,7 +5,8 @@ import { ActionFormData } from "@minecraft/server-ui";
 import { ITEMS } from "../config.js";
 import { getState, clamp } from "../state.js";
 import { canAnalyse, logSample, runSurvey, SAMPLES, SURVEY_COST, surveyText } from "../analysis.js";
-import { drawEnergy, gridStatsOf, outputTotal } from "./grid.js";
+import { capOf, drawEnergy, gridStatsOf, outputTotal } from "./grid.js";
+import { hasTech } from "../research.js";
 import { FUELS, MACHINES } from "./machines.js";
 import { addMachine, getMachine, keyOf, markDirty, removeMachine } from "./registry.js";
 
@@ -89,7 +90,7 @@ function machineBody(m) {
       );
       break;
     case "belowzero:battery_bank":
-      lines.push(`§7Charge: §e${Math.round(m.energy)} / ${def.capacity} E`, bar(m.energy, def.capacity));
+      lines.push(`§7Charge: §e${Math.round(m.energy)} / ${capOf(m)} E`, bar(m.energy, capOf(m)));
       break;
     case "belowzero:power_pylon":
       lines.push(`§7Links machines up to §f${def.range}§7 blocks away.`);
@@ -228,6 +229,22 @@ function interact(player, m) {
   const def = MACHINES[m.type];
   const held = heldItem(player);
   const sneaking = player.isSneaking;
+
+  // Broken machines (random event) need a Repair Kit first.
+  if (m.data.broken) {
+    if (held?.typeId === ITEMS.repairKit) {
+      m.data.broken = false;
+      markDirty(m);
+      // Field Repairs research: every kit is good for two jobs.
+      if (!hasTech("repair") || Math.random() < 0.5) takeFromHand(player, 1);
+      player.playSound("random.anvil_use", { pitch: 1.4, volume: 0.6 });
+      player.onScreenDisplay.setActionBar(`§a${def.name} repaired.`);
+    } else {
+      player.onScreenDisplay.setActionBar(`§c${def.name} is BROKEN §7- use a §fRepair Kit§7 on it.`);
+      player.playSound("note.bass", { pitch: 0.6 });
+    }
+    return;
+  }
 
   // Sneak + use always opens the menu.
   if (!sneaking) {

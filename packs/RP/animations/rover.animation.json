@@ -1,0 +1,52 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.belowzero.rover.drive": {
+      "loop": true,
+      "bones": {
+        "wheel_fl": {
+          "rotation": [
+            "-q.modified_distance_moved * 60",
+            0,
+            0
+          ]
+        },
+        "wheel_fr": {
+          "rotation": [
+            "-q.modified_distance_moved * 60",
+            0,
+            0
+          ]
+        },
+        "wheel_bl": {
+          "rotation": [
+            "-q.modified_distance_moved * 60",
+            0,
+            0
+          ]
+        },
+        "wheel_br": {
+          "rotation": [
+            "-q.modified_distance_moved * 60",
+            0,
+            0
+          ]
+        },
+        "chassis": {
+          "position": [
+            0,
+            "math.sin(q.modified_distance_moved * 120) * 0.3 * math.clamp(q.modified_move_speed * 4, 0, 1)",
+            0
+          ]
+        },
+        "antenna": {
+          "rotation": [
+            "math.sin(q.life_time * 200) * 4 * math.clamp(q.modified_move_speed * 4, 0, 1)",
+            0,
+            0
+          ]
+        }
+      }
+    }
+  }
+}

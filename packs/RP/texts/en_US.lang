@@ -47,3 +47,6 @@ item.belowzero.research_data=Research Data
 tile.belowzero.colony_core=Colony Core
 entity.belowzero:survivor.name=Survivor
 item.spawn_egg.entity.belowzero:survivor.name=Spawn Survivor
+item.belowzero.repair_kit=Repair Kit
+item.belowzero.rover_kit=Rover Kit
+entity.belowzero:rover.name=Exploration Rover

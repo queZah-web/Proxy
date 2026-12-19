@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "belowzero:rover",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/belowzero/rover"
+      },
+      "geometry": {
+        "default": "geometry.belowzero.rover"
+      },
+      "animations": {
+        "drive": "animation.belowzero.rover.drive"
+      },
+      "scripts": {
+        "animate": [
+          "drive"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ]
+    }
+  }
+}

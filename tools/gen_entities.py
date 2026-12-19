@@ -315,6 +315,98 @@ def survivor_client():
         }}})
 
 
+# ------------------------------------------------------------------ rover
+def rover():
+    """Exploration Rover: a sealed, fuelled vehicle for the surface.
+    The script (scripts/rover.js) handles fuel, the cabin and the menu."""
+    out = {
+        "format_version": "1.21.90",
+        "minecraft:entity": {
+            "description": {"identifier": "belowzero:rover", "is_spawnable": False, "is_summonable": True},
+            "component_groups": {
+                "belowzero:fueled": {"minecraft:movement": {"value": 0.42}},
+                "belowzero:empty": {"minecraft:movement": {"value": 0.0}},
+            },
+            "components": {
+                "minecraft:type_family": {"family": ["rover", "vehicle", "inanimate"]},
+                "minecraft:health": {"value": 80, "max": 80},
+                "minecraft:collision_box": {"width": 1.8, "height": 1.7},
+                "minecraft:physics": {},
+                "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": True},
+                "minecraft:knockback_resistance": {"value": 1.0},
+                "minecraft:movement.basic": {},
+                "minecraft:input_ground_controlled": {},
+                "minecraft:variable_max_auto_step": {"base_value": 1.0625, "controlled_value": 1.0625,
+                                                     "jump_prevented_value": 1.0625},
+                "minecraft:rideable": {
+                    "seat_count": 1, "family_types": ["player"], "interact_text": "action.interact.ride.boat",
+                    "crouching_skip_interact": True, "pull_in_entities": False,
+                    "seats": {"position": [0, 0.5, 0.15]},
+                },
+                "minecraft:breathable": {"total_supply": 15, "suffocate_time": 0, "breathes_water": True},
+                "minecraft:damage_sensor": {"triggers": [
+                    {"cause": "fall", "deals_damage": "no"},
+                    {"cause": "suffocation", "deals_damage": "no"},
+                    {"cause": "drowning", "deals_damage": "no"},
+                ]},
+                "minecraft:fire_immune": {},
+                "minecraft:persistent": {},
+                "minecraft:nameable": {},
+                "minecraft:loot": {"table": "loot_tables/entities/rover.json"},
+                "minecraft:conditional_bandwidth_optimization": {},
+            },
+            "events": {
+                "minecraft:entity_spawned": {"add": {"component_groups": ["belowzero:empty"]}},
+                "belowzero:fuel_on": {"remove": {"component_groups": ["belowzero:empty"]},
+                                      "add": {"component_groups": ["belowzero:fueled"]}},
+                "belowzero:fuel_off": {"remove": {"component_groups": ["belowzero:fueled"]},
+                                       "add": {"component_groups": ["belowzero:empty"]}},
+            },
+        },
+    }
+    w(BP / "entities" / "rover.json", out)
+    w(BP / "loot_tables" / "entities" / "rover.json", {"pools": [
+        {"rolls": 1, "entries": [{"type": "item", "name": "belowzero:machine_frame", "weight": 1,
+                                  "functions": [{"function": "set_count", "count": {"min": 1, "max": 2}}]}]},
+        {"rolls": 1, "entries": [{"type": "item", "name": "minecraft:iron_ingot", "weight": 1,
+                                  "functions": [{"function": "set_count", "count": {"min": 6, "max": 12}}]}]},
+    ]})
+
+    def wheel(name, x, z):
+        return {"name": name, "parent": "root", "pivot": [x + 2, 5, z + 5],
+                "cubes": [cube([x, 0, z], [4, 10, 10], [64, 72])]}
+    bones = [
+        {"name": "root", "pivot": [0, 0, 0]},
+        {"name": "chassis", "parent": "root", "pivot": [0, 4, 0], "cubes": [cube([-12, 4, -16], [24, 6, 32], [0, 0])]},
+        {"name": "cabin", "parent": "chassis", "pivot": [0, 10, 0], "cubes": [cube([-10, 10, -6], [20, 16, 16], [0, 38])]},
+        {"name": "hood", "parent": "chassis", "pivot": [0, 10, -11], "cubes": [cube([-10, 10, -16], [20, 4, 10], [0, 72])]},
+        {"name": "tank", "parent": "chassis", "pivot": [0, 10, 13], "cubes": [cube([-8, 10, 10], [16, 8, 6], [0, 86])]},
+        {"name": "antenna", "parent": "cabin", "pivot": [8, 26, 7], "cubes": [cube([7.5, 26, 6.5], [1, 14, 1], [96, 72])]},
+        wheel("wheel_fl", -16, -15), wheel("wheel_fr", 12, -15), wheel("wheel_bl", -16, 5), wheel("wheel_br", 12, 5),
+    ]
+    w(RP / "models" / "entity" / "rover.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{
+        "description": {"identifier": "geometry.belowzero.rover", "texture_width": 128, "texture_height": 128,
+                        "visible_bounds_width": 4, "visible_bounds_height": 3, "visible_bounds_offset": [0, 1.2, 0]},
+        "bones": bones}]})
+    spin = "-q.modified_distance_moved * 60"
+    w(RP / "animations" / "rover.animation.json", {"format_version": "1.8.0", "animations": {
+        "animation.belowzero.rover.drive": {"loop": True, "bones": {
+            **{wb: {"rotation": [spin, 0, 0]} for wb in ("wheel_fl", "wheel_fr", "wheel_bl", "wheel_br")},
+            "chassis": {"position": [0, "math.sin(q.modified_distance_moved * 120) * 0.3 * math.clamp(q.modified_move_speed * 4, 0, 1)", 0]},
+            "antenna": {"rotation": ["math.sin(q.life_time * 200) * 4 * math.clamp(q.modified_move_speed * 4, 0, 1)", 0, 0]},
+        }},
+    }})
+    w(RP / "entity" / "rover.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
+        "identifier": "belowzero:rover",
+        "materials": {"default": "entity_alphatest"},
+        "textures": {"default": "textures/entity/belowzero/rover"},
+        "geometry": {"default": "geometry.belowzero.rover"},
+        "animations": {"drive": "animation.belowzero.rover.drive"},
+        "scripts": {"animate": ["drive"]},
+        "render_controllers": ["controller.render.default"],
+    }}})
+
+
 # ------------------------------------------------------- spawns and loot
 def spawns_and_loot():
     overworld = {"test": "has_biome_tag", "operator": "==", "value": "overworld"}
@@ -382,5 +474,6 @@ if __name__ == "__main__":
     ghoul()
     crawler()
     survivor()
+    rover()
     spawns_and_loot()
     print("entities generated")

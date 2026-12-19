@@ -835,6 +835,107 @@ def gen_phase5():
     save(from_rows(ITEMS_P5["builder_tablet"], PAL).resize((32, 32), Image.NEAREST), UI / "btn_build.png")
 
 
+# ------------------------------------------------------- phase 6 assets
+ROVER_PARTS = {
+    "chassis": (0, 0, 24, 6, 32), "cabin": (0, 38, 20, 16, 16), "hood": (0, 72, 20, 4, 10),
+    "wheel": (64, 72, 4, 10, 10), "antenna": (96, 72, 1, 14, 1), "tank": (0, 86, 16, 8, 6),
+}
+
+
+def gen_rover():
+    from skins import Skin, hx as shx, shade as sshade
+    s = Skin(random.Random(6), parts=ROVER_PARTS, size=(128, 128))
+    paint = shx("5d6640")
+    s.fill("chassis", paint)
+    s.fill("chassis", shx("2b2e26"), faces=("bottom",))
+    for f in ("front", "back"):
+        for x in range(24):
+            for y in range(1, 5):
+                s.px("chassis", f, x, y, shx("f2c230") if ((x + y) // 2) % 2 == 0 else shx("1b1d1f"))
+    for f in ("right", "left"):
+        for x in range(0, 32, 4):
+            s.px("chassis", f, x + 1, 1, shx("a9b2ba"), noise=0)
+            s.px("chassis", f, x + 1, 4, shx("a9b2ba"), noise=0)
+        s.rect("chassis", f, 0, 5, 31, 5, shx("3a3f2a"))
+    # rust
+    s.dirt(["chassis"], 60, shx("7a4a22"), alpha_only=True)
+
+    s.fill("cabin", paint)
+    s.fill("cabin", sshade(paint, 1.1), faces=("top",))
+    frame = shx("3a3f2a")
+    # windows: transparent panes with a frame
+    s.rect("cabin", "front", 1, 2, 18, 10, T, noise=0)
+    s.rect("cabin", "front", 9, 2, 10, 10, frame)
+    for f in ("right", "left"):
+        s.rect("cabin", f, 2, 2, 13, 9, T, noise=0)
+        s.rect("cabin", f, 7, 2, 8, 9, frame)
+        s.rect("cabin", f, 4, 12, 11, 12, shx("f2c230"))
+    s.rect("cabin", "back", 6, 3, 13, 8, T, noise=0)
+    s.rect("cabin", "top", 3, 3, 16, 12, sshade(paint, 0.9))
+    s.px("cabin", "top", 5, 5, shx("e0443a"), noise=0)  # beacon
+    s.dirt(["cabin"], 30, shx("7a4a22"))
+
+    s.fill("hood", paint)
+    for x in range(2, 18):
+        if x % 2 == 0:
+            s.px("hood", "front", x, 1, shx("1b1d1f"), noise=0)  # grille
+    for x in (1, 2, 17, 18):
+        s.px("hood", "front", x, 1, shx("fff2b0"), noise=0)  # headlights
+        s.px("hood", "front", x, 2, shx("fff2b0"), noise=0)
+    s.rect("hood", "top", 6, 2, 13, 7, sshade(paint, 0.85))
+
+    tire, hub = shx("1e1e1e"), shx("6d757d")
+    s.fill("wheel", tire, noise=4)
+    for f in ("right", "left"):
+        for x in range(10):
+            for y in range(10):
+                d = ((x - 4.5) ** 2 + (y - 4.5) ** 2) ** 0.5
+                if d < 2.2:
+                    s.px("wheel", f, x, y, hub)
+                elif d < 3:
+                    s.px("wheel", f, x, y, shx("3a3f44"))
+                elif d > 5.2:
+                    s.px("wheel", f, x, y, T, noise=0)
+    for f in ("front", "back", "top", "bottom"):
+        fx, fy, fw, fh = s.face_rect("wheel", f)
+        for y in range(fh):
+            if y % 2 == 0:
+                for x in range(fw):
+                    s.px("wheel", f, x, y, shx("2b2b2b"), noise=0)
+
+    s.fill("antenna", shx("a9b2ba"))
+    s.px("antenna", "top", 0, 0, shx("e0443a"), noise=0)
+    s.fill("tank", shx("f2c230"))
+    s.rect("tank", "back", 6, 2, 9, 5, shx("1b1d1f"))
+    s.rect("tank", "back", 7, 3, 8, 4, shx("f2c230"))
+    save(s.img, RP / "textures" / "entity" / "belowzero" / "rover.png")
+
+
+def gen_phase6():
+    gen_rover()
+    ITEMS_P6 = {
+        "repair_kit": [
+            "................", "................", "....kkkkkkkk....", "...kRRRRRRRRk...",
+            "..kRrrrrrrrrRk..", "..kRrrwwwwrrRk..", "..kRrrrwwrrrRk..", "..kkkkkkkkkkkk..",
+            "..kssssssssssk..", "..kslllyylllsk..", "..ksssssssss.k..", "..kssssssssssk..",
+            "..kkkkkkkkkkkk..", "................", "................", "................"],
+        "rover_kit": [
+            "................", "................", "................", ".....kkkkkk.....",
+            "....kGGGGGGk....", "...kGbbGbbGGk...", "..kkGbbGbbGGkk..", ".kGGGGGGGGGGGGk.",
+            ".kGyGGGGGGGGyGk.", ".kkkkkkkkkkkkkk.", "..kkk.....kkk...", ".kdddk...kdddk..",
+            ".kdsdk...kdsdk..", "..kkk.....kkk...", "................", "................"],
+    }
+    for name, rows in ITEMS_P6.items():
+        save(from_rows(rows, PAL), RP / "textures" / "items" / f"belowzero_{name}.png")
+    flask = [
+        "................", ".....kkkkk......", "......kwk.......", "......kwk.......",
+        ".....kwwwk......", "....kwwwwwk.....", "...kwbbbbbwk....", "..kwbbgbbbbwk...",
+        "..kwbbbbgbbwk...", "..kwbgbbbbbwk...", "..kwbbbbbbbwk...", "...kwwwwwwwk....",
+        "....kkkkkkk.....", "................", "................", "................"]
+    save(icon_rows(flask, {"k": hexc("1b1d1f"), "w": hexc("e8ecef"), "b": hexc("4fc3f7"), "g": hexc("7cff6b")}).resize((32, 32), Image.NEAREST),
+         UI / "btn_research.png")
+
+
 if __name__ == "__main__":
     gen_items()
     gen_blocks()
@@ -844,6 +945,7 @@ if __name__ == "__main__":
     gen_button_icons()
     gen_phase4()
     gen_phase5()
+    gen_phase6()
     gen_armor()
     gen_icons()
     print("textures generated")

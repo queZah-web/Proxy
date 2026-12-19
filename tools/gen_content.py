@@ -260,11 +260,19 @@ shaped("colony_core", ["CBC", "DFD", "III"], {"C": C, "B": B, "D": "belowzero:da
                                              "I": "minecraft:iron_block"})
 shaped("builder_tablet", ["CGC", "CBC", "CRC"], {"C": C, "G": "minecraft:glass", "B": B, "R": "minecraft:redstone"})
 
+# =================================================================== PHASE 6
+item("repair_kit", "items", {"minecraft:max_stack_size": 16,
+    "minecraft:cooldown": {"category": "belowzero_repair", "duration": 0.5}})
+item("rover_kit", "items", {"minecraft:max_stack_size": 1,
+    "minecraft:cooldown": {"category": "belowzero_rover", "duration": 1.0}})
+shaped("repair_kit", ["INI", "KCK", "ISI"], {"I": "minecraft:iron_nugget", "N": "minecraft:iron_ingot", "K": K,
+                                            "C": "minecraft:copper_ingot", "S": "minecraft:string"}, 2)
+
 # ---- RP texture atlases
 names = ["gas_mask","hazmat_chest","hazmat_legs","hazmat_boots","oxygen_tank","geiger_counter","survival_pda",
          "mask_filter","empty_flask","activated_carbon","hazmat_fabric","dirty_water_flask","purified_water_flask","rad_pills",
          "copper_coil","circuit_board","machine_frame","fungal_ration","nutrient_paste",
-         "uranium_chunk","data_disk","trade_chip","builder_tablet","research_data"]
+         "uranium_chunk","data_disk","trade_chip","builder_tablet","research_data","repair_kit","rover_kit"]
 w(RP/"textures/item_texture.json", {"resource_pack_name": "belowzero", "texture_name": "atlas.items",
     "texture_data": {f"belowzero_{n}": {"textures": f"textures/items/belowzero_{n}"} for n in names}})
 w(RP/"textures/terrain_texture.json", {"resource_pack_name": "belowzero", "texture_name": "atlas.terrain",

@@ -7,6 +7,8 @@ import { BlockPermutation, BlockVolume, GameMode, system } from "@minecraft/serv
 import { ActionFormData, MessageFormData } from "@minecraft/server-ui";
 import { addMachine } from "../power/registry.js";
 import { canAfford, count, pay, prettyName } from "./inv.js";
+import { hasTech } from "../research.js";
+import { spawnRover } from "../rover.js";
 
 const B = "belowzero:";
 const WALL = "minecraft:stone_bricks";
@@ -127,6 +129,17 @@ export const BLUEPRINTS = [
       b.machine([0, 5, 4], B + "solar_panel");
     },
   },
+  {
+    id: "rover",
+    name: "Exploration Rover",
+    desc: "A sealed vehicle for the surface: filtered air, 85% radiation shielding, climate control. Comes with a little fuel. Needs the Rover Engineering research.",
+    size: [2, 2, 2],
+    requires: "rover",
+    vehicle: true,
+    cost: [["minecraft:iron_block", 4], [B + "machine_frame", 2], [B + "circuit_board", 4], [B + "copper_coil", 4],
+      ["minecraft:glass", 6], [B + "battery_bank", 1]],
+    build() {},
+  },
 ];
 
 // ------------------------------------------------------------- facing
@@ -227,7 +240,18 @@ function blocker(dim, bp, origin, dir) {
   return undefined;
 }
 
+function buildVehicle(player, bp) {
+  if (!hasTech(bp.requires)) return player.sendMessage("§cResearch §fRover Engineering§c first (Terminal > Research).");
+  if (player.getGameMode() !== GameMode.Creative && !pay(player, bp.cost)) return player.sendMessage("§cMissing materials.");
+  const v = player.getViewDirection();
+  const len = Math.hypot(v.x, v.z) || 1;
+  spawnRover(player.dimension, { x: player.location.x + (v.x / len) * 3, y: player.location.y + 0.5, z: player.location.z + (v.z / len) * 3 }, 300);
+  player.playSound("random.anvil_use", { volume: 0.7, pitch: 0.8 });
+  player.sendMessage("§aExploration Rover assembled. Sneak + use it for its menu. Load fuel before going up!");
+}
+
 export function build(player, bp) {
+  if (bp.vehicle) return buildVehicle(player, bp);
   const dim = player.dimension;
   const dir = facingOf(player);
   const feet = player.location;
@@ -262,8 +286,9 @@ export function openTablet(player) {
     .header("BLUEPRINTS")
     .label("§8Stand where the doorway should be and look the way the room should go. The room is dug out of the rock in front of you.");
   for (const bp of BLUEPRINTS) {
-    const ok = creative || canAfford(player, bp.cost);
-    form.button(`${ok ? "§f§l" : "§8"}${bp.name}\n§r§8${bp.size.join("x")}`);
+    const locked = bp.requires && !hasTech(bp.requires);
+    const ok = !locked && (creative || canAfford(player, bp.cost));
+    form.button(`${ok ? "§f§l" : "§8"}${bp.name}\n§r§8${locked ? "needs research" : bp.vehicle ? "vehicle" : bp.size.join("x")}`);
   }
   form
     .show(player)
@@ -272,7 +297,7 @@ export function openTablet(player) {
       const bp = BLUEPRINTS[r.selection];
       new MessageFormData()
         .title(`§l${bp.name}`)
-        .body(`${bp.desc}\n\n§lCost:§r\n${costText(player, bp.cost)}\n\n§eFacing ${facingOf(player).name}. Everything in the way is removed.`)
+        .body(`${bp.desc}\n\n§lCost:§r\n${costText(player, bp.cost)}\n\n${bp.vehicle ? "§eThe rover appears in front of you." : `§eFacing ${facingOf(player).name}. Everything in the way is removed.`}`)
         .button1("§lBuild")
         .button2("Cancel")
         .show(player)

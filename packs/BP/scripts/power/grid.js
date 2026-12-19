@@ -9,6 +9,7 @@ import { getState } from "../state.js";
 import { isStorm, sunHeight } from "../weather.js";
 import { MACHINES } from "./machines.js";
 import { allMachines, markDirty, removeMachine } from "./registry.js";
+import { hasTech } from "../research.js";
 
 /** Area effects of powered machines, rebuilt every tick. */
 let effects = [];
@@ -41,7 +42,7 @@ export function drawEnergy(machineKey, amount) {
   const g = gridOfMachine.get(machineKey);
   if (!g || g.energy < amount) return false;
   let left = amount;
-  const stores = g.nodes.filter((m) => MACHINES[m.type].capacity > 0);
+  const stores = g.nodes.filter((m) => capOf(m) > 0);
   stores.sort((a, b) => (MACHINES[a.type].role === "generator" ? -1 : 1) - (MACHINES[b.type].role === "generator" ? -1 : 1));
   for (const m of stores) {
     const take = Math.min(m.energy, left);
@@ -121,13 +122,31 @@ function buildGrids(nodes) {
   return [...groups.values()];
 }
 
+// ------------------------------------------------------- research mods
+/** Energy a machine can store (Battery Chemistry adds 50% to batteries). */
+export function capOf(m) {
+  const c = MACHINES[m.type].capacity ?? 0;
+  return m.type === "belowzero:battery_bank" && hasTech("batteries") ? Math.round(c * 1.5) : c;
+}
+
+/** Power a consumer draws (Efficient Scrubbers: -40% for air machines). */
+function drawOf(m) {
+  const d = MACHINES[m.type].draw;
+  const air = m.type === "belowzero:air_scrubber" || m.type === "belowzero:oxygen_generator";
+  return air && hasTech("scrubbers") ? Math.round(d * 0.6 * 10) / 10 : d;
+}
+
 // ------------------------------------------------------------ generators
 function generate(dim, m, newEffects) {
   const def = MACHINES[m.type];
   if (def.radiation && (m.data.fuel ?? 0) > 0) {
     newEffects.push({ dim: m.dim, x: m.x, y: m.y, z: m.z, kind: "rad", radius: def.effectRadius, strength: def.radiation });
   }
-  if (m.energy >= def.capacity) return 0;
+  if (m.data.broken) {
+    setOn(dim, m, false);
+    return 0;
+  }
+  if (m.energy >= capOf(m)) return 0;
   let out = 0;
   if (m.type === "belowzero:combustion_generator") {
     const burning = (m.data.fuel ?? 0) > 0 && m.enabled;
@@ -150,7 +169,7 @@ function generate(dim, m, newEffects) {
     out = def.output * Math.sqrt(sun) * sky * (isStorm() ? 0.25 : 1);
     m.data.lastOutput = Math.round(out * 10) / 10;
   }
-  const added = Math.min(out, def.capacity - m.energy);
+  const added = Math.min(out, capOf(m) - m.energy);
   m.energy += added;
   markDirty(m);
   return added;
@@ -166,7 +185,7 @@ function playersOn(players, m) {
 
 function hasWork(m, players) {
   const def = MACHINES[m.type];
-  if (!m.enabled) return false;
+  if (!m.enabled || m.data.broken) return false;
   switch (m.type) {
     case "belowzero:oxygen_generator":
       return (m.data.o2 ?? 0) < def.o2Max;
@@ -245,6 +264,7 @@ function work(dim, m, players, newEffects) {
       break;
     case "belowzero:grow_lamp":
       growCrops(dim, m, def.effectRadius);
+      if (hasTech("hydroponics")) growCrops(dim, m, def.effectRadius);
       break;
     case "belowzero:analysis_table":
       m.data.progress = (m.data.progress ?? 0) + 1;
@@ -301,8 +321,8 @@ export function gridTick() {
       let production = 0;
       for (const m of group) if (MACHINES[m.type].role === "generator") production += generate(dim, m, newEffects);
 
-      const stores = group.filter((m) => MACHINES[m.type].capacity > 0);
-      const capacity = stores.reduce((a, m) => a + MACHINES[m.type].capacity, 0);
+      const stores = group.filter((m) => capOf(m) > 0);
+      const capacity = stores.reduce((a, m) => a + capOf(m), 0);
       const before = stores.reduce((a, m) => a + m.energy, 0);
       let pool = before;
 
@@ -314,10 +334,11 @@ export function gridTick() {
       for (const m of consumers) {
         const def = MACHINES[m.type];
         const wants = hasWork(m, players);
-        if (wants) demand += def.draw;
-        const powered = wants && pool >= def.draw;
+        const draw = drawOf(m);
+        if (wants) demand += draw;
+        const powered = wants && pool >= draw;
         if (powered) {
-          pool -= def.draw;
+          pool -= draw;
           work(dim, m, players, newEffects);
         } else if (wants) {
           unpowered++;
@@ -343,7 +364,7 @@ export function gridTick() {
       // Move what generators hold into batteries so they keep producing.
       for (const g of gens) {
         for (const b of bats) {
-          const space = MACHINES[b.type].capacity - b.energy;
+          const space = capOf(b) - b.energy;
           if (space <= 0 || g.energy <= 0) continue;
           const move = Math.min(space, g.energy);
           g.energy -= move;

@@ -11,6 +11,7 @@ import { LOOT } from "../structures/loot.js";
 import { give, prettyName } from "./inv.js";
 import { PROFESSIONS, SURVIVOR, connectColony, describe, initSurvivor } from "./survivors.js";
 import { openMarket } from "./market.js";
+import { hasTech } from "../research.js";
 
 const KEY = "bz:colony:";
 const CORE = "belowzero:colony_core";
@@ -518,7 +519,7 @@ export function colonyTick() {
     // Medics treat radiation for anyone resting near the core.
     const medics = c.members.filter((m) => PROFESSIONS[m.prof].id === "medic");
     if (medics.length && dim) {
-      const heal = medics.reduce((sum, m) => sum + 0.4 + m.skill * 0.3, 0);
+      const heal = medics.reduce((sum, m) => sum + 0.4 + m.skill * 0.3, 0) * (hasTech("medicine") ? 2 : 1);
       for (const p of dim.getPlayers({ location: core, maxDistance: 12 })) {
         const s = getState(p);
         if (s.rad > 0) s.rad = Math.max(0, s.rad - heal);

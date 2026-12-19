@@ -45,14 +45,16 @@ LIGHT = {"top": 1.12, "front": 1.0, "right": 0.88, "left": 0.88, "back": 0.8, "b
 
 
 class Skin:
-    def __init__(self, rng):
-        self.img = Image.new("RGBA", (128, 64), T)
+    """Paints box-UV textures. Also used for the rover (other parts/size)."""
+
+    def __init__(self, rng, parts=None, size=(128, 64)):
+        self.img = Image.new("RGBA", size, T)
         self.rng = rng
+        self.parts = parts or PARTS
 
     # face geometry ----------------------------------------------------
-    @staticmethod
-    def face_rect(part, face):
-        u, v, w, h, d = PARTS[part]
+    def face_rect(self, part, face):
+        u, v, w, h, d = self.parts[part]
         return {
             "top": (u + d, v, w, d), "bottom": (u + d + w, v, w, d),
             "right": (u, v + d, d, h), "front": (u + d, v + d, w, h),
@@ -604,7 +606,7 @@ def preview(img, scale=4):
     out = Image.new("RGBA", (W * 2 + 6, H + 2), (34, 36, 40, 255))
 
     def blit(part, face, ox, oy, flip=False):
-        fx, fy, fw, fh = Skin.face_rect(part, face)
+        fx, fy, fw, fh = sk.face_rect(part, face)
         region = img.crop((fx, fy, fx + fw, fy + fh))
         if flip:
             region = region.transpose(Image.FLIP_LEFT_RIGHT)
@@ -628,24 +630,24 @@ def preview(img, scale=4):
         blit("hat", side, bx + 4, 1)
         if side == "back":
             for acc, x, y in (("backpack", 5, 9), ("quiver", 6, 8)):
-                fx, fy, fw, fh = Skin.face_rect(acc, "back")
+                fx, fy, fw, fh = sk.face_rect(acc, "back")
                 reg = img.crop((fx, fy, fx + fw, fy + fh))
                 if reg.getbbox():
                     out.alpha_composite(reg, (bx + x, y + 1))
         else:
-            fx, fy, fw, fh = Skin.face_rect("lamp", "front")
+            fx, fy, fw, fh = sk.face_rect("lamp", "front")
             reg = img.crop((fx, fy, fx + fw, fy + fh))
             if reg.getbbox():
                 out.alpha_composite(reg, (bx + 7, 3))
-            fx, fy, fw, fh = Skin.face_rect("brim", "front")
+            fx, fy, fw, fh = sk.face_rect("brim", "front")
             reg = img.crop((fx, fy, fx + fw, fy + fh))
             if reg.getbbox():
                 out.alpha_composite(reg.resize((12, 1)), (bx + 2, 3))
-            fx, fy, fw, fh = Skin.face_rect("chef", "front")
+            fx, fy, fw, fh = sk.face_rect("chef", "front")
             reg = img.crop((fx, fy, fx + fw, fy + fh))
             if reg.getbbox():
                 out.alpha_composite(reg, (bx + 4, 0) if False else (bx + 4, max(0, 1 - 1)))
-            fx, fy, fw, fh = Skin.face_rect("medkit", "front")
+            fx, fy, fw, fh = sk.face_rect("medkit", "front")
             reg = img.crop((fx, fy, fx + fw, fy + fh))
             if reg.getbbox():
                 out.alpha_composite(reg, (bx, 21))

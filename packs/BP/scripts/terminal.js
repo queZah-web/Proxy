@@ -13,7 +13,9 @@ import { HUD_MODES, hudMode, radLabel, radStage, setHudMode } from "./hud.js";
 import { nutritionScore } from "./nutrition.js";
 import { gridsNear } from "./power/grid.js";
 import { MACHINES } from "./power/machines.js";
-import { getState } from "./state.js";
+import { getState, setFlag } from "./state.js";
+import { openResearch } from "./research.js";
+import { eventsEnabled } from "./events.js";
 
 const pct = (v, max) => `${Math.round((Math.max(0, v) / max) * 100)}%`;
 
@@ -190,6 +192,17 @@ const GUIDE = [
   "§7hunger and thirst crush it. Below 15 a settler leaves.",
   "§7A §fTrader§7 opens the §fMarket§7: sell scrap for §eTrade Chips§7.",
   "§7The §fBuilder Tablet§7 builds whole rooms at once.",
+  "",
+  "§l§aEVENTS & RESEARCH§r",
+  "§7Things go wrong: §fpower surges§7 drain batteries, machines",
+  "§fbreak down§7 (fix with a §fRepair Kit§7), §fhull breaches§7 leak",
+  "§7gas (seal with a Repair Kit near the green smoke), §ftremors",
+  "§7drop rubble, §ffallout surges§7 double surface radiation and",
+  "§7mutants §fraid§7 settlements. Turn events off in Settings.",
+  "§7Spend §bResearch Data§7 (scientists, labs, analysis) on",
+  "§7technologies in §fResearch§7. Knowledge is shared by all.",
+  "§fRover Engineering§7 unlocks the §fExploration Rover§7: a sealed",
+  "§7vehicle that protects you on the surface while fuelled.",
 ].join("\n");
 
 const CRAFTING = [
@@ -237,6 +250,10 @@ const CRAFTING = [
   "§fColony Core§7: 2 Copper + Circuit + 2 Data Disks + Frame + 3 Iron Block",
   "§fBuilder Tablet§7: 6 Copper + Glass + Circuit + Redstone",
   "§8Trade Chips cannot be crafted: earn them by trading.",
+  "",
+  "§l§aEVENTS & VEHICLES§r",
+  "§fRepair Kit§7 x2: Iron Ingot + 4 Nuggets + 2 Coil + Copper + String",
+  "§fExploration Rover§7: Builder Tablet, after Rover Engineering",
 ].join("\n");
 
 function powerBody(player) {
@@ -312,6 +329,8 @@ function settings(player) {
     .label(`§7Current: §f${mode.toUpperCase()}\n§8${desc[mode]}`)
     .divider();
   for (const m of HUD_MODES) form.button(`${m === mode ? "§2> " : ""}§l${m.toUpperCase()}`);
+  form.divider().label("§7Random events: power surges, breakdowns, leaks, tremors, raids...");
+  form.button(`§lRandom events: ${eventsEnabled(player) ? "§2ON" : "§cOFF"}`);
   form.button("§l< Back");
   form
     .show(player)
@@ -319,6 +338,10 @@ function settings(player) {
       if (r.canceled) return;
       if (r.selection < HUD_MODES.length) {
         setHudMode(player, HUD_MODES[r.selection]);
+        player.playSound("random.click");
+        settings(player);
+      } else if (r.selection === HUD_MODES.length) {
+        setFlag(player, "events", !eventsEnabled(player));
         player.playSound("random.click");
         settings(player);
       } else {
@@ -334,6 +357,7 @@ const PAGES = [
   { label: "Equipment", icon: "equipment", open: (p) => page(p, "§l§2EQUIPMENT", "PROTECTIVE GEAR", equipmentBody(p)) },
   { label: "Power Grid", icon: "power", open: (p) => page(p, "§l§2POWER GRID", "GRIDS WITHIN 64 M", powerBody(p)) },
   { label: "Signal Scanner", icon: "signals", open: (p) => page(p, "§l§2SIGNAL SCANNER", "UNEXPLORED SITES", signalsBody(p)) },
+  { label: "Research", icon: "research", open: (p) => openResearch(p, openTerminal) },
   { label: "Settlement", icon: "colony", open: (p) => page(p, "§l§2SETTLEMENT", "COLONY STATUS", colonyBody(p)) },
   { label: "Archives", icon: "archives", open: (p) => page(p, "§l§2ARCHIVES", "RECOVERED DATA", archivesBody(p)) },
   { label: "Analysis Log", icon: "analysis", open: (p) => page(p, "§l§2ANALYSIS LOG", "SAMPLES", analysisBody(p)) },

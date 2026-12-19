@@ -1,0 +1,131 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "belowzero:rover",
+      "is_spawnable": false,
+      "is_summonable": true
+    },
+    "component_groups": {
+      "belowzero:fueled": {
+        "minecraft:movement": {
+          "value": 0.42
+        }
+      },
+      "belowzero:empty": {
+        "minecraft:movement": {
+          "value": 0.0
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "rover",
+          "vehicle",
+          "inanimate"
+        ]
+      },
+      "minecraft:health": {
+        "value": 80,
+        "max": 80
+      },
+      "minecraft:collision_box": {
+        "width": 1.8,
+        "height": 1.7
+      },
+      "minecraft:physics": {},
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:knockback_resistance": {
+        "value": 1.0
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:input_ground_controlled": {},
+      "minecraft:variable_max_auto_step": {
+        "base_value": 1.0625,
+        "controlled_value": 1.0625,
+        "jump_prevented_value": 1.0625
+      },
+      "minecraft:rideable": {
+        "seat_count": 1,
+        "family_types": [
+          "player"
+        ],
+        "interact_text": "action.interact.ride.boat",
+        "crouching_skip_interact": true,
+        "pull_in_entities": false,
+        "seats": {
+          "position": [
+            0,
+            0.5,
+            0.15
+          ]
+        }
+      },
+      "minecraft:breathable": {
+        "total_supply": 15,
+        "suffocate_time": 0,
+        "breathes_water": true
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "fall",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "suffocation",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "drowning",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:fire_immune": {},
+      "minecraft:persistent": {},
+      "minecraft:nameable": {},
+      "minecraft:loot": {
+        "table": "loot_tables/entities/rover.json"
+      },
+      "minecraft:conditional_bandwidth_optimization": {}
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "add": {
+          "component_groups": [
+            "belowzero:empty"
+          ]
+        }
+      },
+      "belowzero:fuel_on": {
+        "remove": {
+          "component_groups": [
+            "belowzero:empty"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "belowzero:fueled"
+          ]
+        }
+      },
+      "belowzero:fuel_off": {
+        "remove": {
+          "component_groups": [
+            "belowzero:fueled"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "belowzero:empty"
+          ]
+        }
+      }
+    }
+  }
+}

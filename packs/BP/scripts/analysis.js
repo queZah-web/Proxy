@@ -3,6 +3,7 @@
 // that count ores and liquids around the table.
 import { system } from "@minecraft/server";
 import { getFlag, setFlag } from "./state.js";
+import { hasTech } from "./research.js";
 
 /**
  * Sample -> list of [item, chance 0..1, count]. Each line rolls on its own.
@@ -115,6 +116,8 @@ export function rollYields(typeId) {
   for (const [item, chance, count] of SAMPLES[typeId]?.yields ?? []) {
     if (Math.random() < chance) out[item] = (out[item] ?? 0) + count;
   }
+  // Every sample adds a little to science.
+  if (Math.random() < 0.04) out["belowzero:research_data"] = (out["belowzero:research_data"] ?? 0) + 1;
   return out;
 }
 
@@ -180,7 +183,7 @@ function direction(dx, dy, dz) {
  * across ticks with system.runJob. Calls `done(report)` at the end.
  */
 export function runSurvey(dimension, center, done) {
-  const r = SURVEY_RADIUS;
+  const r = hasTech("geology") ? 22 : SURVEY_RADIUS;
   const counts = {};
   const nearest = {};
   function* job() {

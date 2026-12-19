@@ -7,6 +7,7 @@ import { sampleEnvironment } from "./environment.js";
 import { charge, countItem, hasItem, readGear, wear } from "./equipment.js";
 import { drawHud, radStage, showWarning } from "./hud.js";
 import { clamp, getState, saveState } from "./state.js";
+import { hasTech } from "./research.js";
 
 /** Per-player memory that does not need to persist. */
 const memory = new Map();
@@ -102,10 +103,10 @@ export function survivalStep(player) {
   if (env.air === "polluted") {
     if (filterOk) {
       o2Delta = 0.5;
-      wear(player, EquipmentSlot.Head, 1);
+      if (!hasTech("filters") || Math.random() < 0.5) wear(player, EquipmentSlot.Head, 1);
     } else if (tankOk) {
       o2Delta = 1;
-      wear(player, EquipmentSlot.Offhand, 1);
+      if (!hasTech("filters") || Math.random() < 0.5) wear(player, EquipmentSlot.Offhand, 1);
     } else {
       o2Delta = -OXYGEN.drainPolluted * Math.max(0.4, env.exposure);
     }
@@ -113,11 +114,11 @@ export function survivalStep(player) {
     let drain = OXYGEN.drainToxic;
     if (filterOk) {
       drain *= OXYGEN.maskToxicFactor;
-      wear(player, EquipmentSlot.Head, 2);
+      wear(player, EquipmentSlot.Head, hasTech("filters") ? 1 : 2);
     }
     if (tankOk) {
       drain = 0;
-      wear(player, EquipmentSlot.Offhand, 1);
+      if (!hasTech("filters") || Math.random() < 0.5) wear(player, EquipmentSlot.Offhand, 1);
     }
     o2Delta = -drain;
   }
@@ -128,10 +129,11 @@ export function survivalStep(player) {
   // Uranium in the backpack irradiates you from the inside: no suit helps.
   const carried = countItem(player, ITEMS.uraniumChunk);
   const innerRate = Math.min(1.5, carried * RADIATION.uraniumCarried);
-  const effectiveRate = env.radRate * (1 - gear.protection) + innerRate;
+  const protection = gear.suitPieces > 0 && hasTech("suit") ? Math.min(0.95, gear.protection + 0.1) : gear.protection;
+  const effectiveRate = env.radRate * (1 - protection) + innerRate;
   if (!immune) {
     s.rad += effectiveRate;
-    if (env.radRate > 0.3 && gear.suitPieces > 0) {
+    if (env.radRate > 0.3 && gear.suitPieces > 0 && (!hasTech("suit") || Math.random() < 0.5)) {
       const amount = env.radRate > 3 ? 2 : 1;
       wear(player, EquipmentSlot.Chest, amount, false);
       wear(player, EquipmentSlot.Legs, amount, false);

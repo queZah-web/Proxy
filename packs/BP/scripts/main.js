@@ -12,6 +12,8 @@ import { gridTick } from "./power/grid.js";
 import { registerMachineComponent } from "./power/interact.js";
 import { colonyTick, initColonyEvents, registerColonyComponent } from "./colony/colony.js";
 import { initSurvivorDialogs } from "./colony/survivors.js";
+import { eventsTick } from "./events.js";
+import { initRover, roverTick } from "./rover.js";
 import { flush } from "./power/registry.js";
 import { forget, resetState, saveState } from "./state.js";
 import { clearFog, forgetMemory, survivalStep } from "./survival.js";
@@ -26,6 +28,7 @@ initItems();
 initMobs();
 initSurvivorDialogs();
 initColonyEvents();
+initRover();
 
 world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
   if (initialSpawn) {
@@ -68,6 +71,12 @@ system.runInterval(() => {
     console.warn(`[BELOW ZERO] grid tick failed: ${err}`);
   }
   if (ticks % 5 === 0) flush();
+  try {
+    eventsTick();
+    roverTick();
+  } catch (err) {
+    console.warn(`[BELOW ZERO] events tick failed: ${err}`);
+  }
   try {
     colonyTick();
   } catch (err) {

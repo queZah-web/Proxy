@@ -106,4 +106,5 @@ export const ITEMS = {
   builderTablet: `${NS}:builder_tablet`,
   tradeChip: `${NS}:trade_chip`,
   researchData: `${NS}:research_data`,
+  repairKit: `${NS}:repair_kit`,
 };

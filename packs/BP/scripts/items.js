@@ -9,6 +9,8 @@ import { eat } from "./nutrition.js";
 import { clamp, getState, saveState } from "./state.js";
 import { openTerminal } from "./terminal.js";
 import { openTablet } from "./colony/blueprints.js";
+import { tryFixLeak } from "./events.js";
+import { hasTech } from "./research.js";
 
 const pumpCooldown = new Map();
 
@@ -72,7 +74,7 @@ function onConsumed(player, typeId) {
       effect(player, "nausea", 6);
       break;
     case ITEMS.radPills:
-      s.rad = clamp(s.rad - RADIATION.pillsAmount, 0, STATS.rad.max);
+      s.rad = clamp(s.rad - RADIATION.pillsAmount * (hasTech("medicine") ? 1.5 : 1), 0, STATS.rad.max);
       effect(player, "weakness", 15);
       player.onScreenDisplay.setActionBar("§aAnti-Rad Pills taken. §7-Radiation, short weakness");
       break;
@@ -161,6 +163,13 @@ export function initItems() {
         break;
       case ITEMS.pda:
         openTerminal(player);
+        break;
+      case ITEMS.repairKit:
+        if (!tryFixLeak(player)) {
+          player.onScreenDisplay.setActionBar("§7Nothing to repair here. §8Use it on a broken machine or near a leak.");
+        } else if (!hasTech("repair") || Math.random() < 0.5) {
+          consumeOneInHand(player);
+        }
         break;
       case ITEMS.builderTablet:
         openTablet(player);

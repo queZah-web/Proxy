@@ -1,0 +1,22 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "belowzero:rover_kit",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "belowzero_rover_kit",
+      "minecraft:display_name": {
+        "value": "item.belowzero.rover_kit"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:cooldown": {
+        "category": "belowzero_rover",
+        "duration": 1.0
+      }
+    }
+  }
+}

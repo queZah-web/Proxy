@@ -4,6 +4,8 @@ import { world } from "@minecraft/server";
 import { OXYGEN, RADIATION, TEMPERATURE } from "./config.js";
 import { isStorm, sunHeight } from "./weather.js";
 import { machineEffectsAt } from "./power/grid.js";
+import { falloutMultiplier, leakNear, surgeActive } from "./events.js";
+import { inRoverCabin } from "./rover.js";
 
 export { initWeatherTracking, isStorm } from "./weather.js";
 
@@ -98,7 +100,8 @@ function scanSurroundings(dimension, loc) {
 /**
  * @returns {{
  *  y:number, exposure:number, zone:object, storm:boolean, night:boolean,
- *  radRate:number, air:"safe"|"polluted"|"toxic", ambient:number, biome:string, heat:number, scrubbed:boolean, restricted:string, uranium:number
+ *  radRate:number, air:"safe"|"polluted"|"toxic", ambient:number, biome:string, heat:number, scrubbed:boolean, restricted:string, uranium:number,
+ *  leak:boolean, cabin:boolean, surge:boolean
  * }}
  */
 export function sampleEnvironment(player) {
@@ -131,6 +134,7 @@ export function sampleEnvironment(player) {
       radRate += (y - RADIATION.altitudeStart) * RADIATION.altitudePerBlock * zone.mult;
     }
     if (storm && exposure > 0.2) radRate *= RADIATION.stormMultiplier;
+    if (exposure > 0.2) radRate *= falloutMultiplier();
   }
 
   // --- air
@@ -168,8 +172,22 @@ export function sampleEnvironment(player) {
   const fx = machineEffectsAt(dim.id, loc);
   radRate += fx.rad;
   if (fx.scrubbed && air !== "safe") air = "safe";
+  // A hull breach (random event) floods the area with gas, scrubbers or not.
+  const leak = leakNear(dim.id, loc);
+  if (leak && air === "safe") air = "polluted";
   const heat = Math.max(around.heat, fx.heat);
   ambient += heat * TEMPERATURE.heatSourceBonus;
 
-  return { y, exposure, zone, storm, night, radRate, air, ambient, biome, heat, scrubbed: fx.scrubbed, restricted, uranium: around.uranium };
+  // Inside a sealed, fuelled rover cabin: filtered air, shielding, climate.
+  const cabin = inRoverCabin(player);
+  if (cabin) {
+    radRate *= 0.15;
+    air = "safe";
+    ambient = 22 + (ambient - 22) * 0.25;
+  }
+
+  return {
+    y, exposure, zone, storm, night, radRate, air, ambient, biome, heat,
+    scrubbed: fx.scrubbed, restricted, uranium: around.uranium, leak, cabin, surge: surgeActive(),
+  };
 }

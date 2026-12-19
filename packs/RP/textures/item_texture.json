@@ -73,6 +73,12 @@
     },
     "belowzero_research_data": {
       "textures": "textures/items/belowzero_research_data"
+    },
+    "belowzero_repair_kit": {
+      "textures": "textures/items/belowzero_repair_kit"
+    },
+    "belowzero_rover_kit": {
+      "textures": "textures/items/belowzero_rover_kit"
     }
   }
 }
