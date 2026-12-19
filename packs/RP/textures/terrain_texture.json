@@ -31,6 +31,12 @@
     "bz_battery_bank_front_on": {
       "textures": "textures/blocks/bz_battery_bank_front_on"
     },
+    "bz_colony_side": {
+      "textures": "textures/blocks/bz_colony_side"
+    },
+    "bz_colony_top": {
+      "textures": "textures/blocks/bz_colony_top"
+    },
     "bz_combustion_generator_front": {
       "textures": "textures/blocks/bz_combustion_generator_front"
     },

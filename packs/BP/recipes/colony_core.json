@@ -1,0 +1,42 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "belowzero:colony_core"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "CBC",
+      "DFD",
+      "III"
+    ],
+    "key": {
+      "C": {
+        "item": "minecraft:copper_ingot"
+      },
+      "B": {
+        "item": "belowzero:circuit_board"
+      },
+      "D": {
+        "item": "belowzero:data_disk"
+      },
+      "F": {
+        "item": "belowzero:machine_frame"
+      },
+      "I": {
+        "item": "minecraft:iron_block"
+      }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ],
+    "result": {
+      "item": "belowzero:colony_core",
+      "count": 1
+    }
+  }
+}

@@ -8,6 +8,7 @@ import { readDisk } from "./archives.js";
 import { eat } from "./nutrition.js";
 import { clamp, getState, saveState } from "./state.js";
 import { openTerminal } from "./terminal.js";
+import { openTablet } from "./colony/blueprints.js";
 
 const pumpCooldown = new Map();
 
@@ -160,6 +161,9 @@ export function initItems() {
         break;
       case ITEMS.pda:
         openTerminal(player);
+        break;
+      case ITEMS.builderTablet:
+        openTablet(player);
         break;
       case ITEMS.dataDisk:
         readDisk(player, e.itemStack);

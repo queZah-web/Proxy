@@ -152,6 +152,86 @@ def crawler():
     w(RP / "entity" / "crawler.entity.json", c)
 
 
+# --------------------------------------------------------------- survivor
+PROF_COUNT = 8
+
+
+def survivor():
+    """A human survivor built on the vanilla NPC body (player-shaped model).
+    The profession (entity property belowzero:prof) chooses the skin."""
+    comps = {
+        "minecraft:health": {"value": 20, "max": 20},
+        "minecraft:movement": {"value": 0.3},
+        "minecraft:movement.basic": {},
+        "minecraft:jump.static": {},
+        "minecraft:navigation.walk": {"can_path_over_water": True, "can_pass_doors": True, "can_open_doors": True,
+                                      "avoid_water": True, "avoid_damage_blocks": True},
+        "minecraft:annotation.open_door": {},
+        "minecraft:collision_box": {"width": 0.6, "height": 1.9},
+        "minecraft:physics": {},
+        "minecraft:pushable": {"is_pushable": True, "is_pushable_by_piston": True},
+        "minecraft:breathable": {"total_supply": 15, "suffocate_time": 0},
+        "minecraft:nameable": {"allow_name_tag_renaming": False, "always_show": False},
+        "minecraft:persistent": {},
+        "minecraft:conditional_bandwidth_optimization": {},
+        "minecraft:type_family": {"family": ["survivor", "npc", "mob"]},
+        "minecraft:loot": {"table": "loot_tables/empty.json"},
+        "minecraft:behavior.float": {"priority": 0},
+        "minecraft:behavior.panic": {"priority": 1, "speed_multiplier": 1.3},
+        "minecraft:behavior.avoid_mob_type": {"priority": 2, "entity_types": [{
+            "filters": {"test": "is_family", "subject": "other", "value": "mutant"},
+            "max_dist": 10, "walk_speed_multiplier": 1.0, "sprint_speed_multiplier": 1.3}]},
+        "minecraft:behavior.look_at_player": {"priority": 7, "look_distance": 8, "probability": 0.04},
+        "minecraft:behavior.random_look_around": {"priority": 8},
+    }
+    out = {
+        "format_version": "1.21.90",
+        "minecraft:entity": {
+            "description": {
+                "identifier": "belowzero:survivor", "is_spawnable": True, "is_summonable": True,
+                "properties": {"belowzero:prof": {"type": "int", "range": [0, PROF_COUNT - 1], "default": 0,
+                                                  "client_sync": True}},
+            },
+            "component_groups": {
+                # A stranded survivor wanders only a little.
+                "belowzero:stranded": {
+                    "minecraft:behavior.random_stroll": {"priority": 6, "speed_multiplier": 0.6, "xz_dist": 3},
+                },
+                # A settler lives at the colony: the script keeps them near the core.
+                "belowzero:settler": {
+                    "minecraft:behavior.random_stroll": {"priority": 6, "speed_multiplier": 0.7, "xz_dist": 8},
+                    "minecraft:behavior.move_indoors": {"priority": 5, "speed_multiplier": 0.8, "timeout_cooldown": 8},
+                },
+            },
+            "components": comps,
+            "events": {
+                "minecraft:entity_spawned": {"add": {"component_groups": ["belowzero:stranded"]}},
+                "belowzero:settle": {"remove": {"component_groups": ["belowzero:stranded"]},
+                                     "add": {"component_groups": ["belowzero:settler"]}},
+                "belowzero:unsettle": {"remove": {"component_groups": ["belowzero:settler"]},
+                                       "add": {"component_groups": ["belowzero:stranded"]}},
+            },
+        },
+    }
+    w(BP / "entities" / "survivor.json", out)
+
+    c = fetch("resource_pack/entity/npc.entity.json")
+    d = c["minecraft:client_entity"]["description"]
+    d["identifier"] = "belowzero:survivor"
+    d["textures"] = {f"p{i}": f"textures/entity/belowzero/survivor_{i}" for i in range(PROF_COUNT)}
+    d["render_controllers"] = ["controller.render.belowzero.survivor"]
+    d["spawn_egg"] = {"base_color": "#5a4a3a", "overlay_color": "#e8c547"}
+    w(RP / "entity" / "survivor.entity.json", c)
+    w(RP / "render_controllers" / "survivor.render_controllers.json", {
+        "format_version": "1.8.0",
+        "render_controllers": {"controller.render.belowzero.survivor": {
+            "arrays": {"textures": {"Array.skins": [f"Texture.p{i}" for i in range(PROF_COUNT)]}},
+            "geometry": "Geometry.default",
+            "materials": [{"*": "Material.default"}],
+            "textures": ["Array.skins[q.property('belowzero:prof')]"],
+        }}})
+
+
 # ------------------------------------------------------- spawns and loot
 def spawns_and_loot():
     overworld = {"test": "has_biome_tag", "operator": "==", "value": "overworld"}
@@ -209,6 +289,7 @@ def spawns_and_loot():
         pool("minecraft:string", 1, 3),
         pool("minecraft:spider_eye", 1, 1, chance=0.4),
     ]})
+    w(BP / "loot_tables" / "empty.json", {"pools": []})
     w(BP / "loot_tables" / "blocks" / "uranium_ore.json", {"pools": [
         pool("belowzero:uranium_chunk", 1, 2),
     ]})
@@ -217,5 +298,6 @@ def spawns_and_loot():
 if __name__ == "__main__":
     ghoul()
     crawler()
+    survivor()
     spawns_and_loot()
     print("entities generated")

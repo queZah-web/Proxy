@@ -6,6 +6,8 @@ import { sampleEnvironment } from "./environment.js";
 import { hasItem, readGear } from "./equipment.js";
 import { getLog, logEntryText, SAMPLES } from "./analysis.js";
 import { archivesBody } from "./archives.js";
+import { colonyOf, colonySummary } from "./colony/colony.js";
+import { PROFESSIONS } from "./colony/survivors.js";
 import { signalsNear } from "./structures/sites.js";
 import { HUD_MODES, hudMode, radLabel, radStage, setHudMode } from "./hud.js";
 import { nutritionScore } from "./nutrition.js";
@@ -168,6 +170,17 @@ const GUIDE = [
   "§7Green §fUranium Ore§7 lies below Y -16. It irradiates",
   "§7everything near it, even in your backpack.",
   "§7The §fDeep Dark§7 is a restricted zone: radioactive sculk.",
+  "",
+  "§l§aRECONSTRUCTION§r",
+  "§7Place a §fColony Core§7 to found your settlement.",
+  "§7Stranded §fsurvivors§7 wait in ruins: talk to them and invite",
+  "§7them. Each has a profession and a skill level (1-3).",
+  "§7Every day the settlement eats 1 meal and drinks 1 water",
+  "§7per person: store food and clean water at the core.",
+  "§7Beds near the core, power and guards raise §fmorale§7;",
+  "§7hunger and thirst crush it. Below 15 a settler leaves.",
+  "§7A §fTrader§7 opens the §fMarket§7: sell scrap for §eTrade Chips§7.",
+  "§7The §fBuilder Tablet§7 builds whole rooms at once.",
 ].join("\n");
 
 const CRAFTING = [
@@ -210,6 +223,11 @@ const CRAFTING = [
   "§fGrow Lamp§7: Emergency Light + 2 Glass Pane + Circuit + 2 Iron",
   "§fAnalysis Table§7: 2 Glass Pane + Circuit + 2 Copper + Frame + 3 Iron",
   "§fRTG Generator§7: 4 Iron Block + 2 Uranium + Frame + Circuit + Coil",
+  "",
+  "§l§aRECONSTRUCTION§r",
+  "§fColony Core§7: 2 Copper + Circuit + 2 Data Disks + Frame + 3 Iron Block",
+  "§fBuilder Tablet§7: 6 Copper + Glass + Circuit + Redstone",
+  "§8Trade Chips cannot be crafted: earn them by trading.",
 ].join("\n");
 
 function powerBody(player) {
@@ -239,6 +257,20 @@ function analysisBody(player) {
   }
   const total = Object.keys(SAMPLES).length;
   return [`§7Discovered: §f${log.length} / ${total}`, "", ...log.map((t) => logEntryText(t) + "\n")].join("\n");
+}
+
+function colonyBody(player) {
+  const c = colonyOf(player.id);
+  if (!c?.core) {
+    return "§7You have no settlement.\n\n§8Craft and place a Colony Core, then find\n§8survivors in old shelters, labs, metro tunnels\n§8and radio towers.";
+  }
+  const lines = [`§7Core at §f${c.core.x}, ${c.core.y}, ${c.core.z}`, "", colonySummary(c), ""];
+  for (const m of c.members) {
+    const p = PROFESSIONS[m.prof];
+    lines.push(`${p.color}${m.name}§r §8${p.name} ${"*".repeat(m.skill)} §7morale ${Math.round(m.morale)}`);
+  }
+  if (c.log.length) lines.push("", "§l§aLATEST§r", ...c.log.slice(0, 4));
+  return lines.join("\n");
 }
 
 const ICON = (n) => `textures/ui/bz/btn_${n}`;
@@ -293,6 +325,7 @@ const PAGES = [
   { label: "Equipment", icon: "equipment", open: (p) => page(p, "§l§2EQUIPMENT", "PROTECTIVE GEAR", equipmentBody(p)) },
   { label: "Power Grid", icon: "power", open: (p) => page(p, "§l§2POWER GRID", "GRIDS WITHIN 64 M", powerBody(p)) },
   { label: "Signal Scanner", icon: "signals", open: (p) => page(p, "§l§2SIGNAL SCANNER", "UNEXPLORED SITES", signalsBody(p)) },
+  { label: "Settlement", icon: "colony", open: (p) => page(p, "§l§2SETTLEMENT", "COLONY STATUS", colonyBody(p)) },
   { label: "Archives", icon: "archives", open: (p) => page(p, "§l§2ARCHIVES", "RECOVERED DATA", archivesBody(p)) },
   { label: "Analysis Log", icon: "analysis", open: (p) => page(p, "§l§2ANALYSIS LOG", "SAMPLES", analysisBody(p)) },
   { label: "Field Guide", icon: "guide", open: (p) => page(p, "§l§2FIELD GUIDE", "SURVIVOR HANDBOOK", GUIDE) },

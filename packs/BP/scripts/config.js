@@ -103,4 +103,7 @@ export const ITEMS = {
   nutrientPaste: `${NS}:nutrient_paste`,
   uraniumChunk: `${NS}:uranium_chunk`,
   dataDisk: `${NS}:data_disk`,
+  builderTablet: `${NS}:builder_tablet`,
+  tradeChip: `${NS}:trade_chip`,
+  researchData: `${NS}:research_data`,
 };

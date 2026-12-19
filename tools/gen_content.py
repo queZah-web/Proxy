@@ -234,11 +234,37 @@ w(BP / "feature_rules/uranium_ore_rule.json", {"format_version": "1.13.0", "mine
 shaped("rtg_generator", ["IUI", "BFK", "IUI"], {"I": "minecraft:iron_block", "U": "belowzero:uranium_chunk",
                                                "B": B, "F": FR, "K": K})
 
+# =================================================================== PHASE 5
+item("trade_chip", "items", {"minecraft:max_stack_size": 64})
+item("builder_tablet", "items", {"minecraft:max_stack_size": 1,
+    "minecraft:cooldown": {"category": "belowzero_tablet", "duration": 0.5}})
+item("research_data", "items", {"minecraft:max_stack_size": 64})
+
+w(BP / "blocks/colony_core.json", {"format_version": "1.21.90", "minecraft:block": {
+    "description": {"identifier": "belowzero:colony_core", "menu_category": {"category": "items"}},
+    "components": {
+        "belowzero:colony": {},
+        "minecraft:display_name": "tile.belowzero.colony_core",
+        "minecraft:light_emission": 7,
+        "minecraft:destructible_by_mining": {"seconds_to_destroy": 3.0},
+        "minecraft:destructible_by_explosion": {"explosion_resistance": 1200},
+        "minecraft:geometry": "minecraft:geometry.full_block",
+        "minecraft:material_instances": {
+            "*": {"texture": "bz_colony_side", "render_method": "opaque"},
+            "up": {"texture": "bz_colony_top", "render_method": "opaque"},
+            "down": {"texture": "bz_machine_top", "render_method": "opaque"}},
+        "minecraft:map_color": "#e8c547"}}})
+MACHINE_TEXTURES.update({"bz_colony_side", "bz_colony_top"})
+
+shaped("colony_core", ["CBC", "DFD", "III"], {"C": C, "B": B, "D": "belowzero:data_disk", "F": FR,
+                                             "I": "minecraft:iron_block"})
+shaped("builder_tablet", ["CGC", "CBC", "CRC"], {"C": C, "G": "minecraft:glass", "B": B, "R": "minecraft:redstone"})
+
 # ---- RP texture atlases
 names = ["gas_mask","hazmat_chest","hazmat_legs","hazmat_boots","oxygen_tank","geiger_counter","survival_pda",
          "mask_filter","empty_flask","activated_carbon","hazmat_fabric","dirty_water_flask","purified_water_flask","rad_pills",
          "copper_coil","circuit_board","machine_frame","fungal_ration","nutrient_paste",
-         "uranium_chunk","data_disk"]
+         "uranium_chunk","data_disk","trade_chip","builder_tablet","research_data"]
 w(RP/"textures/item_texture.json", {"resource_pack_name": "belowzero", "texture_name": "atlas.items",
     "texture_data": {f"belowzero_{n}": {"textures": f"textures/items/belowzero_{n}"} for n in names}})
 w(RP/"textures/terrain_texture.json", {"resource_pack_name": "belowzero", "texture_name": "atlas.terrain",

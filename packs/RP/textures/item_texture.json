@@ -64,6 +64,15 @@
     },
     "belowzero_data_disk": {
       "textures": "textures/items/belowzero_data_disk"
+    },
+    "belowzero_trade_chip": {
+      "textures": "textures/items/belowzero_trade_chip"
+    },
+    "belowzero_builder_tablet": {
+      "textures": "textures/items/belowzero_builder_tablet"
+    },
+    "belowzero_research_data": {
+      "textures": "textures/items/belowzero_research_data"
     }
   }
 }

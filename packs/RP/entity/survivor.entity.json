@@ -1,0 +1,49 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "belowzero:survivor",
+      "materials": {
+        "default": "npc"
+      },
+      "textures": {
+        "p0": "textures/entity/belowzero/survivor_0",
+        "p1": "textures/entity/belowzero/survivor_1",
+        "p2": "textures/entity/belowzero/survivor_2",
+        "p3": "textures/entity/belowzero/survivor_3",
+        "p4": "textures/entity/belowzero/survivor_4",
+        "p5": "textures/entity/belowzero/survivor_5",
+        "p6": "textures/entity/belowzero/survivor_6",
+        "p7": "textures/entity/belowzero/survivor_7"
+      },
+      "geometry": {
+        "default": "geometry.npc"
+      },
+      "scripts": {
+        "animate": [
+          "general",
+          {
+            "move": "query.modified_move_speed"
+          },
+          "look_at_target",
+          {
+            "baby_transform": "query.is_baby"
+          }
+        ]
+      },
+      "animations": {
+        "general": "animation.npc.general",
+        "look_at_target": "animation.common.look_at_target",
+        "move": "animation.npc.move",
+        "baby_transform": "animation.npc.baby_transform"
+      },
+      "render_controllers": [
+        "controller.render.belowzero.survivor"
+      ],
+      "spawn_egg": {
+        "base_color": "#5a4a3a",
+        "overlay_color": "#e8c547"
+      }
+    }
+  }
+}

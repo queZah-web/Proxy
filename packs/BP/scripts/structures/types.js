@@ -3,6 +3,7 @@
 import { ItemStack } from "@minecraft/server";
 import { barrel, box, chest, decay, getId, rand, room, scatter, set, spawnMobs, v } from "./builder.js";
 import { fillContainer } from "./loot.js";
+import { spawnStranded } from "../colony/survivors.js";
 
 const GHOUL = "belowzero:ghoul";
 const CRAWLER = "belowzero:crawler";
@@ -49,6 +50,8 @@ function oldShelter(dim, c) {
     "minecraft:deepslate_bricks": ["minecraft:cracked_deepslate_bricks", "minecraft:cracked_deepslate_bricks", "minecraft:cobbled_deepslate"],
   });
   if (Math.random() < 0.5) spawnMobs(dim, v(x, y, z), GHOUL, 1);
+  // Sometimes the occupant's neighbour is still holding out here.
+  if (Math.random() < 0.4) spawnStranded(dim, v(x + 2, y, z + 2));
   return { radius: 6 };
 }
 
@@ -86,6 +89,7 @@ function lab(dim, c) {
     "minecraft:glass": ["minecraft:air", "minecraft:air"],
   });
   spawnMobs(dim, v(x - 4, y, z), GHOUL, rand(1, 3));
+  if (Math.random() < 0.25) spawnStranded(dim, v(x + 5, y, z + 3));
   return { radius: 9 };
 }
 
@@ -121,6 +125,7 @@ function metro(dim, c) {
   });
   spawnMobs(dim, v(x + 10, y, z), GHOUL, rand(1, 2));
   spawnMobs(dim, v(x - 12, y, z), CRAWLER, rand(0, 2));
+  if (Math.random() < 0.3) spawnStranded(dim, v(x + 3, y + 1, z + 2));
   return { radius: L };
 }
 
@@ -207,6 +212,8 @@ function radioTower(dim, c) {
   decay(dim, v(x - 2, y - 1, z - 2), v(x + 2, y + 3, z + 2), 15, {
     "minecraft:stone_bricks": ["minecraft:cracked_stone_bricks", "minecraft:mossy_stone_bricks"],
   });
+  // The radio operator who kept broadcasting.
+  if (Math.random() < 0.5) spawnStranded(dim, v(x, y, z));
   return { radius: 6 };
 }
 
