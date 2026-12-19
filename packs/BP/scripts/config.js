@@ -29,6 +29,9 @@ export const RADIATION = {
   undergroundDecay: 0.04, // natural dose decay per second in safe air (slow!)
   decayFloor: 150, // natural decay never brings the dose below this
   pillsAmount: 180,
+  deepDark: 1.2, // rad/s anywhere in the deep dark
+  uraniumOre: 0.35, // rad/s per uranium ore block within 2 blocks
+  uraniumCarried: 0.04, // rad/s per uranium chunk in the inventory (max 1.5)
   dirtyWaterDose: 35,
   stages: [200, 400, 600, 800], // dose thresholds of stages 1..4
 };
@@ -98,4 +101,6 @@ export const ITEMS = {
   emergencyLight: `${NS}:emergency_light`,
   fungalRation: `${NS}:fungal_ration`,
   nutrientPaste: `${NS}:nutrient_paste`,
+  uraniumChunk: `${NS}:uranium_chunk`,
+  dataDisk: `${NS}:data_disk`,
 };

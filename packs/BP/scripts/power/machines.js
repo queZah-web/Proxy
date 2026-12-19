@@ -34,6 +34,17 @@ export const MACHINES = {
     range: 8,
     output: 14, // E/s in full sun under open sky
   },
+  [`${NS}:rtg_generator`]: {
+    key: "rtg_generator",
+    name: "RTG Generator",
+    role: "generator",
+    capacity: 600,
+    range: 8,
+    output: 10, // E/s while fuelled, day and night
+    fuelPerChunk: 1200, // seconds of power per uranium chunk
+    effectRadius: 4,
+    radiation: 0.8, // rad/s at the generator, fading with distance
+  },
   [`${NS}:battery_bank`]: {
     key: "battery_bank",
     name: "Battery Bank",

@@ -439,6 +439,9 @@ GLYPHS = {
     "water_purifier": ("4fc3f7", "e8ecef", [
         "....aa....", "....aa....", "...aaaa...", "..aaaaaa..", "..abaaaa..",
         ".aabaaaaa.", ".aaaaaaaa.", ".aaaaaaaa.", "..aaaaaa..", "...aaaa..."]),
+    "rtg_generator": ("7cff6b", "f2c230", [
+        "kkkkkkkkkk", "kbbkaakbbk", "kbk.aa.kbk", "kk.aaaa.kk", "kaaakkaaak",
+        "kaaakkaaak", "kk.aaaa.kk", "kbk.aa.kbk", "kbbkaakbbk", "kkkkkkkkkk"]),
     "analysis_table": ("7cff6b", "4fc3f7", [
         "kkkkkkkkkk", "k........k", "k.a....a.k", "k.aa..a..k", "k.a.aa.a.k",
         "k.a....aak", "k........k", "kkkkkkkkkk", "..b.bb.b..", ".........."]),
@@ -527,6 +530,12 @@ def gen_machines():
     d.point([(5, 3)], fill=hexc("4fc3f7"))
     d.ellipse([9, 8, 12, 11], outline=hexc("6d757d"), fill=hexc("7cff6b"))
     save(top, out / "bz_analysis_top.png")
+    # RTG top: hazard-marked core
+    rtg = casing(top=True)
+    d = ImageDraw.Draw(rtg)
+    d.ellipse([3, 3, 12, 12], fill=hexc("f2c230"), outline=hexc("1b1d1f"))
+    d.ellipse([6, 6, 9, 9], fill=hexc("7cff6b"))
+    save(rtg, out / "bz_rtg_top.png")
     # grow lamp underside: LED grid
     for on in (False, True):
         img = Image.new("RGBA", (16, 16), hexc("2b3035"))
@@ -685,6 +694,89 @@ def gen_button_icons():
     save(up(from_rows(ITEMS["circuit_board"], PAL)), UI / "btn_settings.png")
 
 
+# ------------------------------------------------------- phase 4 assets
+import random
+
+
+def gen_phase4():
+    rng = random.Random(4)
+    # Uranium ore: deepslate with glowing green specks
+    ore = Image.new("RGBA", (16, 16))
+    for x in range(16):
+        for y in range(16):
+            g = rng.randint(54, 72)
+            ore.putpixel((x, y), (g, g, g + 6, 255))
+    for cx, cy in [(3, 3), (10, 2), (6, 8), (12, 10), (2, 12), (9, 13)]:
+        for dx, dy in [(0, 0), (1, 0), (0, 1), (1, 1)]:
+            if rng.random() < 0.85:
+                ore.putpixel(((cx + dx) % 16, (cy + dy) % 16), hexc("7cff6b") if rng.random() < 0.6 else hexc("2f8f2a"))
+    save(ore, RP / "textures" / "blocks" / "belowzero_uranium_ore.png")
+
+    ITEMS_P4 = {
+        "uranium_chunk": [
+            "................", "................", "......kkk.......", "....kkgGgkk.....",
+            "...kgGggGggk....", "...kGggwgGGk....", "..kgggGggggGk...", "..kGgGgggGggk...",
+            "..kggggGgggGk...", "...kGggggGgk....", "...kkgGggGkk....", ".....kkkkk......",
+            "................", "................", "................", "................"],
+        "data_disk": [
+            "................", "..kkkkkkkkkkkk..", "..kddddddddddk..", "..kdkkkkkkkkdk..",
+            "..kdkllllllkdk..", "..kdkllllllkdk..", "..kdkkkkkkkkdk..", "..kddddddddddk..",
+            "..kdsssssssd.k..", "..kdsgGgGgsddk..", "..kdsssssssddk..", "..kddddddddddk..",
+            "..kkkkkkkkkkkk..", "................", "................", "................"],
+    }
+    for name, rows in ITEMS_P4.items():
+        save(from_rows(rows, PAL), RP / "textures" / "items" / f"belowzero_{name}.png")
+
+    # Button icons for the new terminal pages
+    save(from_rows(ITEMS_P4["data_disk"], PAL).resize((32, 32), Image.NEAREST), UI / "btn_archives.png")
+    antenna = [
+        "................", ".a.....k.....a..", "..a....k....a...", ".a.a...k...a.a..",
+        "..a...kkk...a...", "......kgk.......", ".....k.k.k......", ".....k.k.k......",
+        "....k..k..k.....", "....k..k..k.....", "...k...k...k....", "...k...k...k....",
+        "..kkkkkkkkkkk...", "................", "................", "................"]
+    save(icon_rows(antenna, {"a": hexc("7cff6b"), "k": hexc("a9b2ba"), "g": hexc("e0443a")}).resize((32, 32), Image.NEAREST),
+         UI / "btn_signals.png")
+
+    # ---- Ghoul: 64x64 humanoid skin (zombie UV layout)
+    g = Image.new("RGBA", (64, 64), T)
+    skin = lambda: (rng.randint(70, 95), rng.randint(95, 120), rng.randint(60, 75), 255)
+    cloth = lambda: (rng.randint(35, 50), rng.randint(40, 55), rng.randint(50, 62), 255)
+    def fill(x0, y0, x1, y1, fn):
+        for x in range(x0, x1):
+            for y in range(y0, y1):
+                g.putpixel((x, y), fn())
+    fill(0, 0, 32, 16, skin)          # head
+    fill(16, 16, 40, 32, cloth)       # body
+    fill(40, 16, 56, 32, skin)        # right arm
+    fill(0, 16, 16, 32, cloth)        # right leg
+    fill(16, 48, 32, 64, cloth)       # left leg
+    fill(32, 48, 48, 64, skin)        # left arm
+    # sores and torn cloth
+    for _ in range(90):
+        x, y = rng.randint(0, 63), rng.randint(0, 63)
+        if g.getpixel((x, y))[3]:
+            g.putpixel((x, y), (rng.randint(110, 150), rng.randint(160, 200), 60, 255) if rng.random() < 0.5 else (40, 30, 25, 255))
+    # face (front of head at 8..15, 8..15): glowing eyes, dark mouth
+    for p in [(9, 11), (10, 11), (13, 11), (14, 11)]:
+        g.putpixel(p, hexc("7cff6b"))
+    for x in range(10, 14):
+        g.putpixel((x, 14), (25, 20, 18, 255))
+    save(g, RP / "textures" / "entity" / "belowzero" / "ghoul.png")
+
+    # ---- Crawler: 64x32 spider layout
+    c = Image.new("RGBA", (64, 32), T)
+    for x in range(64):
+        for y in range(32):
+            v = rng.randint(28, 46)
+            c.putpixel((x, y), (v + 8, v + 4, v - 6 if v > 6 else 0, 255))
+    for _ in range(60):
+        c.putpixel((rng.randint(0, 63), rng.randint(0, 31)), (90, 120, 40, 255))
+    # head front (32,4 box 8x8x8 -> front face at 40..47, 12..19): many eyes
+    for p in [(41, 14), (46, 14), (42, 15), (45, 15), (43, 13), (44, 13), (42, 17), (45, 17)]:
+        c.putpixel(p, hexc("e0443a"))
+    save(c, RP / "textures" / "entity" / "belowzero" / "crawler.png")
+
+
 if __name__ == "__main__":
     gen_items()
     gen_blocks()
@@ -692,6 +784,7 @@ if __name__ == "__main__":
     gen_hud_bars()
     gen_hud_icons()
     gen_button_icons()
+    gen_phase4()
     gen_armor()
     gen_icons()
     print("textures generated")

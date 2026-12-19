@@ -32,3 +32,12 @@ tile.belowzero.heater=Electric Heater
 tile.belowzero.water_purifier=Water Purifier
 tile.belowzero.grow_lamp=Grow Lamp
 tile.belowzero.analysis_table=Analysis Table
+## Phase 4 - Explorer
+item.belowzero.uranium_chunk=Uranium Chunk
+item.belowzero.data_disk=Data Disk
+tile.belowzero.uranium_ore=Uranium Ore
+tile.belowzero.rtg_generator=RTG Generator
+entity.belowzero:ghoul.name=Irradiated Ghoul
+entity.belowzero:crawler.name=Tunnel Crawler
+item.spawn_egg.entity.belowzero:ghoul.name=Spawn Irradiated Ghoul
+item.spawn_egg.entity.belowzero:crawler.name=Spawn Tunnel Crawler

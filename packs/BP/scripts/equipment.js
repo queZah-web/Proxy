@@ -105,3 +105,18 @@ export function refill(player, slot, amount) {
 
 /** Usable charge counting the "empty" reserve point as nothing. */
 export const charge = (n) => Math.max(0, n - 1);
+
+/** How many of an item the player carries (inventory + off-hand). */
+export function countItem(player, typeId) {
+  let n = 0;
+  const inv = player.getComponent("minecraft:inventory")?.container;
+  if (inv) {
+    for (let i = 0; i < inv.size; i++) {
+      const it = inv.getItem(i);
+      if (it?.typeId === typeId) n += it.amount;
+    }
+  }
+  const off = equippable(player)?.getEquipment(EquipmentSlot.Offhand);
+  if (off?.typeId === typeId) n += off.amount;
+  return n;
+}

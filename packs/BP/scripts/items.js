@@ -4,6 +4,7 @@ import { EquipmentSlot, ItemStack, world } from "@minecraft/server";
 import { ITEMS, RADIATION, STATS, THIRST } from "./config.js";
 import { sampleEnvironment } from "./environment.js";
 import { readGear, refill } from "./equipment.js";
+import { readDisk } from "./archives.js";
 import { eat } from "./nutrition.js";
 import { clamp, getState, saveState } from "./state.js";
 import { openTerminal } from "./terminal.js";
@@ -159,6 +160,9 @@ export function initItems() {
         break;
       case ITEMS.pda:
         openTerminal(player);
+        break;
+      case ITEMS.dataDisk:
+        readDisk(player, e.itemStack);
         break;
     }
   });

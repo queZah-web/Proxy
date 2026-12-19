@@ -130,6 +130,8 @@ MACHINE_BLOCKS = {
     "grow_lamp": ("#d77cff", 15, {"down": "grow_lamp_down"}),
     # phase 3
     "analysis_table": ("#7cff6b", 6, {"up": "analysis_top"}),
+    # phase 4
+    "rtg_generator": ("#3a5a2a", 0, {"up": "rtg_top"}),
 }
 MACHINE_TEXTURES = set()
 
@@ -196,16 +198,54 @@ shaped("analysis_table", ["GBG", "CFC", "III"], {"G": G, "B": B, "C": C, "F": FR
 shapeless("fungal_ration", ["minecraft:brown_mushroom", "minecraft:brown_mushroom", "minecraft:red_mushroom", "minecraft:bowl"], 2)
 shapeless("nutrient_paste", ["minecraft:bowl", "minecraft:glow_berries", "minecraft:brown_mushroom", "minecraft:bone_meal"])
 
+
+# =================================================================== PHASE 4
+item("uranium_chunk", "items", {"minecraft:max_stack_size": 64, "minecraft:glint": True})
+item("data_disk", "items", {"minecraft:max_stack_size": 1,
+    "minecraft:cooldown": {"category": "belowzero_disk", "duration": 0.5}})
+
+w(BP / "blocks/uranium_ore.json", {"format_version": FV, "minecraft:block": {
+    "description": {"identifier": "belowzero:uranium_ore", "menu_category": {"category": "nature"}},
+    "components": {
+        "minecraft:display_name": "tile.belowzero.uranium_ore",
+        "minecraft:light_emission": 5,
+        "minecraft:destructible_by_mining": {"seconds_to_destroy": 4.5},
+        "minecraft:destructible_by_explosion": {"explosion_resistance": 6},
+        "minecraft:loot": "loot_tables/blocks/uranium_ore.json",
+        "minecraft:geometry": "minecraft:geometry.full_block",
+        "minecraft:material_instances": {"*": {"texture": "belowzero_uranium_ore", "render_method": "opaque"}},
+        "minecraft:map_color": "#3f6f2a"}}})
+
+# Uranium veins in the deep rock (world generation, no experiments needed).
+w(BP / "features/uranium_ore_feature.json", {"format_version": "1.13.0", "minecraft:ore_feature": {
+    "description": {"identifier": "belowzero:uranium_ore_feature"},
+    "count": 5,
+    "replace_rules": [{"places_block": "belowzero:uranium_ore",
+                       "may_replace": ["minecraft:deepslate", "minecraft:tuff", "minecraft:stone"]}]}})
+w(BP / "feature_rules/uranium_ore_rule.json", {"format_version": "1.13.0", "minecraft:feature_rules": {
+    "description": {"identifier": "belowzero:uranium_ore_rule", "places_feature": "belowzero:uranium_ore_feature"},
+    "conditions": {"placement_pass": "underground_pass",
+                   "minecraft:biome_filter": [{"test": "has_biome_tag", "operator": "==", "value": "overworld"}]},
+    "distribution": {"iterations": 2, "coordinate_eval_order": "zyx",
+                     "x": {"distribution": "uniform", "extent": [0, 16]},
+                     "y": {"distribution": "uniform", "extent": [-60, -16]},
+                     "z": {"distribution": "uniform", "extent": [0, 16]}}}})
+
+shaped("rtg_generator", ["IUI", "BFK", "IUI"], {"I": "minecraft:iron_block", "U": "belowzero:uranium_chunk",
+                                               "B": B, "F": FR, "K": K})
+
 # ---- RP texture atlases
 names = ["gas_mask","hazmat_chest","hazmat_legs","hazmat_boots","oxygen_tank","geiger_counter","survival_pda",
          "mask_filter","empty_flask","activated_carbon","hazmat_fabric","dirty_water_flask","purified_water_flask","rad_pills",
-         "copper_coil","circuit_board","machine_frame","fungal_ration","nutrient_paste"]
+         "copper_coil","circuit_board","machine_frame","fungal_ration","nutrient_paste",
+         "uranium_chunk","data_disk"]
 w(RP/"textures/item_texture.json", {"resource_pack_name": "belowzero", "texture_name": "atlas.items",
     "texture_data": {f"belowzero_{n}": {"textures": f"textures/items/belowzero_{n}"} for n in names}})
 w(RP/"textures/terrain_texture.json", {"resource_pack_name": "belowzero", "texture_name": "atlas.terrain",
     "padding": 8, "num_mip_levels": 4,
     "texture_data": {
         "belowzero_emergency_light": {"textures": "textures/blocks/belowzero_emergency_light"},
+        "belowzero_uranium_ore": {"textures": "textures/blocks/belowzero_uranium_ore"},
         **{t: {"textures": f"textures/blocks/{t}"} for t in sorted(MACHINE_TEXTURES)}}})
 
 # ---- attachables (worn armor visuals)

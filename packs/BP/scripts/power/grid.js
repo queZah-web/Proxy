@@ -21,14 +21,16 @@ let lastGrids = [];
 export function machineEffectsAt(dimId, loc) {
   let scrubbed = false;
   let heat = 0;
+  let rad = 0;
   for (const e of effects) {
     if (e.dim !== dimId) continue;
     const d = Math.hypot(loc.x - (e.x + 0.5), loc.y - (e.y + 0.5), loc.z - (e.z + 0.5));
     if (d > e.radius) continue;
     if (e.kind === "scrub") scrubbed = true;
     if (e.kind === "heat") heat = Math.max(heat, 0.8 * (1 - d / (e.radius + 1)) + 0.2);
+    if (e.kind === "rad") rad += e.strength * (1 - d / (e.radius + 1));
   }
-  return { scrubbed, heat };
+  return { scrubbed, heat, rad };
 }
 
 /**
@@ -120,14 +122,21 @@ function buildGrids(nodes) {
 }
 
 // ------------------------------------------------------------ generators
-function generate(dim, m) {
+function generate(dim, m, newEffects) {
   const def = MACHINES[m.type];
+  if (def.radiation && (m.data.fuel ?? 0) > 0) {
+    newEffects.push({ dim: m.dim, x: m.x, y: m.y, z: m.z, kind: "rad", radius: def.effectRadius, strength: def.radiation });
+  }
   if (m.energy >= def.capacity) return 0;
   let out = 0;
   if (m.type === "belowzero:combustion_generator") {
     const burning = (m.data.fuel ?? 0) > 0 && m.enabled;
     setOn(dim, m, burning);
     if (!burning) return 0;
+    m.data.fuel -= 1;
+    out = def.output;
+  } else if (m.type === "belowzero:rtg_generator") {
+    if ((m.data.fuel ?? 0) <= 0) return 0;
     m.data.fuel -= 1;
     out = def.output;
   } else if (m.type === "belowzero:solar_panel") {
@@ -282,6 +291,7 @@ export function gridTick() {
 
   const newEffects = [];
   const newGridOf = new Map();
+
   const grids = [];
   const allPlayers = world.getAllPlayers();
 
@@ -289,7 +299,7 @@ export function gridTick() {
     const players = allPlayers.filter((p) => p.dimension.id === dimId);
     for (const group of buildGrids(nodes)) {
       let production = 0;
-      for (const m of group) if (MACHINES[m.type].role === "generator") production += generate(dim, m);
+      for (const m of group) if (MACHINES[m.type].role === "generator") production += generate(dim, m, newEffects);
 
       const stores = group.filter((m) => MACHINES[m.type].capacity > 0);
       const capacity = stores.reduce((a, m) => a + MACHINES[m.type].capacity, 0);

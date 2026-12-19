@@ -5,6 +5,8 @@ import { bunkerOf, shelterNumber } from "./bunker.js";
 import { sampleEnvironment } from "./environment.js";
 import { hasItem, readGear } from "./equipment.js";
 import { getLog, logEntryText, SAMPLES } from "./analysis.js";
+import { archivesBody } from "./archives.js";
+import { signalsNear } from "./structures/sites.js";
 import { HUD_MODES, hudMode, radLabel, radStage, setHudMode } from "./hud.js";
 import { nutritionScore } from "./nutrition.js";
 import { gridsNear } from "./power/grid.js";
@@ -56,12 +58,30 @@ function environmentBody(player) {
     `§7Sector: ${env.zone.color}${env.zone.name}`,
     `§7Surface weather: ${env.storm ? "§5Toxic storm" : "§7Calm"}`,
   ];
+  if (env.restricted) lines.push(`§4RESTRICTED ZONE: ${env.restricted}`);
+  if (env.uranium) lines.push(`§a${env.uranium} uranium deposit(s) within 2 blocks`);
   if (b) {
     const p = player.location;
     const dist = Math.round(Math.hypot(p.x - b.x, p.z - b.z));
     lines.push("", `§7Shelter #${shelterNumber(b)} §8at §f${b.x}, ${b.y}, ${b.z} §8(${dist} m away)`);
   }
   return lines.join("\n");
+}
+
+function signalsBody(player) {
+  const sig = signalsNear(player);
+  if (!sig.length) return "§7No unexplored signals within 600 m.\n\n§8Move to another area and scan again.";
+  const strength = (d) => (d < 150 ? "§a||||" : d < 300 ? "§e|||§8|" : d < 450 ? "§6||§8||" : "§c|§8|||");
+  return [
+    "§7Unexplored sites detected by the terminal antenna:",
+    "",
+    ...sig.map(({ site, dist, dir }) => {
+      const depth = site.y !== undefined ? `§8underground, around Y ${site.y}` : "§8on the surface";
+      return `${strength(dist)} §f${site.def.name}\n§7  ~${Math.round(dist / 10) * 10} m ${dir} ${depth}`;
+    }),
+    "",
+    "§8Sites are marked explored once you get within 16 m.",
+  ].join("\n");
 }
 
 /** One-line overview shown on the main screen. */
@@ -138,6 +158,16 @@ const GUIDE = [
   "§7metal from raw ores. Every new sample is logged.",
   "§7Its §fGeological Survey§7 (300 E) scans 14 blocks around",
   "§7the table for ores, water and lava.",
+  "",
+  "§l§aEXPLORATION§r",
+  "§7The §fSignal Scanner§7 points to old shelters, labs, metro",
+  "§7tunnels, surface ruins and radio towers. They hold loot",
+  "§7and §fData Disks§7: use one to read its archive entry.",
+  "§7Watch out for §cGhouls§7 (contaminate on hit) and",
+  "§cTunnel Crawlers§7 (poison) in the dark.",
+  "§7Green §fUranium Ore§7 lies below Y -16. It irradiates",
+  "§7everything near it, even in your backpack.",
+  "§7The §fDeep Dark§7 is a restricted zone: radioactive sculk.",
 ].join("\n");
 
 const CRAFTING = [
@@ -179,6 +209,7 @@ const CRAFTING = [
   "§fElectric Heater§7: 3 Coil + Frame + Circuit + 4 Iron",
   "§fGrow Lamp§7: Emergency Light + 2 Glass Pane + Circuit + 2 Iron",
   "§fAnalysis Table§7: 2 Glass Pane + Circuit + 2 Copper + Frame + 3 Iron",
+  "§fRTG Generator§7: 4 Iron Block + 2 Uranium + Frame + Circuit + Coil",
 ].join("\n");
 
 function powerBody(player) {
@@ -261,6 +292,8 @@ const PAGES = [
   { label: "Environment", icon: "environment", open: (p) => page(p, "§l§2ENVIRONMENT", "SENSOR READINGS", environmentBody(p)) },
   { label: "Equipment", icon: "equipment", open: (p) => page(p, "§l§2EQUIPMENT", "PROTECTIVE GEAR", equipmentBody(p)) },
   { label: "Power Grid", icon: "power", open: (p) => page(p, "§l§2POWER GRID", "GRIDS WITHIN 64 M", powerBody(p)) },
+  { label: "Signal Scanner", icon: "signals", open: (p) => page(p, "§l§2SIGNAL SCANNER", "UNEXPLORED SITES", signalsBody(p)) },
+  { label: "Archives", icon: "archives", open: (p) => page(p, "§l§2ARCHIVES", "RECOVERED DATA", archivesBody(p)) },
   { label: "Analysis Log", icon: "analysis", open: (p) => page(p, "§l§2ANALYSIS LOG", "SAMPLES", analysisBody(p)) },
   { label: "Field Guide", icon: "guide", open: (p) => page(p, "§l§2FIELD GUIDE", "SURVIVOR HANDBOOK", GUIDE) },
   { label: "Field Manual", icon: "manual", open: (p) => page(p, "§l§2FIELD MANUAL", "RECIPES", CRAFTING) },

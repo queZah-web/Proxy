@@ -58,6 +58,12 @@
     },
     "belowzero_nutrient_paste": {
       "textures": "textures/items/belowzero_nutrient_paste"
+    },
+    "belowzero_uranium_chunk": {
+      "textures": "textures/items/belowzero_uranium_chunk"
+    },
+    "belowzero_data_disk": {
+      "textures": "textures/items/belowzero_data_disk"
     }
   }
 }

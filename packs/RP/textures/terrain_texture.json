@@ -7,6 +7,9 @@
     "belowzero_emergency_light": {
       "textures": "textures/blocks/belowzero_emergency_light"
     },
+    "belowzero_uranium_ore": {
+      "textures": "textures/blocks/belowzero_uranium_ore"
+    },
     "bz_air_scrubber_front": {
       "textures": "textures/blocks/bz_air_scrubber_front"
     },
@@ -84,6 +87,15 @@
     },
     "bz_pylon_top": {
       "textures": "textures/blocks/bz_pylon_top"
+    },
+    "bz_rtg_generator_front": {
+      "textures": "textures/blocks/bz_rtg_generator_front"
+    },
+    "bz_rtg_generator_front_on": {
+      "textures": "textures/blocks/bz_rtg_generator_front_on"
+    },
+    "bz_rtg_top": {
+      "textures": "textures/blocks/bz_rtg_top"
     },
     "bz_shower_top": {
       "textures": "textures/blocks/bz_shower_top"

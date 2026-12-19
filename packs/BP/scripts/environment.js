@@ -69,32 +69,36 @@ const HEAT_BLOCKS = {
   "minecraft:lit_smoker": 0.3,
 };
 
-function nearbyHeat(dimension, loc) {
-  let best = 0;
+/** Scan the blocks around the player once for heat sources and uranium. */
+function scanSurroundings(dimension, loc) {
+  let heat = 0;
+  let uranium = 0;
   const bx = Math.floor(loc.x);
   const by = Math.floor(loc.y);
   const bz = Math.floor(loc.z);
   for (let dx = -2; dx <= 2; dx++) {
     for (let dz = -2; dz <= 2; dz++) {
-      for (let dy = -1; dy <= 1; dy++) {
+      for (let dy = -1; dy <= 2; dy++) {
         try {
-          const b = dimension.getBlock({ x: bx + dx, y: by + dy, z: bz + dz });
-          const h = b ? HEAT_BLOCKS[b.typeId] : undefined;
-          if (h && h > best) best = h;
+          const id = dimension.getBlock({ x: bx + dx, y: by + dy, z: bz + dz })?.typeId;
+          if (!id) continue;
+          const h = HEAT_BLOCKS[id];
+          if (h && h > heat) heat = h;
+          if (id === "belowzero:uranium_ore") uranium++;
         } catch {
           // unloaded neighbour
         }
       }
     }
   }
-  return best;
+  return { heat, uranium };
 }
 
 // ------------------------------------------------------------- sampler
 /**
  * @returns {{
  *  y:number, exposure:number, zone:object, storm:boolean, night:boolean,
- *  radRate:number, air:"safe"|"polluted"|"toxic", ambient:number, biome:string, heat:number, scrubbed:boolean
+ *  radRate:number, air:"safe"|"polluted"|"toxic", ambient:number, biome:string, heat:number, scrubbed:boolean, restricted:string, uranium:number
  * }}
  */
 export function sampleEnvironment(player) {
@@ -145,11 +149,27 @@ export function sampleEnvironment(player) {
   if (storm) surface -= 8;
   let ambient = underground + (surface - underground) * exposure;
   if (dim.id === "minecraft:nether") ambient = 70;
+  // Restricted zones: the craters on the surface and the sculk-infested
+  // deep dark, which is radioactive even far underground.
+  let restricted = "";
+  if (overworld && biome.includes("deep_dark")) {
+    restricted = "SCULK CONTAMINATION";
+    radRate += RADIATION.deepDark;
+    if (air === "safe") air = "polluted";
+  } else if (zone.id === "zero" && exposure > 0.2) {
+    restricted = "GROUND ZERO";
+  }
+
+  // Uranium ore and RTG generators irradiate everything nearby, cover or not.
+  const around = scanSurroundings(dim, loc);
+  radRate += around.uranium * RADIATION.uraniumOre;
+
   // Powered machines nearby: air scrubbers clean the air, heaters warm.
   const fx = machineEffectsAt(dim.id, loc);
+  radRate += fx.rad;
   if (fx.scrubbed && air !== "safe") air = "safe";
-  const heat = Math.max(nearbyHeat(dim, loc), fx.heat);
+  const heat = Math.max(around.heat, fx.heat);
   ambient += heat * TEMPERATURE.heatSourceBonus;
 
-  return { y, exposure, zone, storm, night, radRate, air, ambient, biome, heat, scrubbed: fx.scrubbed };
+  return { y, exposure, zone, storm, night, radRate, air, ambient, biome, heat, scrubbed: fx.scrubbed, restricted, uranium: around.uranium };
 }

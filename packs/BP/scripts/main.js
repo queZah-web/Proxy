@@ -5,6 +5,8 @@ import { TICK_INTERVAL } from "./config.js";
 import { ensureBunker } from "./bunker.js";
 import { initWeatherTracking } from "./environment.js";
 import { initItems } from "./items.js";
+import { initMobs } from "./mobs.js";
+import { structureTick } from "./structures/sites.js";
 import { forgetHud } from "./hud.js";
 import { gridTick } from "./power/grid.js";
 import { registerMachineComponent } from "./power/interact.js";
@@ -18,6 +20,7 @@ system.beforeEvents.startup.subscribe((e) => {
 
 initWeatherTracking();
 initItems();
+initMobs();
 
 world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
   if (initialSpawn) {
@@ -60,6 +63,13 @@ system.runInterval(() => {
     console.warn(`[BELOW ZERO] grid tick failed: ${err}`);
   }
   if (ticks % 5 === 0) flush();
+  if (ticks % 2 === 0) {
+    try {
+      structureTick();
+    } catch (err) {
+      console.warn(`[BELOW ZERO] structure tick failed: ${err}`);
+    }
+  }
   for (const player of world.getAllPlayers()) {
     try {
       survivalStep(player);

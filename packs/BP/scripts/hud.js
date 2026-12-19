@@ -83,6 +83,7 @@ const level = (v, max) => LEVELS[Math.max(0, Math.min(10, Math.round((v / max) *
 
 function hazardParts(env, gear) {
   const parts = [];
+  if (env.restricted) parts.push(`§4RESTRICTED: ${env.restricted}`);
   if (env.air === "polluted") parts.push("§e! POLLUTED AIR");
   if (env.air === "toxic") parts.push("§c!! TOXIC AIR");
   if (env.exposure > 0.2) parts.push(`${env.zone.color}${env.zone.name}`);

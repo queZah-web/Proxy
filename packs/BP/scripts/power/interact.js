@@ -80,6 +80,14 @@ function machineBody(m) {
         "§8Needs open sky and daylight. Storms cut output by 75%.",
       );
       break;
+    case "belowzero:rtg_generator":
+      lines.push(
+        `§7Buffer: §e${Math.round(m.energy)} / ${def.capacity} E`,
+        `§7Fuel: §a${Math.floor((d.fuel ?? 0) / 60)} min §7(${def.output} E/s, day and night)`,
+        "§8Use with Uranium Chunks to fuel it.",
+        `§c! Emits radiation within ${def.effectRadius} blocks while fuelled.`,
+      );
+      break;
     case "belowzero:battery_bank":
       lines.push(`§7Charge: §e${Math.round(m.energy)} / ${def.capacity} E`, bar(m.energy, def.capacity));
       break;
@@ -269,6 +277,16 @@ function interact(player, m) {
         return;
       }
       if (!held && collectWater(player, m)) return;
+    }
+
+    if (m.type === "belowzero:rtg_generator" && held?.typeId === ITEMS.uraniumChunk) {
+      const n = held.amount;
+      m.data.fuel = (m.data.fuel ?? 0) + def.fuelPerChunk * n;
+      markDirty(m);
+      takeFromHand(player, n);
+      player.playSound("block.beehive.enter", { pitch: 0.5 });
+      player.onScreenDisplay.setActionBar(`§aRTG fuelled: §f${Math.floor(m.data.fuel / 60)} min`);
+      return;
     }
 
     if (m.type === "belowzero:analysis_table") {

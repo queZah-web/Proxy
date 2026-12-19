@@ -3,6 +3,7 @@
 import { BlockPermutation, BlockVolume, ItemStack, system, world } from "@minecraft/server";
 import { BUNKER, ITEMS } from "./config.js";
 import { lockTitle } from "./hud.js";
+import { registerBunker } from "./structures/sites.js";
 import { getFlag, setFlag } from "./state.js";
 
 const pending = new Set();
@@ -162,6 +163,7 @@ function arrive(player, dim, c) {
   player.teleport(spawn, { dimension: dim, facingLocation: { x: c.x + 0.5, y: c.y + 1, z: c.z + 0.5 } });
   player.setSpawnPoint({ dimension: dim, x: Math.floor(spawn.x), y: spawn.y, z: Math.floor(spawn.z) });
   setFlag(player, "bunker", c);
+  registerBunker(c);
 
   const num = shelterNumber(c);
   system.runTimeout(() => {

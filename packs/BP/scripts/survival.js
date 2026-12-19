@@ -4,7 +4,7 @@ import { EquipmentSlot, system } from "@minecraft/server";
 import { ITEMS, NUTRITION, OXYGEN, RADIATION, STATS, TEMPERATURE, THIRST } from "./config.js";
 import { decay as decayNutrition, weakestGroup } from "./nutrition.js";
 import { sampleEnvironment } from "./environment.js";
-import { charge, hasItem, readGear, wear } from "./equipment.js";
+import { charge, countItem, hasItem, readGear, wear } from "./equipment.js";
 import { drawHud, radStage, showWarning } from "./hud.js";
 import { clamp, getState, saveState } from "./state.js";
 
@@ -14,7 +14,7 @@ const memory = new Map();
 function mem(player) {
   let m = memory.get(player.id);
   if (!m) {
-    m = { fog: "", lastAir: "safe", warnedRad: false, warnedFood: false, seconds: 0 };
+    m = { fog: "", lastAir: "safe", lastRestricted: "", warnedRad: false, warnedFood: false, seconds: 0 };
     memory.set(player.id, m);
   }
   return m;
@@ -125,7 +125,10 @@ export function survivalStep(player) {
   else s.o2 = STATS.o2.max;
 
   // --------------------------------------------------------- radiation
-  const effectiveRate = env.radRate * (1 - gear.protection);
+  // Uranium in the backpack irradiates you from the inside: no suit helps.
+  const carried = countItem(player, ITEMS.uraniumChunk);
+  const innerRate = Math.min(1.5, carried * RADIATION.uraniumCarried);
+  const effectiveRate = env.radRate * (1 - gear.protection) + innerRate;
   if (!immune) {
     s.rad += effectiveRate;
     if (env.radRate > 0.3 && gear.suitPieces > 0) {
@@ -248,6 +251,12 @@ function feedback(player, s, m, env, gear, effectiveRate, hasGeiger) {
     fog = env.storm || env.air === "toxic" ? "belowzero:storm_fog" : "belowzero:toxic_fog";
   }
   setFog(player, m, fog);
+
+  // Entering a restricted zone.
+  if (env.restricted !== m.lastRestricted) {
+    if (env.restricted) warn(player, `§4RESTRICTED: ${env.restricted}`, "§7Extreme contamination - full hazmat protection required");
+    m.lastRestricted = env.restricted;
+  }
 
   // Entering dangerous air: a clear, one-off warning.
   if (env.air !== m.lastAir) {

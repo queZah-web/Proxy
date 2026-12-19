@@ -1,0 +1,42 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "belowzero:rtg_generator"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "IUI",
+      "BFK",
+      "IUI"
+    ],
+    "key": {
+      "I": {
+        "item": "minecraft:iron_block"
+      },
+      "U": {
+        "item": "belowzero:uranium_chunk"
+      },
+      "B": {
+        "item": "belowzero:circuit_board"
+      },
+      "F": {
+        "item": "belowzero:machine_frame"
+      },
+      "K": {
+        "item": "belowzero:copper_coil"
+      }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ],
+    "result": {
+      "item": "belowzero:rtg_generator",
+      "count": 1
+    }
+  }
+}
