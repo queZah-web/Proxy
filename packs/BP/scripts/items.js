@@ -4,6 +4,7 @@ import { EquipmentSlot, ItemStack, world } from "@minecraft/server";
 import { ITEMS, RADIATION, STATS, THIRST } from "./config.js";
 import { sampleEnvironment } from "./environment.js";
 import { readGear, refill } from "./equipment.js";
+import { eat } from "./nutrition.js";
 import { clamp, getState, saveState } from "./state.js";
 import { openTerminal } from "./terminal.js";
 
@@ -74,7 +75,8 @@ function onConsumed(player, typeId) {
       player.onScreenDisplay.setActionBar("§aAnti-Rad Pills taken. §7-Radiation, short weakness");
       break;
     default:
-      return;
+      if (!eat(s, typeId)) return;
+      break;
   }
   saveState(player);
 }

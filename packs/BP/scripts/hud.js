@@ -1,5 +1,7 @@
 // Survival HUD drawn on the action bar.
 import { RADIATION, STATS, TEMPERATURE } from "./config.js";
+import { nutritionScore } from "./nutrition.js";
+import { gridNear } from "./power/grid.js";
 import { getFlag } from "./state.js";
 
 function bar(value, max, segments, color) {
@@ -57,14 +59,22 @@ export function drawHud(player, s, env, gear, hasGeiger, effectiveRate) {
     ? `${radColor(s.rad)}RAD §f${Math.floor(s.rad)}${effectiveRate > 0.01 ? ` §7+${effectiveRate.toFixed(1)}/s` : ""}`
     : `${radColor(s.rad)}RAD §8???`;
 
+  const food = nutritionScore(s);
   const line1 = [
-    `§bO2 ${bar(s.o2, STATS.o2.max, 10, o2Color(s.o2))}`,
+    `§bO2 ${bar(s.o2, STATS.o2.max, 8, o2Color(s.o2))}`,
     rad,
-    `§9H2O ${bar(s.thirst, STATS.thirst.max, 10, thirstColor(s.thirst))}`,
+    `§9H2O ${bar(s.thirst, STATS.thirst.max, 8, thirstColor(s.thirst))}`,
+    `§2FOOD ${bar(food, 100, 8, food > 40 ? "§2" : food > 20 ? "§e" : "§c")}`,
     `§6TEMP ${tempColor(s.temp)}${s.temp.toFixed(1)}C`,
   ].join(" §8| ");
 
   const parts = [];
+  const grid = gridNear(player.dimension.id, player.location);
+  if (grid) {
+    const pct = grid.capacity > 0 ? Math.round((grid.energy / grid.capacity) * 100) : 0;
+    const net = grid.production - grid.demand;
+    parts.push(`§eENERGY §f${pct}% ${net >= 0 ? "§a+" : "§c"}${net.toFixed(0)}E/s${grid.unpowered ? " §c!LOW POWER" : ""}`);
+  }
   if (env.air !== "safe") parts.push(AIR_TEXT[env.air]);
   if (env.exposure > 0.2) parts.push(`${env.zone.color}${env.zone.name}`);
   if (env.storm && env.exposure > 0.2) parts.push("§5TOXIC STORM");

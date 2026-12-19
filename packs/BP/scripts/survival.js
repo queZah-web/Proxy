@@ -1,7 +1,8 @@
 // One survival step per second for each player: oxygen, radiation,
 // thirst and body temperature, plus the warnings and effects they cause.
 import { EquipmentSlot, system } from "@minecraft/server";
-import { ITEMS, OXYGEN, RADIATION, STATS, TEMPERATURE, THIRST } from "./config.js";
+import { ITEMS, NUTRITION, OXYGEN, RADIATION, STATS, TEMPERATURE, THIRST } from "./config.js";
+import { decay as decayNutrition, weakestGroup } from "./nutrition.js";
 import { sampleEnvironment } from "./environment.js";
 import { charge, hasItem, readGear, wear } from "./equipment.js";
 import { drawHud, radStage } from "./hud.js";
@@ -13,7 +14,7 @@ const memory = new Map();
 function mem(player) {
   let m = memory.get(player.id);
   if (!m) {
-    m = { fog: "", lastAir: "safe", warnedRad: false, seconds: 0 };
+    m = { fog: "", lastAir: "safe", warnedRad: false, warnedFood: false, seconds: 0 };
     memory.set(player.id, m);
   }
   return m;
@@ -151,6 +152,9 @@ export function survivalStep(player) {
   if (s.temp >= TEMPERATURE.hyper) drain *= THIRST.heatFactor;
   if (!immune) s.thirst = clamp(s.thirst - drain, 0, STATS.thirst.max);
 
+  // --------------------------------------------------------- nutrition
+  if (!immune) decayNutrition(s, player.isSprinting);
+
   // ------------------------------------------------------- temperature
   let stress = env.ambient - TEMPERATURE.comfort;
   stress *= 1 - (gear.suitPieces / 3) * TEMPERATURE.hazmatInsulation;
@@ -205,6 +209,23 @@ function applyConsequences(player, s, m) {
     effect(player, "slowness", 3, 0);
   } else if (s.thirst < 20) {
     if (m.seconds % 20 === 0) effect(player, "slowness", 6, 0);
+  }
+
+  // Nutrition deficiencies
+  if (s.protein < NUTRITION.low) effect(player, "weakness", 3, 0);
+  if (s.carbs < NUTRITION.low) effect(player, "slowness", 3, 0);
+  if (s.vitamins < NUTRITION.low) effect(player, "mining_fatigue", 3, 0);
+  if (s.protein < 5 && s.carbs < 5 && s.vitamins < 5 && m.seconds % 10 === 0) hurt(player, 1, "starve");
+  if (s.protein > NUTRITION.wellFed && s.carbs > NUTRITION.wellFed && s.vitamins > NUTRITION.wellFed && m.seconds % 30 === 0) {
+    effect(player, "regeneration", 3, 0);
+  }
+  const weakest = weakestGroup(s);
+  if (s[weakest] < NUTRITION.low && !m.warnedFood) {
+    m.warnedFood = true;
+    const hint = { protein: "meat, fish or Fungal Rations", carbs: "bread or potatoes", vitamins: "vegetables, berries or Nutrient Paste" }[weakest];
+    player.sendMessage(`§eYour body lacks ${weakest}. §7Eat ${hint}.`);
+  } else if (s[weakest] >= NUTRITION.low + 10) {
+    m.warnedFood = false;
   }
 
   // Temperature

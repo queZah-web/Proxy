@@ -1,0 +1,38 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "belowzero:grow_lamp"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "IEI",
+      "GBG"
+    ],
+    "key": {
+      "I": {
+        "item": "minecraft:iron_ingot"
+      },
+      "E": {
+        "item": "belowzero:emergency_light"
+      },
+      "G": {
+        "item": "minecraft:glass_pane"
+      },
+      "B": {
+        "item": "belowzero:circuit_board"
+      }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ],
+    "result": {
+      "item": "belowzero:grow_lamp",
+      "count": 1
+    }
+  }
+}

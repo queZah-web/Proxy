@@ -1,0 +1,35 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "belowzero:circuit_board"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "RGR",
+      "CCC"
+    ],
+    "key": {
+      "R": {
+        "item": "minecraft:redstone"
+      },
+      "G": {
+        "item": "minecraft:gold_nugget"
+      },
+      "C": {
+        "item": "minecraft:copper_ingot"
+      }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ],
+    "result": {
+      "item": "belowzero:circuit_board",
+      "count": 2
+    }
+  }
+}

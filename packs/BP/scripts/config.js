@@ -58,6 +58,13 @@ export const TEMPERATURE = {
   hypoDanger: 33.0,
 };
 
+export const NUTRITION = {
+  start: 70,
+  decayPerSecond: 100 / 3600, // a full group lasts one hour
+  low: 20, // below this the deficiency kicks in
+  wellFed: 60, // all groups above this = small regeneration bonus
+};
+
 /** Hazmat protection fractions per slot (summed, capped at 0.95). */
 export const PROTECTION = {
   head: 0.1, // gas mask
@@ -89,4 +96,6 @@ export const ITEMS = {
   purifiedWater: `${NS}:purified_water_flask`,
   radPills: `${NS}:rad_pills`,
   emergencyLight: `${NS}:emergency_light`,
+  fungalRation: `${NS}:fungal_ration`,
+  nutrientPaste: `${NS}:nutrient_paste`,
 };

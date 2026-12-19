@@ -5,8 +5,15 @@ import { TICK_INTERVAL } from "./config.js";
 import { ensureBunker } from "./bunker.js";
 import { initWeatherTracking } from "./environment.js";
 import { initItems } from "./items.js";
+import { gridTick } from "./power/grid.js";
+import { registerMachineComponent } from "./power/interact.js";
+import { flush } from "./power/registry.js";
 import { forget, resetState, saveState } from "./state.js";
 import { clearFog, forgetMemory, survivalStep } from "./survival.js";
+
+system.beforeEvents.startup.subscribe((e) => {
+  registerMachineComponent(e);
+});
 
 initWeatherTracking();
 initItems();
@@ -42,7 +49,15 @@ world.beforeEvents.playerLeave.subscribe(({ player }) => {
   });
 });
 
+let ticks = 0;
 system.runInterval(() => {
+  ticks++;
+  try {
+    gridTick();
+  } catch (err) {
+    console.warn(`[BELOW ZERO] grid tick failed: ${err}`);
+  }
+  if (ticks % 5 === 0) flush();
   for (const player of world.getAllPlayers()) {
     try {
       survivalStep(player);

@@ -5,6 +5,9 @@ import { bunkerOf, shelterNumber } from "./bunker.js";
 import { sampleEnvironment } from "./environment.js";
 import { hasItem, readGear } from "./equipment.js";
 import { radLabel, radStage } from "./hud.js";
+import { nutritionScore } from "./nutrition.js";
+import { gridsNear } from "./power/grid.js";
+import { MACHINES } from "./power/machines.js";
 import { getFlag, getState, setFlag } from "./state.js";
 
 const pct = (v, max) => `${Math.round((Math.max(0, v) / max) * 100)}%`;
@@ -37,10 +40,11 @@ function statusBody(player) {
     `§7Radiation: ${radLine}`,
     `§7Hydration: §9${pct(s.thirst, STATS.thirst.max)}`,
     `§7Body temp: §f${s.temp.toFixed(1)}C ${tempLabel(s.temp)}`,
+    `§7Nutrition: §2${Math.round(nutritionScore(s))}% §8(P ${Math.round(s.protein)} / C ${Math.round(s.carbs)} / V ${Math.round(s.vitamins)})`,
     "",
     "§l§aENVIRONMENT§r",
     `§7Altitude: §fY ${env.y} ${env.exposure > 0.2 ? "§c(exposed to sky)" : "§a(shielded)"}`,
-    `§7Air: ${AIR_LABEL[env.air]}`,
+    `§7Air: ${AIR_LABEL[env.air]}${env.scrubbed ? " §8(scrubbed)" : ""}`,
     `§7Ambient: §f${env.ambient.toFixed(0)}C`,
     `§7Radiation field: ${geiger ? `§e${env.radRate.toFixed(2)} rad/s` : "§8unknown"}`,
     `§7Sector: ${env.zone.color}${env.zone.name}`,
@@ -92,6 +96,20 @@ const GUIDE = [
   "§7  Take §fAnti-Rad Pills§7.",
   "§7- Deep rock is warm, lava and fire are hot.",
   "§7- Without a §fGeiger Counter§7 you cannot read radiation.",
+  "",
+  "§l§aNUTRITION§r",
+  "§7Three groups: §fProtein§7, §fCarbs§7, §fVitamins§7.",
+  "§7Low protein = weakness, low carbs = slowness,",
+  "§7low vitamins = mining fatigue. Keep all three",
+  "§7above 60% for slow regeneration.",
+  "",
+  "§l§aENGINEERING§r",
+  "§7Machines link without cables when they are within",
+  "§78 blocks of each other (Pylons: 24). Generators feed",
+  "§7the grid, Battery Banks store energy, machines draw it.",
+  "§7When energy is short, life support runs first:",
+  "§7Air Scrubber > Oxygen > Shower > Heater > Water > Lamps.",
+  "§7Use a machine to interact, §fsneak + use§7 for its menu.",
 ].join("\n");
 
 const CRAFTING = [
@@ -108,7 +126,51 @@ const CRAFTING = [
   "§fAnti-Rad Pills§7 x2: 2 Activated Carbon + Bone Meal + Red Mushroom",
   "§fEmergency Light§7 x2: 6 Iron Nugget + 2 Glass Pane + Torch",
   "§fTerminal§7: 7 Copper + Glass Pane + Redstone",
+  "",
+  "§l§aFOOD§r",
+  "§fFungal Ration§7 x2: 2 Brown + 1 Red Mushroom + Bowl",
+  "§fNutrient Paste§7: Bowl + Glow Berries + Brown Mushroom + Bone Meal",
+  "",
+  "§l§aENGINEERING - PARTS§r",
+  "§fCopper Coil§7 x2: 8 Copper around 1 Iron",
+  "§fCircuit Board§7 x2: Redstone, Gold Nugget, Copper",
+  "§fMachine Frame§7 x2: 4 Iron + 4 Copper + Redstone",
+  "",
+  "§l§aENGINEERING - POWER§r",
+  "§fHand Crank Generator§7: Lever + 2 Coil + Frame",
+  "§fCombustion Generator§7: 2 Coil + Frame + Furnace + 2 Iron",
+  "§fSolar Panel§7: 3 Glass + 2 Lapis + Circuit + Frame + 2 Iron",
+  "§fBattery Bank§7: 4 Copper + 2 Circuit + 2 Redstone + Frame",
+  "§fPower Pylon§7: Coil + 4 Iron",
+  "",
+  "§l§aENGINEERING - MACHINES§r",
+  "§fWater Purifier§7: Bucket + 2 Glass + Frame + Circuit + 4 Iron",
+  "§fOxygen Generator§7: Tank + 2 Coil + Frame + Circuit + 4 Iron",
+  "§fAir Scrubber§7: 3 Filters + 2 Coil + Frame + Circuit + 2 Iron",
+  "§fDecon Shower§7: Bucket + 2 Iron Bars + Frame + Circuit + 4 Iron",
+  "§fElectric Heater§7: 3 Coil + Frame + Circuit + 4 Iron",
+  "§fGrow Lamp§7: Emergency Light + 2 Glass Pane + Circuit + 2 Iron",
 ].join("\n");
+
+function powerBody(player) {
+  const grids = gridsNear(player.dimension.id, player.location);
+  if (!grids.length) return "§7No power grid within 64 blocks.\n\n§8Build a generator and machines near each other:\n§8nodes link automatically within 8 blocks,\n§8Power Pylons link up to 24 blocks.";
+  const lines = [];
+  grids.forEach((g, i) => {
+    const pct = g.capacity > 0 ? Math.round((g.energy / g.capacity) * 100) : 0;
+    const counts = {};
+    for (const m of g.nodes) counts[MACHINES[m.type].name] = (counts[MACHINES[m.type].name] ?? 0) + 1;
+    lines.push(
+      `§l§aGRID ${i + 1}§r §7(${g.nodes.length} nodes)`,
+      `§7Stored: §e${g.energy} / ${g.capacity} E §7(${pct}%)`,
+      `§7Production: §a+${g.production} E/s §7| Demand: §c-${g.demand} E/s`,
+      ...(g.unpowered ? [`§c${g.unpowered} machine(s) without power!`] : []),
+      ...Object.entries(counts).map(([n, c]) => `§8- ${c}x ${n}`),
+      "",
+    );
+  });
+  return lines.join("\n");
+}
 
 function page(player, title, body) {
   new ActionFormData()
@@ -127,6 +189,7 @@ export function openTerminal(player) {
     .title("§l§2SURVIVAL SYSTEM")
     .body(statusBody(player))
     .button("§lEquipment")
+    .button("§lPower Grid")
     .button("§lField Guide")
     .button("§lField Manual")
     .button(`§lHUD: ${hudOn ? "§2ON" : "§4OFF"}`)
@@ -139,12 +202,15 @@ export function openTerminal(player) {
           page(player, "§l§2EQUIPMENT", equipmentBody(player));
           break;
         case 1:
-          page(player, "§l§2FIELD GUIDE", GUIDE);
+          page(player, "§l§2POWER GRID", powerBody(player));
           break;
         case 2:
-          page(player, "§l§2FIELD MANUAL", CRAFTING);
+          page(player, "§l§2FIELD GUIDE", GUIDE);
           break;
         case 3:
+          page(player, "§l§2FIELD MANUAL", CRAFTING);
+          break;
+        case 4:
           setFlag(player, "hud", !hudOn);
           openTerminal(player);
           break;

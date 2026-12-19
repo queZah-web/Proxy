@@ -1,6 +1,6 @@
 // Player survival state, persisted as dynamic properties so it survives
 // logouts and world reloads.
-import { STATS } from "./config.js";
+import { NUTRITION, STATS } from "./config.js";
 
 const KEY = "bz:state";
 
@@ -9,6 +9,9 @@ const DEFAULTS = () => ({
   rad: STATS.rad.start,
   thirst: STATS.thirst.start,
   temp: STATS.temp.start,
+  protein: NUTRITION.start,
+  carbs: NUTRITION.start,
+  vitamins: NUTRITION.start,
 });
 
 /** In-memory cache; flushed to the player every few seconds. */

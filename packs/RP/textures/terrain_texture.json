@@ -6,6 +6,93 @@
   "texture_data": {
     "belowzero_emergency_light": {
       "textures": "textures/blocks/belowzero_emergency_light"
+    },
+    "bz_air_scrubber_front": {
+      "textures": "textures/blocks/bz_air_scrubber_front"
+    },
+    "bz_air_scrubber_front_on": {
+      "textures": "textures/blocks/bz_air_scrubber_front_on"
+    },
+    "bz_battery_bank_front": {
+      "textures": "textures/blocks/bz_battery_bank_front"
+    },
+    "bz_battery_bank_front_on": {
+      "textures": "textures/blocks/bz_battery_bank_front_on"
+    },
+    "bz_combustion_generator_front": {
+      "textures": "textures/blocks/bz_combustion_generator_front"
+    },
+    "bz_combustion_generator_front_on": {
+      "textures": "textures/blocks/bz_combustion_generator_front_on"
+    },
+    "bz_decon_shower_front": {
+      "textures": "textures/blocks/bz_decon_shower_front"
+    },
+    "bz_decon_shower_front_on": {
+      "textures": "textures/blocks/bz_decon_shower_front_on"
+    },
+    "bz_grow_lamp_down": {
+      "textures": "textures/blocks/bz_grow_lamp_down"
+    },
+    "bz_grow_lamp_down_on": {
+      "textures": "textures/blocks/bz_grow_lamp_down_on"
+    },
+    "bz_grow_lamp_front": {
+      "textures": "textures/blocks/bz_grow_lamp_front"
+    },
+    "bz_grow_lamp_front_on": {
+      "textures": "textures/blocks/bz_grow_lamp_front_on"
+    },
+    "bz_hand_crank_generator_front": {
+      "textures": "textures/blocks/bz_hand_crank_generator_front"
+    },
+    "bz_hand_crank_generator_front_on": {
+      "textures": "textures/blocks/bz_hand_crank_generator_front_on"
+    },
+    "bz_heater_front": {
+      "textures": "textures/blocks/bz_heater_front"
+    },
+    "bz_heater_front_on": {
+      "textures": "textures/blocks/bz_heater_front_on"
+    },
+    "bz_machine_side": {
+      "textures": "textures/blocks/bz_machine_side"
+    },
+    "bz_machine_top": {
+      "textures": "textures/blocks/bz_machine_top"
+    },
+    "bz_oxygen_generator_front": {
+      "textures": "textures/blocks/bz_oxygen_generator_front"
+    },
+    "bz_oxygen_generator_front_on": {
+      "textures": "textures/blocks/bz_oxygen_generator_front_on"
+    },
+    "bz_power_pylon_front": {
+      "textures": "textures/blocks/bz_power_pylon_front"
+    },
+    "bz_power_pylon_front_on": {
+      "textures": "textures/blocks/bz_power_pylon_front_on"
+    },
+    "bz_pylon_top": {
+      "textures": "textures/blocks/bz_pylon_top"
+    },
+    "bz_shower_top": {
+      "textures": "textures/blocks/bz_shower_top"
+    },
+    "bz_solar_panel_front": {
+      "textures": "textures/blocks/bz_solar_panel_front"
+    },
+    "bz_solar_panel_front_on": {
+      "textures": "textures/blocks/bz_solar_panel_front_on"
+    },
+    "bz_solar_top": {
+      "textures": "textures/blocks/bz_solar_top"
+    },
+    "bz_water_purifier_front": {
+      "textures": "textures/blocks/bz_water_purifier_front"
+    },
+    "bz_water_purifier_front_on": {
+      "textures": "textures/blocks/bz_water_purifier_front_on"
     }
   }
 }

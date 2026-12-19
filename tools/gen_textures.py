@@ -405,9 +405,160 @@ def gen_icons():
     save(icon, RP / "pack_icon.png")
 
 
+# ------------------------------------------------------------- machines
+GLYPHS = {
+    # 10x10 symbols drawn on each machine's front screen.
+    # a = accent, b = secondary, k = dark detail, . = screen background
+    "hand_crank_generator": ("c8773c", "a9b2ba", [
+        "...aaaa...", "..a....a..", ".a..bb..a.", "a..b..b..a", "a.b.kk.b.a",
+        "a.b.kk.bba", "a..b..b.ba", ".a..bb..ab", "..a....a.b", "...aaaa..b"]),
+    "combustion_generator": ("ff9a2e", "e0443a", [
+        "kkkkkkkkkk", "k.a.a.a.ak", "kkkkkkkkkk", "k.a.a.a.ak", "kkkkkkkkkk",
+        "k..b..b..k", "k.bab.bab.", "kbaaabaaab", "kaaaaaaaak", "kkkkkkkkkk"]),
+    "solar_panel": ("4fc3f7", "1f6f9c", [
+        "..........", ".bbbbbbbb.", ".babababb.", ".bbbbbbbb.", ".babababb.",
+        ".bbbbbbbb.", "....kk....", "....kk....", "...kkkk...", ".........."]),
+    "battery_bank": ("7cff6b", "2f8f2a", [
+        "..kk..kk..", ".kaak.kaak", ".kaak.kaak", ".kaak.kaak", ".kbbk.kaak",
+        ".kbbk.kbbk", ".kbbk.kbbk", ".kbbk.kbbk", ".kkkk.kkkk", ".........."]),
+    "power_pylon": ("c8773c", "8a4a22", [
+        "....kk....", "...aaaa...", "...bbbb...", "...aaaa...", "...bbbb...",
+        "...aaaa...", "...bbbb...", "...aaaa...", "....kk....", "..kkkkkk.."]),
+    "air_scrubber": ("a9b2ba", "6d757d", [
+        "..kkkkkk..", ".kb.aa.bk.", "kb..aa..bk", "k.a.aa.a.k", "kaaakkaaak",
+        "kaaakkaaak", "k.a.aa.a.k", "kb..aa..bk", ".kb.aa.bk.", "..kkkkkk.."]),
+    "oxygen_generator": ("4fc3f7", "e8ecef", [
+        "..........", ".aaa..b...", "a...a.b.b.", "a...a..b..", "a...a.bbb.",
+        ".aaa......", "......b...", "...b..bb..", "..bbb.....", "...b......"]),
+    "decon_shower": ("4fc3f7", "a9b2ba", [
+        "bbbbbbbbbb", "...bbbb...", "..bbbbbb..", "..k.k.k.k.", "..a.a.a.a.",
+        ".a.a.a.a..", "..a.a.a.a.", ".a.a.a.a..", "..a.a.a.a.", ".a.a.a.a.."]),
+    "heater": ("ff5a3a", "ff9a2e", [
+        "kkkkkkkkkk", "a.a.a.a.a.", ".a.a.a.a.a", "a.a.a.a.a.", "kkkkkkkkkk",
+        "b.b.b.b.b.", ".b.b.b.b.b", "b.b.b.b.b.", "kkkkkkkkkk", ".........."]),
+    "water_purifier": ("4fc3f7", "e8ecef", [
+        "....aa....", "....aa....", "...aaaa...", "..aaaaaa..", "..abaaaa..",
+        ".aabaaaaa.", ".aaaaaaaa.", ".aaaaaaaa.", "..aaaaaa..", "...aaaa..."]),
+    "grow_lamp": ("d77cff", "ff7ad9", [
+        "kkkkkkkkkk", "kabababak.", "kbababa.bk", "kabababak.", "kkkkkkkkkk",
+        "..........", "..........", "..........", "..........", ".........."]),
+}
+
+
+def dim(c, f):
+    return (int(c[0] * f), int(c[1] * f), int(c[2] * f), c[3])
+
+
+def casing(top=False):
+    base = Image.new("RGBA", (16, 16), hexc("4a5056"))
+    d = ImageDraw.Draw(base)
+    d.rectangle([0, 0, 15, 15], outline=hexc("23272b"))
+    d.rectangle([1, 1, 14, 14], outline=hexc("5f666d"))
+    for c in [(2, 2), (13, 2), (2, 13), (13, 13)]:
+        base.putpixel(c, hexc("a9b2ba"))
+    if not top:
+        for x in range(1, 15):  # hazard stripe along the bottom
+            base.putpixel((x, 14), hexc("f2c230") if (x // 2) % 2 == 0 else hexc("1b1d1f"))
+    else:
+        d.rectangle([4, 4, 11, 11], outline=hexc("3a3f44"))
+        d.line([4, 7, 11, 7], fill=hexc("3a3f44"))
+        d.line([4, 8, 11, 8], fill=hexc("3a3f44"))
+    return base
+
+
+def machine_front(name, on):
+    accent, second, rows = GLYPHS[name]
+    a, b = hexc(accent), hexc(second)
+    if not on:
+        a, b = dim(a, 0.45), dim(b, 0.45)
+    img = casing()
+    d = ImageDraw.Draw(img)
+    d.rectangle([2, 2, 13, 13], fill=hexc("14171a"))
+    pal = {"a": a, "b": b, "k": hexc("2b3035")}
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch in pal:
+                img.putpixel((3 + x, 3 + y), pal[ch])
+    # status LED
+    img.putpixel((13, 2), hexc("7cff6b") if on else hexc("8c1f1a"))
+    return img
+
+
+def gen_machines():
+    out = RP / "textures" / "blocks"
+    save(casing(), out / "bz_machine_side.png")
+    save(casing(top=True), out / "bz_machine_top.png")
+    for name in GLYPHS:
+        save(machine_front(name, False), out / f"bz_{name}_front.png")
+        save(machine_front(name, True), out / f"bz_{name}_front_on.png")
+    # solar cells on top
+    solar = Image.new("RGBA", (16, 16), hexc("a9b2ba"))
+    d = ImageDraw.Draw(solar)
+    for gx in range(2):
+        for gy in range(2):
+            x0, y0 = 1 + gx * 7, 1 + gy * 7
+            d.rectangle([x0, y0, x0 + 6, y0 + 6], fill=hexc("1f4f9c"))
+            d.line([x0, y0 + 3, x0 + 6, y0 + 3], fill=hexc("4fc3f7"))
+            d.line([x0 + 3, y0, x0 + 3, y0 + 6], fill=hexc("4fc3f7"))
+    save(solar, out / "bz_solar_top.png")
+    # pylon top: copper insulator
+    pylon = casing(top=True)
+    d = ImageDraw.Draw(pylon)
+    d.ellipse([4, 4, 11, 11], fill=hexc("c8773c"), outline=hexc("8a4a22"))
+    d.ellipse([6, 6, 9, 9], fill=hexc("e8a070"))
+    save(pylon, out / "bz_pylon_top.png")
+    # shower grate
+    grate = Image.new("RGBA", (16, 16), hexc("3a3f44"))
+    d = ImageDraw.Draw(grate)
+    for i in range(1, 16, 3):
+        d.line([i, 0, i, 15], fill=hexc("a9b2ba"))
+    d.rectangle([0, 0, 15, 15], outline=hexc("1b1d1f"))
+    save(grate, out / "bz_shower_top.png")
+    # grow lamp underside: LED grid
+    for on in (False, True):
+        img = Image.new("RGBA", (16, 16), hexc("2b3035"))
+        d = ImageDraw.Draw(img)
+        d.rectangle([0, 0, 15, 15], outline=hexc("1b1d1f"))
+        for x in range(2, 14, 3):
+            for y in range(2, 14, 3):
+                c = hexc("ff7ad9") if (x + y) % 2 else hexc("d77cff")
+                d.rectangle([x, y, x + 1, y + 1], fill=c if on else dim(c, 0.35))
+        save(img, out / ("bz_grow_lamp_down_on.png" if on else "bz_grow_lamp_down.png"))
+
+
+ITEMS.update({
+    "copper_coil": [
+        "................", "................", "....kkkkkkkk....", "...kccccccccck..",
+        "...kCCCCCCCCCk..", "...kcccccccccck.", "...kCCCCCCCCCk..", "...kccccccccck..",
+        "...kCCCCCCCCCk..", "...kccccccccck..", "...kCCCCCCCCCk..", "....kkkkkkkkk...",
+        "......kssk......", "......kssk......", "................", "................"],
+    "circuit_board": [
+        "................", "................", "..kkkkkkkkkkkk..", "..kGGGGGGGGGGk..",
+        "..kGyGGgGGGyGk..", "..kGgggGkkkgGk..", "..kGGGgGkkkGGk..", "..kGkkgGGgGGGk..",
+        "..kGkkgggggyGk..", "..kGGGGGgGGGGk..", "..kGyGGGgGkkGk..", "..kGGGGGGGkkGk..",
+        "..kkkkkkkkkkkk..", "...s.s.s.s.s....", "................", "................"],
+    "machine_frame": [
+        "................", "..kkkkkkkkkkkk..", "..klllllllllsk..", "..klk......ksk..",
+        "..kl.k....k.sk..", "..kl..k..k..sk..", "..kl...kk...sk..", "..kl...kk...sk..",
+        "..kl..k..k..sk..", "..kl.k....k.sk..", "..klk......ksk..", "..kssssssssssk..",
+        "..kkkkkkkkkkkk..", "................", "................", "................"],
+    "fungal_ration": [
+        "................", "................", ".....RRrRR......", "....RrRRwRr.....",
+        "...RRwRRRRRR....", "....kkllkk......", "......ll..CCC...", "......ll.CcCCC..",
+        "..kkkkllkkkllkk.", "..kCCCCCCCCCCCk.", "...kccccccccck..", "....kCCCCCCCk...",
+        ".....kkkkkkk....", "................", "................", "................"],
+    "nutrient_paste": [
+        "................", "................", "................", "................",
+        "................", "....GgGgGgGg....", "..kgGgGoGgGgGk..", "..kkkkkkkkkkkk..",
+        "..kCCCCCCCCCCk..", "...kccccccccck..", "....kCCCCCCk....", ".....kkkkkk.....",
+        "................", "................", "................", "................"],
+})
+
+
 if __name__ == "__main__":
     gen_items()
     gen_blocks()
+    gen_machines()
     gen_armor()
     gen_icons()
     print("textures generated")

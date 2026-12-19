@@ -1,0 +1,38 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "belowzero:combustion_generator"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "KFK",
+      "IUI"
+    ],
+    "key": {
+      "K": {
+        "item": "belowzero:copper_coil"
+      },
+      "F": {
+        "item": "belowzero:machine_frame"
+      },
+      "I": {
+        "item": "minecraft:iron_ingot"
+      },
+      "U": {
+        "item": "minecraft:furnace"
+      }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ],
+    "result": {
+      "item": "belowzero:combustion_generator",
+      "count": 1
+    }
+  }
+}

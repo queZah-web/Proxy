@@ -2,23 +2,10 @@
 // radiation rate, air quality and ambient temperature.
 import { world } from "@minecraft/server";
 import { OXYGEN, RADIATION, TEMPERATURE } from "./config.js";
+import { isStorm, sunHeight } from "./weather.js";
+import { machineEffectsAt } from "./power/grid.js";
 
-// ------------------------------------------------------------ weather
-// Stable script API has no weather getter, so track it from events.
-const WEATHER_KEY = "bz:weather";
-
-export function initWeatherTracking() {
-  world.afterEvents.weatherChange.subscribe((e) => {
-    if (e.dimension === "minecraft:overworld" || e.dimension === "overworld") {
-      world.setDynamicProperty(WEATHER_KEY, e.newWeather);
-    }
-  });
-}
-
-export function isStorm() {
-  const w = world.getDynamicProperty(WEATHER_KEY);
-  return w === "Rain" || w === "Thunder";
-}
+export { initWeatherTracking, isStorm } from "./weather.js";
 
 // --------------------------------------------------------------- zones
 // The surface is split into 192x192 regions. Each has a contamination
@@ -107,7 +94,7 @@ function nearbyHeat(dimension, loc) {
 /**
  * @returns {{
  *  y:number, exposure:number, zone:object, storm:boolean, night:boolean,
- *  radRate:number, air:"safe"|"polluted"|"toxic", ambient:number, biome:string, heat:number
+ *  radRate:number, air:"safe"|"polluted"|"toxic", ambient:number, biome:string, heat:number, scrubbed:boolean
  * }}
  */
 export function sampleEnvironment(player) {
@@ -129,8 +116,7 @@ export function sampleEnvironment(player) {
   const zone = zoneAt(loc.x, loc.z);
   const storm = overworld && isStorm();
 
-  const time = world.getTimeOfDay(); // 0 sunrise, 6000 noon, 18000 midnight
-  const sun = Math.sin((time / 24000) * Math.PI * 2);
+  const sun = sunHeight();
   const night = sun < -0.05;
 
   // --- radiation
@@ -159,8 +145,11 @@ export function sampleEnvironment(player) {
   if (storm) surface -= 8;
   let ambient = underground + (surface - underground) * exposure;
   if (dim.id === "minecraft:nether") ambient = 70;
-  const heat = nearbyHeat(dim, loc);
+  // Powered machines nearby: air scrubbers clean the air, heaters warm.
+  const fx = machineEffectsAt(dim.id, loc);
+  if (fx.scrubbed && air !== "safe") air = "safe";
+  const heat = Math.max(nearbyHeat(dim, loc), fx.heat);
   ambient += heat * TEMPERATURE.heatSourceBonus;
 
-  return { y, exposure, zone, storm, night, radRate, air, ambient, biome, heat };
+  return { y, exposure, zone, storm, night, radRate, air, ambient, biome, heat, scrubbed: fx.scrubbed };
 }

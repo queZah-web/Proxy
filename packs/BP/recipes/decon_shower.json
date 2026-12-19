@@ -1,0 +1,42 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "belowzero:decon_shower"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "IUI",
+      "PFP",
+      "IBI"
+    ],
+    "key": {
+      "I": {
+        "item": "minecraft:iron_ingot"
+      },
+      "U": {
+        "item": "minecraft:bucket"
+      },
+      "P": {
+        "item": "minecraft:iron_bars"
+      },
+      "F": {
+        "item": "belowzero:machine_frame"
+      },
+      "B": {
+        "item": "belowzero:circuit_board"
+      }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ],
+    "result": {
+      "item": "belowzero:decon_shower",
+      "count": 1
+    }
+  }
+}

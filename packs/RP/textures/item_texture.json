@@ -43,6 +43,21 @@
     },
     "belowzero_rad_pills": {
       "textures": "textures/items/belowzero_rad_pills"
+    },
+    "belowzero_copper_coil": {
+      "textures": "textures/items/belowzero_copper_coil"
+    },
+    "belowzero_circuit_board": {
+      "textures": "textures/items/belowzero_circuit_board"
+    },
+    "belowzero_machine_frame": {
+      "textures": "textures/items/belowzero_machine_frame"
+    },
+    "belowzero_fungal_ration": {
+      "textures": "textures/items/belowzero_fungal_ration"
+    },
+    "belowzero_nutrient_paste": {
+      "textures": "textures/items/belowzero_nutrient_paste"
     }
   }
 }
