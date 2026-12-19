@@ -1,0 +1,16 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_furnace": {
+    "description": {
+      "identifier": "belowzero:purified_water_flask"
+    },
+    "tags": [
+      "furnace",
+      "smoker",
+      "campfire",
+      "soul_campfire"
+    ],
+    "input": "belowzero:dirty_water_flask",
+    "output": "belowzero:purified_water_flask"
+  }
+}

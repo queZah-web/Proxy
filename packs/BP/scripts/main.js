@@ -1,0 +1,55 @@
+// BELOW ZERO — The Last World
+// Entry point: wires events and runs the survival loop.
+import { system, world } from "@minecraft/server";
+import { TICK_INTERVAL } from "./config.js";
+import { ensureBunker } from "./bunker.js";
+import { initWeatherTracking } from "./environment.js";
+import { initItems } from "./items.js";
+import { forget, resetState, saveState } from "./state.js";
+import { clearFog, forgetMemory, survivalStep } from "./survival.js";
+
+initWeatherTracking();
+initItems();
+
+world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
+  if (initialSpawn) {
+    clearFog(player);
+    ensureBunker(player);
+  } else {
+    // Respawn after death: fresh body, but some of the dose lingers.
+    resetState(player, 0.25);
+    clearFog(player);
+  }
+});
+
+world.afterEvents.entityDie.subscribe(
+  ({ deadEntity }) => {
+    if (deadEntity.typeId === "minecraft:player") forgetMemory(deadEntity.id);
+  },
+  { entityTypes: ["minecraft:player"] },
+);
+
+world.beforeEvents.playerLeave.subscribe(({ player }) => {
+  const id = player.id;
+  try {
+    saveState(player);
+  } catch {
+    // leaving players may already be partly gone
+  }
+  system.run(() => {
+    forget(id);
+    forgetMemory(id);
+  });
+});
+
+system.runInterval(() => {
+  for (const player of world.getAllPlayers()) {
+    try {
+      survivalStep(player);
+    } catch (err) {
+      console.warn(`[BELOW ZERO] survival step failed for ${player.name}: ${err}`);
+    }
+  }
+}, TICK_INTERVAL);
+
+console.log("[BELOW ZERO] loaded");

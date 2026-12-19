@@ -1,0 +1,22 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "belowzero:mask_filter",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "belowzero_mask_filter",
+      "minecraft:display_name": {
+        "value": "item.belowzero.mask_filter"
+      },
+      "minecraft:max_stack_size": 16,
+      "minecraft:cooldown": {
+        "category": "belowzero_filter",
+        "duration": 1.0
+      }
+    }
+  }
+}

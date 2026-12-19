@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "belowzero:hazmat_fabric",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "belowzero_hazmat_fabric",
+      "minecraft:display_name": {
+        "value": "item.belowzero.hazmat_fabric"
+      },
+      "minecraft:max_stack_size": 64
+    }
+  }
+}

@@ -1,0 +1,16 @@
+## BELOW ZERO - The Last World
+item.belowzero.gas_mask=Gas Mask
+item.belowzero.mask_filter=Mask Filter
+item.belowzero.hazmat_chest=Hazmat Suit
+item.belowzero.hazmat_legs=Hazmat Trousers
+item.belowzero.hazmat_boots=Hazmat Boots
+item.belowzero.oxygen_tank=Oxygen Tank
+item.belowzero.geiger_counter=Geiger Counter
+item.belowzero.survival_pda=Survival System Terminal
+item.belowzero.empty_flask=Empty Flask
+item.belowzero.dirty_water_flask=Contaminated Water
+item.belowzero.purified_water_flask=Purified Water
+item.belowzero.rad_pills=Anti-Rad Pills
+item.belowzero.activated_carbon=Activated Carbon
+item.belowzero.hazmat_fabric=Hazmat Fabric
+tile.belowzero.emergency_light=Emergency Light

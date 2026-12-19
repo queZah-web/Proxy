@@ -1,0 +1,48 @@
+{
+  "resource_pack_name": "belowzero",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "belowzero_gas_mask": {
+      "textures": "textures/items/belowzero_gas_mask"
+    },
+    "belowzero_hazmat_chest": {
+      "textures": "textures/items/belowzero_hazmat_chest"
+    },
+    "belowzero_hazmat_legs": {
+      "textures": "textures/items/belowzero_hazmat_legs"
+    },
+    "belowzero_hazmat_boots": {
+      "textures": "textures/items/belowzero_hazmat_boots"
+    },
+    "belowzero_oxygen_tank": {
+      "textures": "textures/items/belowzero_oxygen_tank"
+    },
+    "belowzero_geiger_counter": {
+      "textures": "textures/items/belowzero_geiger_counter"
+    },
+    "belowzero_survival_pda": {
+      "textures": "textures/items/belowzero_survival_pda"
+    },
+    "belowzero_mask_filter": {
+      "textures": "textures/items/belowzero_mask_filter"
+    },
+    "belowzero_empty_flask": {
+      "textures": "textures/items/belowzero_empty_flask"
+    },
+    "belowzero_activated_carbon": {
+      "textures": "textures/items/belowzero_activated_carbon"
+    },
+    "belowzero_hazmat_fabric": {
+      "textures": "textures/items/belowzero_hazmat_fabric"
+    },
+    "belowzero_dirty_water_flask": {
+      "textures": "textures/items/belowzero_dirty_water_flask"
+    },
+    "belowzero_purified_water_flask": {
+      "textures": "textures/items/belowzero_purified_water_flask"
+    },
+    "belowzero_rad_pills": {
+      "textures": "textures/items/belowzero_rad_pills"
+    }
+  }
+}
