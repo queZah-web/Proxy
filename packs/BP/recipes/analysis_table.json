@@ -1,0 +1,42 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "belowzero:analysis_table"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "GBG",
+      "CFC",
+      "III"
+    ],
+    "key": {
+      "G": {
+        "item": "minecraft:glass_pane"
+      },
+      "B": {
+        "item": "belowzero:circuit_board"
+      },
+      "C": {
+        "item": "minecraft:copper_ingot"
+      },
+      "F": {
+        "item": "belowzero:machine_frame"
+      },
+      "I": {
+        "item": "minecraft:iron_ingot"
+      }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ],
+    "result": {
+      "item": "belowzero:analysis_table",
+      "count": 1
+    }
+  }
+}

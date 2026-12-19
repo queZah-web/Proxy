@@ -4,27 +4,27 @@
     "name": "BELOW ZERO - The Last World [BP]",
     "description": "Survive beneath a dead planet. Radiation, toxic air, thirst and temperature.",
     "uuid": "9742b620-c3d1-4a95-8eae-2b8e0ac60d56",
-    "version": [0, 2, 0],
+    "version": [0, 3, 0],
     "min_engine_version": [1, 26, 70]
   },
   "modules": [
     {
       "type": "data",
       "uuid": "89594de4-6e81-4fc1-800e-5134adec22ed",
-      "version": [0, 2, 0]
+      "version": [0, 3, 0]
     },
     {
       "type": "script",
       "language": "javascript",
       "uuid": "f87d8354-a1e5-45c8-9f0c-0d1e49f9562a",
       "entry": "scripts/main.js",
-      "version": [0, 2, 0]
+      "version": [0, 3, 0]
     }
   ],
   "dependencies": [
     { "module_name": "@minecraft/server", "version": "2.12.0" },
     { "module_name": "@minecraft/server-ui", "version": "2.4.0" },
-    { "uuid": "d5f6f1fa-c921-46c6-b7b5-b8ba0ea262ee", "version": [0, 2, 0] }
+    { "uuid": "d5f6f1fa-c921-46c6-b7b5-b8ba0ea262ee", "version": [0, 3, 0] }
   ],
   "metadata": { "authors": ["BELOW ZERO team"] }
 }

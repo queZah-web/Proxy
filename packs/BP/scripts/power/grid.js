@@ -4,6 +4,7 @@
 //  2. generators produce, consumers draw by priority, batteries buffer
 //  3. powered machines do their work and publish their area effects
 import { world } from "@minecraft/server";
+import { rollYields } from "../analysis.js";
 import { getState } from "../state.js";
 import { isStorm, sunHeight } from "../weather.js";
 import { MACHINES } from "./machines.js";
@@ -28,6 +29,27 @@ export function machineEffectsAt(dimId, loc) {
     if (e.kind === "heat") heat = Math.max(heat, 0.8 * (1 - d / (e.radius + 1)) + 0.2);
   }
   return { scrubbed, heat };
+}
+
+/**
+ * Take `amount` E straight from the storage of the machine's grid (used by
+ * one-off actions like a geological survey). Returns false if short.
+ */
+export function drawEnergy(machineKey, amount) {
+  const g = gridOfMachine.get(machineKey);
+  if (!g || g.energy < amount) return false;
+  let left = amount;
+  const stores = g.nodes.filter((m) => MACHINES[m.type].capacity > 0);
+  stores.sort((a, b) => (MACHINES[a.type].role === "generator" ? -1 : 1) - (MACHINES[b.type].role === "generator" ? -1 : 1));
+  for (const m of stores) {
+    const take = Math.min(m.energy, left);
+    m.energy -= take;
+    left -= take;
+    markDirty(m);
+    if (left <= 0) break;
+  }
+  g.energy -= amount - left;
+  return left <= 0;
 }
 
 export function gridStatsOf(machineKey) {
@@ -143,9 +165,15 @@ function hasWork(m, players) {
       return (m.data.input ?? 0) > 0 && (m.data.output ?? 0) < def.maxOutput;
     case "belowzero:decon_shower":
       return playersOn(players, m).length > 0;
+    case "belowzero:analysis_table":
+      return (m.data.inputCount ?? 0) > 0 && outputTotal(m) < def.maxOutput;
     default:
       return true;
   }
+}
+
+export function outputTotal(m) {
+  return Object.values(m.data.outputs ?? {}).reduce((a, b) => a + b, 0);
 }
 
 function growCrops(dim, m, radius) {
@@ -208,6 +236,16 @@ function work(dim, m, players, newEffects) {
       break;
     case "belowzero:grow_lamp":
       growCrops(dim, m, def.effectRadius);
+      break;
+    case "belowzero:analysis_table":
+      m.data.progress = (m.data.progress ?? 0) + 1;
+      if (m.data.progress >= def.secondsPerSample) {
+        m.data.progress = 0;
+        m.data.inputCount -= 1;
+        const out = (m.data.outputs ??= {});
+        for (const [item, n] of Object.entries(rollYields(m.data.inputType))) out[item] = (out[item] ?? 0) + n;
+        if (m.data.inputCount <= 0) m.data.inputType = undefined;
+      }
       break;
   }
   markDirty(m);

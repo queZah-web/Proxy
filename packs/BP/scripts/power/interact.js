@@ -4,7 +4,8 @@ import { EquipmentSlot, ItemStack, system } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { ITEMS } from "../config.js";
 import { getState, clamp } from "../state.js";
-import { gridStatsOf } from "./grid.js";
+import { canAnalyse, logSample, runSurvey, SAMPLES, SURVEY_COST, surveyText } from "../analysis.js";
+import { drawEnergy, gridStatsOf, outputTotal } from "./grid.js";
 import { FUELS, MACHINES } from "./machines.js";
 import { addMachine, getMachine, keyOf, markDirty, removeMachine } from "./registry.js";
 
@@ -106,6 +107,18 @@ function machineBody(m) {
         "§8Use with empty hand to collect.",
       );
       break;
+    case "belowzero:analysis_table": {
+      const outs = Object.entries(d.outputs ?? {});
+      lines.push(
+        `§7Sample: §f${d.inputType ? `${SAMPLES[d.inputType]?.name ?? d.inputType} x${d.inputCount}` : "§8empty"}`,
+        `§7Progress: ${bar(d.progress ?? 0, def.secondsPerSample, 10)}`,
+        `§7Results (${outputTotal(m)}/${def.maxOutput}):`,
+        ...(outs.length ? outs.map(([k, v]) => `§8- §f${v}x ${k.replace("minecraft:", "").replace(/_/g, " ")}`) : ["§8- none yet"]),
+        "§8Use with a sample (stone, gravel, dirt, raw ore...) to load it.",
+        "§8Use with empty hand to collect results.",
+      );
+      break;
+    }
     case "belowzero:grow_lamp":
       lines.push(`§7Speeds up crops below it (radius §f${def.effectRadius}§7).`, "§8Hang it from the ceiling above your farm.");
       break;
@@ -128,6 +141,14 @@ function openMachineMenu(player, m) {
     form.button(`§lCollect ${m.data.output} Purified Water`);
     actions.push("collect");
   }
+  if (m.type === "belowzero:analysis_table") {
+    if (outputTotal(m) > 0) {
+      form.button("§lCollect Results");
+      actions.push("collect_analysis");
+    }
+    form.button(`§lGeological Survey §8(${SURVEY_COST} E)`);
+    actions.push("survey");
+  }
   form.button("§lClose");
   actions.push("close");
   form
@@ -143,6 +164,10 @@ function openMachineMenu(player, m) {
         player.playSound("random.click");
       } else if (a === "collect") {
         collectWater(player, live);
+      } else if (a === "collect_analysis") {
+        collectAnalysis(player, live);
+      } else if (a === "survey") {
+        startSurvey(player, live);
       }
     })
     .catch(() => {});
@@ -157,6 +182,37 @@ function collectWater(player, m) {
   player.playSound("bucket.fill_water");
   player.onScreenDisplay.setActionBar(`§bCollected ${n} Purified Water`);
   return true;
+}
+
+function collectAnalysis(player, m) {
+  const outs = Object.entries(m.data.outputs ?? {});
+  if (!outs.length) return false;
+  for (const [item, n] of outs) give(player, item, n);
+  m.data.outputs = {};
+  markDirty(m);
+  player.playSound("random.pop");
+  player.onScreenDisplay.setActionBar(`§aCollected ${outs.reduce((a, [, n]) => a + n, 0)} item(s)`);
+  return true;
+}
+
+function startSurvey(player, m) {
+  if (!drawEnergy(m.key, SURVEY_COST)) {
+    player.onScreenDisplay.setActionBar(`§cNot enough stored energy (${SURVEY_COST} E needed)`);
+    return;
+  }
+  player.playSound("beacon.activate", { pitch: 1.6, volume: 0.6 });
+  player.onScreenDisplay.setActionBar("§eScanning the rock... §7(a few seconds)");
+  const dim = player.dimension;
+  runSurvey(dim, { x: m.x, y: m.y, z: m.z }, (report) => {
+    if (!player.isValid) return;
+    player.playSound("random.orb", { pitch: 1.2 });
+    new ActionFormData()
+      .title("§l§2GEOLOGICAL SURVEY")
+      .body(surveyText(report))
+      .button("§lClose")
+      .show(player)
+      .catch(() => {});
+  });
 }
 
 // ------------------------------------------------------ interaction
@@ -213,6 +269,35 @@ function interact(player, m) {
         return;
       }
       if (!held && collectWater(player, m)) return;
+    }
+
+    if (m.type === "belowzero:analysis_table") {
+      if (held && canAnalyse(held.typeId)) {
+        const d = m.data;
+        if (d.inputType && d.inputType !== held.typeId && d.inputCount > 0) {
+          player.onScreenDisplay.setActionBar("§eFinish the current sample first (or wait until it is done)");
+          return;
+        }
+        const n = Math.min(def.maxInput - (d.inputCount ?? 0), held.amount);
+        if (n <= 0) {
+          player.onScreenDisplay.setActionBar("§eThe sample tray is full");
+          return;
+        }
+        d.inputType = held.typeId;
+        d.inputCount = (d.inputCount ?? 0) + n;
+        markDirty(m);
+        takeFromHand(player, n);
+        player.playSound("block.barrel.open", { pitch: 1.5 });
+        if (logSample(player, held.typeId)) {
+          player.sendMessage(`§a[ANALYSIS] New sample logged: §f${SAMPLES[held.typeId].name}§a. §7See Terminal > Analysis Log.`);
+        }
+        player.onScreenDisplay.setActionBar(`§7Loaded ${n}x ${SAMPLES[held.typeId].name}`);
+        return;
+      }
+      if (!held && collectAnalysis(player, m)) return;
+      if (held && !canAnalyse(held.typeId)) {
+        player.onScreenDisplay.setActionBar("§8This cannot be analysed");
+      }
     }
 
     if (m.type === "belowzero:oxygen_generator" && held?.typeId === ITEMS.oxygenTank) {

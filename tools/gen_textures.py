@@ -439,6 +439,9 @@ GLYPHS = {
     "water_purifier": ("4fc3f7", "e8ecef", [
         "....aa....", "....aa....", "...aaaa...", "..aaaaaa..", "..abaaaa..",
         ".aabaaaaa.", ".aaaaaaaa.", ".aaaaaaaa.", "..aaaaaa..", "...aaaa..."]),
+    "analysis_table": ("7cff6b", "4fc3f7", [
+        "kkkkkkkkkk", "k........k", "k.a....a.k", "k.aa..a..k", "k.a.aa.a.k",
+        "k.a....aak", "k........k", "kkkkkkkkkk", "..b.bb.b..", ".........."]),
     "grow_lamp": ("d77cff", "ff7ad9", [
         "kkkkkkkkkk", "kabababak.", "kbababa.bk", "kabababak.", "kkkkkkkkkk",
         "..........", "..........", "..........", "..........", ".........."]),
@@ -514,6 +517,16 @@ def gen_machines():
         d.line([i, 0, i, 15], fill=hexc("a9b2ba"))
     d.rectangle([0, 0, 15, 15], outline=hexc("1b1d1f"))
     save(grate, out / "bz_shower_top.png")
+    # analysis table top: work surface with microscope + sample dish
+    top = casing(top=True)
+    d = ImageDraw.Draw(top)
+    d.rectangle([2, 2, 13, 13], fill=hexc("d8dde2"))
+    d.rectangle([2, 2, 13, 13], outline=hexc("6d757d"))
+    d.rectangle([4, 4, 6, 10], fill=hexc("1b1d1f"))
+    d.rectangle([3, 10, 8, 11], fill=hexc("1b1d1f"))
+    d.point([(5, 3)], fill=hexc("4fc3f7"))
+    d.ellipse([9, 8, 12, 11], outline=hexc("6d757d"), fill=hexc("7cff6b"))
+    save(top, out / "bz_analysis_top.png")
     # grow lamp underside: LED grid
     for on in (False, True):
         img = Image.new("RGBA", (16, 16), hexc("2b3035"))
@@ -555,10 +568,130 @@ ITEMS.update({
 })
 
 
+# ------------------------------------------------------------------ HUD
+UI = RP / "textures" / "ui" / "bz"
+LEVELS = "0123456789a"  # 11 fill levels, one character each in the HUD data
+BAR_COLORS = {"o2": ("4fc3f7", "1f6f9c"), "water": ("5b8cff", "24408f"),
+              "food": ("7cd65b", "2f7a2a"), "energy": ("f2c230", "8a6a12")}
+
+
+def gen_hud_bars():
+    for stat, (hi, lo) in BAR_COLORS.items():
+        for i, ch in enumerate(LEVELS):
+            img = Image.new("RGBA", (64, 8), hexc("101214", 200))
+            d = ImageDraw.Draw(img)
+            d.rectangle([0, 0, 63, 7], outline=hexc("000000", 230))
+            fill = round(62 * i / 10)
+            if fill:
+                d.rectangle([1, 1, fill, 6], fill=hexc(lo))
+                d.rectangle([1, 1, fill, 3], fill=hexc(hi))
+            for x in range(7, 63, 6):  # segment ticks
+                d.line([x, 1, x, 6], fill=hexc("000000", 90))
+            if i <= 2:  # critical: red outline
+                d.rectangle([0, 0, 63, 7], outline=hexc("e0443a", 255))
+            save(img, UI / f"bar_{stat}_{ch}.png")
+
+
+def icon_rows(rows, pal):
+    img = Image.new("RGBA", (16, 16), T)
+    for y, row in enumerate(rows):
+        for x, c in enumerate(row):
+            if c in pal:
+                img.putpixel((x, y), pal[c])
+    return img
+
+
+ICON_SHAPES = {
+    "o2": [
+        "................", "....aaaa........", "...a....a.......", "..a......a......",
+        "..a......a......", "..a......a..bbb.", "...a....a....b..", "....aaaa....b...",
+        "...........bbb..", "......a.........", ".....a.a........", "......a.....a...",
+        "...........a.a..", "............a...", "................", "................"],
+    "water": [
+        ".......a........", ".......a........", "......aaa.......", "......aaa.......",
+        ".....aaaaa......", "....aaaaaaa.....", "....abaaaaa.....", "...aabaaaaaa....",
+        "...abaaaaaaa....", "...aaaaaaaaa....", "...aaaaaaaaa....", "....aaaaaaa.....",
+        ".....aaaaa......", "................", "................", "................"],
+    "food": [
+        "................", ".....aaaaa......", "....aabaaaa.....", "...aaaaaaaba....",
+        "...abaaaaaaa....", "...aaaaabaaa....", "....aaaaaaa.....", ".....kbbbk......",
+        "......bbb.......", "......bbb.......", "......bbb.......", ".....bbbbb......",
+        "................", "................", "................", "................"],
+    "rad": [
+        "................", "....aaaaaaa.....", "...aakkkkkaa....", "..aakkkkkkkaa...",
+        "..akkaaaaakka...", ".aakaaaaaaakaa..", ".akkaaakaaakka..", ".akkaakkkaakka..",
+        ".akkkkkkkkkkka..", ".aakkkkakkkkaa..", "..akkkaaakkka...", "..aakkaaakkaa...",
+        "...aaaaaaaaa....", "................", "................", "................"],
+    "temp": [
+        "......kkk.......", ".....kbbbk......", ".....kbbbk......", ".....kbbbk......",
+        ".....kbbbk......", ".....kbabk......", ".....kbabk......", ".....kbabk......",
+        "....kbaaabk.....", "...kbaaaaabk....", "...kbaaaaabk....", "...kbaaaaabk....",
+        "....kbaaabk.....", ".....kkkkk......", "................", "................"],
+    "energy": [
+        "........aaa.....", ".......aaa......", "......aaa.......", ".....aaa........",
+        "....aaaaaaa.....", "...aaaaaaa......", "......aaa.......", ".....aaa........",
+        "....aaa.........", "...aa...........", "..a.............", "................",
+        "................", "................", "................", "................"],
+    "air": [
+        "................", "......kk........", "......kk........", "..aaa.kk.aaa....",
+        ".aaaaakkaaaaa...", ".aaaaakkaaaaa...", ".aaaabkkbaaaa...", ".aaaab..baaaa...",
+        ".aaaab..baaaa...", ".aaaa....aaaa...", "..aaa....aaa....", "...a......a.....",
+        "................", "................", "................", "................"],
+}
+
+RAD_COLORS = ["7cff6b", "f2e230", "ff9a2e", "e0443a", "8c1f1a"]
+TEMP_COLORS = ["3b6cff", "7fdcff", "7cff6b", "ff9a2e", "e0443a"]
+
+
+def gen_hud_icons():
+    dark = hexc("1b1d1f")
+    white = hexc("e8ecef")
+    save(icon_rows(ICON_SHAPES["o2"], {"a": hexc("4fc3f7"), "b": white}), UI / "icon_o2.png")
+    save(icon_rows(ICON_SHAPES["water"], {"a": hexc("5b8cff"), "b": white}), UI / "icon_water.png")
+    save(icon_rows(ICON_SHAPES["food"], {"a": hexc("e0443a"), "b": hexc("e8d8b0"), "k": dark}), UI / "icon_food.png")
+    save(icon_rows(ICON_SHAPES["energy"], {"a": hexc("f2c230")}), UI / "icon_energy.png")
+    for i, c in enumerate(RAD_COLORS):
+        save(icon_rows(ICON_SHAPES["rad"], {"a": hexc(c), "k": dark}), UI / f"icon_rad_{i}.png")
+    save(icon_rows(ICON_SHAPES["rad"], {"a": hexc("6d757d"), "k": dark}), UI / "icon_rad_q.png")
+    for i, c in enumerate(TEMP_COLORS):
+        save(icon_rows(ICON_SHAPES["temp"], {"a": hexc(c), "b": white, "k": dark}), UI / f"icon_temp_{i}.png")
+    for code, c in {"s": "7cff6b", "p": "f2e230", "t": "e0443a"}.items():
+        save(icon_rows(ICON_SHAPES["air"], {"a": hexc(c), "b": dark, "k": hexc("a9b2ba")}), UI / f"icon_air_{code}.png")
+
+    # Panel background (nine-sliced by panel.json).
+    panel = Image.new("RGBA", (32, 32), hexc("0c0e10", 170))
+    d = ImageDraw.Draw(panel)
+    d.rectangle([0, 0, 31, 31], outline=hexc("2f8f2a", 230))
+    d.rectangle([1, 1, 30, 30], outline=hexc("000000", 160))
+    for c in [(0, 0), (31, 0), (0, 31), (31, 31)]:
+        panel.putpixel(c, hexc("7cff6b"))
+    save(panel, UI / "panel.png")
+    (UI / "panel.json").write_text('{\n  "nineslice_size": 4,\n  "base_size": [32, 32]\n}\n')
+
+
+def gen_button_icons():
+    """32x32 icons for the SURVIVAL SYSTEM terminal buttons."""
+    def up(img):
+        return img.resize((32, 32), Image.NEAREST)
+
+    dark = hexc("1b1d1f")
+    save(up(icon_rows(ICON_SHAPES["temp"], {"a": hexc("e0443a"), "b": hexc("e8ecef"), "k": dark})), UI / "btn_vitals.png")
+    save(up(icon_rows(ICON_SHAPES["rad"], {"a": hexc("f2c230"), "k": dark})), UI / "btn_environment.png")
+    save(up(from_rows(ITEMS["gas_mask"], PAL)), UI / "btn_equipment.png")
+    save(up(icon_rows(ICON_SHAPES["energy"], {"a": hexc("f2c230")})), UI / "btn_power.png")
+    save(up(from_rows(ITEMS["survival_pda"], PAL)), UI / "btn_analysis.png")
+    save(up(from_rows(ITEMS["rad_pills"], PAL)), UI / "btn_guide.png")
+    save(up(from_rows(ITEMS["machine_frame"], PAL)), UI / "btn_manual.png")
+    save(up(from_rows(ITEMS["circuit_board"], PAL)), UI / "btn_settings.png")
+
+
 if __name__ == "__main__":
     gen_items()
     gen_blocks()
     gen_machines()
+    gen_hud_bars()
+    gen_hud_icons()
+    gen_button_icons()
     gen_armor()
     gen_icons()
     print("textures generated")

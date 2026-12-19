@@ -1,0 +1,541 @@
+{
+  "namespace": "hud",
+  "hud_title_text/title_frame": {
+    "bindings": [
+      {
+        "binding_name": "#hud_title_text_string",
+        "binding_name_override": "#bz_tt",
+        "binding_type": "global"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "((#bz_tt - 'bz:') = #bz_tt)",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "root_panel": {
+    "modifications": [
+      {
+        "array_name": "controls",
+        "operation": "insert_back",
+        "value": {
+          "bz_hud@hud.bz_hud": {}
+        }
+      }
+    ]
+  },
+  "bz_hud": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "layer": 5,
+    "bindings": [
+      {
+        "binding_name": "#hud_title_text_string",
+        "binding_name_override": "#t",
+        "binding_type": "global"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#t - 'bz:') = #t))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "bz_bg": {
+          "type": "image",
+          "texture": "textures/ui/bz/panel",
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            2,
+            2
+          ],
+          "size": [
+            "100%sm + 8px",
+            "100%sm + 8px"
+          ]
+        }
+      },
+      {
+        "bz_rows": {
+          "type": "stack_panel",
+          "orientation": "vertical",
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            6,
+            6
+          ],
+          "size": [
+            96,
+            "100%c"
+          ],
+          "controls": [
+            {
+              "o2": {
+                "type": "stack_panel",
+                "orientation": "horizontal",
+                "size": [
+                  96,
+                  11
+                ],
+                "controls": [
+                  {
+                    "o2_0": {
+                      "type": "image",
+                      "size": [
+                        10,
+                        10
+                      ],
+                      "texture": "textures/ui/bz/icon_o2"
+                    }
+                  },
+                  {
+                    "o2_1": {
+                      "type": "panel",
+                      "size": [
+                        2,
+                        10
+                      ]
+                    }
+                  },
+                  {
+                    "o2_2": {
+                      "type": "panel",
+                      "size": [
+                        64,
+                        10
+                      ],
+                      "controls": [
+                        {
+                          "bar": {
+                            "type": "image",
+                            "size": [
+                              64,
+                              8
+                            ],
+                            "texture": "#texture",
+                            "bindings": [
+                              {
+                                "binding_name": "#hud_title_text_string",
+                                "binding_name_override": "#t",
+                                "binding_type": "global"
+                              },
+                              {
+                                "binding_type": "view",
+                                "source_property_name": "('textures/ui/bz/bar_o2_' + (('%.4s' * #t) - ('%.3s' * #t)))",
+                                "target_property_name": "#texture"
+                              }
+                            ],
+                            "offset": [
+                              0,
+                              1
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "o2_3": {
+                      "type": "panel",
+                      "size": [
+                        2,
+                        10
+                      ]
+                    }
+                  },
+                  {
+                    "o2_4": {
+                      "type": "image",
+                      "size": [
+                        10,
+                        10
+                      ],
+                      "texture": "#texture",
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string",
+                          "binding_name_override": "#t",
+                          "binding_type": "global"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "('textures/ui/bz/icon_air_' + (('%.10s' * #t) - ('%.9s' * #t)))",
+                          "target_property_name": "#texture"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "water": {
+                "type": "stack_panel",
+                "orientation": "horizontal",
+                "size": [
+                  96,
+                  11
+                ],
+                "controls": [
+                  {
+                    "water_0": {
+                      "type": "image",
+                      "size": [
+                        10,
+                        10
+                      ],
+                      "texture": "textures/ui/bz/icon_water"
+                    }
+                  },
+                  {
+                    "water_1": {
+                      "type": "panel",
+                      "size": [
+                        2,
+                        10
+                      ]
+                    }
+                  },
+                  {
+                    "water_2": {
+                      "type": "panel",
+                      "size": [
+                        64,
+                        10
+                      ],
+                      "controls": [
+                        {
+                          "bar": {
+                            "type": "image",
+                            "size": [
+                              64,
+                              8
+                            ],
+                            "texture": "#texture",
+                            "bindings": [
+                              {
+                                "binding_name": "#hud_title_text_string",
+                                "binding_name_override": "#t",
+                                "binding_type": "global"
+                              },
+                              {
+                                "binding_type": "view",
+                                "source_property_name": "('textures/ui/bz/bar_water_' + (('%.5s' * #t) - ('%.4s' * #t)))",
+                                "target_property_name": "#texture"
+                              }
+                            ],
+                            "offset": [
+                              0,
+                              1
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "food": {
+                "type": "stack_panel",
+                "orientation": "horizontal",
+                "size": [
+                  96,
+                  11
+                ],
+                "controls": [
+                  {
+                    "food_0": {
+                      "type": "image",
+                      "size": [
+                        10,
+                        10
+                      ],
+                      "texture": "textures/ui/bz/icon_food"
+                    }
+                  },
+                  {
+                    "food_1": {
+                      "type": "panel",
+                      "size": [
+                        2,
+                        10
+                      ]
+                    }
+                  },
+                  {
+                    "food_2": {
+                      "type": "panel",
+                      "size": [
+                        64,
+                        10
+                      ],
+                      "controls": [
+                        {
+                          "bar": {
+                            "type": "image",
+                            "size": [
+                              64,
+                              8
+                            ],
+                            "texture": "#texture",
+                            "bindings": [
+                              {
+                                "binding_name": "#hud_title_text_string",
+                                "binding_name_override": "#t",
+                                "binding_type": "global"
+                              },
+                              {
+                                "binding_type": "view",
+                                "source_property_name": "('textures/ui/bz/bar_food_' + (('%.6s' * #t) - ('%.5s' * #t)))",
+                                "target_property_name": "#texture"
+                              }
+                            ],
+                            "offset": [
+                              0,
+                              1
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "rad": {
+                "type": "stack_panel",
+                "orientation": "horizontal",
+                "size": [
+                  96,
+                  11
+                ],
+                "controls": [
+                  {
+                    "rad_0": {
+                      "type": "image",
+                      "size": [
+                        10,
+                        10
+                      ],
+                      "texture": "#texture",
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string",
+                          "binding_name_override": "#t",
+                          "binding_type": "global"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "('textures/ui/bz/icon_rad_' + (('%.7s' * #t) - ('%.6s' * #t)))",
+                          "target_property_name": "#texture"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "rad_1": {
+                      "type": "panel",
+                      "size": [
+                        3,
+                        10
+                      ]
+                    }
+                  },
+                  {
+                    "rad_2": {
+                      "type": "label",
+                      "text": "#bz_val",
+                      "color": [
+                        0.92,
+                        0.95,
+                        0.92
+                      ],
+                      "shadow": true,
+                      "size": [
+                        "default",
+                        10
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string",
+                          "binding_name_override": "#t",
+                          "binding_type": "global"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(('%.14s' * #t) - ('%.10s' * #t))",
+                          "target_property_name": "#bz_val"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "temp": {
+                "type": "stack_panel",
+                "orientation": "horizontal",
+                "size": [
+                  96,
+                  11
+                ],
+                "controls": [
+                  {
+                    "temp_0": {
+                      "type": "image",
+                      "size": [
+                        10,
+                        10
+                      ],
+                      "texture": "#texture",
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string",
+                          "binding_name_override": "#t",
+                          "binding_type": "global"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "('textures/ui/bz/icon_temp_' + (('%.8s' * #t) - ('%.7s' * #t)))",
+                          "target_property_name": "#texture"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "temp_1": {
+                      "type": "panel",
+                      "size": [
+                        3,
+                        10
+                      ]
+                    }
+                  },
+                  {
+                    "temp_2": {
+                      "type": "label",
+                      "text": "#bz_val",
+                      "color": [
+                        0.92,
+                        0.95,
+                        0.92
+                      ],
+                      "shadow": true,
+                      "size": [
+                        "default",
+                        10
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#hud_title_text_string",
+                          "binding_name_override": "#t",
+                          "binding_type": "global"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(('%.19s' * #t) - ('%.14s' * #t))",
+                          "target_property_name": "#bz_val"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "energy": {
+                "type": "stack_panel",
+                "orientation": "horizontal",
+                "size": [
+                  96,
+                  11
+                ],
+                "controls": [
+                  {
+                    "energy_0": {
+                      "type": "image",
+                      "size": [
+                        10,
+                        10
+                      ],
+                      "texture": "textures/ui/bz/icon_energy"
+                    }
+                  },
+                  {
+                    "energy_1": {
+                      "type": "panel",
+                      "size": [
+                        2,
+                        10
+                      ]
+                    }
+                  },
+                  {
+                    "energy_2": {
+                      "type": "panel",
+                      "size": [
+                        64,
+                        10
+                      ],
+                      "controls": [
+                        {
+                          "bar": {
+                            "type": "image",
+                            "size": [
+                              64,
+                              8
+                            ],
+                            "texture": "#texture",
+                            "bindings": [
+                              {
+                                "binding_name": "#hud_title_text_string",
+                                "binding_name_override": "#t",
+                                "binding_type": "global"
+                              },
+                              {
+                                "binding_type": "view",
+                                "source_property_name": "('textures/ui/bz/bar_energy_' + (('%.9s' * #t) - ('%.8s' * #t)))",
+                                "target_property_name": "#texture"
+                              }
+                            ],
+                            "offset": [
+                              0,
+                              1
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "bindings": [
+                  {
+                    "binding_name": "#hud_title_text_string",
+                    "binding_name_override": "#t",
+                    "binding_type": "global"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(not ((('%.9s' * #t) - ('%.8s' * #t)) = '-'))",
+                    "target_property_name": "#visible"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -2,6 +2,7 @@
 // under a random spot of the dead world.
 import { BlockPermutation, BlockVolume, ItemStack, system, world } from "@minecraft/server";
 import { BUNKER, ITEMS } from "./config.js";
+import { lockTitle } from "./hud.js";
 import { getFlag, setFlag } from "./state.js";
 
 const pending = new Set();
@@ -165,6 +166,7 @@ function arrive(player, dim, c) {
   const num = shelterNumber(c);
   system.runTimeout(() => {
     if (!player.isValid) return;
+    lockTitle(player, 7);
     player.onScreenDisplay.setTitle("§lBELOW ZERO", {
       subtitle: `§7Shelter #${num} - Day 1`,
       fadeInDuration: 20,

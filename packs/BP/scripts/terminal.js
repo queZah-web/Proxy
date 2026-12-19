@@ -4,11 +4,12 @@ import { ITEMS, STATS, TEMPERATURE } from "./config.js";
 import { bunkerOf, shelterNumber } from "./bunker.js";
 import { sampleEnvironment } from "./environment.js";
 import { hasItem, readGear } from "./equipment.js";
-import { radLabel, radStage } from "./hud.js";
+import { getLog, logEntryText, SAMPLES } from "./analysis.js";
+import { HUD_MODES, hudMode, radLabel, radStage, setHudMode } from "./hud.js";
 import { nutritionScore } from "./nutrition.js";
 import { gridsNear } from "./power/grid.js";
 import { MACHINES } from "./power/machines.js";
-import { getFlag, getState, setFlag } from "./state.js";
+import { getState } from "./state.js";
 
 const pct = (v, max) => `${Math.round((Math.max(0, v) / max) * 100)}%`;
 
@@ -22,40 +23,60 @@ function tempLabel(t) {
 
 const AIR_LABEL = { safe: "§aBreathable", polluted: "§ePolluted", toxic: "§cTOXIC" };
 
-function statusBody(player) {
+function vitalsBody(player) {
   const s = getState(player);
-  const env = sampleEnvironment(player);
   const geiger = hasItem(player, ITEMS.geiger);
   const hp = player.getComponent("minecraft:health");
-  const b = bunkerOf(player);
-
   const radLine = geiger
     ? `§e${Math.floor(s.rad)} / ${STATS.rad.max} §7(${radLabel(s.rad)})`
     : `§8No dosimeter. §7Symptoms: ${["none", "nausea", "weakness", "severe", "critical"][radStage(s.rad)]}`;
-
-  const lines = [
-    "§l§aVITALS§r",
+  return [
     `§7Health: §f${Math.ceil(hp?.currentValue ?? 0)} / ${hp?.effectiveMax ?? 20}`,
     `§7Oxygen: §b${pct(s.o2, STATS.o2.max)}`,
     `§7Radiation: ${radLine}`,
     `§7Hydration: §9${pct(s.thirst, STATS.thirst.max)}`,
     `§7Body temp: §f${s.temp.toFixed(1)}C ${tempLabel(s.temp)}`,
-    `§7Nutrition: §2${Math.round(nutritionScore(s))}% §8(P ${Math.round(s.protein)} / C ${Math.round(s.carbs)} / V ${Math.round(s.vitamins)})`,
     "",
-    "§l§aENVIRONMENT§r",
+    `§7Nutrition: §2${Math.round(nutritionScore(s))}%`,
+    `§8  Protein  §f${Math.round(s.protein)}%`,
+    `§8  Carbs    §f${Math.round(s.carbs)}%`,
+    `§8  Vitamins §f${Math.round(s.vitamins)}%`,
+  ].join("\n");
+}
+
+function environmentBody(player) {
+  const env = sampleEnvironment(player);
+  const geiger = hasItem(player, ITEMS.geiger);
+  const b = bunkerOf(player);
+  const lines = [
     `§7Altitude: §fY ${env.y} ${env.exposure > 0.2 ? "§c(exposed to sky)" : "§a(shielded)"}`,
     `§7Air: ${AIR_LABEL[env.air]}${env.scrubbed ? " §8(scrubbed)" : ""}`,
     `§7Ambient: §f${env.ambient.toFixed(0)}C`,
-    `§7Radiation field: ${geiger ? `§e${env.radRate.toFixed(2)} rad/s` : "§8unknown"}`,
+    `§7Radiation field: ${geiger ? `§e${env.radRate.toFixed(2)} rad/s` : "§8unknown (no Geiger Counter)"}`,
     `§7Sector: ${env.zone.color}${env.zone.name}`,
     `§7Surface weather: ${env.storm ? "§5Toxic storm" : "§7Calm"}`,
   ];
   if (b) {
     const p = player.location;
     const dist = Math.round(Math.hypot(p.x - b.x, p.z - b.z));
-    lines.push("", "§l§aSHELTER§r", `§7Shelter #${shelterNumber(b)} §8at §f${b.x}, ${b.y}, ${b.z} §8(${dist} m)`);
+    lines.push("", `§7Shelter #${shelterNumber(b)} §8at §f${b.x}, ${b.y}, ${b.z} §8(${dist} m away)`);
   }
   return lines.join("\n");
+}
+
+/** One-line overview shown on the main screen. */
+function summary(player) {
+  const s = getState(player);
+  const env = sampleEnvironment(player);
+  const warn = [];
+  if (s.o2 < 30) warn.push("§cLOW OXYGEN");
+  if (radStage(s.rad) >= 2) warn.push("§6RADIATION SICKNESS");
+  if (s.thirst < 20) warn.push("§cDEHYDRATED");
+  if (nutritionScore(s) < 25) warn.push("§cMALNOURISHED");
+  if (s.temp >= TEMPERATURE.hyper) warn.push("§6OVERHEATING");
+  if (s.temp <= TEMPERATURE.hypo) warn.push("§3HYPOTHERMIA");
+  if (env.air !== "safe") warn.push(env.air === "toxic" ? "§cTOXIC AIR" : "§ePOLLUTED AIR");
+  return warn.length ? `§lALERTS:§r ${warn.join("§8, ")}` : "§aAll systems nominal.";
 }
 
 function equipmentBody(player) {
@@ -110,6 +131,13 @@ const GUIDE = [
   "§7When energy is short, life support runs first:",
   "§7Air Scrubber > Oxygen > Shower > Heater > Water > Lamps.",
   "§7Use a machine to interact, §fsneak + use§7 for its menu.",
+  "",
+  "§l§aANALYSIS§r",
+  "§7The §fAnalysis Table§7 breaks samples into by-products:",
+  "§7metal nuggets from rock, seeds from old dirt, extra",
+  "§7metal from raw ores. Every new sample is logged.",
+  "§7Its §fGeological Survey§7 (300 E) scans 14 blocks around",
+  "§7the table for ores, water and lava.",
 ].join("\n");
 
 const CRAFTING = [
@@ -150,6 +178,7 @@ const CRAFTING = [
   "§fDecon Shower§7: Bucket + 2 Iron Bars + Frame + Circuit + 4 Iron",
   "§fElectric Heater§7: 3 Coil + Frame + Circuit + 4 Iron",
   "§fGrow Lamp§7: Emergency Light + 2 Glass Pane + Circuit + 2 Iron",
+  "§fAnalysis Table§7: 2 Glass Pane + Circuit + 2 Copper + Frame + 3 Iron",
 ].join("\n");
 
 function powerBody(player) {
@@ -172,49 +201,87 @@ function powerBody(player) {
   return lines.join("\n");
 }
 
-function page(player, title, body) {
+function analysisBody(player) {
+  const log = getLog(player).filter((t) => SAMPLES[t]);
+  if (!log.length) {
+    return "§7No samples analysed yet.\n\n§8Build an Analysis Table, power it, and load it\n§8with stone, gravel, dirt, raw ores, bones...";
+  }
+  const total = Object.keys(SAMPLES).length;
+  return [`§7Discovered: §f${log.length} / ${total}`, "", ...log.map((t) => logEntryText(t) + "\n")].join("\n");
+}
+
+const ICON = (n) => `textures/ui/bz/btn_${n}`;
+
+function page(player, title, header, body) {
   new ActionFormData()
     .title(title)
-    .body(body)
+    .header(header)
+    .divider()
+    .label(body)
+    .divider()
     .button("§l< Back")
     .show(player)
     .then((r) => {
       if (!r.canceled) openTerminal(player);
-    });
+    })
+    .catch(() => {});
 }
 
-export function openTerminal(player) {
-  const hudOn = getFlag(player, "hud", true) !== false;
-  new ActionFormData()
-    .title("§l§2SURVIVAL SYSTEM")
-    .body(statusBody(player))
-    .button("§lEquipment")
-    .button("§lPower Grid")
-    .button("§lField Guide")
-    .button("§lField Manual")
-    .button(`§lHUD: ${hudOn ? "§2ON" : "§4OFF"}`)
-    .button("§lClose")
+function settings(player) {
+  const mode = hudMode(player);
+  const desc = {
+    advanced: "Graphical panel (top-left). Needs the BELOW ZERO resource pack.",
+    classic: "Text on the action bar. Works with any resource pack.",
+    off: "No HUD. Use the terminal to check your vitals.",
+  };
+  const form = new ActionFormData()
+    .title("§l§2SETTINGS")
+    .header("HUD STYLE")
+    .label(`§7Current: §f${mode.toUpperCase()}\n§8${desc[mode]}`)
+    .divider();
+  for (const m of HUD_MODES) form.button(`${m === mode ? "§2> " : ""}§l${m.toUpperCase()}`);
+  form.button("§l< Back");
+  form
     .show(player)
     .then((r) => {
       if (r.canceled) return;
-      switch (r.selection) {
-        case 0:
-          page(player, "§l§2EQUIPMENT", equipmentBody(player));
-          break;
-        case 1:
-          page(player, "§l§2POWER GRID", powerBody(player));
-          break;
-        case 2:
-          page(player, "§l§2FIELD GUIDE", GUIDE);
-          break;
-        case 3:
-          page(player, "§l§2FIELD MANUAL", CRAFTING);
-          break;
-        case 4:
-          setFlag(player, "hud", !hudOn);
-          openTerminal(player);
-          break;
+      if (r.selection < HUD_MODES.length) {
+        setHudMode(player, HUD_MODES[r.selection]);
+        player.playSound("random.click");
+        settings(player);
+      } else {
+        openTerminal(player);
       }
+    })
+    .catch(() => {});
+}
+
+const PAGES = [
+  { label: "Vitals", icon: "vitals", open: (p) => page(p, "§l§2VITALS", "BODY STATUS", vitalsBody(p)) },
+  { label: "Environment", icon: "environment", open: (p) => page(p, "§l§2ENVIRONMENT", "SENSOR READINGS", environmentBody(p)) },
+  { label: "Equipment", icon: "equipment", open: (p) => page(p, "§l§2EQUIPMENT", "PROTECTIVE GEAR", equipmentBody(p)) },
+  { label: "Power Grid", icon: "power", open: (p) => page(p, "§l§2POWER GRID", "GRIDS WITHIN 64 M", powerBody(p)) },
+  { label: "Analysis Log", icon: "analysis", open: (p) => page(p, "§l§2ANALYSIS LOG", "SAMPLES", analysisBody(p)) },
+  { label: "Field Guide", icon: "guide", open: (p) => page(p, "§l§2FIELD GUIDE", "SURVIVOR HANDBOOK", GUIDE) },
+  { label: "Field Manual", icon: "manual", open: (p) => page(p, "§l§2FIELD MANUAL", "RECIPES", CRAFTING) },
+  { label: "Settings", icon: "settings", open: settings },
+];
+
+export function openTerminal(player) {
+  const s = getState(player);
+  const form = new ActionFormData()
+    .title("§l§2SURVIVAL SYSTEM")
+    .header("STATUS")
+    .label(
+      `§bO2 ${pct(s.o2, STATS.o2.max)}  §9H2O ${pct(s.thirst, STATS.thirst.max)}  §2FOOD ${Math.round(nutritionScore(s))}%  §6${s.temp.toFixed(1)}C\n${summary(player)}`,
+    )
+    .divider();
+  for (const pg of PAGES) form.button(`§l${pg.label}`, ICON(pg.icon));
+  form
+    .show(player)
+    .then((r) => {
+      if (r.canceled || r.selection === undefined) return;
+      PAGES[r.selection]?.open(player);
     })
     .catch(() => {});
 }

@@ -96,6 +96,17 @@ export const MACHINES = {
     maxInput: 16,
     maxOutput: 16,
   },
+  [`${NS}:analysis_table`]: {
+    key: "analysis_table",
+    name: "Analysis Table",
+    role: "consumer",
+    draw: 20,
+    priority: 6,
+    range: 8,
+    secondsPerSample: 4,
+    maxInput: 64,
+    maxOutput: 256,
+  },
   [`${NS}:grow_lamp`]: {
     key: "grow_lamp",
     name: "Grow Lamp",

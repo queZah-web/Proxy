@@ -128,6 +128,8 @@ MACHINE_BLOCKS = {
     "heater": ("#e0443a", 8, {}),
     "water_purifier": ("#4fc3f7", 4, {}),
     "grow_lamp": ("#d77cff", 15, {"down": "grow_lamp_down"}),
+    # phase 3
+    "analysis_table": ("#7cff6b", 6, {"up": "analysis_top"}),
 }
 MACHINE_TEXTURES = set()
 
@@ -190,6 +192,7 @@ shaped("air_scrubber", ["MMM", "KFK", "IBI"], {"M": "belowzero:mask_filter", "K"
 shaped("decon_shower", ["IUI", "PFP", "IBI"], {"I": I, "U": "minecraft:bucket", "P": "minecraft:iron_bars", "F": FR, "B": B})
 shaped("heater", ["IKI", "KFK", "IBI"], {"I": I, "K": K, "F": FR, "B": B})
 shaped("grow_lamp", ["IEI", "GBG"], {"I": I, "E": "belowzero:emergency_light", "G": G, "B": B})
+shaped("analysis_table", ["GBG", "CFC", "III"], {"G": G, "B": B, "C": C, "F": FR, "I": I})
 shapeless("fungal_ration", ["minecraft:brown_mushroom", "minecraft:brown_mushroom", "minecraft:red_mushroom", "minecraft:bowl"], 2)
 shapeless("nutrient_paste", ["minecraft:bowl", "minecraft:glow_berries", "minecraft:brown_mushroom", "minecraft:bone_meal"])
 

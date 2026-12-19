@@ -13,6 +13,15 @@
     "bz_air_scrubber_front_on": {
       "textures": "textures/blocks/bz_air_scrubber_front_on"
     },
+    "bz_analysis_table_front": {
+      "textures": "textures/blocks/bz_analysis_table_front"
+    },
+    "bz_analysis_table_front_on": {
+      "textures": "textures/blocks/bz_analysis_table_front_on"
+    },
+    "bz_analysis_top": {
+      "textures": "textures/blocks/bz_analysis_top"
+    },
     "bz_battery_bank_front": {
       "textures": "textures/blocks/bz_battery_bank_front"
     },

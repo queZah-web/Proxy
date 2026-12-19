@@ -5,6 +5,7 @@ import { TICK_INTERVAL } from "./config.js";
 import { ensureBunker } from "./bunker.js";
 import { initWeatherTracking } from "./environment.js";
 import { initItems } from "./items.js";
+import { forgetHud } from "./hud.js";
 import { gridTick } from "./power/grid.js";
 import { registerMachineComponent } from "./power/interact.js";
 import { flush } from "./power/registry.js";
@@ -46,6 +47,7 @@ world.beforeEvents.playerLeave.subscribe(({ player }) => {
   system.run(() => {
     forget(id);
     forgetMemory(id);
+    forgetHud(id);
   });
 });
 

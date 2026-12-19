@@ -5,7 +5,7 @@ import { ITEMS, NUTRITION, OXYGEN, RADIATION, STATS, TEMPERATURE, THIRST } from 
 import { decay as decayNutrition, weakestGroup } from "./nutrition.js";
 import { sampleEnvironment } from "./environment.js";
 import { charge, hasItem, readGear, wear } from "./equipment.js";
-import { drawHud, radStage } from "./hud.js";
+import { drawHud, radStage, showWarning } from "./hud.js";
 import { clamp, getState, saveState } from "./state.js";
 
 /** Per-player memory that does not need to persist. */
@@ -64,12 +64,7 @@ export function clearFog(player) {
 
 // ---------------------------------------------------------- warnings
 function warn(player, title, subtitle) {
-  player.onScreenDisplay.setTitle(title, {
-    subtitle,
-    fadeInDuration: 5,
-    stayDuration: 40,
-    fadeOutDuration: 15,
-  });
+  showWarning(player, title, subtitle);
 }
 
 function geigerClicks(player, rate) {
