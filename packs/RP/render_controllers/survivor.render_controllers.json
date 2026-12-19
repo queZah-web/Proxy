@@ -5,14 +5,28 @@
       "arrays": {
         "textures": {
           "Array.skins": [
-            "Texture.p0",
-            "Texture.p1",
-            "Texture.p2",
-            "Texture.p3",
-            "Texture.p4",
-            "Texture.p5",
-            "Texture.p6",
-            "Texture.p7"
+            "Texture.s0",
+            "Texture.s1",
+            "Texture.s2",
+            "Texture.s3",
+            "Texture.s4",
+            "Texture.s5",
+            "Texture.s6",
+            "Texture.s7",
+            "Texture.s8",
+            "Texture.s9",
+            "Texture.s10",
+            "Texture.s11",
+            "Texture.s12",
+            "Texture.s13",
+            "Texture.s14",
+            "Texture.s15",
+            "Texture.s16",
+            "Texture.s17",
+            "Texture.s18",
+            "Texture.s19",
+            "Texture.s20",
+            "Texture.s21"
           ]
         }
       },
@@ -23,7 +37,30 @@
         }
       ],
       "textures": [
-        "Array.skins[q.property('belowzero:prof')]"
+        "Array.skins[q.property('belowzero:prof') * 2 + q.property('belowzero:look')]"
+      ],
+      "part_visibility": [
+        {
+          "*": true
+        },
+        {
+          "brim": "q.property('belowzero:prof') == 0"
+        },
+        {
+          "lamp": "q.property('belowzero:prof') == 2 || q.property('belowzero:prof') == 8"
+        },
+        {
+          "medkit": "q.property('belowzero:prof') == 3"
+        },
+        {
+          "backpack": "q.property('belowzero:prof') == 4"
+        },
+        {
+          "chef": "q.property('belowzero:prof') == 9"
+        },
+        {
+          "quiver": "q.property('belowzero:prof') == 10"
+        }
       ]
     }
   }

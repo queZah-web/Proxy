@@ -70,10 +70,18 @@ function environmentBody(player) {
   return lines.join("\n");
 }
 
+/** Scouts in your settlement boost the antenna. */
+function scanRange(player) {
+  const c = colonyOf(player.id);
+  const scouts = c?.members.filter((m) => PROFESSIONS[m.prof].id === "scout") ?? [];
+  return Math.min(1500, 600 + scouts.reduce((sum, m) => sum + 150 * m.skill, 0));
+}
+
 function signalsBody(player) {
-  const sig = signalsNear(player);
-  if (!sig.length) return "§7No unexplored signals within 600 m.\n\n§8Move to another area and scan again.";
-  const strength = (d) => (d < 150 ? "§a||||" : d < 300 ? "§e|||§8|" : d < 450 ? "§6||§8||" : "§c|§8|||");
+  const range = scanRange(player);
+  const sig = signalsNear(player, range, range > 600 ? 8 : 5);
+  if (!sig.length) return `§7No unexplored signals within ${range} m.\n\n§8Move to another area and scan again.`;
+  const strength = (d) => (d < range * 0.25 ? "§a||||" : d < range * 0.5 ? "§e|||§8|" : d < range * 0.75 ? "§6||§8||" : "§c|§8|||");
   return [
     "§7Unexplored sites detected by the terminal antenna:",
     "",
@@ -82,6 +90,7 @@ function signalsBody(player) {
       return `${strength(dist)} §f${site.def.name}\n§7  ~${Math.round(dist / 10) * 10} m ${dir} ${depth}`;
     }),
     "",
+    range > 600 ? `§6Scouts extend your range to ${range} m.` : "§8Scouts in your settlement extend the range.",
     "§8Sites are marked explored once you get within 16 m.",
   ].join("\n");
 }

@@ -330,10 +330,13 @@ export function processDay(owner, c) {
   const n = a.n;
   if (!n) return;
 
-  // 1. Eat and drink.
-  const fed = c.stock.food >= n;
+  // 1. Eat and drink. Each cook stretches the rations (up to 40% saved).
+  const cooks = c.members.filter((m) => PROFESSIONS[m.prof].id === "cook");
+  const saving = Math.min(0.4, cooks.reduce((sum, m) => sum + 0.08 + m.skill * 0.04, 0));
+  const meals = Math.round(n * (1 - saving) * 2) / 2;
+  const fed = c.stock.food >= meals;
   const watered = c.stock.water >= n;
-  c.stock.food = Math.max(0, c.stock.food - n);
+  c.stock.food = Math.max(0, c.stock.food - meals);
   c.stock.water = Math.max(0, c.stock.water - n);
 
   // 2. Morale.
@@ -344,6 +347,7 @@ export function processDay(owner, c) {
   delta += a.powered ? 3 : -3;
   delta += a.guards > 0 ? 2 : 0;
   delta += n >= 4 ? 2 : 0; // community
+  delta += cooks.length && fed ? 2 : 0; // a hot meal
   // Morale moves slowly: there is always time to fix a crisis.
   delta = Math.max(-12, Math.min(10, delta));
   for (const m of c.members) m.morale = Math.max(0, Math.min(100, m.morale + delta + rnd(-2, 2)));
@@ -373,7 +377,7 @@ export function processDay(owner, c) {
         addOutput(c, "belowzero:rad_pills", out(s * 0.7));
         addOutput(c, "belowzero:mask_filter", out(s * 0.5));
         break;
-      case "scavenger": {
+      case "scout": {
         const trips = out(s);
         for (let i = 0; i < trips; i++) {
           const [id, k] = rollLoot(Math.random() < 0.6 ? "ruins" : "shelter");
@@ -394,12 +398,48 @@ export function processDay(owner, c) {
           c.research += out(s);
         } else report.push(`§7${m.name} cannot run experiments without power.`);
         break;
+      case "miner": {
+        addOutput(c, "minecraft:raw_iron", out(1 + s));
+        addOutput(c, "minecraft:raw_copper", out(1 + s * 1.5));
+        addOutput(c, "minecraft:coal", out(2 + s));
+        if (Math.random() < 0.15 * s) addOutput(c, "minecraft:raw_gold", out(1 + s));
+        if (Math.random() < 0.05 * s) addOutput(c, "minecraft:diamond", 1);
+        if (Math.random() < 0.04 * s) addOutput(c, "belowzero:uranium_chunk", 1);
+        if (Math.random() < 0.05) {
+          m.morale -= 10;
+          report.push(`§6${m.name} was caught in a small cave-in.`);
+        }
+        break;
+      }
+      case "cook":
+        addOutput(c, "belowzero:fungal_ration", out(s));
+        break;
+      case "hunter":
+        c.stock.food += out(1 + s * 0.8);
+        addOutput(c, "minecraft:leather", out(s * 0.7));
+        if (Math.random() < 0.3) addOutput(c, "minecraft:arrow", out(4));
+        break;
       default:
         break; // guards work all day around the core
     }
   }
 
-  // 4. Report and departures.
+  // 4. Experience: people get better at their job over time.
+  if (fed && watered) {
+    for (const m of c.members) {
+      m.xp = (m.xp ?? 0) + (m.morale >= 50 ? 1 : 0.5);
+      const next = m.skill === 1 ? 8 : m.skill === 2 ? 20 : Infinity;
+      if (m.xp >= next) {
+        m.skill++;
+        m.xp = 0;
+        report.push(`§a${m.name} became a better ${PROFESSIONS[m.prof].name} (skill ${m.skill}).`);
+        const e = world.getEntity(m.id);
+        if (e?.isValid) e.setDynamicProperty("bz:skill", m.skill);
+      }
+    }
+  }
+
+  // 5. Report and departures.
   if (!fed) report.push("§cThe settlement went hungry.");
   if (!watered) report.push("§cThe settlement ran out of clean water.");
   if (a.beds < n) report.push(`§6Only ${a.beds} beds for ${n} people.`);
@@ -459,9 +499,10 @@ export function colonyTick() {
     }
 
     // Guards defend the settlement.
-    const guards = c.members.filter((m) => PROFESSIONS[m.prof].id === "guard");
+    // Hunters help, at half strength.
+    const guards = c.members.filter((m) => ["guard", "hunter"].includes(PROFESSIONS[m.prof].id));
     if (guards.length && lastTick % 2 === 0 && dim) {
-      const power = guards.reduce((sum, g) => sum + 2 + g.skill * 2, 0);
+      const power = guards.reduce((sum, g) => sum + (2 + g.skill * 2) * (PROFESSIONS[g.prof].id === "guard" ? 1 : 0.5), 0);
       const threats = dim.getEntities({ location: core, maxDistance: COLONY.guardRange, families: ["mutant"] });
       for (const t of threats.slice(0, guards.length * 2)) {
         try {

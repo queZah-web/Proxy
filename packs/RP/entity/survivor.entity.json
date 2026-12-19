@@ -4,42 +4,55 @@
     "description": {
       "identifier": "belowzero:survivor",
       "materials": {
-        "default": "npc"
+        "default": "entity_alphatest"
       },
       "textures": {
-        "p0": "textures/entity/belowzero/survivor_0",
-        "p1": "textures/entity/belowzero/survivor_1",
-        "p2": "textures/entity/belowzero/survivor_2",
-        "p3": "textures/entity/belowzero/survivor_3",
-        "p4": "textures/entity/belowzero/survivor_4",
-        "p5": "textures/entity/belowzero/survivor_5",
-        "p6": "textures/entity/belowzero/survivor_6",
-        "p7": "textures/entity/belowzero/survivor_7"
+        "s0": "textures/entity/belowzero/survivor_0_0",
+        "s1": "textures/entity/belowzero/survivor_0_1",
+        "s2": "textures/entity/belowzero/survivor_1_0",
+        "s3": "textures/entity/belowzero/survivor_1_1",
+        "s4": "textures/entity/belowzero/survivor_2_0",
+        "s5": "textures/entity/belowzero/survivor_2_1",
+        "s6": "textures/entity/belowzero/survivor_3_0",
+        "s7": "textures/entity/belowzero/survivor_3_1",
+        "s8": "textures/entity/belowzero/survivor_4_0",
+        "s9": "textures/entity/belowzero/survivor_4_1",
+        "s10": "textures/entity/belowzero/survivor_5_0",
+        "s11": "textures/entity/belowzero/survivor_5_1",
+        "s12": "textures/entity/belowzero/survivor_6_0",
+        "s13": "textures/entity/belowzero/survivor_6_1",
+        "s14": "textures/entity/belowzero/survivor_7_0",
+        "s15": "textures/entity/belowzero/survivor_7_1",
+        "s16": "textures/entity/belowzero/survivor_8_0",
+        "s17": "textures/entity/belowzero/survivor_8_1",
+        "s18": "textures/entity/belowzero/survivor_9_0",
+        "s19": "textures/entity/belowzero/survivor_9_1",
+        "s20": "textures/entity/belowzero/survivor_10_0",
+        "s21": "textures/entity/belowzero/survivor_10_1"
       },
       "geometry": {
-        "default": "geometry.npc"
+        "default": "geometry.belowzero.survivor"
+      },
+      "animations": {
+        "look": "animation.belowzero.survivor.look",
+        "walk": "animation.belowzero.survivor.walk",
+        "idle": "animation.belowzero.survivor.idle",
+        "hold": "animation.belowzero.survivor.hold"
       },
       "scripts": {
         "animate": [
-          "general",
+          "look",
+          "walk",
+          "idle",
           {
-            "move": "query.modified_move_speed"
-          },
-          "look_at_target",
-          {
-            "baby_transform": "query.is_baby"
+            "hold": "q.is_item_equipped"
           }
         ]
-      },
-      "animations": {
-        "general": "animation.npc.general",
-        "look_at_target": "animation.common.look_at_target",
-        "move": "animation.npc.move",
-        "baby_transform": "animation.npc.baby_transform"
       },
       "render_controllers": [
         "controller.render.belowzero.survivor"
       ],
+      "enable_attachables": true,
       "spawn_egg": {
         "base_color": "#5a4a3a",
         "overlay_color": "#e8c547"

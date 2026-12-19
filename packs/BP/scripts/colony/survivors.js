@@ -1,25 +1,33 @@
 // Survivors: people found in the ruins who can join your settlement.
 // Their identity (name, profession, skill) lives on the entity itself as
-// dynamic properties; the profession also picks the skin (entity property).
+// dynamic properties; profession and look (male/female) pick the skin.
 import { system, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 
 export const SURVIVOR = "belowzero:survivor";
 
+// The index is stored on entities and colonies: only ever append.
+// item: what they carry in hand (shown on the model).
 export const PROFESSIONS = [
-  { id: "farmer", name: "Farmer", color: "§2", desc: "Grows food for the settlement (+food stock, bread)." },
-  { id: "technician", name: "Technician", color: "§9", desc: "Runs the water systems (+water stock)." },
-  { id: "engineer", name: "Engineer", color: "§e", desc: "Builds parts (circuit boards, copper coils)." },
-  { id: "medic", name: "Medic", color: "§c", desc: "Makes Anti-Rad Pills and treats radiation near the core." },
-  { id: "scavenger", name: "Scavenger", color: "§6", desc: "Goes out and brings back salvage every day." },
-  { id: "guard", name: "Guard", color: "§7", desc: "Fights mutants that come near the settlement." },
-  { id: "trader", name: "Trader", color: "§d", desc: "Opens the Market at the Colony Core, earns Trade Chips." },
-  { id: "scientist", name: "Scientist", color: "§b", desc: "Produces research data for future technology." },
+  { id: "farmer", name: "Farmer", color: "§2", item: "minecraft:wheat", desc: "Grows food for the settlement (+food stock, bread, seeds)." },
+  { id: "technician", name: "Technician", color: "§9", item: "minecraft:shears", desc: "Runs the water systems (+water stock, double with power)." },
+  { id: "engineer", name: "Engineer", color: "§e", item: "minecraft:lantern", desc: "Builds parts: circuit boards, copper coils, machine frames." },
+  { id: "medic", name: "Medic", color: "§c", item: "", desc: "Makes Anti-Rad Pills and filters, treats radiation near the core." },
+  { id: "scout", name: "Scout", color: "§6", item: "minecraft:spyglass", desc: "Scavenges the surface daily and extends your Signal Scanner range." },
+  { id: "guard", name: "Guard", color: "§7", item: "minecraft:crossbow", desc: "Fights mutants that come near the settlement." },
+  { id: "trader", name: "Trader", color: "§d", item: "minecraft:emerald", desc: "Opens the Market at the Colony Core, earns Trade Chips." },
+  { id: "scientist", name: "Scientist", color: "§b", item: "minecraft:potion", desc: "Produces research data (needs power)." },
+  { id: "miner", name: "Miner", color: "§8", item: "minecraft:iron_pickaxe", desc: "Digs ore every day: iron, copper, coal, sometimes gold or diamond." },
+  { id: "cook", name: "Cook", color: "§f", item: "minecraft:mushroom_stew", desc: "Makes every meal go further and lifts everyone's morale." },
+  { id: "hunter", name: "Hunter", color: "§4", item: "minecraft:bow", desc: "Brings back meat and leather, and hunts mutants near the settlement." },
 ];
 
-const FIRST = ["Amir", "Lena", "Omar", "Sara", "Yusuf", "Mira", "Karim", "Noor", "Hana", "Tariq", "Elif", "Jonas", "Rana", "Idris",
-  "Maya", "Samir", "Zara", "Leo", "Dina", "Rami", "Aya", "Felix", "Salma", "Hugo", "Layla", "Nadia", "Basil", "Iris"];
-const LAST = ["Haddad", "Novak", "Rahman", "Silva", "Kaya", "Moreau", "Aziz", "Weber", "Nasser", "Costa", "Ibrahim", "Lund"];
+const MALE = ["Amir", "Omar", "Yusuf", "Karim", "Tariq", "Jonas", "Idris", "Samir", "Leo", "Rami", "Felix", "Hugo", "Basil",
+  "Faris", "Malik", "Nikolai", "Hamza", "Viktor", "Ziad", "Mateo", "Khalid", "Owen"];
+const FEMALE = ["Lena", "Sara", "Mira", "Noor", "Hana", "Elif", "Rana", "Maya", "Zara", "Dina", "Aya", "Salma", "Layla",
+  "Nadia", "Iris", "Leila", "Yara", "Anya", "Reem", "Sofia", "Amal", "Freya"];
+const LAST = ["Haddad", "Novak", "Rahman", "Silva", "Kaya", "Moreau", "Aziz", "Weber", "Nasser", "Costa", "Ibrahim", "Lund",
+  "Petrov", "Saleh", "Okafor", "Brandt", "Farouk", "Tanaka", "Mansour", "Reyes"];
 
 const QUOTES = {
   stranded: [
@@ -58,18 +66,26 @@ export function describe(entity) {
 /** Give a freshly spawned survivor an identity. */
 export function initSurvivor(entity, data = {}) {
   const profIndex = data.prof ?? Math.floor(Math.random() * PROFESSIONS.length);
-  const name = data.name ?? `${pick(FIRST)} ${pick(LAST)}`;
+  const look = data.look ?? Number(entity.getDynamicProperty("bz:look") ?? (Math.random() < 0.5 ? 0 : 1));
+  const name = data.name ?? `${pick(look ? FEMALE : MALE)} ${pick(LAST)}`;
+  entity.setDynamicProperty("bz:look", look);
   const skill = data.skill ?? 1 + Math.floor(Math.random() * 3);
   entity.setDynamicProperty("bz:prof", profIndex);
   entity.setDynamicProperty("bz:name", name);
   entity.setDynamicProperty("bz:skill", skill);
   if (data.owner) entity.setDynamicProperty("bz:owner", data.owner);
+  const p = PROFESSIONS[profIndex];
   try {
     entity.setProperty("belowzero:prof", profIndex);
+    entity.setProperty("belowzero:look", look);
   } catch {
     // property missing (old pack): default skin
   }
-  const p = PROFESSIONS[profIndex];
+  try {
+    entity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${p.item || "air"}`);
+  } catch {
+    // item missing on this version
+  }
   entity.nameTag = `${p.color}${name}\n§7${p.name}${data.owner ? "" : " §8(stranded)"}`;
 }
 

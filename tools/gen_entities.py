@@ -153,12 +153,13 @@ def crawler():
 
 
 # --------------------------------------------------------------- survivor
-PROF_COUNT = 8
+PROF_COUNT = 11
 
 
 def survivor():
-    """A human survivor built on the vanilla NPC body (player-shaped model).
-    The profession (entity property belowzero:prof) chooses the skin."""
+    """A human survivor on our own player-shaped model (see survivor_client).
+    The profession (entity property belowzero:prof) and look (male/female)
+    choose the skin and the accessories."""
     comps = {
         "minecraft:health": {"value": 20, "max": 20},
         "minecraft:movement": {"value": 0.3},
@@ -168,6 +169,7 @@ def survivor():
                                       "avoid_water": True, "avoid_damage_blocks": True},
         "minecraft:annotation.open_door": {},
         "minecraft:collision_box": {"width": 0.6, "height": 1.9},
+        "minecraft:equipment": {"slot_drop_chance": [{"slot": "slot.weapon.mainhand", "drop_chance": 0}]},
         "minecraft:physics": {},
         "minecraft:pushable": {"is_pushable": True, "is_pushable_by_piston": True},
         "minecraft:breathable": {"total_supply": 15, "suffocate_time": 0},
@@ -189,8 +191,10 @@ def survivor():
         "minecraft:entity": {
             "description": {
                 "identifier": "belowzero:survivor", "is_spawnable": True, "is_summonable": True,
-                "properties": {"belowzero:prof": {"type": "int", "range": [0, PROF_COUNT - 1], "default": 0,
-                                                  "client_sync": True}},
+                "properties": {
+                    "belowzero:prof": {"type": "int", "range": [0, PROF_COUNT - 1], "default": 0, "client_sync": True},
+                    "belowzero:look": {"type": "int", "range": [0, 1], "default": 0, "client_sync": True},
+                },
             },
             "component_groups": {
                 # A stranded survivor wanders only a little.
@@ -215,20 +219,99 @@ def survivor():
     }
     w(BP / "entities" / "survivor.json", out)
 
-    c = fetch("resource_pack/entity/npc.entity.json")
-    d = c["minecraft:client_entity"]["description"]
-    d["identifier"] = "belowzero:survivor"
-    d["textures"] = {f"p{i}": f"textures/entity/belowzero/survivor_{i}" for i in range(PROF_COUNT)}
-    d["render_controllers"] = ["controller.render.belowzero.survivor"]
-    d["spawn_egg"] = {"base_color": "#5a4a3a", "overlay_color": "#e8c547"}
-    w(RP / "entity" / "survivor.entity.json", c)
+    survivor_client()
+
+
+def cube(origin, size, uv, inflate=0, **kw):
+    c = {"origin": origin, "size": size, "uv": uv}
+    if inflate:
+        c["inflate"] = inflate
+    c.update(kw)
+    return c
+
+
+def survivor_client():
+    """Our own player-shaped model with profession accessories.
+    Texture layout: see tools/skins.py (128x64)."""
+    bones = [
+        {"name": "root", "pivot": [0, 0, 0]},
+        {"name": "body", "parent": "root", "pivot": [0, 24, 0], "cubes": [
+            cube([-4, 12, -2], [8, 12, 4], [16, 16]), cube([-4, 12, -2], [8, 12, 4], [16, 32], 0.25)]},
+        {"name": "head", "parent": "body", "pivot": [0, 24, 0], "cubes": [cube([-4, 24, -4], [8, 8, 8], [0, 0])]},
+        {"name": "hat", "parent": "head", "pivot": [0, 24, 0], "cubes": [cube([-4, 24, -4], [8, 8, 8], [32, 0], 0.5)]},
+        {"name": "brim", "parent": "head", "pivot": [0, 30, 0], "cubes": [cube([-7, 29.5, -7], [14, 1, 14], [64, 0])]},
+        {"name": "lamp", "parent": "head", "pivot": [0, 30, -5], "cubes": [cube([-1, 29, -5.6], [2, 2, 1], [116, 16])]},
+        {"name": "chef", "parent": "head", "pivot": [0, 32, 0], "cubes": [
+            cube([-4, 32, -4], [8, 5, 8], [64, 16], 0.25), cube([-5, 36.5, -5], [10, 3, 10], [64, 30])]},
+        {"name": "backpack", "parent": "body", "pivot": [0, 18, 3], "cubes": [cube([-3, 13, 2.3], [6, 9, 3], [96, 16])]},
+        {"name": "quiver", "parent": "body", "pivot": [0, 18, 3.5], "rotation": [0, 0, 32],
+         "cubes": [cube([-1.5, 12, 2.3], [3, 10, 3], [64, 44])]},
+        {"name": "rightArm", "parent": "body", "pivot": [-5, 22, 0], "cubes": [
+            cube([-8, 12, -2], [4, 12, 4], [40, 16]), cube([-8, 12, -2], [4, 12, 4], [40, 32], 0.25)]},
+        {"name": "rightItem", "parent": "rightArm", "pivot": [-6, 15, 1]},
+        {"name": "medkit", "parent": "rightArm", "pivot": [-6, 12, 0], "cubes": [cube([-8.5, 7, -2], [5, 5, 4], [104, 30])]},
+        {"name": "leftArm", "parent": "body", "pivot": [5, 22, 0], "cubes": [
+            cube([4, 12, -2], [4, 12, 4], [32, 48]), cube([4, 12, -2], [4, 12, 4], [48, 48], 0.25)]},
+        {"name": "rightLeg", "parent": "root", "pivot": [-1.9, 12, 0], "cubes": [
+            cube([-3.9, 0, -2], [4, 12, 4], [0, 16]), cube([-3.9, 0, -2], [4, 12, 4], [0, 32], 0.25)]},
+        {"name": "leftLeg", "parent": "root", "pivot": [1.9, 12, 0], "cubes": [
+            cube([-0.1, 0, -2], [4, 12, 4], [16, 48]), cube([-0.1, 0, -2], [4, 12, 4], [0, 48], 0.25)]},
+    ]
+    w(RP / "models" / "entity" / "survivor.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{
+        "description": {"identifier": "geometry.belowzero.survivor", "texture_width": 128, "texture_height": 64,
+                        "visible_bounds_width": 2, "visible_bounds_height": 3, "visible_bounds_offset": [0, 1.5, 0]},
+        "bones": bones}]})
+
+    amp = "math.clamp(q.modified_move_speed * 2.5, 0, 1)"
+    w(RP / "animations" / "survivor.animation.json", {"format_version": "1.8.0", "animations": {
+        "animation.belowzero.survivor.look": {"loop": True, "bones": {
+            "head": {"rotation": ["q.target_x_rotation", "q.target_y_rotation", 0]}}},
+        "animation.belowzero.survivor.walk": {"loop": True, "anim_time_update": "q.modified_distance_moved", "bones": {
+            "rightLeg": {"rotation": [f"math.cos(q.anim_time * 38.17) * 40 * {amp}", 0, 0]},
+            "leftLeg": {"rotation": [f"math.cos(q.anim_time * 38.17 + 180) * 40 * {amp}", 0, 0]},
+            "rightArm": {"rotation": [f"math.cos(q.anim_time * 38.17 + 180) * 30 * {amp}", 0, 0]},
+            "leftArm": {"rotation": [f"math.cos(q.anim_time * 38.17) * 30 * {amp}", 0, 0]}}},
+        "animation.belowzero.survivor.idle": {"loop": True, "bones": {
+            "rightArm": {"rotation": ["math.sin(q.life_time * 70) * 3", 0, "math.cos(q.life_time * 50) * 2.5 + 2.5"]},
+            "leftArm": {"rotation": ["-math.sin(q.life_time * 70) * 3", 0, "-math.cos(q.life_time * 50) * 2.5 - 2.5"]},
+            "body": {"rotation": ["math.sin(q.life_time * 40) * 0.6", 0, 0]}}},
+        "animation.belowzero.survivor.hold": {"loop": True, "bones": {"rightArm": {"rotation": [-18, 0, 0]}}},
+    }})
+
+    d = {
+        "identifier": "belowzero:survivor",
+        "materials": {"default": "entity_alphatest"},
+        "textures": {f"s{i}": f"textures/entity/belowzero/survivor_{i // 2}_{i % 2}" for i in range(PROF_COUNT * 2)},
+        "geometry": {"default": "geometry.belowzero.survivor"},
+        "animations": {
+            "look": "animation.belowzero.survivor.look",
+            "walk": "animation.belowzero.survivor.walk",
+            "idle": "animation.belowzero.survivor.idle",
+            "hold": "animation.belowzero.survivor.hold",
+        },
+        "scripts": {"animate": ["look", "walk", "idle", {"hold": "q.is_item_equipped"}]},
+        "render_controllers": ["controller.render.belowzero.survivor"],
+        "enable_attachables": True,
+        "spawn_egg": {"base_color": "#5a4a3a", "overlay_color": "#e8c547"},
+    }
+    w(RP / "entity" / "survivor.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": d}})
+    prof = "q.property('belowzero:prof')"
     w(RP / "render_controllers" / "survivor.render_controllers.json", {
         "format_version": "1.8.0",
         "render_controllers": {"controller.render.belowzero.survivor": {
-            "arrays": {"textures": {"Array.skins": [f"Texture.p{i}" for i in range(PROF_COUNT)]}},
+            "arrays": {"textures": {"Array.skins": [f"Texture.s{i}" for i in range(PROF_COUNT * 2)]}},
             "geometry": "Geometry.default",
             "materials": [{"*": "Material.default"}],
-            "textures": ["Array.skins[q.property('belowzero:prof')]"],
+            "textures": [f"Array.skins[{prof} * 2 + q.property('belowzero:look')]"],
+            "part_visibility": [
+                {"*": True},
+                {"brim": f"{prof} == 0"},
+                {"lamp": f"{prof} == 2 || {prof} == 8"},
+                {"medkit": f"{prof} == 3"},
+                {"backpack": f"{prof} == 4"},
+                {"chef": f"{prof} == 9"},
+                {"quiver": f"{prof} == 10"},
+            ],
         }}})
 
 

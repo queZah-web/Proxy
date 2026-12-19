@@ -778,112 +778,14 @@ def gen_phase4():
 
 
 # ------------------------------------------------------- phase 5 assets
-# Survivor skins: standard 64x64 player layout (vanilla NPC body).
-# profession -> (shirt, pants, shoes, hair, hat or None, detail)
-PROF_STYLE = [
-    ("4f7a2c", "6b4a2b", "3a2a1a", "5a3a1e", "d9b45a", "farmer"),
-    ("2f5f9c", "2f5f9c", "2a2a2a", "2a2018", None, "technician"),
-    ("ff9a2e", "3a3f44", "2a2a2a", "3a2a1a", "f2c230", "engineer"),
-    ("e8ecef", "8fa1ad", "e8ecef", "1e1a18", None, "medic"),
-    ("6b5a3e", "4a4030", "2b2418", "7a5a30", None, "scavenger"),
-    ("3a3f44", "2b3035", "1b1d1f", "2a2018", "4a5056", "guard"),
-    ("6a3a8c", "2b2440", "3a2a1a", "1e1a18", None, "trader"),
-    ("f2f4f6", "3a4a5a", "2a2a2a", "a9a9a9", None, "scientist"),
-]
-SKIN_TONES = ["c98e6b", "a8714f", "e0b48c", "7a5236", "d9a07a", "8f6145", "edc39e", "b07e5a"]
-
-
-def survivor_skin(i, rng):
-    shirt, pants, shoes, hair, hat, kind = PROF_STYLE[i]
-    img = Image.new("RGBA", (64, 64), T)
-
-    def jitter(c, amt=10):
-        r, g, b, a = hexc(c)
-        k = rng.randint(-amt, amt)
-        return (max(0, min(255, r + k)), max(0, min(255, g + k)), max(0, min(255, b + k)), a)
-
-    def fill(x0, y0, x1, y1, col, amt=8):
-        for x in range(x0, x1):
-            for y in range(y0, y1):
-                img.putpixel((x, y), jitter(col, amt))
-
-    skin = SKIN_TONES[i]
-    fill(0, 0, 32, 16, skin, 4)                 # head
-    fill(8, 0, 16, 8, hair)                      # top of head
-    for x in range(0, 32):                       # hair band on the sides
-        for y in range(8, 10):
-            if not (8 <= x < 16 and y == 9):
-                img.putpixel((x, y), jitter(hair))
-    fill(24, 8, 32, 14, hair)                    # back of head
-    fill(16, 16, 40, 32, shirt)                  # body
-    fill(40, 16, 56, 32, shirt)                  # right arm
-    fill(32, 48, 48, 64, shirt)                  # left arm
-    fill(44, 29, 48, 32, skin, 4)                # hands
-    fill(36, 61, 40, 64, skin, 4)
-    fill(0, 16, 16, 32, pants)                   # legs
-    fill(16, 48, 32, 64, pants)
-    fill(0, 29, 16, 32, shoes)
-    fill(16, 61, 32, 64, shoes)
-    # face
-    for p in [(9, 12), (14, 12)]:
-        img.putpixel(p, (240, 240, 240, 255))
-    for p in [(10, 12), (13, 12)]:
-        img.putpixel(p, (40, 50, 70, 255))
-    for x in range(10, 14):
-        img.putpixel((x, 14), dim(hexc(skin), 0.7))
-    # profession details on the front of the body (20..27, 20..31)
-    if kind == "farmer":
-        fill(20, 20, 28, 22, "6b4a2b")
-    elif kind == "technician":
-        for y in range(20, 32):
-            img.putpixel((21, y), hexc("1f4f7c")); img.putpixel((26, y), hexc("1f4f7c"))
-        img.putpixel((22, 24), hexc("f2c230"))
-    elif kind == "engineer":
-        for x in range(20, 28):
-            img.putpixel((x, 25), hexc("e8ecef")); img.putpixel((x, 26), hexc("e8ecef"))
-    elif kind == "medic":
-        for y in range(22, 27):
-            img.putpixel((23, y), hexc("e0443a")); img.putpixel((24, y), hexc("e0443a"))
-        for x in range(21, 27):
-            img.putpixel((x, 24), hexc("e0443a"))
-    elif kind == "scavenger":
-        fill(20, 20, 28, 22, "8c1f1a")             # scarf
-        for x in range(9, 15):                     # goggles
-            img.putpixel((x, 11), hexc("1b1d1f"))
-        img.putpixel((10, 12), hexc("4fc3f7")); img.putpixel((13, 12), hexc("4fc3f7"))
-        fill(24, 27, 27, 30, "3a3020")             # pouch
-    elif kind == "guard":
-        fill(20, 21, 28, 28, "5f666d")
-        for x in range(20, 28):
-            img.putpixel((x, 28), hexc("1b1d1f"))
-    elif kind == "trader":
-        for y in range(20, 32):
-            img.putpixel((23, y), hexc("f2c230"))
-        img.putpixel((25, 23), hexc("f2c230"))
-    elif kind == "scientist":
-        for y in range(20, 32):
-            img.putpixel((23, y), hexc("c0c6cc")); img.putpixel((24, y), hexc("c0c6cc"))
-        img.putpixel((21, 22), hexc("7cff6b"))
-        for x in range(9, 15):                     # glasses
-            img.putpixel((x, 11), hexc("3a3f44"))
-    # hat overlay layer (32..64, 0..16)
-    if hat:
-        fill(40, 0, 48, 8, hat)                    # top
-        for x in range(32, 64):
-            for y in range(8, 10 if kind != "farmer" else 9):
-                img.putpixel((x, y), jitter(hat))
-    # wear and dirt
-    for _ in range(40):
-        x, y = rng.randint(0, 63), rng.randint(16, 63)
-        if img.getpixel((x, y))[3]:
-            img.putpixel((x, y), dim(img.getpixel((x, y)), 0.75))
-    return img
+# Survivor skins live in tools/skins.py (128x64, male + female per profession).
 
 
 def gen_phase5():
-    rng = random.Random(5)
-    for i in range(len(PROF_STYLE)):
-        save(survivor_skin(i, rng), RP / "textures" / "entity" / "belowzero" / f"survivor_{i}.png")
+    from skins import PROFESSION_PAINTERS, make_skin
+    for prof in range(len(PROFESSION_PAINTERS)):
+        for look in (0, 1):
+            save(make_skin(prof, look, 5), RP / "textures" / "entity" / "belowzero" / f"survivor_{prof}_{look}.png")
 
     ITEMS_P5 = {
         "trade_chip": [

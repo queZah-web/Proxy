@@ -1,0 +1,89 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.belowzero.survivor.look": {
+      "loop": true,
+      "bones": {
+        "head": {
+          "rotation": [
+            "q.target_x_rotation",
+            "q.target_y_rotation",
+            0
+          ]
+        }
+      }
+    },
+    "animation.belowzero.survivor.walk": {
+      "loop": true,
+      "anim_time_update": "q.modified_distance_moved",
+      "bones": {
+        "rightLeg": {
+          "rotation": [
+            "math.cos(q.anim_time * 38.17) * 40 * math.clamp(q.modified_move_speed * 2.5, 0, 1)",
+            0,
+            0
+          ]
+        },
+        "leftLeg": {
+          "rotation": [
+            "math.cos(q.anim_time * 38.17 + 180) * 40 * math.clamp(q.modified_move_speed * 2.5, 0, 1)",
+            0,
+            0
+          ]
+        },
+        "rightArm": {
+          "rotation": [
+            "math.cos(q.anim_time * 38.17 + 180) * 30 * math.clamp(q.modified_move_speed * 2.5, 0, 1)",
+            0,
+            0
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            "math.cos(q.anim_time * 38.17) * 30 * math.clamp(q.modified_move_speed * 2.5, 0, 1)",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.belowzero.survivor.idle": {
+      "loop": true,
+      "bones": {
+        "rightArm": {
+          "rotation": [
+            "math.sin(q.life_time * 70) * 3",
+            0,
+            "math.cos(q.life_time * 50) * 2.5 + 2.5"
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            "-math.sin(q.life_time * 70) * 3",
+            0,
+            "-math.cos(q.life_time * 50) * 2.5 - 2.5"
+          ]
+        },
+        "body": {
+          "rotation": [
+            "math.sin(q.life_time * 40) * 0.6",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.belowzero.survivor.hold": {
+      "loop": true,
+      "bones": {
+        "rightArm": {
+          "rotation": [
+            -18,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  }
+}
