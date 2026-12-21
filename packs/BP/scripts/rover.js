@@ -110,7 +110,7 @@ function roverMenu(player, rover) {
       [
         `§7الوقود: ${fuel > 0 ? "§e" : "§c"}${pct(fuel)}%§r §8(${Math.round(fuel / 60)} دقيقة قيادة)`,
         `§7الهيكل: §a${Math.round(hp?.currentValue ?? 0)} / ${hp?.effectiveMax ?? 80}`,
-        `§7المقصورة: ${fuel > 0 ? "§aمغلقة - هواء مفلتر وحماية 85% من الإشعاع" : "§cبلا طاقة - غير مغلقة"}`,
+        `§7الحماية: ${fuel > 0 ? "§aتعمل - هواء مفلتر وحماية 85% من الإشعاع" : "§cمطفأة - بلا وقود"}`,
         "",
         "§8الوقود: فحم، خشب، عبوات وقود، حمم، يورانيوم (الأفضل).",
         "§8استخدم الوقود وأنت تقود لتعبئته.",
@@ -143,7 +143,7 @@ function roverMenu(player, rover) {
         player.playSound("random.anvil_use", { pitch: 1.2 });
         player.sendMessage("§aتم إصلاح الهيكل.");
       } else if (r.selection === 2) {
-        if (rover.getComponent("minecraft:rideable")?.getRiders().length) return player.sendMessage("§cيوجد أحد بالداخل.");
+        if (rover.getComponent("minecraft:rideable")?.getRiders().length) return player.sendMessage("§cيوجد سائق في المركبة.");
         const kit = new ItemStack(ROVER_KIT, 1);
         kit.setDynamicProperty("bz:fuel", fuelOf(rover));
         kit.setLore([`§7الوقود: ${pct(fuelOf(rover))}%`, "§8استخدمه لنشر المركبة."]);
@@ -223,7 +223,7 @@ export function roverTick() {
     if (fuel > 0) {
       setFuel(rover, fuel - (moving ? 1 : 0.2));
       if (fuel > 60 && fuel - 1 <= 60) player.sendMessage("§e[المركبة] الوقود منخفض: بقيت دقيقة تقريباً.");
-      if (fuel - (moving ? 1 : 0.2) <= 0) player.sendMessage("§c[المركبة] نفد الوقود. المقصورة لم تعد مغلقة!");
+      if (fuel - (moving ? 1 : 0.2) <= 0) player.sendMessage("§c[المركبة] نفد الوقود. توقفت ستارة الهواء والحماية!");
     } else if (rover.getDynamicProperty("bz:fuelOn") !== false) {
       setFuel(rover, 0);
     }
@@ -231,7 +231,7 @@ export function roverTick() {
       const hp = rover.getComponent("minecraft:health");
       const f = fuelOf(rover);
       player.onScreenDisplay.setActionBar(
-        `§2المركبة §7الوقود ${f > 300 ? "§e" : "§c"}${pct(f)}% §7الهيكل §a${Math.round(hp?.currentValue ?? 0)} §8| ${f > 0 ? "§aمغلقة" : "§cغير مغلقة"}`,
+        `§2المركبة §7الوقود ${f > 300 ? "§e" : "§c"}${pct(f)}% §7الهيكل §a${Math.round(hp?.currentValue ?? 0)} §8| ${f > 0 ? "§aالحماية تعمل" : "§cالحماية مطفأة"}`,
       );
     }
   }

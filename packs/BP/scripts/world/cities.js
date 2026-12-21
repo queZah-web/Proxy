@@ -9,6 +9,7 @@ import { BlockPermutation, BlockVolume, system, world } from "@minecraft/server"
 import { fillContainer } from "../structures/loot.js";
 import { hash } from "../structures/sites.js";
 import { spawnCorpse } from "./corpses.js";
+import { mapCell } from "./mapmode.js";
 
 const MACRO = 1024;
 const CITY_CHANCE = 0.6;
@@ -34,6 +35,15 @@ export const CITY_NAMES = [
 // --------------------------------------------------------------- layout
 /** The city of a macro cell, or undefined. The spawn cell always has one. */
 export function cityOf(mx, mz) {
+  if (mapCell(mx, mz, MACRO)) {
+    // The ready-made map: one big city in each quarter, around the spawn.
+    const R = 5 + Math.floor(hash(mx, mz, 42) * 3); // 5..7 lots
+    const cx = mx * MACRO + MACRO / 2 + Math.floor(hash(mx, mz, 44) * 160) - 80;
+    const cz = mz * MACRO + MACRO / 2 + Math.floor(hash(mx, mz, 45) * 160) - 80;
+    const quarter = (mx + 1) * 2 + (mz + 1);
+    const name = CITY_NAMES[(Math.floor(hash(0, 0, 46) * CITY_NAMES.length) + quarter * 3) % CITY_NAMES.length];
+    return { id: `${mx},${mz}`, mx, mz, cx, cz, R, name, map: true };
+  }
   const spawn = world.getDefaultSpawnLocation();
   const home = Math.floor(spawn.x / MACRO) === mx && Math.floor(spawn.z / MACRO) === mz;
   if (!home && hash(mx, mz, 41) >= CITY_CHANCE) return undefined;
@@ -81,7 +91,7 @@ export function citiesWithin(x, z, range) {
     .filter((e) => e.dist <= range + e.city.R * LOT);
 }
 
-const lotInCity = (c, i, j) => Math.hypot(i, j) <= c.R + 0.3;
+export const lotInCity = (c, i, j) => Math.hypot(i, j) <= c.R + 0.3;
 
 /**
  * A random spot under one of the cities around (x, z): where a new survivor's
@@ -98,6 +108,8 @@ export function randomCitySpot(x, z, cells = 3) {
       if (c) cities.push(c);
     }
   }
+  // In the ready-made map, only its own (pre-built) cities.
+  if (cities.some((c) => c.map)) cities.splice(0, cities.length, ...cities.filter((c) => c.map));
   if (!cities.length) return undefined;
   const c = cities[Math.floor(Math.random() * cities.length)];
   const reach = Math.max(1, c.R - 1);
@@ -263,20 +275,58 @@ const SOOT = (wall) => ({ [wall]: ["minecraft:coal_block", "minecraft:blackstone
 const RUBBLE = ["minecraft:gravel", "minecraft:cobblestone", "belowzero:ash", "minecraft:andesite", "minecraft:coarse_dirt"];
 
 // --------------------------------------------------------- street items
-/** A burnt-out car, 3 wide and 5 long, along the x or z axis. */
+/** Paint jobs of burnt-out cars: [full block, slab, stairs]. Waxed copper
+ *  stays rust-green and never weathers further. */
+const CAR_PAINT = [
+  ["minecraft:waxed_weathered_cut_copper", "minecraft:waxed_weathered_cut_copper_slab", "minecraft:waxed_weathered_cut_copper_stairs"],
+  ["minecraft:waxed_exposed_cut_copper", "minecraft:waxed_exposed_cut_copper_slab", "minecraft:waxed_exposed_cut_copper_stairs"],
+  ["minecraft:polished_deepslate", "minecraft:polished_deepslate_slab", "minecraft:polished_deepslate_stairs"],
+  ["minecraft:polished_andesite", "minecraft:polished_andesite_slab", "minecraft:polished_andesite_stairs"],
+  ["minecraft:polished_blackstone", "minecraft:polished_blackstone_slab", "minecraft:polished_blackstone_stairs"],
+];
+
+/** A burnt-out car, 3 wide and 5 long, along the x or z axis: tyres, a low
+ *  hood and trunk, a sloped windscreen, a cabin with shattered windows and
+ *  a crushed roof. Some are scorched black or still smouldering. */
 function car(dim, x, y, z, alongX) {
-  const body = pick(["minecraft:black_concrete", "minecraft:gray_concrete", "minecraft:brown_terracotta", "minecraft:red_terracotta", "minecraft:light_gray_concrete"]);
+  const [block, slab, stairs] = pick(CAR_PAINT);
+  const burnt = Math.random() < 0.3;
+  const flip = Math.random() < 0.5; // which end is the front
   const L = 5;
-  const W = 3;
-  const at = (a, b, h, block) => (alongX ? S(dim, x + a, y + h, z + b, block) : S(dim, x + b, y + h, z + a, block));
+  const at = (a, b, h, blk, states) => {
+    const aa = flip ? L - 1 - a : a;
+    if (alongX) S(dim, x + aa, y + h, z + b, blk, states);
+    else S(dim, x + b, y + h, z + aa, blk, states);
+  };
+  // the windscreen rises toward the back of the car
+  const toBack = alongX ? (flip ? 1 : 0) : (flip ? 3 : 2);
+  const paint = (a, b, h, kind) => {
+    const scorch = burnt && Math.random() < 0.45;
+    if (kind === "slab") at(a, b, h, scorch ? "minecraft:blackstone_slab" : slab, { "minecraft:vertical_half": "bottom" });
+    else if (kind === "stairs") at(a, b, h, scorch ? "minecraft:blackstone_stairs" : stairs, { weirdo_direction: toBack, upside_down_bit: false });
+    else at(a, b, h, scorch ? "minecraft:coal_block" : block);
+  };
   for (let a = 0; a < L; a++) {
-    for (let b = 0; b < W; b++) {
-      const wheel = (a === 0 || a === L - 1) && b !== 1;
-      at(a, b, 0, wheel ? "minecraft:polished_blackstone" : body);
-      if (a >= 1 && a <= 3) at(a, b, 1, a === 2 ? body : Math.random() < 0.5 ? "minecraft:tinted_glass" : "minecraft:air");
+    for (let b = 0; b < 3; b++) {
+      const wheel = (a === 1 || a === 3) && b !== 1;
+      if (wheel) at(a, b, 0, Math.random() < 0.2 ? "minecraft:coal_block" : "minecraft:polished_blackstone");
+      else if (a === 0 || a === 4) paint(a, b, 0, "slab"); // bumpers
+      else paint(a, b, 0, "block");
     }
   }
-  if (Math.random() < 0.35) at(2, 1, 2, "minecraft:campfire");
+  for (let b = 0; b < 3; b++) {
+    paint(1, b, 1, "stairs"); // hood + windscreen frame
+    paint(4, b, 1, "slab"); // trunk lid
+    // cabin: shattered side windows, open interior
+    for (const a of [2, 3]) {
+      if (b === 1) at(a, b, 1, "minecraft:air");
+      else at(a, b, 1, Math.random() < 0.4 ? "minecraft:glass_pane" : "minecraft:air");
+      // roof, partly caved in
+      if (Math.random() < 0.8) paint(a, b, 2, "slab");
+    }
+  }
+  if (burnt && Math.random() < 0.5) at(2, 1, 1, "minecraft:campfire");
+  else if (Math.random() < 0.3) at(3, 1, 1, "minecraft:web");
 }
 
 function streetLamp(dim, x, y, z) {
@@ -696,7 +746,8 @@ function* crater(dim, ox, oz, gy) {
 const BUILDINGS = { tower, office, apartment, hospital, police, market, gas, military, houses, park };
 
 /** Build one lot: ground, roads, building, street life. */
-function* buildLot(dim, c, i, j, gy) {
+/** Exported for tools/worldgen, which builds the map cities offline. */
+export function* buildLot(dim, c, i, j, gy) {
   const ox = c.cx + i * LOT - LOT / 2;
   const oz = c.cz + j * LOT - LOT / 2;
   const type = lotType(c, i, j);
@@ -785,7 +836,7 @@ export function cityTick() {
       const dc = Math.hypot(x - c.cx, z - c.cz);
       if (dc > (c.R + 1) * LOT + BUILD_DISTANCE) continue;
       if (dc < (c.R + 0.5) * LOT && p.location.y > 40) announce(p, c);
-      if (job) continue;
+      if (job || c.map) continue; // map cities are already in the world
       // Nearest unbuilt lot within reach.
       let best;
       let bestD = BUILD_DISTANCE;

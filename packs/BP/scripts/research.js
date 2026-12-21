@@ -27,7 +27,7 @@ export const TECHS = [
     desc: "البدلات تحجب 10% إشعاعاً إضافياً وتتآكل بنصف السرعة." },
   // tier 3
   { id: "rover", tier: 3, cost: 10, needs: ["batteries", "suit"], name: "هندسة المركبات",
-    desc: "يضيف مخطط مركبة الاستكشاف إلى لوح البناء: مركبة مغلقة للسطح." },
+    desc: "يضيف مخطط مركبة الاستكشاف إلى لوح البناء: مركبة مدرعة للسطح." },
   { id: "seismic", tier: 3, cost: 8, needs: ["geology"], name: "الرصد الزلزالي",
     desc: "ينذرك قبل الهزات والانهيارات، ولا تسقط عليك الأنقاض." },
   { id: "atmosphere", tier: 3, cost: 14, needs: ["scrubbers", "medicine"], name: "علوم الغلاف الجوي",

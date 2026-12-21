@@ -68,6 +68,7 @@ const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
  * @param {"civilian"|"soldier"|"hazmat"|"scientist"} kind
  */
 export function spawnCorpse(dim, pos, kind = "civilian") {
+  if (globalThis["bzOffline"]) return globalThis["bzOffline"].spawn(`corpse:${kind}`, pos);
   let e;
   try {
     e = dim.spawnEntity(CORPSE, { x: pos.x + 0.5, y: pos.y, z: pos.z + 0.5 });

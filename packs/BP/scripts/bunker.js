@@ -3,7 +3,7 @@
 import { BlockPermutation, BlockVolume, ItemStack, system, world } from "@minecraft/server";
 import { BUNKER, ITEMS } from "./config.js";
 import { lockTitle } from "./hud.js";
-import { registerBunker } from "./structures/sites.js";
+import { registerBunker, siteClear } from "./structures/sites.js";
 import { randomCitySpot } from "./world/cities.js";
 import { getFlag, setFlag } from "./state.js";
 
@@ -21,7 +21,11 @@ export function shelterNumber(b) {
 function pickLocation() {
   const origin = world.getDefaultSpawnLocation();
   // Under a dead city: the shelters were dug beneath the old cities.
-  const spot = randomCitySpot(origin.x, origin.z);
+  let spot;
+  for (let k = 0; k < 12; k++) {
+    spot = randomCitySpot(origin.x, origin.z);
+    if (!spot || siteClear(spot.x, spot.z, 24)) break;
+  }
   if (spot) return { x: spot.x, y: BUNKER.floorY, z: spot.z, city: spot.city.name };
   const angle = Math.random() * Math.PI * 2;
   const dist = BUNKER.minDistance + Math.random() * (BUNKER.maxDistance - BUNKER.minDistance);

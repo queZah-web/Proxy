@@ -129,6 +129,15 @@ def write_world(out: Path, packs: dict, manifests: dict):
         z.writestr("world_icon.jpeg", world_icon())
         z.writestr("world_behavior_packs.json", json.dumps([{"pack_id": bp["uuid"], "version": bp["version"]}], indent=2))
         z.writestr("world_resource_packs.json", json.dumps([{"pack_id": rp["uuid"], "version": rp["version"]}], indent=2))
+        # the ready-made map (tools/worldgen): every city, structure and
+        # filled chest of the 2048x2048 centre is already in the save
+        db = Path(__file__).resolve().parent / "worldgen" / "out" / "db"
+        if (db / "CURRENT").exists():
+            for f in sorted(db.iterdir()):
+                if f.is_file() and f.name != "LOCK":
+                    z.write(f, f"db/{f.name}", compress_type=zipfile.ZIP_STORED if f.suffix == ".ldb" else zipfile.ZIP_DEFLATED)
+        else:
+            print("warning: no prebuilt map (run tools/worldgen/run.sh); the world will build at runtime")
         for name, folder in packs.items():
             sub = "behavior_packs" if name.endswith("_BP") else "resource_packs"
             for f in sorted(folder.rglob("*")):

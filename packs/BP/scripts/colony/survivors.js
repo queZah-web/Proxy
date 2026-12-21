@@ -91,6 +91,7 @@ export function initSurvivor(entity, data = {}) {
 
 /** Spawn a stranded survivor (used by structures). */
 export function spawnStranded(dim, pos) {
+  if (globalThis["bzOffline"]) return globalThis["bzOffline"].spawn("stranded", pos);
   try {
     const e = dim.spawnEntity(SURVIVOR, { x: pos.x + 0.5, y: pos.y, z: pos.z + 0.5 });
     initSurvivor(e);

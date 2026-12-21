@@ -7,6 +7,10 @@ import { world } from "@minecraft/server";
 import { STRUCTURES } from "./types.js";
 import { getFlag, setFlag } from "../state.js";
 import { inCity } from "../world/cities.js";
+import { prebuilt } from "../world/mapmode.js";
+import { MAP_SITES } from "../world/map_data.js";
+
+const MAP_BUILT = new Set(MAP_SITES);
 
 const REGION = 288;
 const BUILD_DISTANCE = 72;
@@ -57,6 +61,19 @@ function markBuilt(id, value) {
   world.setDynamicProperty(`bz:s:${id}`, value);
 }
 
+/** No structure within `r` blocks of (x, z)? Used to place new shelters. */
+export function siteClear(x, z, r) {
+  const rx = Math.floor(x / REGION);
+  const rz = Math.floor(z / REGION);
+  for (let dx = -1; dx <= 1; dx++) {
+    for (let dz = -1; dz <= 1; dz++) {
+      const site = siteOf(rx + dx, rz + dz);
+      if (site && Math.hypot(site.x - x, site.z - z) < r + site.def.size) return false;
+    }
+  }
+  return true;
+}
+
 /** Shelters of players, so nothing is built on top of them. */
 function bunkers() {
   try {
@@ -72,7 +89,7 @@ export function registerBunker(c) {
   world.setDynamicProperty("bz:bunkers", JSON.stringify(list));
 }
 
-function blocked(site) {
+export function blocked(site) {
   if (inCity(site.x, site.z, site.def.kind === "surface" ? 40 : -9999)) return true;
   const spawn = world.getDefaultSpawnLocation();
   if (Math.hypot(site.x - spawn.x, site.z - spawn.z) < 120) return true;
@@ -94,7 +111,7 @@ function chunksLoaded(dim, site) {
   }
 }
 
-function build(dim, site) {
+export function build(dim, site) {
   let anchor = { x: site.x, y: site.y, z: site.z };
   if (site.def.kind === "surface") {
     let top;
@@ -134,7 +151,7 @@ export function structureTick() {
         const site = siteOf(prx + dx, prz + dz);
         if (!site || seen.has(site.id)) continue;
         seen.add(site.id);
-        if (isBuilt(site.id)) {
+        if (isBuilt(site.id) || prebuilt(site.x, site.z, site.def.size + 2)) {
           markVisited(p, site);
           continue;
         }
@@ -185,8 +202,12 @@ export function signalsNear(player, range = 600, max = 5) {
     for (let dz = -reach; dz <= reach; dz++) {
       const site = siteOf(prx + dx, prz + dz);
       if (!site || seenList.includes(site.id)) continue;
-      const status = world.getDynamicProperty(`bz:s:${site.id}`);
-      if (status === "skipped" || status === "blocked" || status === "failed") continue;
+      if (prebuilt(site.x, site.z, site.def.size + 2)) {
+        if (!MAP_BUILT.has(site.id)) continue;
+      } else {
+        const status = world.getDynamicProperty(`bz:s:${site.id}`);
+        if (status === "skipped" || status === "blocked" || status === "failed") continue;
+      }
       const ddx = site.x - player.location.x;
       const ddz = site.z - player.location.z;
       const dist = Math.hypot(ddx, ddz);

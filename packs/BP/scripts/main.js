@@ -8,6 +8,8 @@ import { initItems } from "./items.js";
 import { initMobs } from "./mobs.js";
 import { structureTick } from "./structures/sites.js";
 import { cityTick } from "./world/cities.js";
+import { isMap } from "./world/mapmode.js";
+import { initMapSpawns } from "./world/mapspawn.js";
 import { forgetHud } from "./hud.js";
 import { gridTick } from "./power/grid.js";
 import { initMachineInteraction, registerMachineComponent } from "./power/interact.js";
@@ -38,6 +40,7 @@ initMobs();
 initSurvivorDialogs();
 initColonyEvents();
 initRover();
+initMapSpawns();
 
 /** Show every recipe of the mod in the recipe book right away. */
 function unlockRecipes(player) {
@@ -52,6 +55,7 @@ function unlockRecipes(player) {
 
 world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
   if (initialSpawn) {
+    isMap(); // decide map mode (and its seed) before anything is placed
     unlockRecipes(player);
     clearFog(player);
     ensureBunker(player);
