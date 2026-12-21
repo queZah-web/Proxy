@@ -1,6 +1,7 @@
 // Analysis Table: breaks samples down into useful by-products, keeps a
 // per-player log of what has been analysed, and runs geological surveys
 // that count ores and liquids around the table.
+import { nameOf } from "./lang/names.js";
 import { system } from "@minecraft/server";
 import { getFlag, setFlag } from "./state.js";
 import { hasTech } from "./research.js";
@@ -11,99 +12,99 @@ import { hasTech } from "./research.js";
  */
 export const SAMPLES = {
   "minecraft:cobblestone": {
-    name: "Cobblestone",
-    note: "Crushed bedrock of the old world. Traces of metal.",
+    name: "حجر مكسر",
+    note: "حجر الأساس المسحوق للعالم القديم. آثار معادن.",
     yields: [["minecraft:iron_nugget", 0.3, 1], ["minecraft:copper_nugget", 0.2, 1], ["minecraft:gold_nugget", 0.05, 1], ["minecraft:redstone", 0.05, 1]],
   },
   "minecraft:stone": {
-    name: "Stone",
-    note: "Dense rock. Same traces as cobblestone, slightly richer.",
+    name: "حجر",
+    note: "صخر كثيف. نفس آثار الحجر المكسر وأغنى قليلاً.",
     yields: [["minecraft:iron_nugget", 0.35, 1], ["minecraft:copper_nugget", 0.25, 1], ["minecraft:gold_nugget", 0.06, 1], ["minecraft:redstone", 0.06, 1]],
   },
   "minecraft:cobbled_deepslate": {
-    name: "Cobbled Deepslate",
-    note: "Deep rock under high pressure. Heavier metals appear.",
+    name: "حجر عميق مكسر",
+    note: "صخر عميق تحت ضغط عالٍ. تظهر معادن أثقل.",
     yields: [["minecraft:iron_nugget", 0.35, 1], ["minecraft:gold_nugget", 0.1, 1], ["minecraft:redstone", 0.12, 1], ["minecraft:lapis_lazuli", 0.05, 1], ["minecraft:diamond", 0.003, 1]],
   },
   "minecraft:tuff": {
-    name: "Tuff",
-    note: "Volcanic ash rock. Rich in copper and iron.",
+    name: "طف بركاني",
+    note: "صخر رماد بركاني. غني بالنحاس والحديد.",
     yields: [["minecraft:iron_nugget", 0.4, 1], ["minecraft:copper_nugget", 0.4, 2]],
   },
   "minecraft:granite": {
-    name: "Granite",
-    note: "Contains quartz crystals.",
+    name: "جرانيت",
+    note: "يحتوي بلورات كوارتز.",
     yields: [["minecraft:quartz", 0.08, 1], ["minecraft:iron_nugget", 0.2, 1]],
   },
   "minecraft:diorite": {
-    name: "Diorite",
-    note: "Contains quartz and traces of gold.",
+    name: "ديوريت",
+    note: "يحتوي كوارتز وآثار ذهب.",
     yields: [["minecraft:quartz", 0.1, 1], ["minecraft:gold_nugget", 0.08, 1]],
   },
   "minecraft:andesite": {
-    name: "Andesite",
-    note: "Iron-rich volcanic rock.",
+    name: "أنديسايت",
+    note: "صخر بركاني غني بالحديد.",
     yields: [["minecraft:iron_nugget", 0.35, 1], ["minecraft:quartz", 0.04, 1]],
   },
   "minecraft:calcite": {
-    name: "Calcite",
-    note: "Mineral calcium. Ground into fertiliser.",
+    name: "كالسيت",
+    note: "كالسيوم معدني. يُطحن سماداً.",
     yields: [["minecraft:bone_meal", 0.6, 2]],
   },
   "minecraft:gravel": {
-    name: "Gravel",
-    note: "Loose stones. Flint and heavy metal grains.",
+    name: "حصى",
+    note: "حجارة مفككة. صوان وحبيبات معادن ثقيلة.",
     yields: [["minecraft:flint", 0.5, 1], ["minecraft:iron_nugget", 0.25, 1], ["minecraft:gold_nugget", 0.08, 1]],
   },
   "minecraft:sand": {
-    name: "Sand",
-    note: "Surface sand, irradiated. Fine metal dust.",
+    name: "رمل",
+    note: "رمل السطح المشع. غبار معادن ناعم.",
     yields: [["minecraft:gold_nugget", 0.12, 1], ["minecraft:iron_nugget", 0.15, 1]],
   },
   "minecraft:dirt": {
-    name: "Dirt",
-    note: "Old topsoil. Dormant seeds survived in it!",
+    name: "تراب",
+    note: "تربة قديمة. نجت فيها بذور نائمة!",
     yields: [["minecraft:bone_meal", 0.25, 1], ["minecraft:wheat_seeds", 0.12, 1], ["minecraft:beetroot_seeds", 0.06, 1],
       ["minecraft:pumpkin_seeds", 0.03, 1], ["minecraft:melon_seeds", 0.03, 1], ["minecraft:potato", 0.02, 1], ["minecraft:carrot", 0.02, 1]],
   },
   "minecraft:clay_ball": {
-    name: "Clay",
-    note: "Sediment from old rivers. Organic remains.",
+    name: "طين",
+    note: "رواسب الأنهار القديمة. بقايا عضوية.",
     yields: [["minecraft:bone_meal", 0.3, 1], ["minecraft:sugar_cane", 0.04, 1]],
   },
   "minecraft:rotten_flesh": {
-    name: "Rotten Flesh",
-    note: "Mutated tissue. The skin can be treated into leather.",
+    name: "لحم متعفن",
+    note: "نسيج متحول. يمكن معالجة جلده.",
     yields: [["minecraft:leather", 0.25, 1], ["minecraft:bone_meal", 0.2, 1]],
   },
   "minecraft:bone": {
-    name: "Bone",
-    note: "Calcium. Fully converts to bone meal.",
+    name: "عظم",
+    note: "كالسيوم. يتحول كلياً لمسحوق عظام.",
     yields: [["minecraft:bone_meal", 1, 4]],
   },
   "minecraft:raw_iron": {
-    name: "Raw Iron",
-    note: "Ore refining: more metal than smelting alone.",
+    name: "حديد خام",
+    note: "تكرير الخام: معدن أكثر من الصهر وحده.",
     yields: [["minecraft:iron_nugget", 1, 3], ["minecraft:raw_iron", 0.25, 1]],
   },
   "minecraft:raw_copper": {
-    name: "Raw Copper",
-    note: "Ore refining: more metal than smelting alone.",
+    name: "نحاس خام",
+    note: "تكرير الخام: معدن أكثر من الصهر وحده.",
     yields: [["minecraft:copper_nugget", 1, 4], ["minecraft:raw_copper", 0.25, 1]],
   },
   "minecraft:raw_gold": {
-    name: "Raw Gold",
-    note: "Ore refining: more metal than smelting alone.",
+    name: "ذهب خام",
+    note: "تكرير الخام: معدن أكثر من الصهر وحده.",
     yields: [["minecraft:gold_nugget", 1, 3], ["minecraft:raw_gold", 0.25, 1]],
   },
   "minecraft:glow_berries": {
-    name: "Glow Berries",
-    note: "Bioluminescent plant. Seeds can be extracted.",
+    name: "توت مضيء",
+    note: "نبات مضيء. يمكن استخراج بذوره.",
     yields: [["minecraft:glow_berries", 0.5, 1], ["minecraft:glowstone_dust", 0.1, 1]],
   },
   "minecraft:moss_block": {
-    name: "Moss",
-    note: "Living moss from lush caves. Full of spores.",
+    name: "طحلب",
+    note: "طحلب حي من الكهوف الخضراء. مليء بالأبواغ.",
     yields: [["minecraft:brown_mushroom", 0.15, 1], ["minecraft:red_mushroom", 0.1, 1], ["minecraft:wheat_seeds", 0.1, 1]],
   },
 };
@@ -144,8 +145,8 @@ export function logEntryText(typeId) {
   const s = SAMPLES[typeId];
   const lines = [`§l§a${s.name}§r`, `§7${s.note}`];
   for (const [item, chance, count] of s.yields) {
-    const name = item.replace("minecraft:", "").replace(/_/g, " ");
-    lines.push(`§8- §f${count}x ${name} §8(${Math.round(chance * 1000) / 10}%)`);
+    const name = nameOf(item);
+    lines.push(`§8- §f${count} × ${name} §8(${Math.round(chance * 1000) / 10}%)`);
   }
   return lines.join("\n");
 }
@@ -171,11 +172,11 @@ export const SURVEY_COST = 300;
 
 function direction(dx, dy, dz) {
   const parts = [];
-  if (dy > 2) parts.push("above");
-  if (dy < -2) parts.push("below");
-  if (Math.abs(dz) > 2) parts.push(dz < 0 ? "north" : "south");
-  if (Math.abs(dx) > 2) parts.push(dx < 0 ? "west" : "east");
-  return parts.length ? parts.join("-") : "right here";
+  if (dy > 2) parts.push("فوق");
+  if (dy < -2) parts.push("تحت");
+  if (Math.abs(dz) > 2) parts.push(dz < 0 ? "شمال" : "جنوب");
+  if (Math.abs(dx) > 2) parts.push(dx < 0 ? "غرب" : "شرق");
+  return parts.length ? parts.join(" ") : "هنا تماماً";
 }
 
 /**
@@ -213,7 +214,7 @@ export function runSurvey(dimension, center, done) {
 }
 
 export function surveyText(report) {
-  const lines = [`§7Scan radius: §f${report.radius} blocks`, ""];
+  const lines = [`§7نصف قطر المسح: §f${report.radius} بلوك`, ""];
   const order = ["diamond", "emerald", "gold", "lapis", "redstone", "iron", "copper", "coal", "water", "lava"];
   let any = false;
   for (const k of order) {
@@ -221,9 +222,10 @@ export function surveyText(report) {
     if (!c) continue;
     any = true;
     const n = report.nearest[k];
-    const unit = k === "water" || k === "lava" ? "blocks" : "ore blocks";
-    lines.push(`§f${k.toUpperCase()} §7${c} ${unit} §8- nearest ${Math.round(n.d)} m ${direction(n.dx, n.dy, n.dz)}`);
+    const unit = k === "water" || k === "lava" ? "بلوك" : "بلوك خام";
+    const NAMES = { diamond: "ألماس", emerald: "زمرد", gold: "ذهب", lapis: "لازورد", redstone: "ريدستون", iron: "حديد", copper: "نحاس", coal: "فحم", water: "ماء", lava: "حمم" };
+    lines.push(`§f${NAMES[k]} §7${c} ${unit} §8- الأقرب ${Math.round(n.d)} م ${direction(n.dx, n.dy, n.dz)}`);
   }
-  if (!any) lines.push("§8Nothing of value detected. Try another depth.");
+  if (!any) lines.push("§8لا يوجد شيء ذو قيمة. جرب عمقاً آخر.");
   return lines.join("\n");
 }

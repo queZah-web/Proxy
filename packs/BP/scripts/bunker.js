@@ -76,7 +76,7 @@ export function ensureBunker(player) {
         // ~30 s without loading: give up, try again next join.
         system.clearRun(handle);
         pending.delete(player.id);
-        player.sendMessage("§cShelter signal lost. Rejoin the world to retry.");
+        player.sendMessage("§cفُقدت إشارة الملجأ. أعد دخول العالم للمحاولة.");
       }
       return;
     }
@@ -86,7 +86,7 @@ export function ensureBunker(player) {
       arrive(player, dim, c);
     } catch (err) {
       console.warn(`[BELOW ZERO] shelter build failed: ${err}`);
-      player.sendMessage("§cShelter construction failed. Rejoin the world to retry.");
+      player.sendMessage("§cفشل بناء الملجأ. أعد دخول العالم للمحاولة.");
     }
     pending.delete(player.id);
   }, 10);
@@ -136,13 +136,13 @@ function buildShelter(dim, c) {
   const inv = dim.getBlock(chestPos)?.getComponent("minecraft:inventory")?.container;
   if (inv) {
     const note = new ItemStack("minecraft:paper", 1);
-    note.nameTag = `§fShelter Log #${shelterNumber(c)}`;
+    note.nameTag = `§fسجل الملجأ رقم ${shelterNumber(c)}`;
     note.setLore([
-      "§7Day 0. The sirens stopped.",
-      "§7The surface is dead: fallout, poison air,",
-      "§7burning days and freezing nights.",
-      "§7Boil the water. Grow the tree.",
-      "§7Do not go up without a mask.",
+      "§7اليوم 0. توقفت صفارات الإنذار.",
+      "§7السطح ميت: غبار ذري وهواء مسموم،",
+      "§7نهار يحرق وليل يجمد.",
+      "§7اغلِ الماء. ازرع الشجرة. اصنع منخلاً.",
+      "§7لا تصعد بدون قناع.",
     ]);
     const supplies = [
       new ItemStack(ITEMS.pda, 1),
@@ -170,16 +170,16 @@ function arrive(player, dim, c) {
     if (!player.isValid) return;
     lockTitle(player, 7);
     player.onScreenDisplay.setTitle("§lBELOW ZERO", {
-      subtitle: `§7Shelter #${num} - Day 1`,
+      subtitle: `§7الملجأ رقم ${num} - اليوم الأول`,
       fadeInDuration: 20,
       stayDuration: 80,
       fadeOutDuration: 30,
     });
     player.playSound("ambient.cave", { volume: 1 });
     player.sendMessage("§8----------------------------------------");
-    player.sendMessage("§eYou wake up in a sealed shelter, far below a dead world.");
-    player.sendMessage("§7The surface air is poison. Radiation rises the higher you go.");
-    player.sendMessage("§7Check the supply crate. Use the §fSurvival System Terminal§7 for help.");
+    player.sendMessage("§eتستيقظ في ملجأ مغلق، عميقاً تحت عالم ميت.");
+    player.sendMessage("§7هواء السطح سام، والإشعاع يزيد كلما صعدت.");
+    player.sendMessage("§7افتح صندوق المؤن. جهاز §fنظام البقاء§7 فيه دليل وموسوعة كاملة.");
     player.sendMessage("§8----------------------------------------");
   }, 40);
 }

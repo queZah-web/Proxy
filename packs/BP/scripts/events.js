@@ -80,7 +80,7 @@ const EVENTS = {
           markDirty(m);
         }
       }
-      alert(p, "§c! POWER SURGE", "§7The batteries of your grid were drained", "§c[Event]§r A power surge drained every battery in your grid. Life support may go down: check your generators.", "random.fizz");
+      alert(p, "§c! تذبذب كهربائي", "§7أُفرغت بطاريات شبكتك", "§c[حدث]§r تذبذب كهربائي أفرغ كل بطاريات شبكتك. قد تتوقف أنظمة الحياة: افحص مولداتك.", "random.fizz");
     },
   },
   breakdown: {
@@ -99,9 +99,9 @@ const EVENTS = {
       }
       alert(
         p,
-        "§6! MACHINE FAULT",
-        `§7${MACHINES[m.type].name} at ${m.x}, ${m.y}, ${m.z}`,
-        `§6[Event]§r Your §f${MACHINES[m.type].name}§r broke down at ${m.x}, ${m.y}, ${m.z}. Use a §fRepair Kit§r on it.`,
+        "§6! عطل آلة",
+        `§7${MACHINES[m.type].name} عند ${m.x}, ${m.y}, ${m.z}`,
+        `§6[حدث]§r تعطلت §f${MACHINES[m.type].name}§r عند ${m.x}, ${m.y}, ${m.z}. استخدم عليها §fعدة إصلاح§r.`,
         "random.break",
       );
     },
@@ -122,9 +122,9 @@ const EVENTS = {
       leaks.push(l);
       alert(
         p,
-        "§c! HULL BREACH",
-        "§7Toxic gas is seeping in",
-        "§c[Event]§r HULL BREACH! Toxic gas is seeping into your shelter. Use a §fRepair Kit§r near the leak (green smoke), wear your mask, or get out until it vents.",
+        "§c! تسرب في الملجأ",
+        "§7غاز سام يتسرب للداخل",
+        "§c[حدث]§r تسرب! غاز سام يدخل ملجأك. استخدم §fعدة إصلاح§r قرب التسرب (الدخان الأخضر)، أو البس قناعك، أو اخرج حتى يتبدد.",
         "random.fizz",
       );
     },
@@ -133,7 +133,7 @@ const EVENTS = {
     weight: (p) => (p.location.y < 40 ? 2 : 0),
     fire(p) {
       if (hasTech("seismic")) {
-        alert(p, "§e! SEISMIC ALERT", "§7Tremor in 5 seconds", "§e[Seismic monitor]§r Tremor detected. Brace!");
+        alert(p, "§e! إنذار زلزالي", "§7هزة بعد 5 ثوانٍ", "§e[الرصد الزلزالي]§r رُصدت هزة. تماسك!");
         system.runTimeout(() => p.isValid && tremor(p, true), 100);
       } else {
         tremor(p, false);
@@ -144,8 +144,8 @@ const EVENTS = {
     weight: () => (surgeActive() ? 0 : 1),
     fire() {
       surgeUntil = now() + SURGE_SECONDS * 20;
-      world.sendMessage("§c[Event]§r FALLOUT SURGE! A cloud of fallout is passing over: surface radiation is doubled for 3 minutes. Stay below ground.");
-      for (const pl of world.getAllPlayers()) showWarning(pl, "§c! FALLOUT SURGE", "§7Surface radiation x2 for 3 min");
+      world.sendMessage("§c[حدث]§r موجة غبار ذري! سحابة تمر فوقكم: إشعاع السطح مضاعف لـ3 دقائق. ابقَ تحت الأرض.");
+      for (const pl of world.getAllPlayers()) showWarning(pl, "§c! موجة غبار ذري", "§7إشعاع السطح ×2 لـ3 دقائق");
     },
   },
   raid: {
@@ -162,7 +162,7 @@ const EVENTS = {
           // spawn failed (unloaded)
         }
       }
-      alert(p, "§4! RAID", `§7${count} mutants attack your settlement`, `§4[Event]§r ${count} mutants are attacking your settlement! Your guards will fight, but they need help.`, "mob.zombie.say");
+      alert(p, "§4! غارة", `§7${count} متحولين يهاجمون مستوطنتك`, `§4[حدث]§r ${count} متحولين يهاجمون مستوطنتك! سيقاتل حراسك لكنهم يحتاجون مساعدتك.`, "mob.zombie.say");
     },
   },
   arrival: {
@@ -175,7 +175,7 @@ const EVENTS = {
       if (!s) return;
       const e = spawnStranded(s.dim, spotAround(s.dim, s.c.core, 3));
       if (!e) return;
-      alert(p, "§a! NEW ARRIVAL", "§7A survivor reached your settlement", "§a[Event]§r A survivor followed your radio beacon and is waiting at your Colony Core. Talk to them!", "random.levelup");
+      alert(p, "§a! وصول جديد", "§7وصل ناجٍ إلى مستوطنتك", "§a[حدث]§r ناجٍ تبع إشارة الراديو وينتظر عند نواة مستعمرتك. كلّمه!", "random.levelup");
     },
   },
 };
@@ -213,7 +213,7 @@ function spotAround(dim, c, r) {
   return { x: c.x + 0.5, y: c.y + 1, z: c.z + 1.5 };
 }
 
-const DIRS8 = ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"];
+const DIRS8 = ["شرقك", "جنوب شرقك", "جنوبك", "جنوب غربك", "غربك", "شمال غربك", "شمالك", "شمال شرقك"];
 
 function tremor(p, warned) {
   const dim = p.dimension;
@@ -261,13 +261,13 @@ function tremor(p, warned) {
         box(dim, { x: cx - 2, y: cy, z: cz - 2 }, { x: cx + 2, y: cy + 2, z: cz + 2 }, "minecraft:air");
         chest(dim, { x: cx, y: cy, z: cz + 1 }, "shelter");
         set(dim, { x: cx, y: cy + 2, z: cz - 1 }, "minecraft:lantern", { hanging: true });
-        found = ` It cracked open a sealed cavity about ${d} m ${DIRS8[a]} of you.`;
+        found = ` وفتحت تجويفاً مغلقاً على بعد ${d} م ${DIRS8[a]}.`;
       }
     } catch {
       // ignore
     }
   }
-  alert(p, "§e! TREMOR", "§7The ground is shaking", `§e[Event]§r A tremor shakes the tunnels.${found}`);
+  alert(p, "§e! هزة أرضية", "§7الأرض تهتز", `§e[حدث]§r هزة تضرب الأنفاق.${found}`);
 }
 
 // ------------------------------------------------------- repair a leak
@@ -278,7 +278,7 @@ export function tryFixLeak(player) {
   );
   if (i < 0) return false;
   leaks.splice(i, 1);
-  player.sendMessage("§a[Repair]§r Leak sealed. The scrubbers will clear the air.");
+  player.sendMessage("§a[إصلاح]§r سُدّ التسرب. سيصفو الهواء قريباً.");
   player.playSound("random.anvil_use", { pitch: 1.4, volume: 0.6 });
   return true;
 }
@@ -318,7 +318,7 @@ export function eventsTick() {
     if (t > l.until) {
       leaks.splice(i, 1);
       const owner = world.getAllPlayers().find((pl) => pl.id === l.owner);
-      owner?.sendMessage("§7[Event] The leak has vented out on its own.");
+      owner?.sendMessage("§7[حدث] تبدد التسرب من تلقاء نفسه.");
       continue;
     }
     try {

@@ -74,11 +74,11 @@ const trend = (f) => (f > 1.1 ? "§c^" : f < 0.9 ? "§av" : "§7-");
 
 export function openMarket(player) {
   new ActionFormData()
-    .title("§l§dSETTLEMENT MARKET")
-    .header(`Your chips: §e${count(player, CHIP)}`)
-    .label("§8Prices change every day. Sell scrap, buy what keeps you alive.")
-    .button("§lBuy", "textures/ui/bz/btn_market")
-    .button("§lSell", "textures/ui/bz/btn_equipment")
+    .title("§l§dسوق المستوطنة")
+    .header(`رقاقاتك: §e${count(player, CHIP)}`)
+    .label("§8الأسعار تتغير كل يوم. بع الخردة واشترِ ما يبقيك حياً.")
+    .button("§lشراء", "textures/ui/bz/btn_market")
+    .button("§lبيع", "textures/ui/bz/btn_equipment")
     .show(player)
     .then((r) => {
       if (r.canceled) return;
@@ -91,23 +91,23 @@ export function openMarket(player) {
 function buyMenu(player) {
   const day = world.getDay();
   const chips = count(player, CHIP);
-  const form = new ActionFormData().title("§lBUY").header(`Chips: §e${chips}`);
+  const form = new ActionFormData().title("§lشراء").header(`الرقاقات: §e${chips}`);
   BUY.forEach(([id, n], i) => {
     const price = buyPrice(i, day);
-    form.button(`${price <= chips ? "§f" : "§8"}${n}x ${prettyName(id)}\n§e${price} chips ${trend(priceFactor(day, i))}`);
+    form.button(`${price <= chips ? "§f" : "§8"}${n} × ${prettyName(id)}\n§e${price} رقاقة ${trend(priceFactor(day, i))}`);
   });
-  form.button("Back");
+  form.button("رجوع");
   form
     .show(player)
     .then((r) => {
       if (r.canceled) return;
       if (r.selection === undefined || r.selection >= BUY.length) return openMarket(player);
-      askLots(player, `Buy ${prettyName(BUY[r.selection][0])}`, Math.floor(chips / buyPrice(r.selection, day)), (lots) => {
+      askLots(player, `شراء ${prettyName(BUY[r.selection][0])}`, Math.floor(chips / buyPrice(r.selection, day)), (lots) => {
         const i = r.selection ?? 0;
         const cost = buyPrice(i, day) * lots;
-        if (!take(player, CHIP, cost)) return player.sendMessage("§cNot enough Trade Chips.");
+        if (!take(player, CHIP, cost)) return player.sendMessage("§cرقاقات التجارة لا تكفي.");
         give(player, BUY[i][0], BUY[i][1] * lots);
-        player.sendMessage(`§aBought ${BUY[i][1] * lots} ${prettyName(BUY[i][0])} for ${cost} chips.`);
+        player.sendMessage(`§aاشتريت ${BUY[i][1] * lots} ${prettyName(BUY[i][0])} بـ${cost} رقاقة.`);
         player.playSound("random.orb", { pitch: 1.2 });
         buyMenu(player);
       });
@@ -117,12 +117,12 @@ function buyMenu(player) {
 
 function sellMenu(player) {
   const day = world.getDay();
-  const form = new ActionFormData().title("§lSELL").header(`Chips: §e${count(player, CHIP)}`);
+  const form = new ActionFormData().title("§lبيع").header(`الرقاقات: §e${count(player, CHIP)}`);
   SELL.forEach(([id, n], i) => {
     const have = count(player, id);
-    form.button(`${have >= n ? "§f" : "§8"}${n}x ${prettyName(id)} §8(have ${have})\n§e+${sellPrice(i, day)} chips ${trend(priceFactor(day, 100 + i))}`);
+    form.button(`${have >= n ? "§f" : "§8"}${n} × ${prettyName(id)} §8(لديك ${have})\n§e+${sellPrice(i, day)} رقاقة ${trend(priceFactor(day, 100 + i))}`);
   });
-  form.button("Back");
+  form.button("رجوع");
   form
     .show(player)
     .then((r) => {
@@ -131,12 +131,12 @@ function sellMenu(player) {
       const i = r.selection;
       const [id, n] = SELL[i];
       const max = Math.floor(count(player, id) / n);
-      if (!max) return player.sendMessage(`§7You need at least ${n} ${prettyName(id)}.`);
-      askLots(player, `Sell ${prettyName(id)}`, max, (lots) => {
+      if (!max) return player.sendMessage(`§7تحتاج ${n} ${prettyName(id)} على الأقل.`);
+      askLots(player, `بيع ${prettyName(id)}`, max, (lots) => {
         if (!take(player, id, n * lots)) return;
         const paid = sellPrice(i, day) * lots;
         give(player, CHIP, paid);
-        player.sendMessage(`§aSold ${n * lots} ${prettyName(id)} for ${paid} chips.`);
+        player.sendMessage(`§aبعت ${n * lots} ${prettyName(id)} بـ${paid} رقاقة.`);
         player.playSound("random.orb", { pitch: 0.9 });
         sellMenu(player);
       });
@@ -145,11 +145,11 @@ function sellMenu(player) {
 }
 
 function askLots(player, title, max, done) {
-  if (max < 1) return player.sendMessage("§cYou can't afford that.");
+  if (max < 1) return player.sendMessage("§cلا تملك ثمنه.");
   if (max === 1) return done(1);
   new ModalFormData()
     .title(title)
-    .slider("Amount", 1, Math.min(max, 32), { valueStep: 1, defaultValue: 1 })
+    .slider("الكمية", 1, Math.min(max, 32), { valueStep: 1, defaultValue: 1 })
     .show(player)
     .then((r) => {
       if (r.canceled || !r.formValues) return;

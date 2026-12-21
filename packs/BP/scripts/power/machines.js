@@ -12,7 +12,7 @@ import { NS } from "../config.js";
 export const MACHINES = {
   [`${NS}:hand_crank_generator`]: {
     key: "hand_crank_generator",
-    name: "Hand Crank Generator",
+    name: "مولد يدوي",
     role: "generator",
     capacity: 300,
     range: 8,
@@ -20,7 +20,7 @@ export const MACHINES = {
   },
   [`${NS}:combustion_generator`]: {
     key: "combustion_generator",
-    name: "Combustion Generator",
+    name: "مولد احتراق",
     role: "generator",
     capacity: 800,
     range: 8,
@@ -28,7 +28,7 @@ export const MACHINES = {
   },
   [`${NS}:solar_panel`]: {
     key: "solar_panel",
-    name: "Solar Panel",
+    name: "لوح شمسي",
     role: "generator",
     capacity: 400,
     range: 8,
@@ -36,7 +36,7 @@ export const MACHINES = {
   },
   [`${NS}:rtg_generator`]: {
     key: "rtg_generator",
-    name: "RTG Generator",
+    name: "مولد نووي حراري",
     role: "generator",
     capacity: 600,
     range: 8,
@@ -47,21 +47,21 @@ export const MACHINES = {
   },
   [`${NS}:battery_bank`]: {
     key: "battery_bank",
-    name: "Battery Bank",
+    name: "بنك بطاريات",
     role: "storage",
     capacity: 20000,
     range: 8,
   },
   [`${NS}:power_pylon`]: {
     key: "power_pylon",
-    name: "Power Pylon",
+    name: "برج طاقة",
     role: "relay",
     capacity: 0,
     range: 24,
   },
   [`${NS}:air_scrubber`]: {
     key: "air_scrubber",
-    name: "Air Scrubber",
+    name: "منقي الهواء",
     role: "consumer",
     draw: 25,
     priority: 0,
@@ -70,7 +70,7 @@ export const MACHINES = {
   },
   [`${NS}:oxygen_generator`]: {
     key: "oxygen_generator",
-    name: "Oxygen Generator",
+    name: "مولد الأكسجين",
     role: "consumer",
     draw: 15,
     priority: 1,
@@ -80,7 +80,7 @@ export const MACHINES = {
   },
   [`${NS}:decon_shower`]: {
     key: "decon_shower",
-    name: "Decontamination Shower",
+    name: "دُش إزالة التلوث",
     role: "consumer",
     draw: 30,
     priority: 2,
@@ -89,7 +89,7 @@ export const MACHINES = {
   },
   [`${NS}:heater`]: {
     key: "heater",
-    name: "Electric Heater",
+    name: "مدفأة كهربائية",
     role: "consumer",
     draw: 15,
     priority: 3,
@@ -98,7 +98,7 @@ export const MACHINES = {
   },
   [`${NS}:water_purifier`]: {
     key: "water_purifier",
-    name: "Water Purifier",
+    name: "منقي الماء",
     role: "consumer",
     draw: 10,
     priority: 4,
@@ -109,7 +109,7 @@ export const MACHINES = {
   },
   [`${NS}:analysis_table`]: {
     key: "analysis_table",
-    name: "Analysis Table",
+    name: "طاولة التحليل",
     role: "consumer",
     draw: 20,
     priority: 6,
@@ -120,7 +120,7 @@ export const MACHINES = {
   },
   [`${NS}:mechanical_sieve`]: {
     key: "mechanical_sieve",
-    name: "Mechanical Sieve",
+    name: "منخل آلي",
     role: "consumer",
     draw: 20,
     priority: 7,
@@ -129,7 +129,7 @@ export const MACHINES = {
   },
   [`${NS}:grow_lamp`]: {
     key: "grow_lamp",
-    name: "Grow Lamp",
+    name: "مصباح الزراعة",
     role: "consumer",
     draw: 5,
     priority: 5,

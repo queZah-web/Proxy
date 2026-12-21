@@ -245,7 +245,7 @@ export function containerWork(m) {
     const dim = world.getDimension(m.dim);
     for (const p of dim.getPlayers({ location: { x: m.x, y: m.y, z: m.z }, maxDistance: 12 })) {
       if (logSample(p, input.item.typeId)) {
-        p.sendMessage(`§a[ANALYSIS] New sample logged. §7See Terminal > Analysis Log.`);
+        p.sendMessage(`§a[تحليل] سُجلت عينة جديدة. §7انظر الجهاز > سجل التحليل.`);
       }
     }
   }
@@ -278,10 +278,10 @@ function arrowStage(m, spec) {
 function statusLines(m, extra = []) {
   const def = MACHINES[m.type];
   const lines = [...extra];
-  if (m.data.broken) lines.push("§cBROKEN - use a Repair Kit on it");
-  else if (!m.enabled) lines.push("§8Switched OFF");
-  else if (def.role === "consumer") lines.push(m.data.powered ? "§aRunning" : "§eIdle / no power", `§7Draw: §c${def.draw} E/s`);
-  lines.push("§8Sneak + use: settings");
+  if (m.data.broken) lines.push("§cمعطلة - استخدم عليها عدة إصلاح");
+  else if (!m.enabled) lines.push("§8مطفأة");
+  else if (def.role === "consumer") lines.push(m.data.powered ? "§aتعمل" : "§eمتوقفة / بلا طاقة", `§7الاستهلاك: §c${def.draw} E/s`);
+  lines.push("§8انحنِ واضغط: الإعدادات");
   return lines;
 }
 
@@ -298,16 +298,16 @@ export function refreshUi(m) {
     const pct = Math.round((stage / 8) * 100);
     const lines = statusLines(m);
     sig = `${stage}|${lines.join("|")}`;
-    pieces = { [L.arrow]: uiItem(`arrow_${stage}`, `§fProgress §e${pct}%`), [L.status]: uiItem("fire_0", "§l§2STATUS", lines) };
+    pieces = { [L.arrow]: uiItem(`arrow_${stage}`, `§fالتقدم §e${pct}%`), [L.status]: uiItem("fire_0", "§l§2الحالة", lines) };
   } else {
     const def = MACHINES[m.type];
     const fuel = m.data.fuel ?? 0;
     const per = m.type === "belowzero:rtg_generator" ? def.fuelPerChunk : 80;
     const stage = fuel <= 0 ? 0 : Math.max(1, Math.min(4, Math.ceil((fuel / per) * 4)));
-    const fuelText = m.type === "belowzero:rtg_generator" ? `${Math.floor(fuel / 60)} min` : `${fuel} s`;
-    const lines = statusLines(m, [`§7Buffer: §e${Math.round(m.energy)} / ${def.capacity} E`, `§7Fuel: §6${fuelText}`]);
+    const fuelText = m.type === "belowzero:rtg_generator" ? `${Math.floor(fuel / 60)} دقيقة` : `${fuel} ثانية`;
+    const lines = statusLines(m, [`§7المخزون: §e${Math.round(m.energy)} / ${def.capacity} E`, `§7الوقود: §6${fuelText}`]);
     sig = `${stage}|${lines.join("|")}`;
-    pieces = { [L.flame]: uiItem(`fire_${stage}`, fuel > 0 ? "§6Burning" : "§8Cold"), [L.status]: uiItem("blank", "§l§2STATUS", lines) };
+    pieces = { [L.flame]: uiItem(`fire_${stage}`, fuel > 0 ? "§6مشتعل" : "§8بارد"), [L.status]: uiItem("blank", "§l§2الحالة", lines) };
   }
   if (uiCache.get(m.key) === sig) return;
   const first = !uiCache.has(m.key);
@@ -400,7 +400,7 @@ export function initContainers(openMenu, repair) {
     hits.set(/** @type {string} */ (key), { n, t: now });
     dim.playSound("dig.stone", { x: m.x + 0.5, y: m.y + 0.5, z: m.z + 0.5 }, { pitch: 0.8 + n * 0.08 });
     if (n < need) {
-      player.onScreenDisplay.setActionBar(`§7Dismantling... §f${"|".repeat(n)}§8${"|".repeat(need - n)}`);
+      player.onScreenDisplay.setActionBar(`§7جارٍ الفك... §f${"|".repeat(n)}§8${"|".repeat(need - n)}`);
       return;
     }
     hits.delete(key);

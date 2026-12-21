@@ -9,52 +9,52 @@ export const DISK = "belowzero:data_disk";
 
 export const ARCHIVES = [
   {
-    title: "Emergency Broadcast",
-    text: "This is the Emergency Broadcast System. Multiple detonations confirmed on every continent. Proceed to your assigned shelter immediately. Do not look at the sky. Do not stop for belongings. Seal the door.",
+    title: "البث الطارئ",
+    text: "هنا نظام البث الطارئ. تأكدت تفجيرات متعددة في كل القارات. توجّهوا إلى ملاجئكم المخصصة فوراً. لا تنظروا إلى السماء. لا تتوقفوا لجمع الأغراض. أغلقوا الباب.",
   },
   {
-    title: "The Yellow Night",
-    text: "The sky went yellow, then brown, then black. The sirens ran for six hours and stopped. The air outside burns the throat. Radio says the fallout will 'settle within weeks'. Radio stopped talking on day three.",
+    title: "الليلة الصفراء",
+    text: "صارت السماء صفراء، ثم بنية، ثم سوداء. استمرت الصفارات ست ساعات ثم سكتت. الهواء في الخارج يحرق الحلق. قال الراديو إن الغبار الذري سيهدأ خلال أسابيع. ثم سكت الراديو في اليوم الثالث.",
   },
   {
-    title: "Shelter Program Memo",
-    text: "Program MERIDIAN: 40,000 single-family shelters, randomly distributed to prevent targeting. Each unit: one sealed chamber, one tree for oxygen and morale, soil and fertiliser. Occupants are expected to be self-sufficient. There is no rescue plan.",
+    title: "مذكرة برنامج الملاجئ",
+    text: "برنامج ميريديان: 40,000 ملجأ عائلي موزعة عشوائياً حتى لا تُستهدف. كل وحدة: غرفة مغلقة، وشجرة للأكسجين والمعنويات، وتراب وسماد. على السكان الاكتفاء بأنفسهم. لا توجد خطة إنقاذ.",
   },
   {
-    title: "Lab Notes - Air",
-    text: "The atmosphere is not only radioactive, it is chemically wrong. Ozone gone, sulphur compounds everywhere. Carbon filters buy minutes. Electrostatic scrubbers can hold a small volume breathable indefinitely, if there is power.",
+    title: "ملاحظات المختبر - الهواء",
+    text: "الجو ليس مشعاً فقط، بل فاسد كيميائياً. الأوزون اختفى ومركبات الكبريت في كل مكان. فلاتر الكربون تشتري دقائق. منقيات الهواء الكهربائية تبقي مساحة صغيرة صالحة للتنفس إلى الأبد، إن وُجدت الطاقة.",
   },
   {
-    title: "Lab Notes - The Bloom",
-    text: "We call it the Bloom. Irradiated tissue that does not die. Subjects keep walking after their hearts stop. They are drawn to warmth and light. Do not let them touch exposed skin: the contamination spreads through contact.",
+    title: "ملاحظات المختبر - التفتّح",
+    text: "نسميه التفتّح. نسيج مشع لا يموت. الأجساد تستمر بالمشي بعد توقف القلب. تنجذب للدفء والضوء. لا تدعها تلمس جلدك المكشوف: التلوث ينتقل باللمس.",
   },
   {
-    title: "Lab Notes - Deposits",
-    text: "The blasts cracked the deep rock. Uranium veins are exposed below level -16, glowing faintly green. A decay generator could run for weeks on a handful, but whoever stands next to it pays the price.",
+    title: "ملاحظات المختبر - الرواسب",
+    text: "شقت الانفجارات الصخر العميق. عروق اليورانيوم مكشوفة تحت مستوى -16 وتتوهج بالأخضر. مولد حراري يعمل أسابيع بحفنة منها، لكن من يقف بجانبه يدفع الثمن.",
   },
   {
-    title: "Personal Log - Day 112",
-    text: "Water from the rock tastes like metal. I boil everything now. My hair is falling out. I found seeds in the old soil when I sifted it under the lamp. Wheat. Real wheat. I cried for an hour.",
+    title: "سجل شخصي - اليوم 112",
+    text: "ماء الصخر طعمه معدني. أغلي كل شيء الآن. شعري يتساقط. وجدت بذوراً في التراب القديم حين نخلته. قمح. قمح حقيقي. بكيت ساعة كاملة.",
   },
   {
-    title: "Metro Line 4",
-    text: "The deep metro was supposed to be the second refuge. Too many people, not enough air. When the ventilation failed they sealed the platforms. Some of them are still down there. Do not answer if they knock.",
+    title: "خط المترو 4",
+    text: "كان المترو العميق الملجأ الثاني. ناس كثيرون وهواء قليل. حين تعطلت التهوية أغلقوا الأرصفة. بعضهم ما زال هناك في الأسفل. لا تجب إن طرقوا.",
   },
   {
-    title: "Radio - Haven",
-    text: "...anyone receiving this... this is Haven... we have power, water, a working scrubber... we are a community of survivors... follow the towers... signal strength is better above ground... Haven out.",
+    title: "راديو - الملاذ",
+    text: "...هل يسمعنا أحد... هنا الملاذ... لدينا طاقة وماء ومنقي هواء يعمل... نحن مجتمع ناجين... اتبعوا الأبراج... الإشارة أقوى فوق الأرض... الملاذ ينهي البث.",
   },
   {
-    title: "Ground Zero",
-    text: "Satellite images before the network died: four impact sites in this region. The craters still glow at night. Instruments melted at 200 metres. Nobody goes there. Nobody comes back from there.",
+    title: "نقطة الصفر",
+    text: "صور الأقمار الصناعية قبل انقطاع الشبكة: أربعة مواقع سقوط في هذه المنطقة. الحفر ما زالت تتوهج ليلاً. ذابت الأجهزة على بعد 200 متر. لا أحد يذهب هناك. ولا أحد يعود من هناك.",
   },
   {
-    title: "Project REBIRTH",
-    text: "If an atmospheric purifier could run at scale, one sector at a time could be cleaned. Plants first, then animals, then us. It needs more power than any of us has. It needs all of us working together.",
+    title: "مشروع الولادة",
+    text: "لو عمل منقي للغلاف الجوي على نطاق واسع لأمكن تنظيف قطاع بعد قطاع. النباتات أولاً، ثم الحيوانات، ثم نحن. يحتاج طاقة أكثر مما يملكه أي منا. يحتاجنا جميعاً نعمل معاً.",
   },
   {
-    title: "Last Transmission",
-    text: "To whoever finds this: the surface is not dead. It is waiting. We failed, but you do not have to. Build. Find the others. Take the sky back.",
+    title: "البث الأخير",
+    text: "إلى من يجد هذا: السطح ليس ميتاً، إنه ينتظر. نحن فشلنا، لكن لا يجب أن تفشل أنت. ابنِ. جد الآخرين. استعد السماء.",
   },
 ];
 
@@ -63,7 +63,7 @@ export function makeDataDisk(index = Math.floor(Math.random() * ARCHIVES.length)
   try {
     const disk = new ItemStack(DISK, 1);
     disk.setDynamicProperty("bz:entry", index);
-    disk.setLore([`§7Archive #${String(index + 1).padStart(2, "0")}`, "§8Use to read"]);
+    disk.setLore([`§7أرشيف رقم ${String(index + 1).padStart(2, "0")}`, "§8استخدمه للقراءة"]);
     return disk;
   } catch {
     return undefined;
@@ -90,13 +90,13 @@ function unlock(player, index) {
 function show(player, index, isNew) {
   const e = ARCHIVES[index];
   new ActionFormData()
-    .title(`§l§2ARCHIVE #${String(index + 1).padStart(2, "0")}`)
+    .title(`§l§2أرشيف رقم ${String(index + 1).padStart(2, "0")}`)
     .header(e.title)
     .divider()
     .label(`§7${e.text}`)
     .divider()
-    .label(isNew ? "§aNew entry added to Terminal > Archives." : "§8Already in your archives.")
-    .button("§lClose")
+    .label(isNew ? "§aأُضيف سجل جديد إلى الجهاز > الأرشيف." : "§8موجود في أرشيفك مسبقاً.")
+    .button("§lإغلاق")
     .show(player)
     .catch(() => {});
 }
@@ -122,10 +122,10 @@ export function readDisk(player, item) {
 export function archivesBody(player) {
   const list = getArchives(player);
   if (!list.length) {
-    return "§7No archives recovered.\n\n§8Data Disks are found in old shelters, labs,\n§8metro tunnels, surface ruins and radio towers.";
+    return "§7لم تستعد أي أرشيف.\n\n§8أقراص البيانات توجد في الملاجئ والمختبرات\n§8والأنفاق والأطلال وأبراج الراديو والمدن والجثث.";
   }
   return [
-    `§7Recovered: §f${list.length} / ${ARCHIVES.length}`,
+    `§7المستعاد: §f${list.length} / ${ARCHIVES.length}`,
     "",
     ...list.map((i) => `§l§a#${String(i + 1).padStart(2, "0")} ${ARCHIVES[i].title}§r\n§7${ARCHIVES[i].text}\n`),
   ].join("\n");

@@ -1,6 +1,7 @@
 // BELOW ZERO — The Last World
 // Entry point: wires events and runs the survival loop.
 import { system, world } from "@minecraft/server";
+import { installArabic } from "./lang/patch.js";
 import { TICK_INTERVAL } from "./config.js";
 import { ensureBunker } from "./bunker.js";
 import { initWeatherTracking } from "./environment.js";
@@ -20,6 +21,8 @@ import { registerSieveComponent } from "./tools/sieve.js";
 import { initHammers } from "./tools/hammer.js";
 import { forget, resetState, saveState } from "./state.js";
 import { clearFog, forgetMemory, survivalStep } from "./survival.js";
+
+installArabic();
 
 system.beforeEvents.startup.subscribe((e) => {
   registerMachineComponent(e);

@@ -165,7 +165,7 @@ function markVisited(player, site) {
   if (list.includes(site.id)) return;
   list.push(site.id);
   setFlag(player, "visited", JSON.stringify(list));
-  player.sendMessage(`§a[SIGNAL] Site explored: §f${site.def.name}`);
+  player.sendMessage(`§a[إشارة] تم استكشاف: §f${site.def.name}`);
 }
 
 function bearing(dx, dz) {

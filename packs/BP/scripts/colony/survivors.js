@@ -9,40 +9,40 @@ export const SURVIVOR = "belowzero:survivor";
 // The index is stored on entities and colonies: only ever append.
 // item: what they carry in hand (shown on the model).
 export const PROFESSIONS = [
-  { id: "farmer", name: "Farmer", color: "§2", item: "minecraft:wheat", desc: "Grows food for the settlement (+food stock, bread, seeds)." },
-  { id: "technician", name: "Technician", color: "§9", item: "minecraft:shears", desc: "Runs the water systems (+water stock, double with power)." },
-  { id: "engineer", name: "Engineer", color: "§e", item: "minecraft:lantern", desc: "Builds parts: circuit boards, copper coils, machine frames." },
-  { id: "medic", name: "Medic", color: "§c", item: "", desc: "Makes Anti-Rad Pills and filters, treats radiation near the core." },
-  { id: "scout", name: "Scout", color: "§6", item: "minecraft:spyglass", desc: "Scavenges the surface daily and extends your Signal Scanner range." },
-  { id: "guard", name: "Guard", color: "§7", item: "minecraft:crossbow", desc: "Fights mutants that come near the settlement." },
-  { id: "trader", name: "Trader", color: "§d", item: "minecraft:emerald", desc: "Opens the Market at the Colony Core, earns Trade Chips." },
-  { id: "scientist", name: "Scientist", color: "§b", item: "minecraft:potion", desc: "Produces research data (needs power)." },
-  { id: "miner", name: "Miner", color: "§8", item: "minecraft:iron_pickaxe", desc: "Digs ore every day: iron, copper, coal, sometimes gold or diamond." },
-  { id: "cook", name: "Cook", color: "§f", item: "minecraft:mushroom_stew", desc: "Makes every meal go further and lifts everyone's morale." },
-  { id: "hunter", name: "Hunter", color: "§4", item: "minecraft:bow", desc: "Brings back meat and leather, and hunts mutants near the settlement." },
+  { id: "farmer", name: "مزارع", color: "§2", item: "minecraft:wheat", desc: "يزرع الطعام للمستوطنة (مخزون طعام، خبز، بذور)." },
+  { id: "technician", name: "فني", color: "§9", item: "minecraft:shears", desc: "يشغّل أنظمة الماء (مخزون ماء، يتضاعف مع الكهرباء)." },
+  { id: "engineer", name: "مهندس", color: "§e", item: "minecraft:lantern", desc: "يصنع القطع: لوحات إلكترونية وملفات نحاسية وهياكل آلات." },
+  { id: "medic", name: "طبيب", color: "§c", item: "", desc: "يصنع حبوب الإشعاع والفلاتر ويعالج الإشعاع قرب النواة." },
+  { id: "scout", name: "كشّاف", color: "§6", item: "minecraft:spyglass", desc: "يجمع الغنائم من السطح يومياً ويوسّع مدى ماسح الإشارات." },
+  { id: "guard", name: "حارس", color: "§7", item: "minecraft:crossbow", desc: "يقاتل المتحولين القريبين من المستوطنة." },
+  { id: "trader", name: "تاجر", color: "§d", item: "minecraft:emerald", desc: "يفتح السوق في نواة المستعمرة ويكسب رقاقات التجارة." },
+  { id: "scientist", name: "عالم", color: "§b", item: "minecraft:potion", desc: "ينتج بيانات البحث (يحتاج كهرباء)." },
+  { id: "miner", name: "منجّم", color: "§8", item: "minecraft:iron_pickaxe", desc: "يحفر الخامات يومياً: حديد ونحاس وفحم، وأحياناً ذهب أو ألماس." },
+  { id: "cook", name: "طاهٍ", color: "§f", item: "minecraft:mushroom_stew", desc: "يجعل الوجبات تكفي أكثر ويرفع معنويات الجميع." },
+  { id: "hunter", name: "صياد", color: "§4", item: "minecraft:bow", desc: "يجلب اللحم والجلد ويصطاد المتحولين قرب المستوطنة." },
 ];
 
-const MALE = ["Amir", "Omar", "Yusuf", "Karim", "Tariq", "Jonas", "Idris", "Samir", "Leo", "Rami", "Felix", "Hugo", "Basil",
-  "Faris", "Malik", "Nikolai", "Hamza", "Viktor", "Ziad", "Mateo", "Khalid", "Owen"];
-const FEMALE = ["Lena", "Sara", "Mira", "Noor", "Hana", "Elif", "Rana", "Maya", "Zara", "Dina", "Aya", "Salma", "Layla",
-  "Nadia", "Iris", "Leila", "Yara", "Anya", "Reem", "Sofia", "Amal", "Freya"];
-const LAST = ["Haddad", "Novak", "Rahman", "Silva", "Kaya", "Moreau", "Aziz", "Weber", "Nasser", "Costa", "Ibrahim", "Lund",
-  "Petrov", "Saleh", "Okafor", "Brandt", "Farouk", "Tanaka", "Mansour", "Reyes"];
+const MALE = ["أمير", "عمر", "يوسف", "كريم", "طارق", "يونس", "إدريس", "سمير", "ليث", "رامي", "فيصل", "هادي", "باسل",
+  "فارس", "مالك", "نزار", "حمزة", "وائل", "زياد", "مازن", "خالد", "أنس"];
+const FEMALE = ["لينا", "سارة", "ميرا", "نور", "هناء", "إيلاف", "رنا", "مايا", "زهراء", "دينا", "آية", "سلمى", "ليلى",
+  "نادية", "إيناس", "ريم", "يارا", "أنوار", "رهف", "صوفيا", "أمل", "فرح"];
+const LAST = ["الحداد", "النجار", "الرحمن", "السالم", "الكعبي", "المراد", "العزيز", "الوائلي", "الناصر", "القاسم", "إبراهيم", "اللامي",
+  "البيطار", "صالح", "العبيدي", "البدري", "فاروق", "التميمي", "منصور", "الربيعي"];
 
 const QUOTES = {
   stranded: [
-    "I haven't seen another living face in months...",
-    "Please, I'm almost out of filters.",
-    "Is there still a place where people live together?",
-    "I heard the radio. Haven. Is it real?",
-    "I can work. Just give me clean water.",
+    "لم أرَ وجهاً حياً منذ شهور...",
+    "أرجوك، فلاتري على وشك النفاد.",
+    "هل ما زال هناك مكان يعيش فيه الناس معاً؟",
+    "سمعت الراديو. الملاذ. هل هو حقيقي؟",
+    "أستطيع العمل. فقط أعطني ماءً نظيفاً.",
   ],
   member: [
-    "We are going to make it. I can feel it.",
-    "The water tastes almost normal today.",
-    "I dream about the sky sometimes. The blue one.",
-    "Thank you for taking me in.",
-    "More people means more hands. And more mouths.",
+    "سننجو. أشعر بذلك.",
+    "طعم الماء اليوم يكاد يكون طبيعياً.",
+    "أحلم بالسماء أحياناً. الزرقاء.",
+    "شكراً لأنك آويتني.",
+    "ناس أكثر يعني أيدٍ أكثر. وأفواه أكثر.",
   ],
 };
 
@@ -86,7 +86,7 @@ export function initSurvivor(entity, data = {}) {
   } catch {
     // item missing on this version
   }
-  entity.nameTag = `${p.color}${name}\n§7${p.name}${data.owner ? "" : " §8(stranded)"}`;
+  entity.nameTag = `${p.color}${name}\n§7${p.name}${data.owner ? "" : " §8(تائه)"}`;
 }
 
 /** Spawn a stranded survivor (used by structures). */
@@ -115,18 +115,18 @@ function strandedDialog(player, entity) {
   const d = describe(entity);
   const colony = colonyApi.colonyOf(player.id);
   const form = new ActionFormData()
-    .title(`§l${d.prof.color}${d.name.toUpperCase()}`)
+    .title(`§l${d.prof.color}${d.name}`)
     .header(`${d.prof.name}  ${stars(d.skill)}`)
     .label(`§7"${pick(QUOTES.stranded)}"\n\n§8${d.prof.desc}`)
     .divider();
   const actions = [];
   if (colony?.core) {
-    form.button("§lInvite to my settlement");
+    form.button("§lادعه إلى مستوطنتي");
     actions.push("invite");
   } else {
-    form.label("§eYou have no settlement yet.\n§8Place and set up a Colony Core to take survivors in.");
+    form.label("§eليس لديك مستوطنة بعد.\n§8ضع نواة المستعمرة لتستقبل الناجين.");
   }
-  form.button("§lLeave");
+  form.button("§lغادر");
   actions.push("leave");
   form
     .show(player)
@@ -142,23 +142,23 @@ function memberDialog(player, entity) {
   const colony = colonyApi.colonyOf(d.owner);
   const member = colony?.members.find((m) => m.id === entity.id);
   const morale = member ? Math.round(member.morale) : 50;
-  const mood = morale >= 70 ? "§aHappy" : morale >= 40 ? "§eOkay" : morale >= 20 ? "§6Unhappy" : "§cAbout to leave";
+  const mood = morale >= 70 ? "§aسعيد" : morale >= 40 ? "§eبخير" : morale >= 20 ? "§6غير راضٍ" : "§cعلى وشك الرحيل";
   const mine = d.owner === player.id;
   const form = new ActionFormData()
-    .title(`§l${d.prof.color}${d.name.toUpperCase()}`)
+    .title(`§l${d.prof.color}${d.name}`)
     .header(`${d.prof.name}  ${stars(d.skill)}`)
-    .label(`§7"${pick(QUOTES.member)}"\n\n§7Morale: ${mood} §8(${morale})\n§8${d.prof.desc}`)
+    .label(`§7"${pick(QUOTES.member)}"\n\n§7المعنويات: ${mood} §8(${morale})\n§8${d.prof.desc}`)
     .divider();
   const actions = [];
   if (mine && d.prof.id === "trader") {
-    form.button("§lOpen Market");
+    form.button("§lافتح السوق");
     actions.push("market");
   }
   if (mine) {
-    form.button("§lDismiss from settlement");
+    form.button("§lاطرده من المستوطنة");
     actions.push("dismiss");
   }
-  form.button("§lClose");
+  form.button("§lإغلاق");
   actions.push("close");
   form
     .show(player)

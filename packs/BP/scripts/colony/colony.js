@@ -62,7 +62,7 @@ function allColonies() {
 }
 
 function log(c, text) {
-  c.log.unshift(`§8Day ${world.getDay()}§r ${text}`);
+  c.log.unshift(`§8اليوم ${world.getDay()}§r ${text}`);
   c.log.length = Math.min(c.log.length, 12);
 }
 
@@ -100,8 +100,8 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 // ------------------------------------------------------------ members
 export function recruit(player, entity) {
   let c = colonyOf(player.id);
-  if (!c?.core) return player.sendMessage("§eYou need a Colony Core first.");
-  if (c.members.length >= COLONY.maxMembers) return player.sendMessage("§eYour settlement is full.");
+  if (!c?.core) return player.sendMessage("§eتحتاج نواة مستعمرة أولاً.");
+  if (c.members.length >= COLONY.maxMembers) return player.sendMessage("§eمستوطنتك ممتلئة.");
   const d = describe(entity);
   const profIndex = PROFESSIONS.indexOf(d.prof);
   c.members.push({ id: entity.id, name: d.name, prof: profIndex, skill: d.skill, morale: 60, missing: 0 });
@@ -116,9 +116,9 @@ export function recruit(player, entity) {
     // The survivor follows the radio beacon home (we skip the long walk).
     entity.teleport({ x: c.core.x + 0.5, y: c.core.y + 1, z: c.core.z + 1.5 }, { dimension: dim });
   }
-  log(c, `§a${d.name} (${d.prof.name}) joined the settlement.`);
+  log(c, `§aانضم ${d.name} (${d.prof.name}) إلى المستوطنة.`);
   save(player.id, c);
-  player.sendMessage(`§a${d.name} joined your settlement and is heading to the Colony Core.`);
+  player.sendMessage(`§aانضم ${d.name} إلى مستوطنتك وهو في طريقه إلى النواة.`);
   player.playSound("random.levelup", { volume: 0.6, pitch: 1.4 });
 }
 
@@ -142,8 +142,8 @@ export function dismiss(player, entity) {
   const c = colonyOf(player.id);
   const m = c?.members.find((x) => x.id === entity.id);
   if (!c || !m) return;
-  release(player.id, c, m, `§7${m.name} was dismissed.`);
-  player.sendMessage(`§7${m.name} left your settlement.`);
+  release(player.id, c, m, `§7تم طرد ${m.name}.`);
+  player.sendMessage(`§7غادر ${m.name} مستوطنتك.`);
 }
 
 // --------------------------------------------------------------- core
@@ -160,7 +160,7 @@ export function registerColonyComponent(startup) {
         e.cancel = true;
         const at = c.core;
         system.run(() =>
-          player.sendMessage(`§eYou already have a Colony Core at ${at.x}, ${at.y}, ${at.z}. Break it first to move.`),
+          player.sendMessage(`§eلديك نواة مستعمرة عند ${at.x}, ${at.y}, ${at.z}. اكسرها أولاً لتنقلها.`),
         );
         return;
       }
@@ -177,14 +177,14 @@ export function registerColonyComponent(startup) {
         const c = colonyOf(owner) ?? blank();
         c.core = { dim: dimId, x: loc.x, y: loc.y, z: loc.z };
         c.day = world.getDay();
-        log(c, "§eColony Core online. Broadcasting on the survivor band.");
+        log(c, "§eالنواة تعمل. تبث على موجة الناجين.");
         save(owner, c);
         for (const m of c.members) {
           const ent = world.getEntity(m.id);
           if (ent?.isValid) ent.teleport({ x: loc.x + 0.5, y: loc.y + 1, z: loc.z + 1.5 }, { dimension: e.dimension });
         }
         ownerPlayer(owner)?.sendMessage(
-          "§aColony Core online.§r Find survivors in old shelters, labs, metro tunnels and radio towers and invite them.",
+          "§aالنواة تعمل.§r ابحث عن ناجين في الملاجئ والمختبرات والأنفاق وأبراج الراديو والمدن وادعهم.",
         );
       });
     },
@@ -195,9 +195,9 @@ export function registerColonyComponent(startup) {
         for (const [owner, c] of allColonies()) {
           if (c.core && c.core.dim === dimId && c.core.x === loc.x && c.core.y === loc.y && c.core.z === loc.z) {
             c.core = null;
-            log(c, "§cThe Colony Core went offline. Work has stopped.");
+            log(c, "§cتوقفت النواة. توقف العمل.");
             save(owner, c);
-            ownerPlayer(owner)?.sendMessage("§cYour Colony Core went offline. Place it again to restart the settlement.");
+            ownerPlayer(owner)?.sendMessage("§cتوقفت نواة مستعمرتك. ضعها مجدداً لتعيد تشغيل المستوطنة.");
           }
         }
       });
@@ -214,7 +214,7 @@ export function registerColonyComponent(startup) {
         if (!owned) {
           // A core placed by command or before tracking: claim it.
           const c = colonyOf(player.id) ?? blank();
-          if (c.core) return player.sendMessage("§eThis Colony Core is not connected. You already run another one.");
+          if (c.core) return player.sendMessage("§eهذه النواة غير متصلة. لديك نواة أخرى تعمل.");
           c.core = { dim: dimId, x: loc.x, y: loc.y, z: loc.z };
           save(player.id, c);
           return coreMenu(player, player.id, c);
@@ -264,16 +264,16 @@ function deposit(player, c) {
   c.stock.food += food;
   player.sendMessage(
     water || food
-      ? `§aStored ${water} water and ${food} meals in the settlement stockpile.`
-      : "§7You carry no clean water or food worth storing. (Rotten flesh is not accepted.)",
+      ? `§aخُزّن ${water} ماء و${food} وجبة في مخزن المستوطنة.`
+      : "§7لا تحمل ماءً نظيفاً أو طعاماً يستحق التخزين. (اللحم المتعفن مرفوض.)",
   );
 }
 
 function collect(player, c) {
   const entries = Object.entries(c.output).filter(([, n]) => n > 0);
-  if (!entries.length) return player.sendMessage("§7Nothing to collect yet. Your people work during the day.");
+  if (!entries.length) return player.sendMessage("§7لا شيء للجمع بعد. ناسك يعملون خلال اليوم.");
   for (const [id, n] of entries) give(player, id, Math.floor(n));
-  player.sendMessage("§aCollected: " + entries.map(([id, n]) => `${Math.floor(n)} ${prettyName(id)}`).join(", "));
+  player.sendMessage("§aتم الجمع: " + entries.map(([id, n]) => `${Math.floor(n)} ${prettyName(id)}`).join(", "));
   c.output = {};
 }
 
@@ -386,7 +386,7 @@ export function processDay(owner, c) {
         }
         if (Math.random() < 0.08) {
           m.morale -= 15;
-          report.push(`§6${m.name} came back hurt from the surface.`);
+          report.push(`§6عاد ${m.name} مصاباً من السطح.`);
         }
         break;
       }
@@ -397,7 +397,7 @@ export function processDay(owner, c) {
         if (a.powered) {
           addOutput(c, "belowzero:research_data", out(s));
           c.research += out(s);
-        } else report.push(`§7${m.name} cannot run experiments without power.`);
+        } else report.push(`§7لا يستطيع ${m.name} إجراء التجارب بلا كهرباء.`);
         break;
       case "miner": {
         addOutput(c, "minecraft:raw_iron", out(1 + s));
@@ -408,7 +408,7 @@ export function processDay(owner, c) {
         if (Math.random() < 0.04 * s) addOutput(c, "belowzero:uranium_chunk", 1);
         if (Math.random() < 0.05) {
           m.morale -= 10;
-          report.push(`§6${m.name} was caught in a small cave-in.`);
+          report.push(`§6علق ${m.name} في انهيار صغير.`);
         }
         break;
       }
@@ -433,7 +433,7 @@ export function processDay(owner, c) {
       if (m.xp >= next) {
         m.skill++;
         m.xp = 0;
-        report.push(`§a${m.name} became a better ${PROFESSIONS[m.prof].name} (skill ${m.skill}).`);
+        report.push(`§aتحسّن ${m.name} في عمله كـ${PROFESSIONS[m.prof].name} (المهارة ${m.skill}).`);
         const e = world.getEntity(m.id);
         if (e?.isValid) e.setDynamicProperty("bz:skill", m.skill);
       }
@@ -441,18 +441,18 @@ export function processDay(owner, c) {
   }
 
   // 5. Report and departures.
-  if (!fed) report.push("§cThe settlement went hungry.");
-  if (!watered) report.push("§cThe settlement ran out of clean water.");
-  if (a.beds < n) report.push(`§6Only ${a.beds} beds for ${n} people.`);
+  if (!fed) report.push("§cجاعت المستوطنة.");
+  if (!watered) report.push("§cنفد الماء النظيف في المستوطنة.");
+  if (a.beds < n) report.push(`§6${a.beds} أسرّة فقط لـ${n} أشخاص.`);
   for (const m of [...c.members]) {
-    if (m.morale < COLONY.leaveMorale) release(owner, c, m, `§c${m.name} lost hope and left the settlement.`);
+    if (m.morale < COLONY.leaveMorale) release(owner, c, m, `§cفقد ${m.name} الأمل وغادر المستوطنة.`);
   }
   for (const r of report) log(c, r);
-  log(c, `Day passed. Morale change ${delta >= 0 ? "§a+" : "§c"}${delta}§r.`);
+  log(c, `مضى يوم. تغير المعنويات ${delta >= 0 ? "§a+" : "§c"}${delta}§r.`);
 
   const p = ownerPlayer(owner);
   if (p) {
-    p.sendMessage(`§e[Settlement]§r A day has passed. ${report.length ? report.join(" ") : "§aAll is well."}`);
+    p.sendMessage(`§e[المستوطنة]§r مضى يوم. ${report.length ? report.join(" ") : "§aكل شيء بخير."}`);
   }
 }
 
@@ -486,7 +486,7 @@ export function colonyTick() {
         if (!e?.isValid) {
           m.missing = (m.missing ?? 0) + 1;
           if (m.missing >= 60) {
-            release(owner, c, m, `§c${m.name} is missing and presumed dead.`);
+            release(owner, c, m, `§c${m.name} مفقود ويُرجّح أنه مات.`);
           }
           dirty = true;
           continue;
@@ -538,9 +538,9 @@ export function initColonyEvents() {
       const m = c?.members.find((x) => x.id === deadEntity.id);
       if (!c || !m) return;
       c.members = c.members.filter((x) => x !== m);
-      log(c, `§c${m.name} died.`);
+      log(c, `§cمات ${m.name}.`);
       save(String(owner), c);
-      ownerPlayer(String(owner))?.sendMessage(`§c[Settlement] ${m.name} has died.`);
+      ownerPlayer(String(owner))?.sendMessage(`§c[المستوطنة] مات ${m.name}.`);
     },
     { entityTypes: [SURVIVOR] },
   );
@@ -560,10 +560,10 @@ export function colonySummary(c) {
   const a = assess(c);
   const days = (x) => (x === Infinity ? "-" : x.toFixed(1));
   return [
-    `§7Population:§r ${a.n}/${COLONY.maxMembers}   §7Morale:§r ${moraleColor(moraleAvg(c))}${moraleAvg(c)}`,
-    `§7Water:§r ${c.stock.water} §8(${days(a.waterDays)} days)   §7Food:§r ${c.stock.food} §8(${days(a.foodDays)} days)`,
-    `§7Beds:§r ${a.beds >= a.n ? "§a" : "§c"}${a.beds}§r/${a.n}   §7Power:§r ${a.powered ? "§aonline" : "§cnone"}   §7Guards:§r ${a.guards}`,
-    `§7Research:§r ${c.research}`,
+    `§7السكان:§r ${a.n}/${COLONY.maxMembers}   §7المعنويات:§r ${moraleColor(moraleAvg(c))}${moraleAvg(c)}`,
+    `§7الماء:§r ${c.stock.water} §8(${days(a.waterDays)} يوم)   §7الطعام:§r ${c.stock.food} §8(${days(a.foodDays)} يوم)`,
+    `§7الأسرّة:§r ${a.beds >= a.n ? "§a" : "§c"}${a.beds}§r/${a.n}   §7الكهرباء:§r ${a.powered ? "§aموجودة" : "§cلا توجد"}   §7الحراس:§r ${a.guards}`,
+    `§7البحث:§r ${c.research}`,
   ].join("\n");
 }
 
@@ -571,15 +571,15 @@ function coreMenu(player, owner, c) {
   const hasTrader = c.members.some((m) => PROFESSIONS[m.prof].id === "trader");
   const pending = Object.values(c.output).reduce((s, n) => s + Math.floor(n), 0);
   const form = new ActionFormData()
-    .title("§l§eCOLONY CORE")
-    .header("SETTLEMENT STATUS")
+    .title("§l§eنواة المستعمرة")
+    .header("حالة المستوطنة")
     .label(colonySummary(c))
     .divider()
-    .button("§lStore water & food\n§r§8from your inventory", "textures/ui/bz/btn_guide")
-    .button(`§lCollect production\n§r§8${pending} items waiting`, "textures/ui/bz/btn_manual")
-    .button("§lResidents", "textures/ui/bz/btn_colony")
-    .button(hasTrader ? "§lMarket" : "§7Market\n§8needs a Trader", "textures/ui/bz/btn_market")
-    .button("§lSettlement log", "textures/ui/bz/btn_archives");
+    .button("§lخزّن الماء والطعام\n§r§8من حقيبتك", "textures/ui/bz/btn_guide")
+    .button(`§lاجمع الإنتاج\n§r§8${pending} غرض بانتظارك`, "textures/ui/bz/btn_manual")
+    .button("§lالسكان", "textures/ui/bz/btn_colony")
+    .button(hasTrader ? "§lالسوق" : "§7السوق\n§8يحتاج تاجراً", "textures/ui/bz/btn_market")
+    .button("§lسجل المستوطنة", "textures/ui/bz/btn_archives");
   form
     .show(player)
     .then((r) => {
@@ -598,13 +598,13 @@ function coreMenu(player, owner, c) {
           break;
         case 3:
           if (hasTrader) openMarket(player);
-          else player.sendMessage("§eInvite a Trader to open the market.");
+          else player.sendMessage("§eادعُ تاجراً ليفتح السوق.");
           break;
         case 4:
           new ActionFormData()
-            .title("§lSETTLEMENT LOG")
-            .label(c.log.length ? c.log.join("\n") : "§7Nothing has happened yet.")
-            .button("Back")
+            .title("§lسجل المستوطنة")
+            .label(c.log.length ? c.log.join("\n") : "§7لم يحدث شيء بعد.")
+            .button("رجوع")
             .show(player)
             .then((x) => !x.canceled && coreMenu(player, owner, c))
             .catch(() => {});
@@ -615,13 +615,13 @@ function coreMenu(player, owner, c) {
 }
 
 function residentsMenu(player, owner, c) {
-  const form = new ActionFormData().title("§lRESIDENTS");
-  if (!c.members.length) form.label("§7Nobody lives here yet.\n\nSurvivors wait in old shelters, labs, metro tunnels and radio towers. Talk to them to invite them.");
+  const form = new ActionFormData().title("§lالسكان");
+  if (!c.members.length) form.label("§7لا أحد يسكن هنا بعد.\n\nالناجون ينتظرون في الملاجئ والمختبرات والأنفاق وأبراج الراديو. كلّمهم لتدعوهم.");
   for (const m of c.members) {
     const p = PROFESSIONS[m.prof];
-    form.button(`${p.color}§l${m.name}§r  §8${p.name} ${"*".repeat(m.skill)}\n${moraleColor(m.morale)}morale ${Math.round(m.morale)}`);
+    form.button(`${p.color}§l${m.name}§r  §8${p.name} ${"*".repeat(m.skill)}\n${moraleColor(m.morale)}المعنويات ${Math.round(m.morale)}`);
   }
-  form.button("Back");
+  form.button("رجوع");
   form
     .show(player)
     .then((r) => {
@@ -637,34 +637,34 @@ function memberOptions(player, owner, c, m) {
   const p = PROFESSIONS[m.prof];
   new ModalFormData()
     .title(`§l${m.name}`)
-    .label(`${p.color}${p.name}§r  skill ${m.skill}/3\n§8${p.desc}`)
-    .toggle("Call to the Colony Core", { defaultValue: true })
-    .toggle("§cDismiss from settlement", { defaultValue: false })
+    .label(`${p.color}${p.name}§r  المهارة ${m.skill}/3\n§8${p.desc}`)
+    .toggle("استدعه إلى النواة", { defaultValue: true })
+    .toggle("§cاطرده من المستوطنة", { defaultValue: false })
     .show(player)
     .then((r) => {
       if (r.canceled || !r.formValues) return;
       const [call, fire] = r.formValues.filter((v) => typeof v === "boolean");
       if (fire) {
-        release(owner, c, m, `§7${m.name} was dismissed.`);
-        return player.sendMessage(`§7${m.name} left your settlement.`);
+        release(owner, c, m, `§7تم طرد ${m.name}.`);
+        return player.sendMessage(`§7غادر ${m.name} مستوطنتك.`);
       }
       if (call) {
         const e = world.getEntity(m.id);
         const dim = coreDim(c);
         if (e?.isValid && dim) e.teleport({ x: c.core.x + 0.5, y: c.core.y + 1, z: c.core.z + 1.5 }, { dimension: dim });
-        else player.sendMessage(`§7${m.name} is out of reach right now.`);
+        else player.sendMessage(`§7${m.name} بعيد عن الوصول الآن.`);
       }
     })
     .catch(() => {});
 }
 
 function visitorMenu(player, owner, c) {
-  const name = ownerPlayer(owner)?.name ?? "another survivor";
+  const name = ownerPlayer(owner)?.name ?? "ناجٍ آخر";
   new ActionFormData()
-    .title("§l§eCOLONY CORE")
-    .header(`Settlement of ${name}`)
+    .title("§l§eنواة المستعمرة")
+    .header(`مستوطنة ${name}`)
     .label(colonySummary(c))
-    .button("Close")
+    .button("إغلاق")
     .show(player)
     .catch(() => {});
 }

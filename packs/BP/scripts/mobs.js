@@ -3,7 +3,7 @@ import { world } from "@minecraft/server";
 import { clamp, getState } from "./state.js";
 
 const ON_HIT = {
-  "belowzero:ghoul": { rad: 12, effects: [["hunger", 8, 0]], message: "§2The ghoul's touch burns with radiation." },
+  "belowzero:ghoul": { rad: 12, effects: [["hunger", 8, 0]], message: "§2لمسة الغول تحرق بالإشعاع." },
   "belowzero:crawler": { rad: 4, effects: [["poison", 4, 0], ["slowness", 3, 0]] },
 };
 

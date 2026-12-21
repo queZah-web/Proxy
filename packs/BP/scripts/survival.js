@@ -198,7 +198,7 @@ function applyConsequences(player, s, m) {
     effect(player, "weakness", 3, 1);
   }
   if (s.rad >= STATS.rad.max) {
-    player.sendMessage("§4Your body could not take any more radiation.");
+    player.sendMessage("§4لم يعد جسدك يحتمل مزيداً من الإشعاع.");
     player.kill();
     return;
   }
@@ -222,8 +222,8 @@ function applyConsequences(player, s, m) {
   const weakest = weakestGroup(s);
   if (s[weakest] < NUTRITION.low && !m.warnedFood) {
     m.warnedFood = true;
-    const hint = { protein: "meat, fish or Fungal Rations", carbs: "bread or potatoes", vitamins: "vegetables, berries or Nutrient Paste" }[weakest];
-    player.sendMessage(`§eYour body lacks ${weakest}. §7Eat ${hint}.`);
+    const hint = { protein: "لحماً أو سمكاً أو معلبات", carbs: "خبزاً أو بطاطس", vitamins: "خضاراً أو توتاً أو معجوناً مغذياً" }[weakest];
+    player.sendMessage(`§eجسدك ينقصه ${{ protein: "البروتين", carbs: "النشويات", vitamins: "الفيتامينات" }[weakest]}. §7كُل ${hint}.`);
   } else if (s[weakest] >= NUTRITION.low + 10) {
     m.warnedFood = false;
   }
@@ -256,16 +256,16 @@ function feedback(player, s, m, env, gear, effectiveRate, hasGeiger) {
 
   // Entering a restricted zone.
   if (env.restricted !== m.lastRestricted) {
-    if (env.restricted) warn(player, `§4RESTRICTED: ${env.restricted}`, "§7Extreme contamination - full hazmat protection required");
+    if (env.restricted) warn(player, `§4محظور: ${env.restricted}`, "§7تلوث شديد - تحتاج بدلة حماية كاملة");
     m.lastRestricted = env.restricted;
   }
 
   // Entering dangerous air: a clear, one-off warning.
   if (env.air !== m.lastAir) {
-    if (env.air === "toxic") warn(player, "§c!! TOXIC AIR !!", "§7Oxygen draining fast - get underground or wear a tank");
+    if (env.air === "toxic") warn(player, "§c!! هواء سام !!", "§7الأكسجين ينفد بسرعة - انزل تحت الأرض أو استخدم خزاناً");
     else if (env.air === "polluted" && m.lastAir === "safe")
-      warn(player, "§e! POLLUTED AIR", gear.mask ? "§7Gas mask filtering..." : "§7You need a gas mask");
-    else if (env.air === "safe" && m.lastAir !== "safe") player.onScreenDisplay.setActionBar("§aBreathable air");
+      warn(player, "§e! هواء ملوث", gear.mask ? "§7القناع يفلتر..." : "§7تحتاج قناع غاز");
+    else if (env.air === "safe" && m.lastAir !== "safe") player.onScreenDisplay.setActionBar("§aهواء صالح للتنفس");
     m.lastAir = env.air;
   }
 
@@ -281,7 +281,7 @@ function feedback(player, s, m, env, gear, effectiveRate, hasGeiger) {
   // First time radiation sickness kicks in, tell the player what is going on.
   if (radStage(s.rad) >= 1 && !m.warnedRad) {
     m.warnedRad = true;
-    player.sendMessage("§eYou feel nauseous... radiation is building up in your body. §7(Anti-Rad Pills reduce it)");
+    player.sendMessage("§eتشعر بالغثيان... الإشعاع يتراكم في جسدك. §7(حبوب ضد الإشعاع تخفضه)");
   } else if (radStage(s.rad) === 0) {
     m.warnedRad = false;
   }

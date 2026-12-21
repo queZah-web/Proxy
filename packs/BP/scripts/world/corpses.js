@@ -16,7 +16,7 @@ const SKINS = {
 };
 
 /** kind -> [item, min, max, chance] @type {Record<string, [string, number, number, number][]>} */
-const POCKETS = {
+export const POCKETS = {
   civilian: [
     ["minecraft:bread", 1, 2, 0.3],
     [B + "canned_food", 1, 1, 0.25],

@@ -1,4 +1,5 @@
 // Inventory helpers for trading and building.
+import { ITEMS } from "../lang/names.js";
 import { ItemStack } from "@minecraft/server";
 
 /** @param {import("@minecraft/server").Player} player */
@@ -69,6 +70,7 @@ export function give(player, typeId, amount) {
 
 /** Short item name for menus: "minecraft:iron_ingot" -> "Iron Ingot". */
 export function prettyName(typeId) {
+  if (ITEMS[typeId]) return ITEMS[typeId][0];
   return typeId
     .split(":")[1]
     .split("_")

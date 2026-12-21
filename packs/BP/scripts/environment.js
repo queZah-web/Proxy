@@ -15,10 +15,10 @@ export { initWeatherTracking, isStorm } from "./weather.js";
 const REGION = 192;
 
 export const ZONES = [
-  { id: "ash", name: "Ash Plains", mult: 1.0, color: "§7", upTo: 0.55 },
-  { id: "fallout", name: "Fallout Zone", mult: 1.8, color: "§e", upTo: 0.8 },
-  { id: "hot", name: "Hot Zone", mult: 3.2, color: "§6", upTo: 0.94 },
-  { id: "zero", name: "Ground Zero", mult: 6.0, color: "§c", upTo: 1.01 },
+  { id: "ash", name: "سهول الرماد", mult: 1.0, color: "§7", upTo: 0.55 },
+  { id: "fallout", name: "منطقة الغبار الذري", mult: 1.8, color: "§e", upTo: 0.8 },
+  { id: "hot", name: "المنطقة الساخنة", mult: 3.2, color: "§6", upTo: 0.94 },
+  { id: "zero", name: "نقطة الصفر", mult: 6.0, color: "§c", upTo: 1.01 },
 ];
 
 function worldSeed() {
@@ -157,11 +157,11 @@ export function sampleEnvironment(player) {
   // deep dark, which is radioactive even far underground.
   let restricted = "";
   if (overworld && biome.includes("deep_dark")) {
-    restricted = "SCULK CONTAMINATION";
+    restricted = "تلوث السكالك";
     radRate += RADIATION.deepDark;
     if (air === "safe") air = "polluted";
   } else if (zone.id === "zero" && exposure > 0.2) {
-    restricted = "GROUND ZERO";
+    restricted = "نقطة الصفر";
   }
 
   // Uranium ore and RTG generators irradiate everything nearby, cover or not.

@@ -67,7 +67,7 @@ export function radStage(dose) {
 }
 
 export function radLabel(dose) {
-  return ["Clean", "Exposed", "Sick", "Severe", "Lethal"][radStage(dose)];
+  return ["سليم", "متعرض", "مريض", "خطير", "قاتل"][radStage(dose)];
 }
 
 function tempState(t) {
@@ -83,16 +83,16 @@ const level = (v, max) => LEVELS[Math.max(0, Math.min(10, Math.round((v / max) *
 
 function hazardParts(env, gear) {
   const parts = [];
-  if (env.restricted) parts.push(`§4RESTRICTED: ${env.restricted}`);
-  if (env.air === "polluted") parts.push("§e! POLLUTED AIR");
-  if (env.air === "toxic") parts.push("§c!! TOXIC AIR");
+  if (env.restricted) parts.push(`§4محظور: ${env.restricted}`);
+  if (env.air === "polluted") parts.push("§e! هواء ملوث");
+  if (env.air === "toxic") parts.push("§c!! هواء سام");
   if (env.exposure > 0.2) parts.push(`${env.zone.color}${env.zone.name}`);
-  if (env.storm && env.exposure > 0.2) parts.push("§5TOXIC STORM");
+  if (env.storm && env.exposure > 0.2) parts.push("§5عاصفة سامة");
   if (gear.mask) {
     const pct = Math.round((Math.max(0, gear.maskFilter - 1) / gear.maskMax) * 100);
-    parts.push(`§7Filter ${pct > 15 ? "§f" : "§c"}${pct}%`);
+    parts.push(`§7الفلتر ${pct > 15 ? "§f" : "§c"}${pct}%`);
   }
-  if (gear.tank > 0) parts.push(`§7Tank §f${Math.max(0, gear.tank - 1)}`);
+  if (gear.tank > 0) parts.push(`§7الخزان §f${Math.max(0, gear.tank - 1)}`);
   return parts;
 }
 
@@ -126,7 +126,7 @@ function drawAdvanced(player, s, env, gear, hasGeiger) {
 
   // Details that do not fit the panel go to the action bar, only when relevant.
   const parts = hazardParts(env, gear);
-  if (grid && grid.unpowered) parts.push("§c! LOW POWER");
+  if (grid && grid.unpowered) parts.push("§c! طاقة منخفضة");
   if (parts.length) player.onScreenDisplay.setActionBar(parts.join(" §8- "));
 }
 
@@ -159,7 +159,7 @@ function drawClassic(player, s, env, gear, hasGeiger, effectiveRate) {
   if (grid) {
     const pct = grid.capacity > 0 ? Math.round((grid.energy / grid.capacity) * 100) : 0;
     const net = grid.production - grid.demand;
-    parts.push(`§eENERGY §f${pct}% ${net >= 0 ? "§a+" : "§c"}${net.toFixed(0)}E/s${grid.unpowered ? " §c!LOW POWER" : ""}`);
+    parts.push(`§eENERGY §f${pct}% ${net >= 0 ? "§a+" : "§c"}${net.toFixed(0)}E/s${grid.unpowered ? " §c!طاقة منخفضة" : ""}`);
   }
   parts.push(...hazardParts(env, gear));
   player.onScreenDisplay.setActionBar(parts.length ? `${line1}\n${parts.join(" §8- ")}` : line1);

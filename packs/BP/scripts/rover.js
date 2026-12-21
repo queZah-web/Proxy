@@ -42,7 +42,7 @@ function setFuel(rover, value) {
 
 export function spawnRover(dim, loc, fuel = 0) {
   const r = dim.spawnEntity(ROVER, loc);
-  r.nameTag = "Exploration Rover";
+  r.nameTag = "مركبة الاستكشاف";
   setFuel(r, fuel);
   return r;
 }
@@ -104,35 +104,35 @@ function roverMenu(player, rover) {
   const hp = rover.getComponent("minecraft:health");
   const fuel = fuelOf(rover);
   new ActionFormData()
-    .title("§l§2EXPLORATION ROVER")
-    .header("VEHICLE STATUS")
+    .title("§l§2مركبة الاستكشاف")
+    .header("حالة المركبة")
     .label(
       [
-        `§7Fuel: ${fuel > 0 ? "§e" : "§c"}${pct(fuel)}%§r §8(${Math.round(fuel / 60)} min of driving)`,
-        `§7Hull: §a${Math.round(hp?.currentValue ?? 0)} / ${hp?.effectiveMax ?? 80}`,
-        `§7Cabin: ${fuel > 0 ? "§asealed - filtered air, 85% radiation shielding" : "§cno power - not sealed"}`,
+        `§7الوقود: ${fuel > 0 ? "§e" : "§c"}${pct(fuel)}%§r §8(${Math.round(fuel / 60)} دقيقة قيادة)`,
+        `§7الهيكل: §a${Math.round(hp?.currentValue ?? 0)} / ${hp?.effectiveMax ?? 80}`,
+        `§7المقصورة: ${fuel > 0 ? "§aمغلقة - هواء مفلتر وحماية 85% من الإشعاع" : "§cبلا طاقة - غير مغلقة"}`,
         "",
-        "§8Fuel: coal, charcoal, blaze rods, lava, uranium (best).",
-        "§8Use a fuel item while driving to load it.",
+        "§8الوقود: فحم، خشب، عبوات وقود، حمم، يورانيوم (الأفضل).",
+        "§8استخدم الوقود وأنت تقود لتعبئته.",
       ].join("\n"),
     )
     .divider()
-    .button("§lRefuel from inventory", "textures/ui/bz/btn_power")
-    .button("§lRepair hull\n§r§8uses a Repair Kit", "textures/ui/bz/btn_manual")
-    .button("§lPack up\n§r§8into a Rover Kit item", "textures/ui/bz/btn_build")
-    .button("Close")
+    .button("§lعبّئ الوقود من الحقيبة", "textures/ui/bz/btn_power")
+    .button("§lأصلح الهيكل\n§r§8تستهلك عدة إصلاح", "textures/ui/bz/btn_manual")
+    .button("§lاطوِ المركبة\n§r§8إلى طقم مركبة", "textures/ui/bz/btn_build")
+    .button("إغلاق")
     .show(player)
     .then((r) => {
       if (r.canceled || !rover.isValid) return;
       if (r.selection === 0) {
         const added = refuelFromInventory(player, rover);
-        player.sendMessage(added ? `§aLoaded ${Math.round(added / 60)} min of fuel. Tank: ${pct(fuelOf(rover))}%` : "§7No fuel in your inventory (or the tank is full).");
+        player.sendMessage(added ? `§aعُبّئ ${Math.round(added / 60)} دقيقة وقود. الخزان: ${pct(fuelOf(rover))}%` : "§7لا يوجد وقود في حقيبتك (أو الخزان ممتلئ).");
       } else if (r.selection === 1) {
-        if (!hp || hp.currentValue >= hp.effectiveMax) return player.sendMessage("§7The hull is in good shape.");
+        if (!hp || hp.currentValue >= hp.effectiveMax) return player.sendMessage("§7الهيكل بحالة جيدة.");
         const inv = inventory(player);
         let slot = -1;
         for (let i = 0; inv && i < inv.size; i++) if (inv.getItem(i)?.typeId === REPAIR_KIT) slot = i;
-        if (slot < 0 || !inv) return player.sendMessage("§cYou need a Repair Kit.");
+        if (slot < 0 || !inv) return player.sendMessage("§cتحتاج عدة إصلاح.");
         const it = inv.getItem(slot);
         if (it.amount <= 1) inv.setItem(slot, undefined);
         else {
@@ -141,12 +141,12 @@ function roverMenu(player, rover) {
         }
         hp.setCurrentValue(Math.min(hp.effectiveMax, hp.currentValue + 40));
         player.playSound("random.anvil_use", { pitch: 1.2 });
-        player.sendMessage("§aHull repaired.");
+        player.sendMessage("§aتم إصلاح الهيكل.");
       } else if (r.selection === 2) {
-        if (rover.getComponent("minecraft:rideable")?.getRiders().length) return player.sendMessage("§cSomeone is inside.");
+        if (rover.getComponent("minecraft:rideable")?.getRiders().length) return player.sendMessage("§cيوجد أحد بالداخل.");
         const kit = new ItemStack(ROVER_KIT, 1);
         kit.setDynamicProperty("bz:fuel", fuelOf(rover));
-        kit.setLore([`§7Fuel: ${pct(fuelOf(rover))}%`, "§8Use to deploy the rover."]);
+        kit.setLore([`§7الوقود: ${pct(fuelOf(rover))}%`, "§8استخدمه لنشر المركبة."]);
         const left = inventory(player)?.addItem(kit);
         if (left) player.dimension.spawnItem(left, player.location);
         rover.remove();
@@ -165,7 +165,7 @@ export function deployKit(player, stack, slot) {
   try {
     spawnRover(player.dimension, loc, fuel);
   } catch {
-    return player.sendMessage("§cNo room to deploy the rover here.");
+    return player.sendMessage("§cلا مكان لنشر المركبة هنا.");
   }
   const inv = inventory(player);
   if (inv && slot !== undefined) inv.setItem(slot, undefined);
@@ -195,7 +195,7 @@ export function initRover() {
     const slot = player.selectedSlotIndex;
     const it = inv?.getItem(slot);
     if (!it || fuelOf(rover) >= FUEL_MAX - v * 0.5) {
-      player.onScreenDisplay.setActionBar("§7The rover's tank is full.");
+      player.onScreenDisplay.setActionBar("§7خزان المركبة ممتلئ.");
       return;
     }
     setFuel(rover, fuelOf(rover) + v);
@@ -222,8 +222,8 @@ export function roverTick() {
     const moving = Math.hypot(vel.x, vel.z) > 0.03;
     if (fuel > 0) {
       setFuel(rover, fuel - (moving ? 1 : 0.2));
-      if (fuel > 60 && fuel - 1 <= 60) player.sendMessage("§e[Rover] Fuel low: about one minute left.");
-      if (fuel - (moving ? 1 : 0.2) <= 0) player.sendMessage("§c[Rover] Out of fuel. The cabin is no longer sealed!");
+      if (fuel > 60 && fuel - 1 <= 60) player.sendMessage("§e[المركبة] الوقود منخفض: بقيت دقيقة تقريباً.");
+      if (fuel - (moving ? 1 : 0.2) <= 0) player.sendMessage("§c[المركبة] نفد الوقود. المقصورة لم تعد مغلقة!");
     } else if (rover.getDynamicProperty("bz:fuelOn") !== false) {
       setFuel(rover, 0);
     }
@@ -231,7 +231,7 @@ export function roverTick() {
       const hp = rover.getComponent("minecraft:health");
       const f = fuelOf(rover);
       player.onScreenDisplay.setActionBar(
-        `§2ROVER §7fuel ${f > 300 ? "§e" : "§c"}${pct(f)}% §7hull §a${Math.round(hp?.currentValue ?? 0)} §8| ${f > 0 ? "§acabin sealed" : "§cNOT SEALED"}`,
+        `§2المركبة §7الوقود ${f > 300 ? "§e" : "§c"}${pct(f)}% §7الهيكل §a${Math.round(hp?.currentValue ?? 0)} §8| ${f > 0 ? "§aمغلقة" : "§cغير مغلقة"}`,
       );
     }
   }

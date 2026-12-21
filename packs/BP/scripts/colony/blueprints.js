@@ -45,8 +45,8 @@ function shell(b, w, h, d) {
 export const BLUEPRINTS = [
   {
     id: "room",
-    name: "Survival Room",
-    desc: "A 5x5 reinforced room with emergency lights. The basic module of every shelter.",
+    name: "غرفة نجاة",
+    desc: "غرفة محصنة 5×5 بأضواء طوارئ. الوحدة الأساسية لكل ملجأ.",
     size: [7, 5, 7],
     cost: [[CS, 40], [LIGHT, 2]],
     build(b) {
@@ -55,8 +55,8 @@ export const BLUEPRINTS = [
   },
   {
     id: "corridor",
-    name: "Corridor",
-    desc: "A 3-wide, 7-long reinforced tunnel to connect your rooms. Open at both ends.",
+    name: "ممر",
+    desc: "نفق محصن بعرض 3 وطول 7 يربط غرفك. مفتوح من الطرفين.",
     size: [5, 5, 9],
     cost: [[CS, 24], [LIGHT, 1]],
     build(b) {
@@ -68,8 +68,8 @@ export const BLUEPRINTS = [
   },
   {
     id: "bunks",
-    name: "Bunk Room",
-    desc: "Sleeps 4. Beds near the Colony Core keep your settlers happy.",
+    name: "غرفة نوم",
+    desc: "تتسع لـ4. الأسرّة قرب النواة تسعد سكانك.",
     size: [7, 5, 7],
     cost: [[CS, 40], ["minecraft:white_wool", 12], ["minecraft:oak_planks", 12], [LIGHT, 2]],
     build(b) {
@@ -84,8 +84,8 @@ export const BLUEPRINTS = [
   },
   {
     id: "farm",
-    name: "Farm Module",
-    desc: "Irrigated farmland under two Grow Lamps. Connect the lamps to power and the wheat grows without sun.",
+    name: "وحدة زراعة",
+    desc: "أرض مروية تحت مصباحي زراعة. أوصل المصابيح بالطاقة فينمو القمح بلا شمس.",
     size: [9, 5, 9],
     cost: [[CS, 50], ["minecraft:dirt", 20], ["minecraft:wheat_seeds", 8], [B + "grow_lamp", 2]],
     build(b) {
@@ -100,8 +100,8 @@ export const BLUEPRINTS = [
   },
   {
     id: "storage",
-    name: "Storage Room",
-    desc: "Eight barrels on shelves. Room for everything you drag back from the ruins.",
+    name: "غرفة تخزين",
+    desc: "ثمانية براميل على رفوف لكل ما تجلبه من الأطلال.",
     size: [7, 5, 7],
     cost: [[CS, 40], ["minecraft:oak_planks", 40]],
     build(b) {
@@ -114,8 +114,8 @@ export const BLUEPRINTS = [
   },
   {
     id: "outpost",
-    name: "Surface Outpost",
-    desc: "A sealed hut with an Air Scrubber, a Solar Panel on the roof and a Battery Bank. A safe pocket on the surface.",
+    name: "موقع سطحي",
+    desc: "كوخ مغلق فيه منقي هواء ولوح شمسي على السقف وبنك بطاريات. ملاذ آمن على السطح.",
     size: [7, 6, 7],
     cost: [[CS, 50], ["minecraft:glass", 8], [B + "air_scrubber", 1], [B + "solar_panel", 1], [B + "battery_bank", 1]],
     build(b) {
@@ -131,8 +131,8 @@ export const BLUEPRINTS = [
   },
   {
     id: "rover",
-    name: "Exploration Rover",
-    desc: "A sealed vehicle for the surface: filtered air, 85% radiation shielding, climate control. Comes with a little fuel. Needs the Rover Engineering research.",
+    name: "مركبة الاستكشاف",
+    desc: "مركبة مغلقة للسطح: هواء مفلتر، وحماية 85% من الإشعاع، وتكييف. تأتي بقليل من الوقود. تحتاج بحث هندسة المركبات.",
     size: [2, 2, 2],
     requires: "rover",
     vehicle: true,
@@ -226,28 +226,28 @@ function blocker(dim, bp, origin, dir) {
     for (let x = min.x; x <= max.x; x++)
       for (let y = min.y; y <= max.y; y++)
         for (let z = min.z; z <= max.z; z++) {
-          if (y < dim.heightRange.min + 1 || y >= dim.heightRange.max) return "the edge of the world";
+          if (y < dim.heightRange.min + 1 || y >= dim.heightRange.max) return "حافة العالم";
           let id;
           try {
             id = dim.getBlock({ x, y, z })?.typeId;
           } catch {
-            return "unloaded ground";
+            return "أرض غير محملة";
           }
-          if (id === undefined) return "unloaded ground";
-          if (isProtected(id)) return prettyName(id) + ` at ${x}, ${y}, ${z}`;
+          if (id === undefined) return "أرض غير محملة";
+          if (isProtected(id)) return prettyName(id) + ` عند ${x}, ${y}, ${z}`;
         }
   }
   return undefined;
 }
 
 function buildVehicle(player, bp) {
-  if (!hasTech(bp.requires)) return player.sendMessage("§cResearch §fRover Engineering§c first (Terminal > Research).");
-  if (player.getGameMode() !== GameMode.Creative && !pay(player, bp.cost)) return player.sendMessage("§cMissing materials.");
+  if (!hasTech(bp.requires)) return player.sendMessage("§cابحث §fهندسة المركبات§c أولاً (الجهاز > البحث العلمي).");
+  if (player.getGameMode() !== GameMode.Creative && !pay(player, bp.cost)) return player.sendMessage("§cالمواد ناقصة.");
   const v = player.getViewDirection();
   const len = Math.hypot(v.x, v.z) || 1;
   spawnRover(player.dimension, { x: player.location.x + (v.x / len) * 3, y: player.location.y + 0.5, z: player.location.z + (v.z / len) * 3 }, 300);
   player.playSound("random.anvil_use", { volume: 0.7, pitch: 0.8 });
-  player.sendMessage("§aExploration Rover assembled. Sneak + use it for its menu. Load fuel before going up!");
+  player.sendMessage("§aتم تجميع مركبة الاستكشاف. انحنِ واضغطها لقائمتها. عبّئ الوقود قبل الصعود!");
 }
 
 export function build(player, bp) {
@@ -257,16 +257,16 @@ export function build(player, bp) {
   const feet = player.location;
   const origin = { x: Math.floor(feet.x), y: Math.floor(feet.y) - 1, z: Math.floor(feet.z) };
   const stop = blocker(dim, bp, origin, dir);
-  if (stop) return player.sendMessage(`§cCan't build here: it would destroy ${stop}.`);
+  if (stop) return player.sendMessage(`§cلا يمكن البناء هنا: سيُدمر ${stop}.`);
   if (player.getGameMode() !== GameMode.Creative && !pay(player, bp.cost)) {
-    return player.sendMessage("§cMissing materials.");
+    return player.sendMessage("§cالمواد ناقصة.");
   }
   const b = makeBuilder(dim, origin, dir);
   bp.build(b);
   for (const [loc, type] of b.machines) addMachine(type, dim.id, loc);
   dim.playSound("random.anvil_use", feet, { volume: 0.7, pitch: 0.8 });
   dim.spawnParticle("minecraft:large_explosion", b.at([0, 2, Math.ceil(bp.size[2] / 2)]));
-  player.sendMessage(`§aBuilt: ${bp.name}.`);
+  player.sendMessage(`§aتم البناء: ${bp.name}.`);
 }
 
 // --------------------------------------------------------------- menus
@@ -282,13 +282,13 @@ function costText(player, cost) {
 export function openTablet(player) {
   const creative = player.getGameMode() === GameMode.Creative;
   const form = new ActionFormData()
-    .title("§l§bBUILDER TABLET")
+    .title("§l§bلوح البناء")
     .header("BLUEPRINTS")
-    .label("§8Stand where the doorway should be and look the way the room should go. The room is dug out of the rock in front of you.");
+    .label("§8قف حيث تريد المدخل وانظر باتجاه الغرفة. تُحفر الغرفة في الصخر أمامك.");
   for (const bp of BLUEPRINTS) {
     const locked = bp.requires && !hasTech(bp.requires);
     const ok = !locked && (creative || canAfford(player, bp.cost));
-    form.button(`${ok ? "§f§l" : "§8"}${bp.name}\n§r§8${locked ? "needs research" : bp.vehicle ? "vehicle" : bp.size.join("x")}`);
+    form.button(`${ok ? "§f§l" : "§8"}${bp.name}\n§r§8${locked ? "يحتاج بحثاً" : bp.vehicle ? "مركبة" : bp.size.join("x")}`);
   }
   form
     .show(player)
@@ -297,9 +297,9 @@ export function openTablet(player) {
       const bp = BLUEPRINTS[r.selection];
       new MessageFormData()
         .title(`§l${bp.name}`)
-        .body(`${bp.desc}\n\n§lCost:§r\n${costText(player, bp.cost)}\n\n${bp.vehicle ? "§eThe rover appears in front of you." : `§eFacing ${facingOf(player).name}. Everything in the way is removed.`}`)
-        .button1("§lBuild")
-        .button2("Cancel")
+        .body(`${bp.desc}\n\n§lالتكلفة:§r\n${costText(player, bp.cost)}\n\n${bp.vehicle ? "§eتظهر المركبة أمامك." : `§eالاتجاه: ${{ north: "الشمال", south: "الجنوب", east: "الشرق", west: "الغرب" }[facingOf(player).name]}. كل ما في الطريق يُزال.`}`)
+        .button1("§lابنِ")
+        .button2("إلغاء")
         .show(player)
         .then((x) => {
           if (x.selection === 0) system.run(() => build(player, bp));

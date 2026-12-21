@@ -35,12 +35,12 @@ function oldShelter(dim, c) {
   set(dim, v(x + 1, y, z + 1), "minecraft:bone_block");
   const inv = dim.getBlock(v(x - 4, y, z - 4))?.getComponent("minecraft:inventory")?.container;
   inv?.addItem(
-    logNote(`Shelter Log #${String(rand(1000, 9999))}`, [
-      "Day 211. Filter is gone.",
-      "The tree died last month.",
-      "I can hear them scratching",
-      "at the gravel outside.",
-      "If you read this, go deeper.",
+    logNote(`سجل الملجأ رقم ${String(rand(1000, 9999))}`, [
+      "اليوم 211. انتهى الفلتر.",
+      "ماتت الشجرة الشهر الماضي.",
+      "أسمعهم يخدشون",
+      "الحصى في الخارج.",
+      "إن قرأت هذا، انزل أعمق.",
     ]),
   );
   // Collapsed exit tunnel filled with gravel.
@@ -223,9 +223,9 @@ function radioTower(dim, c) {
  *   surface — on top of the terrain
  */
 export const STRUCTURES = {
-  old_shelter: { name: "Old Shelter", weight: 30, kind: "fixed", depth: [-40, -24], size: 12, build: oldShelter },
-  lab: { name: "Research Lab", weight: 15, kind: "fixed", depth: [-30, -16], size: 17, build: lab },
-  metro: { name: "Metro Tunnel", weight: 18, kind: "fixed", depth: [-14, -4], size: 34, build: metro },
-  ruins: { name: "Surface Ruins", weight: 25, kind: "surface", size: 22, build: ruins },
-  radio: { name: "Radio Tower", weight: 12, kind: "surface", size: 8, build: radioTower },
+  old_shelter: { name: "ملجأ قديم", weight: 30, kind: "fixed", depth: [-40, -24], size: 12, build: oldShelter },
+  lab: { name: "مختبر أبحاث", weight: 15, kind: "fixed", depth: [-30, -16], size: 17, build: lab },
+  metro: { name: "نفق مترو", weight: 18, kind: "fixed", depth: [-14, -4], size: 34, build: metro },
+  ruins: { name: "أطلال سطحية", weight: 25, kind: "surface", size: 22, build: ruins },
+  radio: { name: "برج راديو", weight: 12, kind: "surface", size: 8, build: radioTower },
 };
