@@ -1,7 +1,6 @@
 // BELOW ZERO — The Last World
 // Entry point: wires events and runs the survival loop.
 import { system, world } from "@minecraft/server";
-import { installArabic } from "./lang/patch.js";
 import { TICK_INTERVAL } from "./config.js";
 import { ensureBunker } from "./bunker.js";
 import { initWeatherTracking } from "./environment.js";
@@ -19,10 +18,10 @@ import { initRover, roverTick } from "./rover.js";
 import { flush } from "./power/registry.js";
 import { registerSieveComponent } from "./tools/sieve.js";
 import { initHammers } from "./tools/hammer.js";
+import { RECIPES } from "./lang/names.js";
 import { forget, resetState, saveState } from "./state.js";
 import { clearFog, forgetMemory, survivalStep } from "./survival.js";
 
-installArabic();
 
 system.beforeEvents.startup.subscribe((e) => {
   registerMachineComponent(e);
@@ -40,8 +39,20 @@ initSurvivorDialogs();
 initColonyEvents();
 initRover();
 
+/** Show every recipe of the mod in the recipe book right away. */
+function unlockRecipes(player) {
+  for (const r of RECIPES) {
+    try {
+      player.runCommand(`recipe give @s belowzero:${r.id}`);
+    } catch {
+      // older game without /recipe: AlwaysUnlocked in the recipe files still applies
+    }
+  }
+}
+
 world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
   if (initialSpawn) {
+    unlockRecipes(player);
     clearFog(player);
     ensureBunker(player);
   } else {

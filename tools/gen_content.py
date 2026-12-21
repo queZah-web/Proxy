@@ -95,7 +95,7 @@ def write_recipes(stations):
         else:
             st = stations.get(name, "crafting_table")
             r["station"] = st
-            common = {"description": {"identifier": f"belowzero:{name}"}, "tags": [st], "unlock": UNLOCK,
+            common = {"description": {"identifier": f"belowzero:{name}"}, "tags": ["crafting_table"] + ([st] if st != "crafting_table" else []), "unlock": UNLOCK,
                       "result": {"item": r["result"], "count": r["count"]}}
             if r["kind"] == "shaped":
                 body = {"minecraft:recipe_shaped": {**common, "pattern": r["pattern"],

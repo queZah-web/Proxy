@@ -5,6 +5,7 @@
       "identifier": "belowzero:copper_coil"
     },
     "tags": [
+      "crafting_table",
       "belowzero_engineering"
     ],
     "unlock": [

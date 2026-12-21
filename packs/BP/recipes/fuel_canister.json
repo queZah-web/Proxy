@@ -5,6 +5,7 @@
       "identifier": "belowzero:fuel_canister"
     },
     "tags": [
+      "crafting_table",
       "belowzero_chemistry"
     ],
     "unlock": [

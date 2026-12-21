@@ -5,6 +5,7 @@
       "identifier": "belowzero:grow_lamp"
     },
     "tags": [
+      "crafting_table",
       "belowzero_engineering"
     ],
     "unlock": [

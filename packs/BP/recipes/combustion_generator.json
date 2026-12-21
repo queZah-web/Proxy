@@ -5,6 +5,7 @@
       "identifier": "belowzero:combustion_generator"
     },
     "tags": [
+      "crafting_table",
       "belowzero_engineering"
     ],
     "unlock": [

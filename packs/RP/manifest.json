@@ -4,17 +4,17 @@
     "name": "BELOW ZERO - The Last World [RP]",
     "description": "Textures, fog and models for BELOW ZERO.",
     "uuid": "d5f6f1fa-c921-46c6-b7b5-b8ba0ea262ee",
-    "version": [0, 7, 0],
+    "version": [0, 7, 1],
     "min_engine_version": [1, 26, 70]
   },
   "modules": [
     {
       "type": "resources",
       "uuid": "e5f729a4-595b-4b32-af95-bd8501783793",
-      "version": [0, 7, 0]
+      "version": [0, 7, 1]
     }
   ],
   "dependencies": [
-    { "uuid": "9742b620-c3d1-4a95-8eae-2b8e0ac60d56", "version": [0, 7, 0] }
+    { "uuid": "9742b620-c3d1-4a95-8eae-2b8e0ac60d56", "version": [0, 7, 1] }
   ]
 }

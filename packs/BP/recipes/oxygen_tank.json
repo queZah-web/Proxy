@@ -5,6 +5,7 @@
       "identifier": "belowzero:oxygen_tank"
     },
     "tags": [
+      "crafting_table",
       "belowzero_engineering"
     ],
     "unlock": [

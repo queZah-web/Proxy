@@ -5,6 +5,7 @@
       "identifier": "belowzero:power_pylon"
     },
     "tags": [
+      "crafting_table",
       "belowzero_engineering"
     ],
     "unlock": [

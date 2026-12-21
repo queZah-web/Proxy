@@ -1,6 +1,7 @@
 // The structures of the dead world. Each builder gets the dimension and
 // an anchor point (floor centre) and builds itself from script.
 import { ItemStack } from "@minecraft/server";
+import { wrapLines } from "../lang/text.js";
 import { barrel, box, chest, decay, getId, rand, room, scatter, set, spawnMobs, v } from "./builder.js";
 import { fillContainer } from "./loot.js";
 import { spawnStranded } from "../colony/survivors.js";
@@ -11,7 +12,7 @@ const CRAWLER = "belowzero:crawler";
 function logNote(title, lines) {
   const note = new ItemStack("minecraft:paper", 1);
   note.nameTag = `§f${title}`;
-  note.setLore(lines.map((l) => `§7${l}`));
+  note.setLore(wrapLines(lines.map((l) => `§7${l}`)));
   return note;
 }
 

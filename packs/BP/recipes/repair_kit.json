@@ -5,6 +5,7 @@
       "identifier": "belowzero:repair_kit"
     },
     "tags": [
+      "crafting_table",
       "belowzero_engineering"
     ],
     "unlock": [

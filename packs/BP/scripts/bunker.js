@@ -4,6 +4,7 @@ import { BlockPermutation, BlockVolume, ItemStack, system, world } from "@minecr
 import { BUNKER, ITEMS } from "./config.js";
 import { lockTitle } from "./hud.js";
 import { registerBunker } from "./structures/sites.js";
+import { randomCitySpot } from "./world/cities.js";
 import { getFlag, setFlag } from "./state.js";
 
 const pending = new Set();
@@ -19,6 +20,9 @@ export function shelterNumber(b) {
 
 function pickLocation() {
   const origin = world.getDefaultSpawnLocation();
+  // Under a dead city: the shelters were dug beneath the old cities.
+  const spot = randomCitySpot(origin.x, origin.z);
+  if (spot) return { x: spot.x, y: BUNKER.floorY, z: spot.z, city: spot.city.name };
   const angle = Math.random() * Math.PI * 2;
   const dist = BUNKER.minDistance + Math.random() * (BUNKER.maxDistance - BUNKER.minDistance);
   return {
@@ -179,6 +183,7 @@ function arrive(player, dim, c) {
     player.sendMessage("§8----------------------------------------");
     player.sendMessage("§eتستيقظ في ملجأ مغلق، عميقاً تحت عالم ميت.");
     player.sendMessage("§7هواء السطح سام، والإشعاع يزيد كلما صعدت.");
+    if (c.city) player.sendMessage(`§7فوقك أنقاض مدينة §f${c.city}§7. احفر للأعلى بحذر، ولا تصعد بدون قناع.`);
     player.sendMessage("§7افتح صندوق المؤن. جهاز §fنظام البقاء§7 فيه دليل وموسوعة كاملة.");
     player.sendMessage("§8----------------------------------------");
   }, 40);

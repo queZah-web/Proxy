@@ -5,6 +5,7 @@
       "identifier": "belowzero:circuit_board"
     },
     "tags": [
+      "crafting_table",
       "belowzero_engineering"
     ],
     "unlock": [

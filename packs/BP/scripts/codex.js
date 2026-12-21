@@ -62,7 +62,7 @@ export function sourcesOf(id) {
 
 /** A recipe as text: the station, the grid with numbered keys, and a legend. */
 export function recipeText(r) {
-  const lines = [`§e${STATION[r.tags[0]] ?? r.tags[0]}`];
+  const lines = [`§e${r.tags.map((t) => STATION[t] ?? t).join(" §7أو§e ")}`];
   if (r.kind === "furnace") {
     lines.push(`§7اطبخ: §f${nameOf(r.input)} §7← §a${nameOf(r.result)}`);
     return lines.join("\n");

@@ -5,6 +5,7 @@
       "identifier": "belowzero:nutrient_paste"
     },
     "tags": [
+      "crafting_table",
       "belowzero_chemistry"
     ],
     "unlock": [

@@ -83,6 +83,37 @@ export function citiesWithin(x, z, range) {
 
 const lotInCity = (c, i, j) => Math.hypot(i, j) <= c.R + 0.3;
 
+/**
+ * A random spot under one of the cities around (x, z): where a new survivor's
+ * shelter goes, so climbing out means climbing into the ruins. Each call picks
+ * a different city and lot, so players still start apart.
+ */
+export function randomCitySpot(x, z, cells = 3) {
+  const mx = Math.floor(x / MACRO);
+  const mz = Math.floor(z / MACRO);
+  const cities = [];
+  for (let dx = -cells; dx <= cells; dx++) {
+    for (let dz = -cells; dz <= cells; dz++) {
+      const c = cityOf(mx + dx, mz + dz);
+      if (c) cities.push(c);
+    }
+  }
+  if (!cities.length) return undefined;
+  const c = cities[Math.floor(Math.random() * cities.length)];
+  const reach = Math.max(1, c.R - 1);
+  for (let tries = 0; tries < 20; tries++) {
+    const i = Math.floor(Math.random() * (reach * 2 + 1)) - reach;
+    const j = Math.floor(Math.random() * (reach * 2 + 1)) - reach;
+    if (!lotInCity(c, i, j) || Math.hypot(i, j) > reach) continue;
+    return {
+      x: c.cx + i * LOT + Math.floor(Math.random() * 17) - 8,
+      z: c.cz + j * LOT + Math.floor(Math.random() * 17) - 8,
+      city: c,
+    };
+  }
+  return { x: c.cx, z: c.cz, city: c };
+}
+
 /** What stands on a lot. Depends on how close it is to the centre. */
 export function lotType(c, i, j) {
   const d = Math.hypot(i, j) / (c.R + 0.3);

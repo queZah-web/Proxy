@@ -5,6 +5,7 @@
       "identifier": "belowzero:colony_core"
     },
     "tags": [
+      "crafting_table",
       "belowzero_engineering"
     ],
     "unlock": [
