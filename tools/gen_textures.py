@@ -445,6 +445,9 @@ GLYPHS = {
     "analysis_table": ("7cff6b", "4fc3f7", [
         "kkkkkkkkkk", "k........k", "k.a....a.k", "k.aa..a..k", "k.a.aa.a.k",
         "k.a....aak", "k........k", "kkkkkkkkkk", "..b.bb.b..", ".........."]),
+    "mechanical_sieve": ("c8773c", "f2c230", [
+        "kkkkkkkkkk", "kababababk", "kbababab.k", "kababababk", "kkkkkkkkkk",
+        "...b..b...", "..b..b..b.", "...b..b...", "aaaaaaaaaa", ".........."]),
     "grow_lamp": ("d77cff", "ff7ad9", [
         "kkkkkkkkkk", "kabababak.", "kbababa.bk", "kabababak.", "kkkkkkkkkk",
         "..........", "..........", "..........", "..........", ".........."]),
@@ -936,7 +939,187 @@ def gen_phase6():
          UI / "btn_research.png")
 
 
+# ---------------------------------------------------------------- phase 7
+def noise_tex(base, spread, seed, specks=()):
+    import random
+    rng = random.Random(seed)
+    img = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            f = 1 + rng.uniform(-spread, spread)
+            img.putpixel((x, y), dim(hexc(base), f) if f <= 1 else tuple(min(255, int(c * f)) for c in hexc(base)[:3]) + (255,))
+    for col, n in specks:
+        for _ in range(n):
+            img.putpixel((rng.randrange(16), rng.randrange(16)), hexc(col))
+    return img
+
+
+def planks(base, dark, seed):
+    import random
+    rng = random.Random(seed)
+    img = Image.new("RGBA", (16, 16), hexc(base))
+    d = ImageDraw.Draw(img)
+    for y in (3, 7, 11, 15):
+        d.line([0, y, 15, y], fill=hexc(dark))
+    for y0 in (0, 4, 8, 12):
+        x = rng.randrange(3, 13)
+        d.line([x, y0, x, y0 + 2], fill=hexc(dark))
+        for _ in range(3):
+            img.putpixel((rng.randrange(16), y0 + rng.randrange(3)), dim(hexc(base), 0.85))
+    return img
+
+
+def bench(top_color, accent, tools, seed):
+    """Three faces of a crafting station: worktop, side panel, front."""
+    top = planks(top_color, "4d3a24", seed)
+    d = ImageDraw.Draw(top)
+    d.rectangle([0, 0, 15, 15], outline=hexc("2b2118"))
+    d.rectangle([2, 2, 13, 13], outline=hexc(accent))
+    for (x, y), col in tools:
+        top.putpixel((x, y), hexc(col))
+    side = casing()
+    d = ImageDraw.Draw(side)
+    d.rectangle([0, 0, 15, 3], fill=hexc(top_color))
+    d.line([0, 3, 15, 3], fill=hexc("2b2118"))
+    d.rectangle([3, 6, 12, 11], fill=hexc("23272b"), outline=hexc(accent))
+    front = side.copy()
+    d = ImageDraw.Draw(front)
+    d.rectangle([3, 6, 12, 11], fill=hexc("14171a"), outline=hexc(accent))
+    d.line([5, 8, 10, 8], fill=hexc(accent))
+    d.line([7, 7, 7, 10], fill=hexc("e8ecef"))
+    return top, side, front
+
+
+def tool_icon(head, handle="8a4a22", kind="hammer", edge=None):
+    img = Image.new("RGBA", (16, 16), T)
+    d = ImageDraw.Draw(img)
+    for i in range(10):  # diagonal handle
+        img.putpixel((3 + i, 12 - i), hexc(handle))
+        img.putpixel((4 + i, 12 - i), dim(hexc(handle), 0.7))
+    if kind == "hammer":
+        d.polygon([(8, 1), (14, 7), (11, 10), (5, 4)], fill=hexc(head), outline=hexc("1b1d1f"))
+        d.line([9, 3, 12, 6], fill=hexc(edge or "e8ecef"))
+    elif kind == "pipe":
+        img = Image.new("RGBA", (16, 16), T)
+        d = ImageDraw.Draw(img)
+        d.line([2, 14, 13, 3], fill=hexc("3a3f44"), width=3)
+        d.line([3, 13, 13, 3], fill=hexc("8a929a"))
+        d.rectangle([11, 1, 14, 4], fill=hexc("6d757d"), outline=hexc("1b1d1f"))
+    elif kind == "blade":
+        img = Image.new("RGBA", (16, 16), T)
+        d = ImageDraw.Draw(img)
+        d.polygon([(5, 10), (14, 1), (15, 3), (7, 12)], fill=hexc("c9d1d8"), outline=hexc("1b1d1f"))
+        d.line([6, 10, 14, 2], fill=hexc("ffffff"))
+        d.line([1, 14, 5, 10], fill=hexc("3a2a1a"), width=2)
+        img.putpixel((5, 11), hexc("1b1d1f"))
+    return img
+
+
+def gen_phase7():
+    blocks, items = RP / "textures" / "blocks", RP / "textures" / "items"
+    save(noise_tex("d8d2c4", 0.08, 7, [("bfb8a8", 14), ("ece8de", 10)]), blocks / "bz_dust.png")
+    save(noise_tex("4a4744", 0.18, 9, [("2b2928", 18), ("7a7570", 10), ("a33a1a", 2)]), blocks / "bz_ash.png")
+    for name, (topc, acc, tools) in {
+        "engineering_bench": ("8a6a3a", "c8773c", [((4, 4), "a9b2ba"), ((5, 5), "a9b2ba"), ((6, 6), "a9b2ba"),
+                                                    ((10, 4), "c8773c"), ((10, 5), "c8773c"), ((11, 10), "e0443a")]),
+        "chemistry_station": ("6d757d", "4fc3f7", [((4, 5), "4fc3f7"), ((4, 6), "4fc3f7"), ((8, 4), "7cff6b"),
+                                                    ((8, 5), "7cff6b"), ((11, 9), "ff7ad9"), ((11, 10), "ff7ad9")]),
+        "armory_bench": ("4d4326", "e0443a", [((4, 4), "3a3f44"), ((5, 5), "3a3f44"), ((6, 6), "3a3f44"),
+                                               ((7, 7), "3a3f44"), ((10, 10), "f2c230"), ((11, 10), "f2c230")]),
+    }.items():
+        t, sd, fr = bench(topc, acc, tools, hash(name) % 97)
+        save(t, blocks / f"bz_{name}_top.png")
+        save(sd, blocks / f"bz_{name}_side.png")
+        save(fr, blocks / f"bz_{name}_front.png")
+    save(planks("9c7a48", "5a4428", 3), blocks / "bz_sieve_frame.png")
+    iron = noise_tex("a9b2ba", 0.06, 4)
+    ImageDraw.Draw(iron).rectangle([0, 0, 15, 15], outline=hexc("6d757d"))
+    save(iron, blocks / "bz_iron_sieve_frame.png")
+    for name, col in (("bz_sieve_mesh", "e8dcc0"), ("bz_iron_sieve_mesh", "8a929a")):
+        m = Image.new("RGBA", (16, 16), T)
+        for i in range(0, 16, 2):
+            for j in range(16):
+                m.putpixel((i, j), hexc(col))
+                m.putpixel((j, i), hexc(col))
+        save(m, blocks / f"{name}.png")
+    top = casing(top=True)
+    d = ImageDraw.Draw(top)
+    d.rectangle([3, 3, 12, 12], fill=hexc("14171a"))
+    for i in range(3, 13, 2):
+        d.line([i, 3, i, 12], fill=hexc("8a929a"))
+    save(top, blocks / "bz_mech_sieve_top.png")
+
+    save(tool_icon("8a8f94"), items / "belowzero_stone_hammer.png")
+    save(tool_icon("c9d1d8"), items / "belowzero_iron_hammer.png")
+    save(tool_icon("4fe0d8", edge="d6fffb"), items / "belowzero_diamond_hammer.png")
+    save(tool_icon("", kind="pipe"), items / "belowzero_lead_pipe.png")
+    save(tool_icon("", kind="blade"), items / "belowzero_machete.png")
+    P = dict(PAL)
+    P.update({"o": hexc("4b5320"), "O": hexc("2f3514"), "n": hexc("c9a04a")})
+    rows = {
+        "military_mask": [
+            "................", "....OOOOOOOO....", "...OooooooooO...", "..OoobbooobboO..", "..OobBbooobBboO.",
+            "..OoobbooobboO..", "..OooooooooooO..", "...OoookkooooO..", "....OokddkoO....", "...dOkdlldkOd...",
+            "..ddkdllllldkd..", "..dkkdlkklldkk..", "...kkdllllddk...", "....kkddddkk....", "................", "................"],
+        "canned_food": [
+            "................", "................", "....llllllll....", "...lwwwwwwwwl...", "...ldddddddl....",
+            "...lrrrrrrrrl...", "...lrwwnnwwrl...", "...lrwnnnnwrl...", "...lrwwnnwwrl...", "...lrrrrrrrrl...",
+            "...lyyyyyyyyl...", "...lrrrrrrrrl...", "...lddddddddl...", "....llllllll....", "................", "................"],
+        "empty_can": [
+            "................", "................", "....llllllll....", "...lkkkkkkkkl...", "...lddddddddl...",
+            "...lssssssssl...", "...lsslssssl....", "...lssssslssl...", "...lsssssssl....", "...lsslsssssl...",
+            "...lssssssssl...", "...lssssssssl...", "...lddddddddl...", "....llllllll....", "................", "................"],
+        "fuel_canister": [
+            "................", "......kkk.......", ".....kRRk.......", "...kkkRRkkkkk...", "..kRRRRRRRRRRk..",
+            "..kRrrrrrrrrRk..", "..kRrkkkkkkrRk..", "..kRrkyyyykrRk..", "..kRrkykkykrRk..", "..kRrkyyyykrRk..",
+            "..kRrkkkkkkrRk..", "..kRrrrrrrrrRk..", "..kRRRRRRRRRRk..", "...kkkkkkkkkk...", "................", "................"],
+        "first_aid_kit": [
+            "................", "................", "......kkkk......", ".....k....k.....", "..kkkkkkkkkkkk..",
+            "..kwwwwwwwwwwk..", "..kwwwwrrwwwwk..", "..kwwwwrrwwwwk..", "..kwwrrrrrrwwk..", "..kwwrrrrrrwwk..",
+            "..kwwwwrrwwwwk..", "..kwwwwrrwwwwk..", "..kllllllllllk..", "..kkkkkkkkkkkk..", "................", "................"],
+    }
+    for name, r in rows.items():
+        save(from_rows(r, P), items / f"belowzero_{name}.png")
+    # armor layer for the military mask: gas mask layer recoloured olive
+    gm = Image.open(RP / "textures" / "models" / "armor" / "belowzero_gas_mask_1.png").convert("RGBA")
+    px = gm.load()
+    for y in range(gm.height):
+        for x in range(gm.width):
+            r_, g_, b_, a_ = px[x, y]
+            if a_ and abs(r_ - g_) < 30 and abs(g_ - b_) < 30 and r_ > 60:
+                px[x, y] = (int(r_ * 0.55), int(g_ * 0.62), int(b_ * 0.3), a_)
+    save(gm, RP / "textures" / "models" / "armor" / "belowzero_military_mask_1.png")
+
+    # locked container UI pieces
+    blank = Image.new("RGBA", (16, 16), hexc("2b3035"))
+    ImageDraw.Draw(blank).rectangle([0, 0, 15, 15], outline=hexc("1b1d1f"))
+    save(blank, items / "belowzero_ui_blank.png")
+    arrow = [(2, 6, 9, 9), (10, 3, 10, 12), (11, 4, 11, 11), (12, 5, 12, 10), (13, 6, 13, 9), (14, 7, 14, 8)]
+    for stage in range(9):
+        img = blank.copy()
+        d = ImageDraw.Draw(img)
+        limit = 2 + int(stage / 8 * 13)
+        for x0, y0, x1, y1 in arrow:
+            for x in range(x0, x1 + 1):
+                d.line([x, y0, x, y1], fill=hexc("7cff6b") if x < limit and stage else hexc("8a929a"))
+        save(img, items / f"belowzero_ui_arrow_{stage}.png")
+    flame = ["......o.......", ".....oo.......", "....ooo..o....", "....oyoo.oo...", "...oyyoooooo..",
+             "...oyyyyyoo...", "..ooyyyyyyoo..", "..oyywwwyyoo..", "..oyywwwwyyo..", "...oyywwyyo...", "....oooooo...."]
+    for stage in range(5):
+        img = blank.copy()
+        for y, row in enumerate(flame):
+            yy = 3 + y
+            for x, ch in enumerate(row):
+                if ch == ".":
+                    continue
+                lit = (14 - yy) < stage * 3 + 1 and stage > 0
+                c = {"o": "ff9a2e", "y": "f2c230", "w": "fff1b8"}[ch] if lit else "4a5056"
+                img.putpixel((1 + x, yy), hexc(c))
+        save(img, items / f"belowzero_ui_fire_{stage}.png")
+
+
 if __name__ == "__main__":
+    gen_phase7()
     gen_items()
     gen_blocks()
     gen_machines()

@@ -7,6 +7,15 @@
     "tags": [
       "crafting_table"
     ],
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ],
+    "result": {
+      "item": "belowzero:survival_pda",
+      "count": 1
+    },
     "pattern": [
       "CCC",
       "CGC",
@@ -22,15 +31,6 @@
       "R": {
         "item": "minecraft:redstone"
       }
-    },
-    "unlock": [
-      {
-        "context": "AlwaysUnlocked"
-      }
-    ],
-    "result": {
-      "item": "belowzero:survival_pda",
-      "count": 1
     }
   }
 }

@@ -118,6 +118,15 @@ export const MACHINES = {
     maxInput: 64,
     maxOutput: 256,
   },
+  [`${NS}:mechanical_sieve`]: {
+    key: "mechanical_sieve",
+    name: "Mechanical Sieve",
+    role: "consumer",
+    draw: 20,
+    priority: 7,
+    range: 8,
+    secondsPerBlock: 2,
+  },
   [`${NS}:grow_lamp`]: {
     key: "grow_lamp",
     name: "Grow Lamp",

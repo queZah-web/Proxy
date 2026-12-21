@@ -7,6 +7,15 @@
     "tags": [
       "crafting_table"
     ],
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ],
+    "result": {
+      "item": "belowzero:empty_flask",
+      "count": 2
+    },
     "pattern": [
       " N ",
       "G G",
@@ -19,15 +28,6 @@
       "G": {
         "item": "minecraft:glass"
       }
-    },
-    "unlock": [
-      {
-        "context": "AlwaysUnlocked"
-      }
-    ],
-    "result": {
-      "item": "belowzero:empty_flask",
-      "count": 2
     }
   }
 }

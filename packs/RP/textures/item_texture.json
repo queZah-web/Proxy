@@ -79,6 +79,81 @@
     },
     "belowzero_rover_kit": {
       "textures": "textures/items/belowzero_rover_kit"
+    },
+    "belowzero_stone_hammer": {
+      "textures": "textures/items/belowzero_stone_hammer"
+    },
+    "belowzero_iron_hammer": {
+      "textures": "textures/items/belowzero_iron_hammer"
+    },
+    "belowzero_diamond_hammer": {
+      "textures": "textures/items/belowzero_diamond_hammer"
+    },
+    "belowzero_lead_pipe": {
+      "textures": "textures/items/belowzero_lead_pipe"
+    },
+    "belowzero_machete": {
+      "textures": "textures/items/belowzero_machete"
+    },
+    "belowzero_military_mask": {
+      "textures": "textures/items/belowzero_military_mask"
+    },
+    "belowzero_canned_food": {
+      "textures": "textures/items/belowzero_canned_food"
+    },
+    "belowzero_empty_can": {
+      "textures": "textures/items/belowzero_empty_can"
+    },
+    "belowzero_fuel_canister": {
+      "textures": "textures/items/belowzero_fuel_canister"
+    },
+    "belowzero_first_aid_kit": {
+      "textures": "textures/items/belowzero_first_aid_kit"
+    },
+    "belowzero_ui_blank": {
+      "textures": "textures/items/belowzero_ui_blank"
+    },
+    "belowzero_ui_arrow_0": {
+      "textures": "textures/items/belowzero_ui_arrow_0"
+    },
+    "belowzero_ui_arrow_1": {
+      "textures": "textures/items/belowzero_ui_arrow_1"
+    },
+    "belowzero_ui_arrow_2": {
+      "textures": "textures/items/belowzero_ui_arrow_2"
+    },
+    "belowzero_ui_arrow_3": {
+      "textures": "textures/items/belowzero_ui_arrow_3"
+    },
+    "belowzero_ui_arrow_4": {
+      "textures": "textures/items/belowzero_ui_arrow_4"
+    },
+    "belowzero_ui_arrow_5": {
+      "textures": "textures/items/belowzero_ui_arrow_5"
+    },
+    "belowzero_ui_arrow_6": {
+      "textures": "textures/items/belowzero_ui_arrow_6"
+    },
+    "belowzero_ui_arrow_7": {
+      "textures": "textures/items/belowzero_ui_arrow_7"
+    },
+    "belowzero_ui_arrow_8": {
+      "textures": "textures/items/belowzero_ui_arrow_8"
+    },
+    "belowzero_ui_fire_0": {
+      "textures": "textures/items/belowzero_ui_fire_0"
+    },
+    "belowzero_ui_fire_1": {
+      "textures": "textures/items/belowzero_ui_fire_1"
+    },
+    "belowzero_ui_fire_2": {
+      "textures": "textures/items/belowzero_ui_fire_2"
+    },
+    "belowzero_ui_fire_3": {
+      "textures": "textures/items/belowzero_ui_fire_3"
+    },
+    "belowzero_ui_fire_4": {
+      "textures": "textures/items/belowzero_ui_fire_4"
     }
   }
 }

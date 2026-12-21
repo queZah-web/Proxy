@@ -1,0 +1,98 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "belowzero:stone_hammer",
+      "menu_category": {
+        "category": "equipment",
+        "group": "minecraft:itemGroup.name.pickaxe"
+      }
+    },
+    "components": {
+      "minecraft:icon": "belowzero_stone_hammer",
+      "minecraft:display_name": {
+        "value": "item.belowzero.stone_hammer"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:hand_equipped": true,
+      "minecraft:durability": {
+        "max_durability": 160
+      },
+      "minecraft:damage": 4,
+      "minecraft:enchantable": {
+        "slot": "pickaxe",
+        "value": 10
+      },
+      "minecraft:tags": {
+        "tags": [
+          "minecraft:is_pickaxe",
+          "minecraft:stone_tier",
+          "belowzero:hammer"
+        ]
+      },
+      "minecraft:digger": {
+        "use_efficiency": true,
+        "destroy_speeds": [
+          {
+            "block": "minecraft:stone",
+            "speed": 4
+          },
+          {
+            "block": "minecraft:cobblestone",
+            "speed": 4
+          },
+          {
+            "block": "minecraft:deepslate",
+            "speed": 4
+          },
+          {
+            "block": "minecraft:cobbled_deepslate",
+            "speed": 4
+          },
+          {
+            "block": "minecraft:andesite",
+            "speed": 4
+          },
+          {
+            "block": "minecraft:diorite",
+            "speed": 4
+          },
+          {
+            "block": "minecraft:granite",
+            "speed": 4
+          },
+          {
+            "block": "minecraft:tuff",
+            "speed": 4
+          },
+          {
+            "block": "minecraft:gravel",
+            "speed": 4
+          },
+          {
+            "block": "minecraft:sand",
+            "speed": 4
+          },
+          {
+            "block": "minecraft:red_sand",
+            "speed": 4
+          },
+          {
+            "block": "minecraft:blackstone",
+            "speed": 4
+          },
+          {
+            "block": "minecraft:calcite",
+            "speed": 4
+          },
+          {
+            "block": {
+              "tags": "q.any_tag('stone', 'metal')"
+            },
+            "speed": 2
+          }
+        ]
+      }
+    }
+  }
+}

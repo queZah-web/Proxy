@@ -1,0 +1,13 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_furnace": {
+    "description": {
+      "identifier": "belowzero:empty_can_smelt"
+    },
+    "tags": [
+      "furnace"
+    ],
+    "input": "belowzero:empty_can",
+    "output": "minecraft:iron_nugget"
+  }
+}

@@ -4,12 +4,12 @@
 //  2. generators produce, consumers draw by priority, batteries buffer
 //  3. powered machines do their work and publish their area effects
 import { world } from "@minecraft/server";
-import { rollYields } from "../analysis.js";
 import { getState } from "../state.js";
 import { isStorm, sunHeight } from "../weather.js";
 import { MACHINES } from "./machines.js";
 import { allMachines, markDirty, removeMachine } from "./registry.js";
 import { hasTech } from "../research.js";
+import { cleanupMachine, containerHasWork, containerTick, containerWork, isContainerMachine, refuel } from "./containers.js";
 
 /** Area effects of powered machines, rebuilt every tick. */
 let effects = [];
@@ -148,6 +148,9 @@ function generate(dim, m, newEffects) {
   }
   if (m.energy >= capOf(m)) return 0;
   let out = 0;
+  if ((m.type === "belowzero:combustion_generator" || m.type === "belowzero:rtg_generator") && m.enabled && (m.data.fuel ?? 0) <= 0) {
+    m.data.fuel = refuel(m);
+  }
   if (m.type === "belowzero:combustion_generator") {
     const burning = (m.data.fuel ?? 0) > 0 && m.enabled;
     setOn(dim, m, burning);
@@ -190,11 +193,11 @@ function hasWork(m, players) {
     case "belowzero:oxygen_generator":
       return (m.data.o2 ?? 0) < def.o2Max;
     case "belowzero:water_purifier":
-      return (m.data.input ?? 0) > 0 && (m.data.output ?? 0) < def.maxOutput;
+    case "belowzero:analysis_table":
+    case "belowzero:mechanical_sieve":
+      return containerHasWork(m);
     case "belowzero:decon_shower":
       return playersOn(players, m).length > 0;
-    case "belowzero:analysis_table":
-      return (m.data.inputCount ?? 0) > 0 && outputTotal(m) < def.maxOutput;
     default:
       return true;
   }
@@ -243,12 +246,9 @@ function work(dim, m, players, newEffects) {
       m.data.o2 = Math.min(def.o2Max, (m.data.o2 ?? 0) + def.o2PerSecond);
       break;
     case "belowzero:water_purifier":
-      m.data.progress = (m.data.progress ?? 0) + 1;
-      if (m.data.progress >= def.secondsPerFlask) {
-        m.data.progress = 0;
-        m.data.input -= 1;
-        m.data.output = (m.data.output ?? 0) + 1;
-      }
+    case "belowzero:analysis_table":
+    case "belowzero:mechanical_sieve":
+      containerWork(m);
       break;
     case "belowzero:decon_shower":
       for (const p of playersOn(players, m)) {
@@ -265,16 +265,6 @@ function work(dim, m, players, newEffects) {
     case "belowzero:grow_lamp":
       growCrops(dim, m, def.effectRadius);
       if (hasTech("hydroponics")) growCrops(dim, m, def.effectRadius);
-      break;
-    case "belowzero:analysis_table":
-      m.data.progress = (m.data.progress ?? 0) + 1;
-      if (m.data.progress >= def.secondsPerSample) {
-        m.data.progress = 0;
-        m.data.inputCount -= 1;
-        const out = (m.data.outputs ??= {});
-        for (const [item, n] of Object.entries(rollYields(m.data.inputType))) out[item] = (out[item] ?? 0) + n;
-        if (m.data.inputCount <= 0) m.data.inputType = undefined;
-      }
       break;
   }
   markDirty(m);
@@ -301,13 +291,17 @@ export function gridTick() {
       continue;
     }
     if (typeId !== m.type) {
-      toRemove.push(m.key);
+      toRemove.push(m);
       continue;
     }
+    if (isContainerMachine(m.type)) containerTick(m);
     if (!byDim.has(m.dim)) byDim.set(m.dim, { dim, nodes: [] });
     byDim.get(m.dim).nodes.push(m);
   }
-  for (const k of toRemove) removeMachine(k);
+  for (const m of toRemove) {
+    if (isContainerMachine(m.type)) cleanupMachine(m);
+    removeMachine(m.key);
+  }
 
   const newEffects = [];
   const newGridOf = new Map();

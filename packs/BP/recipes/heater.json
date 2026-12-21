@@ -5,8 +5,17 @@
       "identifier": "belowzero:heater"
     },
     "tags": [
-      "crafting_table"
+      "belowzero_engineering"
     ],
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ],
+    "result": {
+      "item": "belowzero:heater",
+      "count": 1
+    },
     "pattern": [
       "IKI",
       "KFK",
@@ -25,15 +34,6 @@
       "B": {
         "item": "belowzero:circuit_board"
       }
-    },
-    "unlock": [
-      {
-        "context": "AlwaysUnlocked"
-      }
-    ],
-    "result": {
-      "item": "belowzero:heater",
-      "count": 1
     }
   }
 }

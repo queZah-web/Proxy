@@ -1,0 +1,36 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "belowzero:sieve"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ],
+    "result": {
+      "item": "belowzero:sieve",
+      "count": 1
+    },
+    "pattern": [
+      "PSP",
+      "P P",
+      "T T"
+    ],
+    "key": {
+      "P": {
+        "tag": "minecraft:planks"
+      },
+      "S": {
+        "item": "minecraft:string"
+      },
+      "T": {
+        "item": "minecraft:stick"
+      }
+    }
+  }
+}

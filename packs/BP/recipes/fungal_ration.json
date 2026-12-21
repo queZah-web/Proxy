@@ -7,6 +7,15 @@
     "tags": [
       "crafting_table"
     ],
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ],
+    "result": {
+      "item": "belowzero:fungal_ration",
+      "count": 2
+    },
     "ingredients": [
       {
         "item": "minecraft:brown_mushroom"
@@ -20,15 +29,6 @@
       {
         "item": "minecraft:bowl"
       }
-    ],
-    "unlock": [
-      {
-        "context": "AlwaysUnlocked"
-      }
-    ],
-    "result": {
-      "item": "belowzero:fungal_ration",
-      "count": 2
-    }
+    ]
   }
 }

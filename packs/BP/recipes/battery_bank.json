@@ -5,8 +5,17 @@
       "identifier": "belowzero:battery_bank"
     },
     "tags": [
-      "crafting_table"
+      "belowzero_engineering"
     ],
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ],
+    "result": {
+      "item": "belowzero:battery_bank",
+      "count": 1
+    },
     "pattern": [
       "CBC",
       "RFR",
@@ -25,15 +34,6 @@
       "F": {
         "item": "belowzero:machine_frame"
       }
-    },
-    "unlock": [
-      {
-        "context": "AlwaysUnlocked"
-      }
-    ],
-    "result": {
-      "item": "belowzero:battery_bank",
-      "count": 1
     }
   }
 }

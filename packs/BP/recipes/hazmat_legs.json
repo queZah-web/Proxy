@@ -5,8 +5,17 @@
       "identifier": "belowzero:hazmat_legs"
     },
     "tags": [
-      "crafting_table"
+      "belowzero_armory"
     ],
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ],
+    "result": {
+      "item": "belowzero:hazmat_legs",
+      "count": 1
+    },
     "pattern": [
       "FFF",
       "F F",
@@ -16,15 +25,6 @@
       "F": {
         "item": "belowzero:hazmat_fabric"
       }
-    },
-    "unlock": [
-      {
-        "context": "AlwaysUnlocked"
-      }
-    ],
-    "result": {
-      "item": "belowzero:hazmat_legs",
-      "count": 1
     }
   }
 }

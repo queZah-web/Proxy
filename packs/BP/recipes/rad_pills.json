@@ -5,8 +5,17 @@
       "identifier": "belowzero:rad_pills"
     },
     "tags": [
-      "crafting_table"
+      "belowzero_chemistry"
     ],
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ],
+    "result": {
+      "item": "belowzero:rad_pills",
+      "count": 2
+    },
     "ingredients": [
       {
         "item": "belowzero:activated_carbon"
@@ -20,15 +29,6 @@
       {
         "item": "minecraft:red_mushroom"
       }
-    ],
-    "unlock": [
-      {
-        "context": "AlwaysUnlocked"
-      }
-    ],
-    "result": {
-      "item": "belowzero:rad_pills",
-      "count": 2
-    }
+    ]
   }
 }

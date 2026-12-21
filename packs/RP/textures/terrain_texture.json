@@ -79,6 +79,15 @@
     "bz_machine_top": {
       "textures": "textures/blocks/bz_machine_top"
     },
+    "bz_mech_sieve_top": {
+      "textures": "textures/blocks/bz_mech_sieve_top"
+    },
+    "bz_mechanical_sieve_front": {
+      "textures": "textures/blocks/bz_mechanical_sieve_front"
+    },
+    "bz_mechanical_sieve_front_on": {
+      "textures": "textures/blocks/bz_mechanical_sieve_front_on"
+    },
     "bz_oxygen_generator_front": {
       "textures": "textures/blocks/bz_oxygen_generator_front"
     },
@@ -120,6 +129,66 @@
     },
     "bz_water_purifier_front_on": {
       "textures": "textures/blocks/bz_water_purifier_front_on"
+    },
+    "bz_dust": {
+      "textures": "textures/blocks/bz_dust"
+    },
+    "bz_ash": {
+      "textures": "textures/blocks/bz_ash"
+    },
+    "bz_engineering_bench_top": {
+      "textures": "textures/blocks/bz_engineering_bench_top"
+    },
+    "bz_engineering_bench_side": {
+      "textures": "textures/blocks/bz_engineering_bench_side"
+    },
+    "bz_engineering_bench_front": {
+      "textures": "textures/blocks/bz_engineering_bench_front"
+    },
+    "bz_chemistry_station_top": {
+      "textures": "textures/blocks/bz_chemistry_station_top"
+    },
+    "bz_chemistry_station_side": {
+      "textures": "textures/blocks/bz_chemistry_station_side"
+    },
+    "bz_chemistry_station_front": {
+      "textures": "textures/blocks/bz_chemistry_station_front"
+    },
+    "bz_armory_bench_top": {
+      "textures": "textures/blocks/bz_armory_bench_top"
+    },
+    "bz_armory_bench_side": {
+      "textures": "textures/blocks/bz_armory_bench_side"
+    },
+    "bz_armory_bench_front": {
+      "textures": "textures/blocks/bz_armory_bench_front"
+    },
+    "bz_c_dirt": {
+      "textures": "textures/blocks/dirt"
+    },
+    "bz_c_gravel": {
+      "textures": "textures/blocks/gravel"
+    },
+    "bz_c_sand": {
+      "textures": "textures/blocks/sand"
+    },
+    "bz_c_red_sand": {
+      "textures": "textures/blocks/red_sand"
+    },
+    "bz_c_soul_sand": {
+      "textures": "textures/blocks/soul_sand"
+    },
+    "bz_sieve_frame": {
+      "textures": "textures/blocks/bz_sieve_frame"
+    },
+    "bz_sieve_mesh": {
+      "textures": "textures/blocks/bz_sieve_mesh"
+    },
+    "bz_iron_sieve_frame": {
+      "textures": "textures/blocks/bz_iron_sieve_frame"
+    },
+    "bz_iron_sieve_mesh": {
+      "textures": "textures/blocks/bz_iron_sieve_mesh"
     }
   }
 }

@@ -7,6 +7,15 @@
     "tags": [
       "crafting_table"
     ],
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ],
+    "result": {
+      "item": "belowzero:mask_filter",
+      "count": 1
+    },
     "pattern": [
       " N ",
       "NCN",
@@ -19,15 +28,6 @@
       "C": {
         "item": "belowzero:activated_carbon"
       }
-    },
-    "unlock": [
-      {
-        "context": "AlwaysUnlocked"
-      }
-    ],
-    "result": {
-      "item": "belowzero:mask_filter",
-      "count": 1
     }
   }
 }

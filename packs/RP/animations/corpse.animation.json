@@ -1,0 +1,57 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.belowzero.corpse.lie": {
+      "loop": true,
+      "bones": {
+        "root": {
+          "rotation": [
+            -90,
+            0,
+            0
+          ],
+          "position": [
+            0,
+            2,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            0,
+            "math.mod(q.property('belowzero:skin') * 37, 50) - 25",
+            0
+          ]
+        },
+        "rightArm": {
+          "rotation": [
+            0,
+            0,
+            22
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            0,
+            0,
+            -40
+          ]
+        },
+        "rightLeg": {
+          "rotation": [
+            0,
+            0,
+            8
+          ]
+        },
+        "leftLeg": {
+          "rotation": [
+            0,
+            0,
+            -5
+          ]
+        }
+      }
+    }
+  }
+}

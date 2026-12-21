@@ -1,0 +1,222 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:block": {
+    "description": {
+      "identifier": "belowzero:sieve",
+      "menu_category": {
+        "category": "items"
+      },
+      "states": {
+        "belowzero:content": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "belowzero:level": [
+          0,
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    "components": {
+      "belowzero:sieve": {},
+      "minecraft:display_name": "tile.belowzero.sieve",
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 1.0
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3
+      },
+      "minecraft:collision_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          15,
+          16
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          15,
+          16
+        ]
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:geometry": {
+        "identifier": "geometry.belowzero.sieve",
+        "bone_visibility": {
+          "c1": "q.block_state('belowzero:level') >= 1",
+          "c2": "q.block_state('belowzero:level') >= 2",
+          "c3": "q.block_state('belowzero:level') >= 3"
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "bz_sieve_frame",
+          "render_method": "alpha_test"
+        },
+        "mesh": {
+          "texture": "bz_sieve_mesh",
+          "render_method": "alpha_test"
+        },
+        "content": {
+          "texture": "bz_c_dirt",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:map_color": "#8a6a3a"
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('belowzero:content') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "bz_sieve_frame",
+              "render_method": "alpha_test"
+            },
+            "mesh": {
+              "texture": "bz_sieve_mesh",
+              "render_method": "alpha_test"
+            },
+            "content": {
+              "texture": "bz_c_dirt",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('belowzero:content') == 2",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "bz_sieve_frame",
+              "render_method": "alpha_test"
+            },
+            "mesh": {
+              "texture": "bz_sieve_mesh",
+              "render_method": "alpha_test"
+            },
+            "content": {
+              "texture": "bz_c_gravel",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('belowzero:content') == 3",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "bz_sieve_frame",
+              "render_method": "alpha_test"
+            },
+            "mesh": {
+              "texture": "bz_sieve_mesh",
+              "render_method": "alpha_test"
+            },
+            "content": {
+              "texture": "bz_c_sand",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('belowzero:content') == 4",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "bz_sieve_frame",
+              "render_method": "alpha_test"
+            },
+            "mesh": {
+              "texture": "bz_sieve_mesh",
+              "render_method": "alpha_test"
+            },
+            "content": {
+              "texture": "bz_dust",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('belowzero:content') == 5",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "bz_sieve_frame",
+              "render_method": "alpha_test"
+            },
+            "mesh": {
+              "texture": "bz_sieve_mesh",
+              "render_method": "alpha_test"
+            },
+            "content": {
+              "texture": "bz_ash",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('belowzero:content') == 6",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "bz_sieve_frame",
+              "render_method": "alpha_test"
+            },
+            "mesh": {
+              "texture": "bz_sieve_mesh",
+              "render_method": "alpha_test"
+            },
+            "content": {
+              "texture": "bz_c_red_sand",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('belowzero:content') == 7",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "bz_sieve_frame",
+              "render_method": "alpha_test"
+            },
+            "mesh": {
+              "texture": "bz_sieve_mesh",
+              "render_method": "alpha_test"
+            },
+            "content": {
+              "texture": "bz_c_soul_sand",
+              "render_method": "opaque"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

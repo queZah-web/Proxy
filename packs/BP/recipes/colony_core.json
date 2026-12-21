@@ -5,8 +5,17 @@
       "identifier": "belowzero:colony_core"
     },
     "tags": [
-      "crafting_table"
+      "belowzero_engineering"
     ],
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ],
+    "result": {
+      "item": "belowzero:colony_core",
+      "count": 1
+    },
     "pattern": [
       "CBC",
       "DFD",
@@ -28,15 +37,6 @@
       "I": {
         "item": "minecraft:iron_block"
       }
-    },
-    "unlock": [
-      {
-        "context": "AlwaysUnlocked"
-      }
-    ],
-    "result": {
-      "item": "belowzero:colony_core",
-      "count": 1
     }
   }
 }

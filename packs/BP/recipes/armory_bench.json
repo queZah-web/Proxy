@@ -1,0 +1,39 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "belowzero:armory_bench"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ],
+    "result": {
+      "item": "belowzero:armory_bench",
+      "count": 1
+    },
+    "pattern": [
+      "III",
+      "LTL",
+      "S S"
+    ],
+    "key": {
+      "I": {
+        "item": "minecraft:iron_ingot"
+      },
+      "L": {
+        "item": "minecraft:leather"
+      },
+      "T": {
+        "item": "minecraft:crafting_table"
+      },
+      "S": {
+        "item": "minecraft:stone"
+      }
+    }
+  }
+}

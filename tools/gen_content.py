@@ -68,21 +68,41 @@ w(BP/"blocks/emergency_light.json", {"format_version": FV, "minecraft:block": {
         "minecraft:map_color": "#fff1b8"}}})
 
 # ---- recipes
+# Recipes are collected first and written at the end, so every recipe can be
+# assigned to its crafting station (STATIONS) and exported to the codex.
 UNLOCK = [{"context": "AlwaysUnlocked"}]
+RECIPES = {}
 def shaped(name, pattern, key, count=1, result=None):
-    w(BP/f"recipes/{name}.json", {"format_version": FV, "minecraft:recipe_shaped": {
-        "description": {"identifier": f"belowzero:{name}"}, "tags": ["crafting_table"],
-        "pattern": pattern, "key": {k: {"item": v} for k, v in key.items()},
-        "unlock": UNLOCK, "result": {"item": result or f"belowzero:{name}", "count": count}}})
-def shapeless(name, ings, count=1):
-    w(BP/f"recipes/{name}.json", {"format_version": FV, "minecraft:recipe_shapeless": {
-        "description": {"identifier": f"belowzero:{name}"}, "tags": ["crafting_table"],
-        "ingredients": [{"item": i} for i in ings], "unlock": UNLOCK,
-        "result": {"item": f"belowzero:{name}", "count": count}}})
+    RECIPES[name] = {"kind": "shaped", "pattern": pattern, "key": key, "count": count,
+                     "result": result or f"belowzero:{name}"}
+def shapeless(name, ings, count=1, result=None):
+    RECIPES[name] = {"kind": "shapeless", "ingredients": list(ings), "count": count,
+                     "result": result or f"belowzero:{name}"}
 def furnace(name, inp, out, tags=("furnace",)):
-    w(BP/f"recipes/{name}.json", {"format_version": FV, "minecraft:recipe_furnace": {
-        "description": {"identifier": f"belowzero:{name}"}, "tags": list(tags),
-        "input": inp, "output": out}})
+    RECIPES[name] = {"kind": "furnace", "input": inp, "result": out, "count": 1, "tags": list(tags)}
+
+def ing(v):
+    return {"tag": v[1:]} if v.startswith("#") else {"item": v}
+
+def write_recipes(stations):
+    for old in (BP / "recipes").glob("*.json"):
+        old.unlink()
+    for name, r in RECIPES.items():
+        if r["kind"] == "furnace":
+            body = {"minecraft:recipe_furnace": {"description": {"identifier": f"belowzero:{name}"},
+                    "tags": r["tags"], "input": r["input"], "output": r["result"]}}
+            r["station"] = "furnace"
+        else:
+            st = stations.get(name, "crafting_table")
+            r["station"] = st
+            common = {"description": {"identifier": f"belowzero:{name}"}, "tags": [st], "unlock": UNLOCK,
+                      "result": {"item": r["result"], "count": r["count"]}}
+            if r["kind"] == "shaped":
+                body = {"minecraft:recipe_shaped": {**common, "pattern": r["pattern"],
+                        "key": {k: ing(v) for k, v in r["key"].items()}}}
+            else:
+                body = {"minecraft:recipe_shapeless": {**common, "ingredients": [ing(i) for i in r["ingredients"]]}}
+        w(BP/f"recipes/{name}.json", {"format_version": FV, **body})
 
 N, I, C, G = "minecraft:iron_nugget", "minecraft:iron_ingot", "minecraft:copper_ingot", "minecraft:glass_pane"
 AC, F = "belowzero:activated_carbon", "belowzero:hazmat_fabric"
@@ -132,6 +152,8 @@ MACHINE_BLOCKS = {
     "analysis_table": ("#7cff6b", 6, {"up": "analysis_top"}),
     # phase 4
     "rtg_generator": ("#3a5a2a", 0, {"up": "rtg_top"}),
+    # phase 7
+    "mechanical_sieve": ("#8a6a3a", 4, {"up": "mech_sieve_top"}),
 }
 MACHINE_TEXTURES = set()
 
@@ -268,11 +290,214 @@ item("rover_kit", "items", {"minecraft:max_stack_size": 1,
 shaped("repair_kit", ["INI", "KCK", "ISI"], {"I": "minecraft:iron_nugget", "N": "minecraft:iron_ingot", "K": K,
                                             "C": "minecraft:copper_ingot", "S": "minecraft:string"}, 2)
 
+# =================================================================== PHASE 7
+EXTRA_TERRAIN = {}
+
+def simple_block(name, tex, category="nature", seconds=0.6, color="#777777", sound=None, extra=None):
+    comps = {
+        "minecraft:display_name": f"tile.belowzero.{name}",
+        "minecraft:destructible_by_mining": {"seconds_to_destroy": seconds},
+        "minecraft:destructible_by_explosion": {"explosion_resistance": 2},
+        "minecraft:geometry": "minecraft:geometry.full_block",
+        "minecraft:material_instances": {"*": {"texture": tex, "render_method": "opaque"}},
+        "minecraft:map_color": color}
+    if extra: comps.update(extra)
+    w(BP/f"blocks/{name}.json", {"format_version": "1.21.90", "minecraft:block": {
+        "description": {"identifier": f"belowzero:{name}", "menu_category": {"category": category}},
+        "components": comps}})
+    EXTRA_TERRAIN[tex] = f"textures/blocks/{tex}"
+
+# ---- crushed materials (hammer) and city ash
+simple_block("dust", "bz_dust", seconds=0.5, color="#d8d2c4")
+simple_block("ash", "bz_ash", seconds=0.5, color="#5a5754")
+
+# ---- crafting stations: real crafting grids with their own recipes
+BENCHES = {
+    "engineering_bench": ("belowzero_engineering", "#c8773c"),
+    "chemistry_station": ("belowzero_chemistry", "#4fc3f7"),
+    "armory_bench": ("belowzero_armory", "#6d757d"),
+}
+for name, (tag, color) in BENCHES.items():
+    for f in ("top", "side", "front"):
+        EXTRA_TERRAIN[f"bz_{name}_{f}"] = f"textures/blocks/bz_{name}_{f}"
+    w(BP/f"blocks/{name}.json", {"format_version": "1.21.90", "minecraft:block": {
+        "description": {"identifier": f"belowzero:{name}", "menu_category": {"category": "items"},
+                        "traits": {"minecraft:placement_direction": {
+                            "enabled_states": ["minecraft:cardinal_direction"], "y_rotation_offset": 180}}},
+        "components": {
+            "minecraft:display_name": f"tile.belowzero.{name}",
+            "minecraft:crafting_table": {"crafting_tags": [tag], "table_name": f"tile.belowzero.{name}"},
+            "minecraft:destructible_by_mining": {"seconds_to_destroy": 2.5},
+            "minecraft:destructible_by_explosion": {"explosion_resistance": 6},
+            "minecraft:geometry": "minecraft:geometry.full_block",
+            "minecraft:material_instances": {
+                "*": {"texture": f"bz_{name}_side", "render_method": "opaque"},
+                "up": {"texture": f"bz_{name}_top", "render_method": "opaque"},
+                "down": {"texture": "bz_machine_top", "render_method": "opaque"},
+                "north": {"texture": f"bz_{name}_front", "render_method": "opaque"}},
+            "minecraft:map_color": color},
+        "permutations": [{"condition": f"q.block_state('minecraft:cardinal_direction') == '{d}'",
+                          "components": {"minecraft:transformation": {"rotation": [0, r, 0]}}}
+                         for d, r in {"north": 0, "west": 90, "south": 180, "east": -90}.items()]}})
+
+# ---- manual sieves (click to sift; see scripts/sieve.js)
+SIEVE_CONTENT = ["", "bz_c_dirt", "bz_c_gravel", "bz_c_sand", "bz_dust", "bz_ash", "bz_c_red_sand", "bz_c_soul_sand"]
+for _t in ("dirt", "gravel", "sand", "red_sand", "soul_sand"):
+    EXTRA_TERRAIN[f"bz_c_{_t}"] = f"textures/blocks/{_t}"
+w(RP/"models/blocks/sieve.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{
+    "description": {"identifier": "geometry.belowzero.sieve", "texture_width": 16, "texture_height": 16},
+    "bones": [
+        {"name": "legs", "pivot": [0, 0, 0], "cubes": [
+            {"origin": [x, 0, z], "size": [2, 11, 2], "uv": [0, 0]} for x in (-8, 6) for z in (-8, 6)]},
+        {"name": "frame", "pivot": [0, 0, 0], "cubes": [
+            {"origin": [-8, 11, -8], "size": [16, 4, 1], "uv": [0, 0]},
+            {"origin": [-8, 11, 7], "size": [16, 4, 1], "uv": [0, 0]},
+            {"origin": [-8, 11, -7], "size": [1, 4, 14], "uv": [0, 0]},
+            {"origin": [7, 11, -7], "size": [1, 4, 14], "uv": [0, 0]}]},
+        {"name": "mesh", "pivot": [0, 0, 0], "cubes": [
+            {"origin": [-7, 11.5, -7], "size": [14, 0.5, 14],
+             "uv": {"up": {"uv": [1, 1], "uv_size": [14, 14], "material_instance": "mesh"},
+                    "down": {"uv": [1, 1], "uv_size": [14, 14], "material_instance": "mesh"}}}]},
+        *[{"name": f"c{i}", "pivot": [0, 0, 0], "cubes": [
+            {"origin": [-7, 12 + (i - 1), -7], "size": [14, 1, 14],
+             "uv": {f: {"uv": [1, 1], "uv_size": [14, 1 if f not in ("up", "down") else 14],
+                        "material_instance": "content"} for f in ("north", "south", "east", "west", "up", "down")}}]}
+          for i in (1, 2, 3)],
+    ]}]})
+for name, frame_tex, mesh_tex, seconds in (("sieve", "bz_sieve_frame", "bz_sieve_mesh", 1.0),
+                                           ("iron_sieve", "bz_iron_sieve_frame", "bz_iron_sieve_mesh", 2.0)):
+    EXTRA_TERRAIN[frame_tex] = f"textures/blocks/{frame_tex}"
+    EXTRA_TERRAIN[mesh_tex] = f"textures/blocks/{mesh_tex}"
+    perms = []
+    for i, tex in enumerate(SIEVE_CONTENT):
+        if not tex:
+            continue
+        perms.append({"condition": f"q.block_state('belowzero:content') == {i}",
+                      "components": {"minecraft:material_instances": {
+                          "*": {"texture": frame_tex, "render_method": "alpha_test"},
+                          "mesh": {"texture": mesh_tex, "render_method": "alpha_test"},
+                          "content": {"texture": tex, "render_method": "opaque"}}}})
+    w(BP/f"blocks/{name}.json", {"format_version": "1.21.90", "minecraft:block": {
+        "description": {"identifier": f"belowzero:{name}", "menu_category": {"category": "items"},
+                        "states": {"belowzero:content": list(range(len(SIEVE_CONTENT))),
+                                   "belowzero:level": [0, 1, 2, 3]}},
+        "components": {
+            "belowzero:sieve": {},
+            "minecraft:display_name": f"tile.belowzero.{name}",
+            "minecraft:destructible_by_mining": {"seconds_to_destroy": seconds},
+            "minecraft:destructible_by_explosion": {"explosion_resistance": 3},
+            "minecraft:collision_box": {"origin": [-8, 0, -8], "size": [16, 15, 16]},
+            "minecraft:selection_box": {"origin": [-8, 0, -8], "size": [16, 15, 16]},
+            "minecraft:light_dampening": 0,
+            "minecraft:geometry": {"identifier": "geometry.belowzero.sieve", "bone_visibility": {
+                "c1": "q.block_state('belowzero:level') >= 1",
+                "c2": "q.block_state('belowzero:level') >= 2",
+                "c3": "q.block_state('belowzero:level') >= 3"}},
+            "minecraft:material_instances": {
+                "*": {"texture": frame_tex, "render_method": "alpha_test"},
+                "mesh": {"texture": mesh_tex, "render_method": "alpha_test"},
+                "content": {"texture": "bz_c_dirt", "render_method": "opaque"}},
+            "minecraft:map_color": "#8a6a3a"},
+        "permutations": perms}})
+
+# ---- tools: hammers crush stone -> gravel -> sand -> dust (scripts/hammer.js)
+CRUSHABLE = ["minecraft:stone", "minecraft:cobblestone", "minecraft:deepslate", "minecraft:cobbled_deepslate",
+             "minecraft:andesite", "minecraft:diorite", "minecraft:granite", "minecraft:tuff", "minecraft:gravel",
+             "minecraft:sand", "minecraft:red_sand", "minecraft:blackstone", "minecraft:calcite"]
+for name, dur, dmg, speed, tier in (("stone_hammer", 160, 4, 4, "stone"), ("iron_hammer", 600, 5, 6, "iron"),
+                                    ("diamond_hammer", 1800, 6, 9, "diamond")):
+    item(name, "equipment", {
+        "minecraft:max_stack_size": 1, "minecraft:hand_equipped": True,
+        "minecraft:durability": {"max_durability": dur}, "minecraft:damage": dmg,
+        "minecraft:enchantable": {"slot": "pickaxe", "value": 10},
+        "minecraft:tags": {"tags": ["minecraft:is_pickaxe", f"minecraft:{tier}_tier", "belowzero:hammer"]},
+        "minecraft:digger": {"use_efficiency": True, "destroy_speeds": [
+            {"block": b, "speed": speed} for b in CRUSHABLE] + [
+            {"block": {"tags": "q.any_tag('stone', 'metal')"}, "speed": max(2, speed - 2)}]},
+    }, "minecraft:itemGroup.name.pickaxe")
+
+# ---- weapons
+for name, dur, dmg in (("lead_pipe", 260, 6), ("machete", 450, 7)):
+    item(name, "equipment", {
+        "minecraft:max_stack_size": 1, "minecraft:hand_equipped": True,
+        "minecraft:durability": {"max_durability": dur}, "minecraft:damage": dmg,
+        "minecraft:enchantable": {"slot": "sword", "value": 12},
+        "minecraft:tags": {"tags": ["minecraft:is_sword"]},
+        "minecraft:can_destroy_in_creative": False,
+    }, "minecraft:itemGroup.name.sword")
+
+# ---- survival items
+item("military_mask", "equipment", {"minecraft:max_stack_size": 1,
+    "minecraft:wearable": {"slot": "slot.armor.head", "protection": 2},
+    "minecraft:durability": {"max_durability": 1800}}, "minecraft:itemGroup.name.helmet")
+item("canned_food", "equipment", {
+    "minecraft:max_stack_size": 16, "minecraft:use_animation": "eat",
+    "minecraft:use_modifiers": {"use_duration": 1.6, "movement_modifier": 0.35},
+    "minecraft:food": {"nutrition": 7, "saturation_modifier": 0.8, "using_converts_to": "belowzero:empty_can"},
+}, "minecraft:itemGroup.name.miscFood")
+item("empty_can", "items", {"minecraft:max_stack_size": 64})
+item("fuel_canister", "items", {"minecraft:max_stack_size": 8})
+item("first_aid_kit", "equipment", {
+    "minecraft:max_stack_size": 8, "minecraft:use_animation": "eat",
+    "minecraft:use_modifiers": {"use_duration": 2.0, "movement_modifier": 0.3},
+    "minecraft:food": {"can_always_eat": True, "nutrition": 0, "saturation_modifier": 0},
+})
+
+# ---- container UI pieces (locked in machine inventories, never obtainable)
+UI_ITEMS = ["ui_blank"] + [f"ui_arrow_{i}" for i in range(9)] + [f"ui_fire_{i}" for i in range(5)]
+for n in UI_ITEMS:
+    item(n, "none", {"minecraft:max_stack_size": 1, "minecraft:should_despawn": True})
+
+# ---- recipes (station assigned below)
+P, S_, ST = "#minecraft:planks", "minecraft:string", "minecraft:stick"
+shaped("sieve", ["PSP", "P P", "T T"], {"P": P, "S": S_, "T": ST})
+shaped("iron_sieve", ["IBI", "I I", "N N"], {"I": I, "B": "minecraft:iron_bars", "N": N})
+shaped("stone_hammer", [" C ", " TC", "T  "], {"C": "minecraft:cobblestone", "T": ST})
+shaped("iron_hammer", [" B ", " TB", "T  "], {"B": "minecraft:iron_block", "T": ST})
+shaped("diamond_hammer", [" D ", " TD", "T  "], {"D": "minecraft:diamond", "T": ST})
+shaped("engineering_bench", ["CCC", "ITI", "I I"], {"C": C, "I": I, "T": "minecraft:crafting_table"})
+shaped("chemistry_station", ["GBG", "ITI", "CAC"], {"G": "minecraft:glass", "B": "minecraft:glass_bottle", "I": I,
+                                                   "T": "minecraft:crafting_table", "C": "minecraft:cobblestone", "A": AC})
+shaped("armory_bench", ["III", "LTL", "S S"], {"I": I, "L": "minecraft:leather", "T": "minecraft:crafting_table",
+                                              "S": "minecraft:stone"})
+shaped("lead_pipe", ["  I", " I ", "I  "], {"I": I})
+shaped("machete", ["  I", " I ", "L  "], {"I": I, "L": "minecraft:leather"})
+shaped("military_mask", ["IFI", "GMG", "NCN"], {"I": I, "F": F, "G": G, "M": "belowzero:gas_mask", "N": N,
+                                               "C": "belowzero:circuit_board"})
+shaped("canned_food", ["N", "M", "N"], {"N": N, "M": "minecraft:cooked_beef"}, 2)
+shaped("canned_food_pork", ["N", "M", "N"], {"N": N, "M": "minecraft:cooked_porkchop"}, 2, "belowzero:canned_food")
+shaped("canned_food_mutton", ["N", "M", "N"], {"N": N, "M": "minecraft:cooked_mutton"}, 2, "belowzero:canned_food")
+shaped("canned_food_reuse", ["E", "M"], {"E": "belowzero:empty_can", "M": "minecraft:cooked_beef"}, 1, "belowzero:canned_food")
+furnace("empty_can_smelt", "belowzero:empty_can", "minecraft:iron_nugget")
+shapeless("fuel_canister", [I, I, "minecraft:coal", "minecraft:coal", "minecraft:coal", "minecraft:coal",
+                            "minecraft:gunpowder"])
+shapeless("first_aid_kit", ["minecraft:paper", "minecraft:paper", "minecraft:white_wool", S_, "minecraft:glow_berries"])
+shapeless("research_data", ["minecraft:book", "minecraft:redstone", "minecraft:glowstone_dust", "minecraft:amethyst_shard"])
+shaped("mechanical_sieve", ["IBI", "KSK", "ICI"], {"I": I, "B": "belowzero:circuit_board", "K": "belowzero:copper_coil",
+                                                  "S": "belowzero:iron_sieve", "C": "belowzero:machine_frame"})
+
+# ---- which station crafts what (everything else: the vanilla crafting table)
+ENG, CHEM, ARM = "belowzero_engineering", "belowzero_chemistry", "belowzero_armory"
+STATIONS = {
+    **{n: ENG for n in ["copper_coil", "circuit_board", "machine_frame", "geiger_counter", "oxygen_tank",
+                        "hand_crank_generator", "combustion_generator", "solar_panel", "battery_bank", "power_pylon",
+                        "water_purifier", "oxygen_generator", "air_scrubber", "decon_shower", "heater", "grow_lamp",
+                        "analysis_table", "rtg_generator", "colony_core", "builder_tablet", "repair_kit",
+                        "mechanical_sieve"]},
+    **{n: CHEM for n in ["rad_pills", "first_aid_kit", "fuel_canister", "research_data", "hazmat_fabric",
+                         "nutrient_paste"]},
+    **{n: ARM for n in ["hazmat_chest", "hazmat_legs", "hazmat_boots", "military_mask", "lead_pipe", "machete"]},
+}
+
+write_recipes(STATIONS)
+
 # ---- RP texture atlases
 names = ["gas_mask","hazmat_chest","hazmat_legs","hazmat_boots","oxygen_tank","geiger_counter","survival_pda",
          "mask_filter","empty_flask","activated_carbon","hazmat_fabric","dirty_water_flask","purified_water_flask","rad_pills",
          "copper_coil","circuit_board","machine_frame","fungal_ration","nutrient_paste",
-         "uranium_chunk","data_disk","trade_chip","builder_tablet","research_data","repair_kit","rover_kit"]
+         "uranium_chunk","data_disk","trade_chip","builder_tablet","research_data","repair_kit","rover_kit",
+         "stone_hammer","iron_hammer","diamond_hammer","lead_pipe","machete","military_mask","canned_food","empty_can",
+         "fuel_canister","first_aid_kit", *UI_ITEMS]
 w(RP/"textures/item_texture.json", {"resource_pack_name": "belowzero", "texture_name": "atlas.items",
     "texture_data": {f"belowzero_{n}": {"textures": f"textures/items/belowzero_{n}"} for n in names}})
 w(RP/"textures/terrain_texture.json", {"resource_pack_name": "belowzero", "texture_name": "atlas.terrain",
@@ -280,7 +505,8 @@ w(RP/"textures/terrain_texture.json", {"resource_pack_name": "belowzero", "textu
     "texture_data": {
         "belowzero_emergency_light": {"textures": "textures/blocks/belowzero_emergency_light"},
         "belowzero_uranium_ore": {"textures": "textures/blocks/belowzero_uranium_ore"},
-        **{t: {"textures": f"textures/blocks/{t}"} for t in sorted(MACHINE_TEXTURES)}}})
+        **{t: {"textures": f"textures/blocks/{t}"} for t in sorted(MACHINE_TEXTURES)},
+        **{t: {"textures": p} for t, p in EXTRA_TERRAIN.items()}}})
 
 # ---- attachables (worn armor visuals)
 def attach(name, tex, geo, var):
@@ -292,6 +518,7 @@ def attach(name, tex, geo, var):
         "scripts": {"parent_setup": f"variable.{var}_layer_visible = 0.0;"},
         "render_controllers": ["controller.render.armor"]}}})
 attach("gas_mask", "belowzero_gas_mask_1", "helmet", "helmet")
+attach("military_mask", "belowzero_military_mask_1", "helmet", "helmet")
 attach("hazmat_chest", "belowzero_hazmat_1", "chestplate", "chest")
 attach("hazmat_legs", "belowzero_hazmat_2", "leggings", "leg")
 attach("hazmat_boots", "belowzero_hazmat_1", "boots", "boot")

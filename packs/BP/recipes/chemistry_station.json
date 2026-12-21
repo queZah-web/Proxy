@@ -1,0 +1,45 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "belowzero:chemistry_station"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ],
+    "result": {
+      "item": "belowzero:chemistry_station",
+      "count": 1
+    },
+    "pattern": [
+      "GBG",
+      "ITI",
+      "CAC"
+    ],
+    "key": {
+      "G": {
+        "item": "minecraft:glass"
+      },
+      "B": {
+        "item": "minecraft:glass_bottle"
+      },
+      "I": {
+        "item": "minecraft:iron_ingot"
+      },
+      "T": {
+        "item": "minecraft:crafting_table"
+      },
+      "C": {
+        "item": "minecraft:cobblestone"
+      },
+      "A": {
+        "item": "belowzero:activated_carbon"
+      }
+    }
+  }
+}

@@ -5,8 +5,17 @@
       "identifier": "belowzero:combustion_generator"
     },
     "tags": [
-      "crafting_table"
+      "belowzero_engineering"
     ],
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ],
+    "result": {
+      "item": "belowzero:combustion_generator",
+      "count": 1
+    },
     "pattern": [
       "KFK",
       "IUI"
@@ -24,15 +33,6 @@
       "U": {
         "item": "minecraft:furnace"
       }
-    },
-    "unlock": [
-      {
-        "context": "AlwaysUnlocked"
-      }
-    ],
-    "result": {
-      "item": "belowzero:combustion_generator",
-      "count": 1
     }
   }
 }

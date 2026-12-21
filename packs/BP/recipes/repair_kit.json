@@ -5,8 +5,17 @@
       "identifier": "belowzero:repair_kit"
     },
     "tags": [
-      "crafting_table"
+      "belowzero_engineering"
     ],
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ],
+    "result": {
+      "item": "belowzero:repair_kit",
+      "count": 2
+    },
     "pattern": [
       "INI",
       "KCK",
@@ -28,15 +37,6 @@
       "S": {
         "item": "minecraft:string"
       }
-    },
-    "unlock": [
-      {
-        "context": "AlwaysUnlocked"
-      }
-    ],
-    "result": {
-      "item": "belowzero:repair_kit",
-      "count": 2
     }
   }
 }

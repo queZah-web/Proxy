@@ -5,8 +5,17 @@
       "identifier": "belowzero:circuit_board"
     },
     "tags": [
-      "crafting_table"
+      "belowzero_engineering"
     ],
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ],
+    "result": {
+      "item": "belowzero:circuit_board",
+      "count": 2
+    },
     "pattern": [
       "RGR",
       "CCC"
@@ -21,15 +30,6 @@
       "C": {
         "item": "minecraft:copper_ingot"
       }
-    },
-    "unlock": [
-      {
-        "context": "AlwaysUnlocked"
-      }
-    ],
-    "result": {
-      "item": "belowzero:circuit_board",
-      "count": 2
     }
   }
 }

@@ -407,6 +407,94 @@ def rover():
     }}})
 
 
+# ------------------------------------------------------- machine storage
+def machine_inv():
+    """Invisible container that sits inside a container machine. Tapping the
+    machine opens its live inventory; scripts/power/containers.js runs it."""
+    w(BP / "entities" / "machine_inv.json", {"format_version": "1.21.90", "minecraft:entity": {
+        "description": {"identifier": "belowzero:machine_inv", "is_spawnable": False, "is_summonable": True},
+        "components": {
+            "minecraft:type_family": {"family": ["bz_machine_inv", "inanimate"]},
+            "minecraft:inventory": {"container_type": "container", "inventory_size": 27, "private": False},
+            "minecraft:collision_box": {"width": 1.02, "height": 1.02},
+            "minecraft:physics": {"has_gravity": False, "has_collision": False},
+            "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False},
+            "minecraft:knockback_resistance": {"value": 1.0},
+            "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no"}]},
+            "minecraft:health": {"value": 20, "max": 20},
+            "minecraft:fire_immune": True,
+            "minecraft:persistent": {},
+            "minecraft:nameable": {"always_show": False, "allow_name_tag_renaming": False},
+            "minecraft:loot": {"table": "loot_tables/empty.json"},
+        }}})
+    w(RP / "models" / "entity" / "empty.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{
+        "description": {"identifier": "geometry.belowzero.empty", "texture_width": 16, "texture_height": 16},
+        "bones": [{"name": "root", "pivot": [0, 0, 0]}]}]})
+    w(RP / "entity" / "machine_inv.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
+        "identifier": "belowzero:machine_inv",
+        "materials": {"default": "entity_alphatest"},
+        "textures": {"default": "textures/entity/belowzero/rover"},
+        "geometry": {"default": "geometry.belowzero.empty"},
+        "render_controllers": ["controller.render.default"]}}})
+
+
+# ---------------------------------------------------------------- corpses
+CORPSE_KINDS = 4  # civilian, soldier, hazmat, scientist (scripts/world/corpses.js)
+
+
+def corpse():
+    """Remains of the people who did not make it. They lie where they fell;
+    tap one to search it, hit it to bury it (its pockets spill out)."""
+    w(BP / "entities" / "corpse.json", {"format_version": "1.21.90", "minecraft:entity": {
+        "description": {"identifier": "belowzero:corpse", "is_spawnable": False, "is_summonable": True,
+                        "properties": {"belowzero:skin": {"type": "int", "range": [0, PROF_COUNT * 2 - 1],
+                                                          "default": 0, "client_sync": True}}},
+        "components": {
+            "minecraft:type_family": {"family": ["bz_corpse", "inanimate"]},
+            "minecraft:inventory": {"container_type": "container", "inventory_size": 27, "private": False},
+            "minecraft:collision_box": {"width": 1.0, "height": 0.4},
+            "minecraft:physics": {},
+            "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": True},
+            "minecraft:knockback_resistance": {"value": 1.0},
+            "minecraft:health": {"value": 6, "max": 6},
+            "minecraft:damage_sensor": {"triggers": [
+                {"cause": "fall", "deals_damage": "no"}, {"cause": "suffocation", "deals_damage": "no"},
+                {"cause": "drowning", "deals_damage": "no"}, {"cause": "fire", "deals_damage": "no"},
+                {"cause": "fire_tick", "deals_damage": "no"}, {"cause": "lava", "deals_damage": "no"}]},
+            "minecraft:breathable": {"breathes_air": True, "breathes_water": True, "total_supply": 15, "suffocate_time": 0},
+            "minecraft:persistent": {},
+            "minecraft:loot": {"table": "loot_tables/entities/corpse.json"},
+        }}})
+    w(BP / "loot_tables" / "entities" / "corpse.json", {"pools": [
+        {"rolls": 1, "entries": [{"type": "item", "name": "minecraft:bone", "weight": 1,
+                                  "functions": [{"function": "set_count", "count": {"min": 1, "max": 3}}]}]}]})
+    w(RP / "animations" / "corpse.animation.json", {"format_version": "1.8.0", "animations": {
+        "animation.belowzero.corpse.lie": {"loop": True, "bones": {
+            "root": {"rotation": [-90, 0, 0], "position": [0, 2, 0]},
+            "head": {"rotation": [0, "math.mod(q.property('belowzero:skin') * 37, 50) - 25", 0]},
+            "rightArm": {"rotation": [0, 0, 22]}, "leftArm": {"rotation": [0, 0, -40]},
+            "rightLeg": {"rotation": [0, 0, 8]}, "leftLeg": {"rotation": [0, 0, -5]}}}}})
+    w(RP / "entity" / "corpse.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
+        "identifier": "belowzero:corpse",
+        "materials": {"default": "entity_alphatest"},
+        "textures": {f"s{i}": f"textures/entity/belowzero/survivor_{i // 2}_{i % 2}" for i in range(PROF_COUNT * 2)},
+        "geometry": {"default": "geometry.belowzero.survivor"},
+        "animations": {"lie": "animation.belowzero.corpse.lie"},
+        "scripts": {"animate": ["lie"]},
+        "render_controllers": ["controller.render.belowzero.corpse"]}}})
+    w(RP / "render_controllers" / "corpse.render_controllers.json", {
+        "format_version": "1.8.0",
+        "render_controllers": {"controller.render.belowzero.corpse": {
+            "arrays": {"textures": {"Array.skins": [f"Texture.s{i}" for i in range(PROF_COUNT * 2)]}},
+            "geometry": "Geometry.default",
+            "materials": [{"*": "Material.default"}],
+            "textures": ["Array.skins[q.property('belowzero:skin')]"],
+            "overlay_color": {"r": 0.32, "g": 0.34, "b": 0.3, "a": 0.55},
+            "part_visibility": [{"*": True}, {"brim": False}, {"lamp": False}, {"medkit": False},
+                                {"backpack": False}, {"chef": False}, {"quiver": False}],
+        }}})
+
+
 # ------------------------------------------------------- spawns and loot
 def spawns_and_loot():
     overworld = {"test": "has_biome_tag", "operator": "==", "value": "overworld"}
@@ -475,5 +563,7 @@ if __name__ == "__main__":
     crawler()
     survivor()
     rover()
+    machine_inv()
+    corpse()
     spawns_and_loot()
     print("entities generated")

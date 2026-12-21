@@ -7,6 +7,15 @@
     "tags": [
       "crafting_table"
     ],
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ],
+    "result": {
+      "item": "belowzero:gas_mask",
+      "count": 1
+    },
     "pattern": [
       "III",
       "GFG",
@@ -25,15 +34,6 @@
       "S": {
         "item": "minecraft:string"
       }
-    },
-    "unlock": [
-      {
-        "context": "AlwaysUnlocked"
-      }
-    ],
-    "result": {
-      "item": "belowzero:gas_mask",
-      "count": 1
     }
   }
 }

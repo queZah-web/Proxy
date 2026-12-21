@@ -9,19 +9,25 @@ import { initMobs } from "./mobs.js";
 import { structureTick } from "./structures/sites.js";
 import { forgetHud } from "./hud.js";
 import { gridTick } from "./power/grid.js";
-import { registerMachineComponent } from "./power/interact.js";
+import { initMachineInteraction, registerMachineComponent } from "./power/interact.js";
 import { colonyTick, initColonyEvents, registerColonyComponent } from "./colony/colony.js";
 import { initSurvivorDialogs } from "./colony/survivors.js";
 import { eventsTick } from "./events.js";
 import { initRover, roverTick } from "./rover.js";
 import { flush } from "./power/registry.js";
+import { registerSieveComponent } from "./tools/sieve.js";
+import { initHammers } from "./tools/hammer.js";
 import { forget, resetState, saveState } from "./state.js";
 import { clearFog, forgetMemory, survivalStep } from "./survival.js";
 
 system.beforeEvents.startup.subscribe((e) => {
   registerMachineComponent(e);
   registerColonyComponent(e);
+  registerSieveComponent(e);
 });
+
+initHammers();
+initMachineInteraction();
 
 initWeatherTracking();
 initItems();

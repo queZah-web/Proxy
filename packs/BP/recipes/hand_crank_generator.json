@@ -5,8 +5,17 @@
       "identifier": "belowzero:hand_crank_generator"
     },
     "tags": [
-      "crafting_table"
+      "belowzero_engineering"
     ],
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ],
+    "result": {
+      "item": "belowzero:hand_crank_generator",
+      "count": 1
+    },
     "pattern": [
       " L ",
       "KFK"
@@ -21,15 +30,6 @@
       "F": {
         "item": "belowzero:machine_frame"
       }
-    },
-    "unlock": [
-      {
-        "context": "AlwaysUnlocked"
-      }
-    ],
-    "result": {
-      "item": "belowzero:hand_crank_generator",
-      "count": 1
     }
   }
 }

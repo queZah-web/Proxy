@@ -5,8 +5,17 @@
       "identifier": "belowzero:oxygen_tank"
     },
     "tags": [
-      "crafting_table"
+      "belowzero_engineering"
     ],
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ],
+    "result": {
+      "item": "belowzero:oxygen_tank",
+      "count": 1
+    },
     "pattern": [
       "INI",
       "I I",
@@ -19,15 +28,6 @@
       "N": {
         "item": "minecraft:iron_nugget"
       }
-    },
-    "unlock": [
-      {
-        "context": "AlwaysUnlocked"
-      }
-    ],
-    "result": {
-      "item": "belowzero:oxygen_tank",
-      "count": 1
     }
   }
 }

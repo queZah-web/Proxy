@@ -5,8 +5,17 @@
       "identifier": "belowzero:analysis_table"
     },
     "tags": [
-      "crafting_table"
+      "belowzero_engineering"
     ],
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ],
+    "result": {
+      "item": "belowzero:analysis_table",
+      "count": 1
+    },
     "pattern": [
       "GBG",
       "CFC",
@@ -28,15 +37,6 @@
       "I": {
         "item": "minecraft:iron_ingot"
       }
-    },
-    "unlock": [
-      {
-        "context": "AlwaysUnlocked"
-      }
-    ],
-    "result": {
-      "item": "belowzero:analysis_table",
-      "count": 1
     }
   }
 }
