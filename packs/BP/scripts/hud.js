@@ -89,7 +89,7 @@ function hazardParts(env, gear) {
   if (env.exposure > 0.2) parts.push(`${env.zone.color}${env.zone.name}`);
   if (env.storm && env.exposure > 0.2) parts.push("§5TOXIC STORM");
   if (gear.mask) {
-    const pct = Math.round((Math.max(0, gear.maskFilter - 1) / 899) * 100);
+    const pct = Math.round((Math.max(0, gear.maskFilter - 1) / gear.maskMax) * 100);
     parts.push(`§7Filter ${pct > 15 ? "§f" : "§c"}${pct}%`);
   }
   if (gear.tank > 0) parts.push(`§7Tank §f${Math.max(0, gear.tank - 1)}`);

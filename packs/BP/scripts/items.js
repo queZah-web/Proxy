@@ -73,6 +73,18 @@ function onConsumed(player, typeId) {
       s.rad = clamp(s.rad + RADIATION.dirtyWaterDose * 0.75, 0, STATS.rad.max);
       effect(player, "nausea", 6);
       break;
+    case ITEMS.firstAid:
+      effect(player, "instant_health", 1, 1);
+      effect(player, "regeneration", 12, 1);
+      try {
+        player.removeEffect("poison");
+        player.removeEffect("wither");
+      } catch {
+        // not affected
+      }
+      player.playSound("random.potion.brewed", { pitch: 1.4 });
+      player.onScreenDisplay.setActionBar("§aWounds dressed. §7+Health, regeneration");
+      break;
     case ITEMS.radPills:
       s.rad = clamp(s.rad - RADIATION.pillsAmount * (hasTech("medicine") ? 1.5 : 1), 0, STATS.rad.max);
       effect(player, "weakness", 15);

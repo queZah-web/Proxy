@@ -158,6 +158,7 @@ export const FUELS = {
   "minecraft:spruce_planks": 4,
   "minecraft:birch_planks": 4,
   "minecraft:stick": 1,
+  "belowzero:fuel_canister": 400,
 };
 
 export const isMachine = (typeId) => typeId in MACHINES;

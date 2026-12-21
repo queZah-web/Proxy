@@ -1118,8 +1118,22 @@ def gen_phase7():
         save(img, items / f"belowzero_ui_fire_{stage}.png")
 
 
+def gen_dead_world():
+    """Colormaps: every biome's grass and leaves turn dry, grey-brown."""
+    for name, (dry, wet) in {"grass": ("8a7d5a", "5f6a4a"), "foliage": ("6e6248", "4f5a40")}.items():
+        img = Image.new("RGB", (256, 256))
+        a, b = hexc(dry), hexc(wet)
+        for y in range(256):
+            for x in range(256):
+                t = y / 255  # downfall
+                n = ((x * 7 + y * 13) % 17) / 170
+                img.putpixel((x, y), tuple(int((a[i] * (1 - t) + b[i] * t) * (0.92 + n)) for i in range(3)))
+        save(img, RP / "textures" / "colormap" / f"{name}.png")
+
+
 if __name__ == "__main__":
     gen_phase7()
+    gen_dead_world()
     gen_items()
     gen_blocks()
     gen_machines()

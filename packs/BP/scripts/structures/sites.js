@@ -6,6 +6,7 @@
 import { world } from "@minecraft/server";
 import { STRUCTURES } from "./types.js";
 import { getFlag, setFlag } from "../state.js";
+import { inCity } from "../world/cities.js";
 
 const REGION = 288;
 const BUILD_DISTANCE = 72;
@@ -20,7 +21,7 @@ function seed() {
   return s;
 }
 
-function hash(x, z, salt) {
+export function hash(x, z, salt) {
   let h = (x * 73856093) ^ (z * 19349663) ^ ((seed() + salt * 83492791) | 0);
   h = Math.imul(h ^ (h >>> 15), 2246822507);
   h = Math.imul(h ^ (h >>> 13), 3266489909);
@@ -72,6 +73,7 @@ export function registerBunker(c) {
 }
 
 function blocked(site) {
+  if (inCity(site.x, site.z, site.def.kind === "surface" ? 40 : -9999)) return true;
   const spawn = world.getDefaultSpawnLocation();
   if (Math.hypot(site.x - spawn.x, site.z - spawn.z) < 120) return true;
   return bunkers().some((b) => Math.hypot(site.x - b.x, site.z - b.z) < 48);

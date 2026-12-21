@@ -46,6 +46,7 @@ export const FOOD_VALUES = {
   "minecraft:chorus_fruit": [0, 5, 10],
   [`${NS}:fungal_ration`]: [20, 15, 15],
   [`${NS}:nutrient_paste`]: [15, 15, 25],
+  [`${NS}:canned_food`]: [25, 10, 5],
 };
 
 export const GROUPS = ["protein", "carbs", "vitamins"];

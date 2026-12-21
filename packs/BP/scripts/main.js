@@ -7,6 +7,7 @@ import { initWeatherTracking } from "./environment.js";
 import { initItems } from "./items.js";
 import { initMobs } from "./mobs.js";
 import { structureTick } from "./structures/sites.js";
+import { cityTick } from "./world/cities.js";
 import { forgetHud } from "./hud.js";
 import { gridTick } from "./power/grid.js";
 import { initMachineInteraction, registerMachineComponent } from "./power/interact.js";
@@ -93,6 +94,11 @@ system.runInterval(() => {
       structureTick();
     } catch (err) {
       console.warn(`[BELOW ZERO] structure tick failed: ${err}`);
+    }
+    try {
+      cityTick();
+    } catch (err) {
+      console.warn(`[BELOW ZERO] city tick failed: ${err}`);
     }
   }
   for (const player of world.getAllPlayers()) {

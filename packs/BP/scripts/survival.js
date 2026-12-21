@@ -113,7 +113,7 @@ export function survivalStep(player) {
   } else if (env.air === "toxic") {
     let drain = OXYGEN.drainToxic;
     if (filterOk) {
-      drain *= OXYGEN.maskToxicFactor;
+      drain *= OXYGEN.maskToxicFactor * (gear.military ? 0.5 : 1);
       wear(player, EquipmentSlot.Head, hasTech("filters") ? 1 : 2);
     }
     if (tankOk) {

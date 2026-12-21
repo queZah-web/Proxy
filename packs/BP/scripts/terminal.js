@@ -117,7 +117,7 @@ function equipmentBody(player) {
   const tank = g.tank > 0 ? `§b${Math.max(0, g.tank - 1)} / 599` : "§8none (hold in off-hand)";
   return [
     "§l§aPROTECTIVE GEAR§r",
-    `§7Gas mask: ${g.mask ? `§fworn §7- filter ${pct(g.maskFilter - 1, 899)}` : "§8none"}`,
+    `§7Gas mask: ${g.mask ? `§fworn §7- filter ${pct(g.maskFilter - 1, g.maskMax)}` : "§8none"}`,
     `§7Oxygen tank: ${tank}`,
     `§7Hazmat pieces: §f${g.suitPieces} / 3`,
     `§7Radiation shielding: §e${Math.round(g.protection * 100)}%`,

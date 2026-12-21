@@ -107,4 +107,8 @@ export const ITEMS = {
   tradeChip: `${NS}:trade_chip`,
   researchData: `${NS}:research_data`,
   repairKit: `${NS}:repair_kit`,
+  militaryMask: `${NS}:military_mask`,
+  firstAid: `${NS}:first_aid_kit`,
+  fuelCanister: `${NS}:fuel_canister`,
+  cannedFood: `${NS}:canned_food`,
 };

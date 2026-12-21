@@ -17,6 +17,7 @@ const REPAIR_KIT = "belowzero:repair_kit";
 export function fuelValue(typeId) {
   if (typeId === "belowzero:uranium_chunk") return 1500;
   if (typeId === "minecraft:lava_bucket") return 1000;
+  if (typeId === "belowzero:fuel_canister") return 1200;
   const v = FUELS[typeId];
   return v ? v * 1.5 : 0;
 }

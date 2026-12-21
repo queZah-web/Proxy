@@ -30,12 +30,14 @@ export function readGear(player) {
   const offhand = get(EquipmentSlot.Offhand);
   const mainhand = get(EquipmentSlot.Mainhand);
 
-  const mask = head?.typeId === ITEMS.gasMask;
+  const military = head?.typeId === ITEMS.militaryMask;
+  const mask = head?.typeId === ITEMS.gasMask || military;
   const maskFilter = mask ? remaining(head) : 0;
+  const maskMax = military ? 1799 : 899;
   const tank = offhand?.typeId === ITEMS.oxygenTank ? remaining(offhand) : 0;
 
   let protection = 0;
-  if (mask) protection += PROTECTION.head;
+  if (mask) protection += PROTECTION.head * (military ? 1.5 : 1);
   if (chest?.typeId === ITEMS.hazmatChest) protection += PROTECTION.chest;
   if (legs?.typeId === ITEMS.hazmatLegs) protection += PROTECTION.legs;
   if (feet?.typeId === ITEMS.hazmatBoots) protection += PROTECTION.feet;
@@ -49,7 +51,7 @@ export function readGear(player) {
 
   const holdsGeiger = mainhand?.typeId === ITEMS.geiger || offhand?.typeId === ITEMS.geiger;
 
-  return { mask, maskFilter, tank, protection, suitPieces, holdsGeiger, head, offhand };
+  return { mask, military, maskMax, maskFilter, tank, protection, suitPieces, holdsGeiger, head, offhand };
 }
 
 /** True when the geiger counter is anywhere in the inventory or hands. */
