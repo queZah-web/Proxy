@@ -1,0 +1,3 @@
+// node name.mjs <world> <name>: name the world inside level.dat
+import { readFileSync, writeFileSync } from "node:fs"; import { nbt } from "./read.mjs"; const [, , w, name] = process.argv; const d = readFileSync(w + "/level.dat"), b = d.subarray(8);
+const k = Buffer.from("\x08\x09\x00LevelName", "latin1"), i = b.indexOf(k); if (i < 0) throw new Error("no name"); const o = i + k.length, n = b.readUInt16LE(o), s = Buffer.from(name), l = Buffer.alloc(2); l.writeUInt16LE(s.length); const nb = Buffer.concat([b.subarray(0, o), l, s, b.subarray(o + 2 + n)]); const h = Buffer.from(d.subarray(0, 8)); h.writeUInt32LE(nb.length, 4); writeFileSync(w + "/level.dat", Buffer.concat([h, nb])); writeFileSync(w + "/levelname.txt", name); console.log(nbt(nb, 0)[0].LevelName);

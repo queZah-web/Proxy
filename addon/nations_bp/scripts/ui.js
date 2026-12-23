@@ -342,7 +342,7 @@ async function diplomacy(player, back) {
   const boss = p.role === 2;
   if (w) {
     const foe = w.a === id ? w.b : w.a;
-    return menu(player, "الحرب", `${P.title(w.a)} §f${w.sa} - ${w.sb} ${P.title(w.b)}\n\n§7الحالة: ${w.phase === "on" ? "§cقتال" : "§eتحضير"}\n§7اقتل العدو: §e+${C.SCORE_KILL}\n§7احتل قطاع: §e+${C.SCORE_SECTOR}\n§7وقف ${C.CORE_CAPTURE_SEC} ثانية يم منارة عاصمتهم: §e+${C.SCORE_CORE}${w.peace === foe ? "\n\n§aالعدو يعرض السلام!" : ""}`, [
+    return menu(player, "الحرب", `${P.title(w.a)} §f${w.sa} - ${w.sb} ${P.title(w.b)}\n\n§7الحالة: ${w.phase === "on" ? "§cقتال" : "§eتحضير"}\n§7اقتل العدو: §e+${C.SCORE_KILL}\n§7احتل قطاع: §e+${C.SCORE_SECTOR}\n§7وقف ${C.CORE_CAPTURE_SEC} ثانية بساحة عاصمتهم: §e+${C.SCORE_CORE}${w.peace === foe ? "\n\n§aالعدو يعرض السلام!" : ""}`, [
       boss && [w.peace === foe ? "§2قبول السلام" : "§1عرض السلام", undefined, () => bossOf(player, id) && oops(player, P.offerPeace(id))],
       boss && ["§4استسلام", undefined, async () => {
         if ((await confirm(player, "استسلام", "§cتخسرون الحرب وجزء من الخزينة. متأكد؟")) && bossOf(player, id)) oops(player, P.surrender(id));

@@ -12,7 +12,7 @@ import flags as F
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BP, RP = f'{ROOT}/addon/nations_bp', f'{ROOT}/addon/nations_rp'
-VERSION = [1, 0, 0]
+VERSION = [2, 0, 0]
 ENGINE = [1, 26, 70]
 ID = dict(bp='6a0f6b0e-53c0-4f0c-9a55-0f3d1b7a4c11', bp_data='c1d3a6de-0a6e-4a43-8f3c-6f1a7e2b9d22',
           bp_script='f2b8f5b4-7c1d-4a6e-b0d9-2e5c8a914f33', rp='0d9e2c47-1b8a-4d35-a6f2-7c4e5b3f8a44', rp_res='8e7c1f52-3a9b-4c60-9d1e-5a2f6b8c7d55')
@@ -89,6 +89,11 @@ def art(font):
                 px[x, y] = tuple(min(255, int(c * k)) for c in px[x, y])
         sheet.paste(cloth, (0, 0))
         sheet.paste(cloth if n == 'iraq' else cloth.transpose(Image.FLIP_LEFT_RIGHT), (0, 60))
+        # large cloth for the flagpoles of the cities: front, then back
+        tall = Image.new('RGBA', (192, 256))
+        front = big.resize((192, 128), Image.LANCZOS)
+        tall.paste(front, (0, 0)); tall.paste(front if n == 'iraq' else front.transpose(Image.FLIP_LEFT_RIGHT), (0, 128))
+        out(f'{T}/nations/blocks/panel_{n}.png', tall)
         d = ImageDraw.Draw(sheet)
         d.rectangle([100, 0, 127, 127], fill='#c9ced6'); d.rectangle([100, 0, 106, 127], fill='#8f97a3'); d.rectangle([116, 0, 119, 127], fill='#eef2f6')
         d.rectangle([100, 0, 127, 11], fill='#ffcf33')
@@ -150,6 +155,25 @@ def data():
                 'minecraft:destructible_by_explosion': {'explosion_resistance': 1},
                 'minecraft:light_dampening': 0},
             'permutations': [rot('north', 0), rot('west', 90), rot('south', 180), rot('east', 270)]}})
+        # one tile of a 6x4 cloth; the city plans place 24 of them
+        k = f'nations_panel_{n}'
+        terrain[k] = {'textures': f'textures/nations/blocks/panel_{n}'}
+        sounds[f'nations:panel_{n}'] = {'sound': 'cloth'}
+        lang.append(f'tile.nations:panel_{n}.name=قماش علم {AR[n]}')
+        out(f'{BP}/blocks/panel_{n}.json', {'format_version': '1.26.30', 'minecraft:block': {
+            'description': {'identifier': f'nations:panel_{n}', 'menu_category': {'category': 'none'},
+                            'states': {'nations:col': [0, 1, 2, 3, 4, 5], 'nations:row': [0, 1, 2, 3]},
+                            'traits': {'minecraft:placement_direction': {'enabled_states': ['minecraft:cardinal_direction'], 'y_rotation_offset': 180}}},
+            'components': {
+                'minecraft:geometry': 'geometry.nations_panel_0_0',
+                'minecraft:material_instances': {'*': {'texture': k, 'render_method': 'alpha_test', 'ambient_occlusion': 0.0, 'face_dimming': False}},
+                'minecraft:collision_box': False,
+                'minecraft:selection_box': {'origin': [-8, 0, -1], 'size': [16, 16, 2]},
+                'minecraft:destructible_by_mining': {'seconds_to_destroy': 0.4},
+                'minecraft:destructible_by_explosion': {'explosion_resistance': 1},
+                'minecraft:light_dampening': 0},
+            'permutations': [{'condition': f"q.block_state('nations:col') == {c} && q.block_state('nations:row') == {r}", 'components': {'minecraft:geometry': f'geometry.nations_panel_{c}_{r}'}}
+                             for c in range(6) for r in range(4) if c or r] + [rot('north', 0), rot('west', 90), rot('south', 180), rot('east', 270)]}})
     face = lambda u, v, w, h: {'uv': [u, v], 'uv_size': [w, h]}
     pole = {s: face(100, 0, 14, 128) for s in ('north', 'south', 'east', 'west')}
     pole.update(up=face(100, 0, 8, 8), down=face(100, 60, 8, 8))
@@ -159,6 +183,15 @@ def data():
             {'origin': [-7, 0, -1], 'size': [2, 30, 2], 'uv': pole},
             {'origin': [-5, 15, -0.5], 'size': [21, 14, 1], 'uv': {
                 'north': face(0, 0, 96, 60), 'south': face(0, 60, 96, 60), 'west': face(94, 0, 2, 60), 'east': face(94, 0, 2, 60), 'up': face(0, 0, 96, 2), 'down': face(0, 57, 96, 2)}}]}]}]})
+    panels = []
+    for c in range(6):
+        for r in range(4):
+            edge = {'uv': [c * 32, r * 32], 'uv_size': [32, 2]}
+            panels.append({'description': {'identifier': f'geometry.nations_panel_{c}_{r}', 'texture_width': 192, 'texture_height': 256, 'visible_bounds_width': 2, 'visible_bounds_height': 2, 'visible_bounds_offset': [0, 0.5, 0]},
+                'bones': [{'name': 'cloth', 'pivot': [0, 0, 0], 'cubes': [{'origin': [-8, 0, -0.5], 'size': [16, 16, 1], 'uv': {
+                    'north': {'uv': [c * 32, r * 32], 'uv_size': [32, 32]}, 'south': {'uv': [(5 - c) * 32, 128 + r * 32], 'uv_size': [32, 32]},
+                    'east': edge, 'west': edge, 'up': edge, 'down': edge}}]}]})
+    out(f'{RP}/models/blocks/panel.geo.json', {'format_version': '1.21.0', 'minecraft:geometry': panels})
     for axis, mode in (('x', 'emitter_transform_yz'), ('z', 'emitter_transform_xy')):
         out(f'{RP}/particles/border_{axis}.particle.json', {'format_version': '1.10.0', 'particle_effect': {
             'description': {'identifier': f'nations:border_{axis}', 'basic_render_parameters': {'material': 'particles_blend', 'texture': 'textures/nations/border'}},

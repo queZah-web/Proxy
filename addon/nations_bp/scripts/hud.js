@@ -13,6 +13,7 @@ export const forgetHud = (id) => lastZone.delete(id);
 
 export function zoneName(zone) {
   if (zone.kind === "hub") return `${ICON.globe} §bالمدينة المحايدة`;
+  if (zone.kind === "arena") return `${ICON.sword} ${zone.arena.soft ? "§a" : "§c"}${zone.arena.name}`;
   if (zone.kind === "void") return "§8الفراغ";
   if (zone.kind === "wild") return zone.key.endsWith("nether") ? "§cالنذر" : "§dالإند";
   if (zone.kind === "capital") return `${title(zone.nation.id)} §7- العاصمة`;
@@ -32,7 +33,7 @@ export function hud(player) {
   if (before !== key) {
     lastZone.set(player.id, key);
     if (before !== undefined && zone.kind !== "void") {
-      const sub = zone.kind === "hub" ? "§7منطقة أمان" : zone.kind === "capital" ? "§7منطقة محمية" : owner ? (owner === p.nat ? "§aأرضك" : "§7حدود دولة ثانية") : "§7تكدر تبني وتقاتل";
+      const sub = zone.kind === "arena" ? (zone.arena.soft ? "§aكيب انفنتوري: ما تخسر أغراضك" : "§cبدون كيب: تموت = تطيح أغراضك") : zone.kind === "hub" ? "§7منطقة أمان" : zone.kind === "capital" ? "§7منطقة محمية" : owner ? (owner === p.nat ? "§aأرضك" : "§7حدود دولة ثانية") : "§7تكدر تبني وتقاتل";
       player.onScreenDisplay.setTitle(zoneName(zone), { fadeInDuration: 5, stayDuration: 30, fadeOutDuration: 10, subtitle: sub });
     }
   }

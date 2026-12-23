@@ -1,35 +1,59 @@
 // Collects building instructions as boxes, then runs them tile by tile with a
 // temporary ticking area, a few per tick, so the server never freezes.
-import { world, system, BlockVolume } from "@minecraft/server";
+import { world, system, BlockVolume, BlockPermutation } from "@minecraft/server";
+import { spec } from "./spec.js";
 import { OVERWORLD } from "./geo.js";
 
 const MAX_VOLUME = 32768;
-const full = (b) => (b.includes(":") ? b : `minecraft:${b}`);
+const perms = new Map();
+/** What fillBlocks should place: a plain id, or a permutation when states matter. */
+function placeable(t) {
+  if (!t.states) return t.id;
+  let p = perms.get(t.key);
+  if (!p) perms.set(t.key, (p = BlockPermutation.resolve(t.id, t.states)));
+  return p;
+}
 
 export class Plan {
-  constructor(ox, oy, oz) {
+  constructor(ox, oy, oz, turn = 0) {
     this.o = [ox, oy, oz];
-    /** @type {{a:number[], b:number[], t:string, only?:string[]}[]} */
+    this.turn = turn;
+    /** @type {{a:number[], b:number[], t:ReturnType<typeof spec>, only?:string[], text?:string}[]} */
     this.ops = [];
+    /** Petals and the like, placed at the end where there is soil. @type {number[][]} */
+    this.late = [];
   }
-  /** Same list of ops, shifted origin. */
-  at(dx, dy, dz) {
-    const p = new Plan(this.o[0] + dx, this.o[1] + dy, this.o[2] + dz);
+  /** Local x, z -> world, turned clockwise by quarter turns. */
+  xz(x, z) {
+    const [ox, , oz] = this.o;
+    return this.turn === 0 ? [ox + x, oz + z] : this.turn === 1 ? [ox - z, oz + x] : this.turn === 2 ? [ox - x, oz - z] : [ox + z, oz - x];
+  }
+  /** Same list of ops, shifted (and turned) origin. */
+  at(dx, dy, dz, turn = 0) {
+    const [x, z] = this.xz(dx, dz);
+    const p = new Plan(x, this.o[1] + dy, z, (this.turn + turn) % 4);
     p.ops = this.ops;
+    p.late = this.late;
     return p;
   }
   box(x0, y0, z0, x1, y1, z1, t, only) {
-    const [ox, oy, oz] = this.o;
+    const [ax, az] = this.xz(x0, z0), [bx, bz] = this.xz(x1, z1), oy = this.o[1];
     this.ops.push({
-      a: [ox + Math.min(x0, x1), oy + Math.min(y0, y1), oz + Math.min(z0, z1)],
-      b: [ox + Math.max(x0, x1), oy + Math.max(y0, y1), oz + Math.max(z0, z1)],
-      t: full(t),
+      a: [Math.min(ax, bx), oy + Math.min(y0, y1), Math.min(az, bz)],
+      b: [Math.max(ax, bx), oy + Math.max(y0, y1), Math.max(az, bz)],
+      t: spec(t, this.turn),
       only,
     });
     return this;
   }
   set(x, y, z, t) {
     return this.box(x, y, z, x, y, z, t);
+  }
+  /** Wall sign; the text is written once the block stands. */
+  sign(x, y, z, dir, text) {
+    this.set(x, y, z, `wall_sign@${dir}`);
+    this.ops[this.ops.length - 1].text = text;
+    return this;
   }
   /** Four walls. */
   walls(x0, y0, z0, x1, y1, z1, t) {
@@ -86,7 +110,8 @@ function* runTile(dim, plan, box, fail) {
   for (const op of plan.ops)
     for (const [from, to] of pieces(op, ...box)) {
       try {
-        dim.fillBlocks(new BlockVolume(from, to), op.t, op.only ? { blockFilter: { includeTypes: op.only } } : undefined);
+        dim.fillBlocks(new BlockVolume(from, to), placeable(op.t), op.only ? { blockFilter: { includeTypes: op.only } } : undefined);
+        if (op.text) dim.getBlock(from)?.getComponent("minecraft:sign")?.setText(op.text);
       } catch (e) {
         fail(e);
         return;
@@ -103,17 +128,27 @@ function* runTile(dim, plan, box, fail) {
 let areaSeq = 0;
 /** Load an area; resolves to a function that unloads it again. */
 export async function openArea(dim, x0, z0, x1, z1) {
-  const id = `nations_${areaSeq++}`;
   const mgr = world.tickingAreaManager;
   const opt = { dimension: dim, from: { x: x0, y: 0, z: z0 }, to: { x: x1, y: 0, z: z1 } };
-  for (let i = 0; !mgr.hasCapacity(opt); i++) {
-    if (i > 120) throw new Error("no free ticking-area capacity");
-    await system.waitTicks(20);
-  }
-  await mgr.createTickingArea(id, opt);
-  return () => {
+  // An area opened in the same moment as a neighbour is closed sometimes never
+  // reports back, so give up after a while and ask again.
+  for (let tries = 0; tries < 8; tries++) {
+    const id = `nations_${areaSeq++}`;
+    for (let i = 0; !mgr.hasCapacity(opt); i++) {
+      if (i > 120) throw new Error("no free ticking-area capacity");
+      await system.waitTicks(20);
+    }
+    const loading = mgr.createTickingArea(id, opt).then(() => true);
+    loading.catch(() => {}); // a late failure of an abandoned try
+    const ok = await Promise.race([loading, system.waitTicks(tries ? 600 : 200).then(() => false)]);
+    if (ok)
+      return () => {
+        if (mgr.hasTickingArea(id)) mgr.removeTickingArea(id);
+      };
     if (mgr.hasTickingArea(id)) mgr.removeTickingArea(id);
-  };
+    await system.waitTicks(10);
+  }
+  throw new Error(`area ${x0},${z0} does not load`);
 }
 /** Load an area, run fn, unload even when fn throws. */
 export async function withArea(dim, x0, z0, x1, z1, fn) {

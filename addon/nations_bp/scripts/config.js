@@ -8,12 +8,20 @@ export const WORLD_SIZE = 10000;
 /** How many chunks past the edge are emptied (must exceed players' view distance). */
 export const VOID_CHUNKS = 14;
 
-/** Radius of the protected neutral city at 0,0 (must be a multiple of SECTOR). */
-export const HUB_RADIUS = 250;
-/** Protected radius round every capital. */
-export const CAPITAL_RADIUS = 56;
-/** Side of one claimable sector in the central lands. */
+/** Half side of the protected neutral city at 0,0. */
+export const HUB_RADIUS = 150;
+/** Half side of the protected square round every capital, and how far it is from 0,0. */
+export const CAPITAL_RADIUS = 64;
+export const CAPITAL_DIST = 420;
+/** Nations reach this far from the centre; the ring beyond is free land. */
+export const NATION_EDGE = 4000;
+/** Side of one claimable sector in the free lands. */
 export const SECTOR = 250;
+/** The two arenas: centre and radius of the fighting floor. soft = nobody loses items. */
+export const ARENAS = [
+  { id: "soft", soft: true, name: "أرينا المبتدئين", x: -62, z: -62, r: 18 },
+  { id: "hard", soft: false, name: "أرينا الأقوياء", x: 62, z: -62, r: 18 },
+];
 
 export const START_MONEY = 500;
 export const PAY_EVERY_MIN = 10; // online salary period
@@ -43,41 +51,29 @@ export const TELEPORT_SEC = 5;
 export const COMBAT_SEC = 15;
 export const BIG_FLAG_COST = 800;
 
-export const SHOW_BORDERS = true; // glowing border walls when you get close
-export const BORDER_PILLARS = true; // coloured posts along nation borders
-export const PILLAR_STEP = 32;
+export const SHOW_BORDERS = true; // soft glow at the world's edge and round claimed sectors
+export const BORDER_LINES = true; // the coloured line in the ground between nations
 
 /**
- * The 12 nations sit round the edge of a 4x4 grid (col 0 = west, row 0 = north),
- * roughly where they are on the real map. The 4 middle cells are the free lands.
+ * The 12 nations are 12 equal slices round the neutral city, three per side
+ * (slot -1, 0, 1 from west to east or north to south), so every one of them
+ * touches the city and has its own gate and road.
  *
- * color: [main, accent] concrete/terracotta used in borders and the capital.
+ * color: [main, accent], used in borders and on the city gates.
  */
 export const NATIONS = [
-  { id: "france",   name: "فرنسا",    col: 0, row: 0, rgb: [0.25, 0.4, 1],     c: "§9", glyph: "\uE300", color: ["blue_concrete", "white_concrete"],
-    pal: { floor: "smooth_stone", path: "polished_diorite", wall: "quartz_bricks", trim: "smooth_quartz", roof: "deepslate_tiles", lamp: "sea_lantern" } },
-  { id: "germany",  name: "ألمانيا",  col: 1, row: 0, rgb: [1, 0.8, 0.1],      c: "§e", glyph: "\uE301", color: ["yellow_concrete", "black_concrete"],
-    pal: { floor: "stone_bricks", path: "polished_andesite", wall: "white_terracotta", trim: "dark_oak_planks", roof: "deepslate_bricks", lamp: "glowstone" } },
-  { id: "russia",   name: "روسيا",    col: 2, row: 0, rgb: [1, 1, 1],          c: "§f", glyph: "\uE302", color: ["white_concrete", "blue_concrete"],
-    pal: { floor: "stone_bricks", path: "polished_granite", wall: "red_nether_brick", trim: "calcite", roof: "dark_prismarine", lamp: "glowstone" } },
-  { id: "mongolia", name: "منغوليا",  col: 3, row: 0, rgb: [0.2, 0.75, 1],     c: "§b", glyph: "\uE303", color: ["light_blue_concrete", "red_concrete"],
-    pal: { floor: "packed_mud", path: "smooth_sandstone", wall: "white_wool", trim: "orange_terracotta", roof: "light_blue_terracotta", lamp: "glowstone" } },
-  { id: "italy",    name: "إيطاليا",  col: 0, row: 1, rgb: [0.2, 0.9, 0.35],   c: "§a", glyph: "\uE304", color: ["lime_concrete", "red_concrete"],
-    pal: { floor: "polished_diorite", path: "smooth_sandstone", wall: "smooth_sandstone", trim: "quartz_block", roof: "hardened_clay", lamp: "sea_lantern" } },
-  { id: "china",    name: "الصين",    col: 3, row: 1, rgb: [1, 0.15, 0.1],     c: "§c", glyph: "\uE305", color: ["red_concrete", "yellow_concrete"],
-    pal: { floor: "polished_andesite", path: "smooth_stone", wall: "red_terracotta", trim: "stripped_mangrove_log", roof: "dark_prismarine", lamp: "shroomlight" } },
-  { id: "turkey",   name: "تركيا",    col: 0, row: 2, rgb: [1, 0.35, 0.35],    c: "§4", glyph: "\uE306", color: ["red_terracotta", "white_concrete"],
-    pal: { floor: "polished_diorite", path: "calcite", wall: "calcite", trim: "quartz_block", roof: "prismarine_bricks", lamp: "sea_lantern" } },
-  { id: "japan",    name: "اليابان",  col: 3, row: 2, rgb: [1, 0.55, 0.8],     c: "§d", glyph: "\uE307", color: ["pink_concrete", "white_concrete"],
-    pal: { floor: "polished_andesite", path: "gravel", wall: "white_terracotta", trim: "dark_oak_planks", roof: "deepslate_tiles", lamp: "ochre_froglight" } },
-  { id: "algeria",  name: "الجزائر",  col: 0, row: 3, rgb: [0.1, 0.7, 0.3],    c: "§2", glyph: "\uE308", color: ["green_concrete", "white_concrete"],
-    pal: { floor: "smooth_sandstone", path: "polished_diorite", wall: "white_concrete", trim: "smooth_sandstone", roof: "green_terracotta", lamp: "sea_lantern" } },
-  { id: "egypt",    name: "مصر",      col: 1, row: 3, rgb: [1, 0.65, 0.15],    c: "§6", glyph: "\uE309", color: ["orange_concrete", "black_concrete"],
-    pal: { floor: "smooth_sandstone", path: "smooth_red_sandstone", wall: "cut_sandstone", trim: "chiseled_sandstone", roof: "smooth_sandstone", lamp: "ochre_froglight" } },
-  { id: "iraq",     name: "العراق",   col: 2, row: 3, rgb: [0.1, 0.85, 0.75],  c: "§3", glyph: "\uE30A", color: ["cyan_concrete", "red_concrete"],
-    pal: { floor: "smooth_sandstone", path: "mud_bricks", wall: "mud_bricks", trim: "smooth_sandstone", roof: "lapis_block", lamp: "ochre_froglight" } },
-  { id: "uae",      name: "الإمارات", col: 3, row: 3, rgb: [0.75, 0.4, 1],     c: "§5", glyph: "\uE30B", color: ["purple_concrete", "white_concrete"],
-    pal: { floor: "smooth_quartz", path: "light_gray_concrete", wall: "white_concrete", trim: "light_blue_stained_glass", roof: "smooth_quartz", lamp: "sea_lantern" } },
+  { id: "france",   name: "فرنسا", side: "w", slot: -1, rgb: [0.25, 0.4, 1],     c: "§9", glyph: "\uE300", color: ["blue_concrete", "white_concrete"] },
+  { id: "germany",  name: "ألمانيا", side: "n", slot: -1, rgb: [1, 0.8, 0.1],      c: "§e", glyph: "\uE301", color: ["yellow_concrete", "black_concrete"] },
+  { id: "russia",   name: "روسيا", side: "n", slot: 0, rgb: [1, 1, 1],          c: "§f", glyph: "\uE302", color: ["white_concrete", "blue_concrete"] },
+  { id: "mongolia", name: "منغوليا", side: "n", slot: 1, rgb: [0.2, 0.75, 1],     c: "§b", glyph: "\uE303", color: ["light_blue_concrete", "red_concrete"] },
+  { id: "italy",    name: "إيطاليا", side: "w", slot: 0, rgb: [0.2, 0.9, 0.35],   c: "§a", glyph: "\uE304", color: ["lime_concrete", "red_concrete"] },
+  { id: "china",    name: "الصين", side: "e", slot: -1, rgb: [1, 0.15, 0.1],     c: "§c", glyph: "\uE305", color: ["red_concrete", "yellow_concrete"] },
+  { id: "turkey",   name: "تركيا", side: "w", slot: 1, rgb: [1, 0.35, 0.35],    c: "§4", glyph: "\uE306", color: ["red_terracotta", "white_concrete"] },
+  { id: "japan",    name: "اليابان", side: "e", slot: 0, rgb: [1, 0.55, 0.8],     c: "§d", glyph: "\uE307", color: ["pink_concrete", "white_concrete"] },
+  { id: "algeria",  name: "الجزائر", side: "s", slot: -1, rgb: [0.1, 0.7, 0.3],    c: "§2", glyph: "\uE308", color: ["green_concrete", "white_concrete"] },
+  { id: "egypt",    name: "مصر", side: "s", slot: 0, rgb: [1, 0.65, 0.15],    c: "§6", glyph: "\uE309", color: ["orange_concrete", "black_concrete"] },
+  { id: "iraq",     name: "العراق", side: "s", slot: 1, rgb: [0.1, 0.85, 0.75],  c: "§3", glyph: "\uE30A", color: ["cyan_concrete", "red_concrete"] },
+  { id: "uae",      name: "الإمارات", side: "e", slot: 1, rgb: [0.75, 0.4, 1],     c: "§5", glyph: "\uE30B", color: ["purple_concrete", "white_concrete"] },
 ];
 
 export const ICON = { coin: "\uE310", crown: "\uE311", star: "\uE312", sword: "\uE313", shield: "\uE314", globe: "\uE315" };

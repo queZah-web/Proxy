@@ -11,7 +11,9 @@ const waiting = new Set();
 export function arrive(player, site) {
   const to = siteSpawn(site);
   if (!to) return false;
-  player.teleport(to, { dimension: world.getDimension(OVERWORLD), rotation: { x: 0, y: 180 } });
+  // spread arrivals over a few blocks, so a full server does not stack up
+  const off = () => Math.floor(Math.random() * 7) - 3;
+  player.teleport({ x: to.x + off(), y: to.y, z: to.z + off() }, { dimension: world.getDimension(OVERWORLD), rotation: { x: 0, y: to.yaw } });
   return true;
 }
 

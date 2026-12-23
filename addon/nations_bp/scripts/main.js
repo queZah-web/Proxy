@@ -4,8 +4,9 @@ import { byId } from "./geo.js";
 import { load, flushAll, rec, savePlayer, players, ready } from "./store.js";
 import { dropStaleAreas } from "./blocks.js";
 import { buildSites, SITES, siteReady } from "./sites.js";
-import { scanEdge, edgeTick, startEdge, pillarsNear, backInside } from "./edge.js";
-import { installProtection, forget, MENU_ITEM } from "./protect.js";
+import { scanEdge, edgeTick, startEdge, linesNear, buildNearLines, backInside } from "./edge.js";
+import { installProtection, forget, inCombat, MENU_ITEM } from "./protect.js";
+import { holdFighters } from "./arena.js";
 import { hud, borderGlow, ranking, forgetHud } from "./hud.js";
 import { openMenu, openAdmin, pickNation } from "./ui.js";
 import { arrive, travel } from "./travel.js";
@@ -95,7 +96,7 @@ const greeted = new Set();
 
 /* ---------- main loop ---------- */
 
-const STEPS = /** @type {[string, (p: any) => void][]} */ ([["hud", hud], ["edge scan", scanEdge], ["posts", pillarsNear], ["glow", borderGlow]]);
+const STEPS = /** @type {[string, (p: any) => void][]} */ ([["hud", hud], ["edge scan", scanEdge], ["lines", linesNear], ["arena", (p) => holdFighters(p, inCombat(p.id) > 0)], ["glow", borderGlow]]);
 /** Each player is handled once a second, but never all in the same tick. */
 function perSecond(player) {
   if (!greeted.has(player.id)) {
@@ -149,11 +150,12 @@ world.afterEvents.worldLoad.subscribe(() => {
   buildSites((id, n) => {
     const name = id === "hub" ? "المدينة المحايدة" : P.title(id);
     world.sendMessage(`§8[${ICON.globe}§8] §7اكتمل بناء §f${name} §8(${n}/${SITES.length})`);
+    console.info(`[nations] built ${id} (${n}/${SITES.length})`);
     for (const p of world.getAllPlayers()) {
       if (id === "hub" && waiting.delete(p.id)) welcome(p);
       else if (rec(p).nat === id) P.setHome(p);
     }
-  }).then(() => NATIONS.every((n) => siteReady(n.id)) || console.warn("[nations] some sites are unfinished; use /nadmin to rebuild"));
+  }).then(buildNearLines).then(() => console.info("[nations] world ready")).then(() => NATIONS.every((n) => siteReady(n.id)) || console.warn("[nations] some sites are unfinished; use /nadmin to rebuild"));
 });
 
 system.beforeEvents.shutdown.subscribe(() => safely("save", flushAll));

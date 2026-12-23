@@ -255,7 +255,7 @@ export const maxSectors = (id) => C.SECTOR_BASE + active(id).length;
 export function claimHere(player) {
   const id = rec(player).nat, l = player.location;
   const z = zoneAt(Math.floor(l.x), Math.floor(l.z), player.dimension.id);
-  if (z.kind !== "sector") return "لازم توگف بالأراضي الحرة وسط الخريطة.";
+  if (z.kind !== "sector") return "لازم توگف بالأراضي الحرة، وهي أطراف العالم ورا حدود الدول.";
   const owner = claims[z.sector];
   if (owner === id) return "هذا القطاع إلكم أصلاً.";
   if (owner) return "هذا القطاع محجوز، تكدر تحتله بالحرب فقط.";
@@ -301,7 +301,7 @@ export function warTick() {
     if (zone.kind === "sector" && claims[zone.sector]) {
       key = zone.sector;
       owner = claims[key];
-    } else if (zone.kind === "capital" && Math.hypot(x - zone.nation.x, z - zone.nation.z) <= 7) {
+    } else if (zone.kind === "capital" && Math.hypot(x - zone.nation.x, z - zone.nation.z) <= 12) {
       key = `core:${zone.nation.id}`;
       owner = zone.nation.id;
     } else continue;

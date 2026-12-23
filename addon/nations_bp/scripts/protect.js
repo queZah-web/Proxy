@@ -5,6 +5,7 @@ import { COMBAT_SEC, SCORE_KILL } from "./config.js";
 import { zoneAt, inWorld } from "./geo.js";
 import { players, claims, savePlayer, ready, notice, forgetNotice } from "./store.js";
 import { friends, fighting, title, score } from "./politics.js";
+import { softSave, arenaAt, hardKill, forgetArena } from "./arena.js";
 
 export const BYPASS = "nations_bypass";
 export const MENU_ITEM = "nations:passport";
@@ -19,7 +20,7 @@ export function denyBuild(player, x, z) {
   if (player.hasTag(BYPASS)) return "";
   const zone = zoneAt(x, z, player.dimension.id), nat = players.get(player.id)?.nat;
   if (zone.kind === "void") return "§cهنا نهاية العالم.";
-  if (zone.kind === "hub") return "§cالمدينة المحايدة محمية.";
+  if (zone.kind === "hub" || zone.kind === "arena") return "§cالمدينة المحايدة محمية.";
   if (zone.kind === "capital") return "§cالعاصمة محمية، ابنِ خارج السور.";
   const owner = ownerAt(zone);
   if (!owner || owner === nat) return "";
@@ -31,7 +32,7 @@ function denyUse(player, block, holding) {
   const zone = zoneAt(block.x, block.z, player.dimension.id);
   const nat = players.get(player.id)?.nat, owner = ownerAt(zone);
   if (PUBLIC.test(block.typeId) && !(player.isSneaking && holding)) {
-    if (zone.kind === "hub" || zone.kind === "capital" || !owner || friends(nat, owner)) return "";
+    if (zone.kind === "hub" || zone.kind === "arena" || zone.kind === "capital" || !owner || friends(nat, owner)) return "";
   }
   return denyBuild(player, block.x, block.z);
 }
@@ -50,14 +51,17 @@ export function forget(id) {
   lastWarn.delete(id);
   combat.delete(id);
   forgetNotice(id);
+  forgetArena(id);
 }
 
 /** May a hurt b here? */
 export function pvpAllowed(a, b) {
+  const ring = arenaAt(a);
+  if (ring || arenaAt(b)) return ring === arenaAt(b); // everybody against everybody
   const na = players.get(a.id)?.nat, nb = players.get(b.id)?.nat;
   const la = a.location, lb = b.location;
   const za = zoneAt(Math.floor(la.x), Math.floor(la.z), a.dimension.id), zb = zoneAt(Math.floor(lb.x), Math.floor(lb.z), b.dimension.id);
-  if (za.kind === "hub" || zb.kind === "hub") return false;
+  if (["hub", "arena"].includes(za.kind) || ["hub", "arena"].includes(zb.kind)) return false;
   if (na && friends(na, nb)) return false;
   if (fighting(na, nb)) return true;
   // outside a war you can only fight in unclaimed land
@@ -128,7 +132,11 @@ export function installProtection(openMenu) {
 
   world.beforeEvents.entityHurt.subscribe((ev) => {
     const a = ev.damageSource.damagingEntity, b = ev.hurtEntity;
-    if (!ready || a?.typeId !== "minecraft:player" || a.id === b.id) return;
+    if (!ready) return;
+    if (a?.typeId !== "minecraft:player" || a.id === b.id) {
+      if (softSave(ev)) ev.cancel = true; // falls and fire count too
+      return;
+    }
     if (b.typeId === "minecraft:player") {
       if (!pvpAllowed(a, b)) {
         ev.cancel = true;
@@ -138,6 +146,11 @@ export function installProtection(openMenu) {
       const until = Date.now() + COMBAT_SEC * 1000;
       combat.set(a.id, until);
       combat.set(b.id, until);
+      if (softSave(ev)) {
+        ev.cancel = true;
+        combat.delete(a.id);
+        combat.delete(b.id);
+      }
       return;
     }
     // livestock, villagers and decorations belong to the land owner
@@ -153,7 +166,7 @@ export function installProtection(openMenu) {
   world.afterEvents.entitySpawn.subscribe(({ entity }) => {
     if (!entity.isValid || entity.typeId === "minecraft:player" || entity.typeId === "minecraft:item") return;
     const { x, z } = entity.location, kind = zoneAt(Math.floor(x), Math.floor(z), entity.dimension.id).kind;
-    if ((kind === "hub" || kind === "capital") && entity.matches({ families: ["monster"] })) entity.remove();
+    if ((kind === "hub" || kind === "arena" || kind === "capital") && entity.matches({ families: ["monster"] })) entity.remove();
   });
 
   world.afterEvents.entityDie.subscribe(
@@ -167,6 +180,7 @@ export function installProtection(openMenu) {
       if (!killer) return;
       killer.kills++;
       savePlayer(by.id);
+      if (arenaAt(deadEntity)) return hardKill(dead.name, killer.name);
       if (fighting(killer.nat, dead.nat)) score(killer.nat, SCORE_KILL, `${killer.name} قتل ${dead.name}`);
     },
     { entityTypes: ["minecraft:player"] },

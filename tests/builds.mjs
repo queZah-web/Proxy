@@ -1,0 +1,54 @@
+// node --import ./tests/mock/hooks.mjs tests/builds.mjs [site...]
+// Looks at every block of the city plans: known ids and states, nothing that
+// would pop off or flow away, and no light left hanging in the air.
+import assert from "node:assert/strict";
+import { BlockPermutation } from "@minecraft/server";
+const S = "../addon/nations_bp/scripts/";
+const { planFor, SITES } = await import(S + "sites.js"), geo = await import(S + "geo.js"), { Plan } = await import(S + "blocks.js"), { NATIONS } = await import(S + "config.js");
+let bad = 0;
+for (const id of process.argv.length > 2 ? process.argv.slice(2) : SITES) {
+  const p = planFor(id, 0), ids = [], num = new Map(), m = new Map(), K = (x, y, z) => ((x + 600) * 1300 + z + 600) * 256 + y + 40;
+  for (const o of p.ops) {
+    let k = num.get(o.t.key);
+    if (k === undefined) { BlockPermutation.resolve(o.t.id, o.t.states); num.set(o.t.key, (k = ids.length)); ids.push(o.t); }
+    const air = o.t.id === "minecraft:air";
+    if (air && (o.b[0] - o.a[0]) * (o.b[2] - o.a[2]) > 4000) continue;
+    if (o.a[1] < -8) continue;
+    for (let x = o.a[0]; x <= o.b[0]; x++) for (let z = o.a[2]; z <= o.b[2]; z++) for (let y = o.a[1]; y <= o.b[1]; y++) {
+      const c = K(x, y, z);
+      if (o.only) { const cur = m.get(c); if (!o.only.includes(cur === undefined ? "minecraft:air" : ids[cur].id)) continue; }
+      air ? m.delete(c) : m.set(c, k);
+    }
+  }
+  const at = (x, y, z) => { const k = m.get(K(x, y, z)); return k === undefined ? undefined : ids[k]; };
+  const firm = (b) => b && !/water|_carpet|petals|tulip|poppy|dandelion|daisy|bluet|cornflower|allium|orchid|short_grass|lantern$/.test(b.id.replace("sea_lantern", "x"));
+  const problems = new Map(), say = (what, x, y, z) => { const l = problems.get(what) ?? []; l.push(`${x},${y},${z}`); problems.set(what, l); };
+  for (const [c, k] of m) {
+    const y = (c % 256) - 40, r = Math.floor(c / 256), z = (r % 1300) - 600, x = Math.floor(r / 1300) - 600, b = ids[k], n = b.id.slice(b.id.indexOf(":") + 1);
+    const below = at(x, y - 1, z), above = at(x, y + 1, z);
+    if (/lantern$/.test(n) && n !== "sea_lantern") { if (b.states.hanging ? !firm(above) : !firm(below)) say(`${n} without support`, x, y, z); }
+    else if (/_carpet$|^campfire$|^flower_pot$|^bell$|^waterlily$/.test(n)) { if (!below) say(`${n} on air`, x, y, z); }
+    else if (/tulip|poppy|dandelion|daisy|bluet|cornflower|allium|orchid|short_grass|petals/.test(n)) { if (!below || !/grass_block|moss_block|podzol|dirt/.test(below.id)) say(`${n} on ${below?.id}`, x, y, z); }
+    else if (n === "water") { for (const [a, d] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!at(x + a, y, z + d)) say("water can flow away", x, y, z); if (!below) say("water can fall", x, y, z); }
+    else if (/^(sea_lantern|ochre_froglight|shroomlight|glowstone)$/.test(n)) { if (![[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].some(([a, h, d]) => at(x + a, y + h, z + d))) say(`${n} floats`, x, y, z); }
+    else if (/wall_sign$/.test(n)) { const [a, d] = { 2: [0, 1], 3: [0, -1], 4: [1, 0], 5: [-1, 0] }[b.states.facing_direction]; if (!firm(at(x + a, y, z + d))) say("sign without wall", x, y, z); }
+  }
+  // can a player really walk from the arrival point to every important place?
+  {
+    const nat = geo.byId[id], q = new Plan(nat?.x ?? 0, 0, nat?.z ?? 0, nat?.turn ?? 0);
+    const OPEN = /carpet$|petals|tulip|poppy|dandelion|daisy|bluet|cornflower|allium|orchid|short_grass|wall_sign|panel_|waterlily|trapdoor|lantern$/;
+    const top = (x, y, z) => { const b = at(x, y, z); if (!b || (OPEN.test(b.id) && !b.id.endsWith("sea_lantern"))) return 0; if (/_slab$/.test(b.id) && b.states["minecraft:vertical_half"] === "bottom") return 0.5; return /_wall$|_fence$/.test(b.id) ? 1.5 : /:water$/.test(b.id) ? 0.4 : 1; };
+    const stand = (x, z, from) => { for (let y = Math.floor(from + 1.25); y > from - 4; y--) { const h = top(x, y, z); if (!h || y + h > from + 1.25) { if (h) return undefined; continue; } const feet = y + h; for (let v = Math.ceil(feet); v < feet + 1.8; v++) if (top(x, v, z) && v !== y) return undefined; return feet; } };
+    const lim = id === "hub" ? 122 : 52, seen = new Map(), a0 = id === "hub" ? [0, 30] : [0, 24], todo = [[...a0, 1]];
+    seen.set(a0.join(), 1);
+    while (todo.length) { const [x, z, h] = todo.pop(); for (const [a, d] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + a, Z = z + d, k = X + "," + Z; if (Math.abs(X) > lim || Math.abs(Z) > lim) continue; const w = q.xz(X, Z), g = stand(w[0], w[1], h); if (g === undefined || (seen.has(k) && seen.get(k) >= g)) continue; seen.set(k, g); todo.push([X, Z, g]); } }
+    const goals = id === "hub" ? { "soft floor": [-62, -60], "hard floor": [62, -60], "soft seats": [-38, -62], "hard seats": [38, -62], "seats far side": [-62, -86], bazaar: [62, 58], pavilion: [-60, 62], ...Object.fromEntries(geo.BORDERS && NATIONS.map((n) => ["gate " + n.id, geo.outward(n.side, 121, n.slot * 78)])) } : { gate: [0, 51], "behind the square": [0, -11] };
+    for (const [name, [x, z]] of Object.entries(goals)) if (!seen.has(x + "," + z)) say(`cannot walk to ${name}`, x, 0, z);
+    if (id === "hub") { const h = seen.get("-62,-86"); if (!(h >= 7)) say(`seats are at height ${h}`, 0, 0, 0); }
+    else if (![...seen.keys()].some((k) => { const [x, z] = k.split(",").map(Number); return Math.abs(x) > 27 && Math.abs(x) < 36 && Math.abs(z - 12) < 24 && top(...((w) => [w[0], 5, w[1]])(q.xz(x, z))) + top(...((w) => [w[0], 6, w[1]])(q.xz(x, z))) + top(...((w) => [w[0], 4, w[1]])(q.xz(x, z))) > 0; })) say("no house can be entered", 0, 0, 0);
+  }
+  for (const [w, l] of problems) { bad += l.length; console.log(`${id}: ${w} x${l.length}: ${l.slice(0, 6).join(" ")}`); }
+  console.log(`ok - ${id}: ${m.size} blocks, ${ids.length} kinds, ${p.ops.length} steps`);
+}
+assert.equal(bad, 0);
+process.exit(0);

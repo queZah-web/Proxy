@@ -33,7 +33,7 @@ export const MONUMENTS = {
 
   // Eiffel Tower
   france(p) {
-    const m = "waxed_exposed_copper", d = "waxed_weathered_copper";
+    const m = "waxed_exposed_copper", d = "waxed_exposed_cut_copper";
     for (let y = 1; y <= 40; y++) {
       const o = Math.round(1 + 11.5 * Math.pow(1 - y / 41, 2.4));
       if (o > 2) {
@@ -158,7 +158,7 @@ export const MONUMENTS = {
         p.cyl(sx * 14, sz * 14, 1, 2, 27, w).cyl(sx * 14, sz * 14, 2, 16, 16, q).cyl(sx * 14, sz * 14, 2, 24, 24, q);
         p.box(sx * 14, 28, sz * 14, sx * 14, 31, sz * 14, r).set(sx * 14, 32, sz * 14, "gold_block");
       }
-    p.set(0, 11, 0, "sea_lantern").box(-9, 1, -9, 9, 1, 9, "red_wool");
+    p.box(0, 12, 0, 0, 22, 0, "iron_chain").set(0, 11, 0, "sea_lantern").box(-9, 1, -9, 9, 1, 9, "red_wool");
   },
 
   // Torii in a cherry garden

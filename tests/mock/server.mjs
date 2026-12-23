@@ -4,13 +4,15 @@
 // inside before-events throw, as they do in the game.
 import { readFileSync } from "node:fs";
 const VALID = new Set(JSON.parse(readFileSync(new URL("./ids.json", import.meta.url), "utf8")));
-for (const n of ["france", "germany", "russia", "mongolia", "italy", "china", "turkey", "japan", "algeria", "egypt", "iraq", "uae"]) VALID.add(`nations:flag_${n}`);
+for (const n of ["france", "germany", "russia", "mongolia", "italy", "china", "turkey", "japan", "algeria", "egypt", "iraq", "uae"]) { VALID.add(`nations:flag_${n}`); VALID.add(`nations:panel_${n}`); }
 VALID.add("nations:passport");
+
+const STATES = JSON.parse(readFileSync(new URL("./states.json", import.meta.url), "utf8"));
 
 let restricted = 0;
 const free = (what) => { if (restricted) throw new Error(`restricted-execution: ${what}`); };
 const check = (id) => { if (!VALID.has(id)) throw new Error(`unknown id ${id}`); return id; };
-export const stats = { fills: 0, volume: 0, tickVolume: 0, maxTickVolume: 0, props: 0, warnings: [] };
+export const stats = { fills: 0, volume: 0, tickVolume: 0, maxTickVolume: 0, props: 0, signs: [], warnings: [] };
 
 class Signal {
   subs = [];
@@ -54,10 +56,21 @@ export async function tick(n = 1) {
 /* ---------- blocks ---------- */
 const MIN = -64, MAX = 320;
 const names = ["minecraft:air"], ids = new Map([["minecraft:air", 0]]);
-const num = (id) => { let n = ids.get(id); if (n === undefined) { n = names.length; if (n > 254) throw new Error("palette full"); names.push(id); ids.set(id, n); } return n; };
+const num = (id) => { let n = ids.get(id); if (n === undefined) { n = names.length; if (n > 65534) throw new Error("palette full"); names.push(id); ids.set(id, n); } return n; };
 export const surface = (x, z) => Math.round(66 + 9 * Math.sin(x / 90) + 9 * Math.cos(z / 70) + 4 * Math.sin((x + z) / 23));
 const B = ["bedrock", "stone", "grass_block", "water", "oak_log", "oak_leaves"].map((b) => num(`minecraft:${b}`));
 
+/** Checks every state name and value against the vanilla block list. */
+export class BlockPermutation {
+  static resolve(id, states = {}) {
+    check(id);
+    for (const [k, v] of Object.entries(states)) {
+      const values = id.startsWith("nations:") ? { "nations:col": [0, 1, 2, 3, 4, 5], "nations:row": [0, 1, 2, 3], "minecraft:cardinal_direction": ["north", "south", "east", "west"] }[k] : STATES.blocks[id]?.includes(k) && STATES.values[k];
+      if (!values || !values.includes(v)) throw new Error(`bad state ${id} ${k}=${v}`);
+    }
+    const p = new BlockPermutation(); p.id = id; p.states = states; return p;
+  }
+}
 export class BlockVolume { constructor(from, to) { this.from = from; this.to = to; } }
 export class Dimension {
   chunks = new Map();
@@ -70,7 +83,7 @@ export class Dimension {
   chunk(cx, cz) {
     const k = `${cx},${cz}`; let c = this.chunks.get(k);
     if (!c) {
-      const H = this.heightRange.max - this.heightRange.min; c = new Uint8Array(256 * H);
+      const H = this.heightRange.max - this.heightRange.min; c = new Uint16Array(256 * H);
       for (let x = 0; x < 16; x++) for (let z = 0; z < 16; z++) {
         const s = surface(cx * 16 + x, cz * 16 + z), o = (y) => ((y - this.heightRange.min) << 8) | (x << 4) | z;
         for (let y = this.heightRange.min; y <= s; y++) c[o(y)] = y === this.heightRange.min ? B[0] : y === s ? B[2] : B[1];
@@ -87,7 +100,7 @@ export class Dimension {
     [x, y, z] = [x, y, z].map(Math.floor);
     if (y < this.heightRange.min || y >= this.heightRange.max || !this.isChunkLoaded({ x, z })) return undefined;
     const d = this;
-    return { x, y, z, location: { x, y, z }, dimension: d, get typeId() { return d.id_(x, y, z); }, get isAir() { return d.raw(x, y, z) === 0; }, below: () => d.getBlock({ x, y: y - 1, z }), setType: (t) => d.setBlockType({ x, y, z }, t) };
+    return { x, y, z, location: { x, y, z }, dimension: d, get typeId() { return d.id_(x, y, z); }, get isAir() { return d.raw(x, y, z) === 0; }, below: () => d.getBlock({ x, y: y - 1, z }), above: () => d.getBlock({ x, y: y + 1, z }), getComponent: (c) => (c === "minecraft:sign" && d.id_(x, y, z).endsWith("wall_sign") ? { setText: (t) => stats.signs.push(t) } : undefined), setType: (t) => d.setBlockType({ x, y, z }, t) };
   }
   getTopmostBlock({ x, z }) {
     if (!this.isChunkLoaded({ x, z })) throw new Error("LocationInUnloadedChunkError");
@@ -109,7 +122,7 @@ export class Dimension {
     return vol;
   }
   fillBlocks(v, t, opt) {
-    free("fillBlocks"); check(t);
+    free("fillBlocks"); if (t instanceof BlockPermutation) t = t.id; check(t);
     const n = num(t), only = opt?.blockFilter?.includeTypes?.map((i) => ids.get(check(i)));
     const size = "xyz".split("").reduce((s, k) => s * (Math.abs(v.to[k] - v.from[k]) + 1), 1);
     if (size > 32768) throw new Error(`fill too large ${size}`);
@@ -151,9 +164,9 @@ export class Player {
   set nameTag(v) { free("nameTag"); this.nameTag_ = v; } get nameTag() { return this.nameTag_; }
   sendMessage(m) { if (typeof m !== "string" || /undefined|NaN|null/.test(m)) throw new Error(`bad message ${m}`); this.log.push(m); }
   teleport(l, o) { free("teleport"); this.location = { x: l.x, y: l.y, z: l.z }; if (o?.dimension) this.dimension = o.dimension; }
-  getComponent(c) { return c.endsWith("inventory") ? { container: this.inv } : c.endsWith("health") ? { currentValue: this.hp } : undefined; }
+  getComponent(c) { return c.endsWith("inventory") ? { container: this.inv } : c.endsWith("health") ? { currentValue: this.hp, resetToMaxValue: () => { free("heal"); this.hp = 20; } } : undefined; }
   hasTag(t) { return this.tags.has(t); } addEffect() { free("effect"); } addTag(t) { this.tags.add(t); } removeTag(t) { this.tags.delete(t); }
-  setSpawnPoint(s) { free("spawn"); this.spawn = s; } playSound() {} getRotation() { return { x: 0, y: this.yaw }; }
+  setSpawnPoint(s) { free("spawn"); this.spawn = s; } playSound() {} extinguishFire() { free("fire"); return true; } getRotation() { return { x: 0, y: this.yaw }; }
   spawnParticle(id, l, m) { if (!/^nations:border_[xz]$/.test(id)) throw new Error(id); if (!this.dimension.isChunkLoaded(l)) throw new Error("LocationInUnloadedChunkError"); this.particles++; }
 }
 const players = [];

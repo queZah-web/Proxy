@@ -5,8 +5,8 @@
 // Scripts only reach chunks a few steps from a player, while players see much
 // further, so the edge is cleared in tiles that load themselves.
 import { world, system, BlockVolume } from "@minecraft/server";
-import { VOID_CHUNKS, BORDER_PILLARS, PILLAR_STEP } from "./config.js";
-import { HALF, CELL, OVERWORLD, NETHER, BORDERS, halfOf, inWorld } from "./geo.js";
+import { VOID_CHUNKS, BORDER_LINES } from "./config.js";
+import { HALF, OVERWORLD, NETHER, BORDERS, halfOf, inWorld, zoneAt } from "./geo.js";
 import { withArea } from "./blocks.js";
 import { groundY, building } from "./sites.js";
 import { meta, saveMeta } from "./store.js";
@@ -138,6 +138,10 @@ export function ringTiles() {
 
 export const carveState = () => Math.min(1, meta.carve / ringTiles().length);
 
+// The ring needs nearly all of the ticking-area capacity, so it waits until
+// the cities and the lines between them are finished.
+let drawn = false;
+
 /**
  * Two workers: one for tiles near players, one that walks the whole ring in
  * the background once the cities stand. meta.carve is the resume point.
@@ -155,7 +159,7 @@ export function startEdge(finished = () => {}) {
   (async () => {
     const dim = world.getDimension(OVERWORLD), ring = ringTiles();
     while (meta.carve < ring.length) {
-      if (building || wanted.size || !meta.autoEdge) {
+      if (!drawn || building || wanted.size || !meta.autoEdge) {
         await system.waitTicks(40);
         continue;
       }
@@ -167,11 +171,14 @@ export function startEdge(finished = () => {}) {
   })();
 }
 
-/* ---------- coloured posts along nation borders ---------- */
+/* ---------- the border line in the ground ---------- */
 
-const slotsOf = Math.floor(CELL / PILLAR_STEP);
+// Three blocks wide: one nation's colour, a white middle with small lights,
+// the other nation's colour. Drawn in pieces of 16 when somebody comes near;
+// finished pieces are kept as a bit string (hex) per line.
+const PIECE = 16;
 const seen = BORDERS.map(() => /** @type {Set<number>|undefined} */ (undefined));
-// built posts are kept as a bit string (hex) per border
+const count = (b) => Math.ceil((b.to - b.from) / PIECE);
 function builtSet(i) {
   if (!seen[i]) {
     const s = new Set(), hex = meta.pillars[i] ?? "";
@@ -183,10 +190,10 @@ function builtSet(i) {
   }
   return seen[i];
 }
-function savePillars(i) {
+function saveLine(i) {
   const s = builtSet(i);
   let hex = "";
-  for (let k = 0; k * 4 <= slotsOf; k++) {
+  for (let k = 0; k * 4 <= count(BORDERS[i]); k++) {
     let v = 0;
     for (let b = 0; b < 4; b++) if (s.has(k * 4 + b)) v |= 1 << b;
     hex += v.toString(16);
@@ -195,45 +202,91 @@ function savePillars(i) {
   saveMeta();
 }
 
-export function pillarsNear(player) {
-  if (!BORDER_PILLARS || player.dimension.id !== OVERWORLD) return;
-  const { x, z } = player.location, dim = player.dimension;
-  BORDERS.forEach((b, i) => {
-    const across = b.axis === "x" ? x : z, along = b.axis === "x" ? z : x;
-    if (Math.abs(across - b.at) > 48 || along < b.from - 48 || along > b.to + 48) return;
-    const s = builtSet(i);
-    for (let k = Math.max(0, Math.floor((along - 48 - b.from) / PILLAR_STEP)); k < slotsOf; k++) {
-      const v = b.from + k * PILLAR_STEP + PILLAR_STEP / 2;
-      if (v > along + 48) break;
-      if (s.has(k)) continue;
-      try {
-        if (post(dim, b, v)) {
-          s.add(k);
-          savePillars(i);
-        }
-      } catch {
-        // chunk not ready: next pass
-      }
-    }
-  });
+const GROUND = /^minecraft:(water|flowing_water|lava|flowing_lava|bedrock|air)$/;
+/** On water only a floating light every 8 blocks, so boats can pass. */
+function buoy(dim, x, y, z) {
+  let b = dim.getBlock({ x, y: y + 1, z }), top;
+  for (let i = 0; b && i < 60 && /water|seagrass|kelp/.test(b.typeId); i++) {
+    top = b;
+    b = b.above();
+  }
+  if (top && b?.isAir) top.setType("minecraft:sea_lantern");
 }
 
-function post(dim, b, v) {
-  const spots = [[-1, b.a], [0, b.b]].map(([d, n]) => ({ n, x: b.axis === "x" ? b.at + d : v, z: b.axis === "x" ? v : b.at + d }));
-  if (spots.some((s) => !inWorld(s.x, s.z) || !dim.isChunkLoaded({ x: s.x, y: 0, z: s.z }))) return false;
-  // same height on both sides, standing on water where there is no land
-  let y = -Infinity;
-  for (const s of spots) y = Math.max(y, groundY(dim, s.x, s.z) ?? 62);
-  y = Math.max(y, 62);
-  if (y + 8 >= dim.heightRange.max) return true;
-  for (const s of spots) {
-    const [c0, c1] = s.n ? s.n.color : ["light_gray_concrete", "white_concrete"];
-    const put = (dy, t) => dim.setBlockType({ x: s.x, y: y + dy, z: s.z }, `minecraft:${t}`);
-    put(1, "polished_andesite");
-    put(2, c0); put(3, c1); put(4, c0);
-    put(5, "sea_lantern");
+/** Draws one piece; false when part of it is not loaded. */
+function drawPiece(dim, b, k) {
+  const cols = [];
+  for (let t = b.from + k * PIECE; t < Math.min(b.to, b.from + (k + 1) * PIECE); t++) {
+    const [x, z] = b.at(t);
+    for (const d of [-1, 0, 1]) cols.push([x + d * b.sx, z + d * b.sz, d, t]);
+  }
+  if (cols.some(([x, z]) => inWorld(x, z) && !dim.isChunkLoaded({ x, y: 0, z }))) return false;
+  for (const [x, z, d, t] of cols) {
+    if (!inWorld(x, z)) continue;
+    const y = groundY(dim, x, z);
+    if (y === undefined) continue;
+    const at = { x, y, z }, above = dim.getBlock({ x, y: y + 1, z });
+    if (!above || GROUND.test(dim.getBlock(at).typeId) || /water|lava/.test(above.typeId)) {
+      if (d === 0 && t % 8 === 0) buoy(dim, x, y, z);
+      continue;
+    }
+    const zone = zoneAt(x + d * 2 * b.sx, z + d * 2 * b.sz), n = zone.nation;
+    dim.setBlockType(at, `minecraft:${d === 0 ? (t % 8 === 0 ? "sea_lantern" : "smooth_quartz") : (n?.color[0] ?? "light_gray_concrete")}`);
+    if (!above.isAir && !/leaves|log|wood|bamboo/.test(above.typeId)) above.setType("minecraft:air");
   }
   return true;
+}
+
+/** Up to three missing pieces round a player. */
+export function linesNear(player) {
+  if (!BORDER_LINES || player.dimension.id !== OVERWORLD || building) return;
+  const { x, z } = player.location;
+  let left = 3;
+  for (let i = 0; i < BORDERS.length && left; i++) {
+    const b = BORDERS[i], [ox, oz] = b.at(b.from), [ex, ez] = b.at(b.to);
+    // nearest point of the line to the player
+    const L = (ex - ox) ** 2 + (ez - oz) ** 2, q = Math.max(0, Math.min(1, ((x - ox) * (ex - ox) + (z - oz) * (ez - oz)) / L));
+    if (Math.hypot(ox + q * (ex - ox) - x, oz + q * (ez - oz) - z) > 60) continue;
+    const mid = Math.floor((q * (b.to - b.from)) / PIECE), s = builtSet(i);
+    for (const k of [mid, mid - 1, mid + 1, mid - 2, mid + 2, mid - 3, mid + 3]) {
+      if (k < 0 || k >= count(b) || s.has(k) || !left) continue;
+      if (!drawPiece(player.dimension, b, k)) continue;
+      s.add(k);
+      saveLine(i);
+      left--;
+    }
+  }
+}
+
+/** The lines between the capitals are drawn together with the cities. */
+export async function buildNearLines() {
+  try {
+    if (BORDER_LINES) await nearLines();
+  } finally {
+    drawn = true;
+  }
+}
+
+async function nearLines() {
+  const dim = world.getDimension(OVERWORLD);
+  for (let i = 0; i < BORDERS.length; i++) {
+    const b = BORDERS[i];
+    if (b.from < 0) continue; // the outer square comes later
+    for (let k = 0; k < 26; k += 2) {
+      const s = builtSet(i);
+      if (s.has(k) && s.has(k + 1)) continue;
+      const p = b.at(b.from + k * PIECE), q = b.at(b.from + (k + 2) * PIECE);
+      try {
+        await system.waitTicks(4);
+        await withArea(dim, Math.min(p[0], q[0]) - 2, Math.min(p[1], q[1]) - 2, Math.max(p[0], q[0]) + 2, Math.max(p[1], q[1]) + 2, async () => {
+          for (const j of [k, k + 1]) if (!s.has(j) && drawPiece(dim, b, j)) s.add(j);
+        });
+        saveLine(i);
+      } catch (e) {
+        console.warn(`[nations] border: ${e}`);
+      }
+    }
+  }
 }
 
 /** Nearest safe point inside, or undefined when already inside. */
