@@ -1,20 +1,21 @@
-// Puts the neutral city, the 12 capitals and their roads into the world, and
-// draws the giant flags players can buy.
+// Puts the lobby, the eight nation spawns, their fences and roads into the
+// world, and draws the giant flags players can buy.
 import { world, system, BlockVolume } from "@minecraft/server";
 import { NATIONS } from "./config.js";
 import { byId, OVERWORLD } from "./geo.js";
 import { Plan, execute, withArea } from "./blocks.js";
 import { FLAGS, FLAG_BLOCKS } from "./flags.js";
-import { R, ARRIVE, drawNation } from "./nations.js";
-import { HUB, HUB_ARRIVE, drawHub } from "./hub.js";
-import { buildRoad } from "./roads.js";
+import { ARRIVE, drawNation, plantRound } from "./nations.js";
+import { HUB, HUB_ARRIVE, drawHub } from "./lobby.js";
+import { route, band, drawWay, drawFence, fenceColumns } from "./roads.js";
+import { survey, groundY, ease, ring, key, SOFT } from "./terrain.js";
+import { TREE, noise } from "./arch.js";
 import { meta, saveMeta } from "./store.js";
 
-const SKIRT = 12;
-const CAP = R + 4;
-const CLEAR = 130;
+const PAD = HUB + 5, EASE = PAD + 54; // flat ground of the lobby, and where the natural land begins
+const SPOT = 9, SPOT_EASE = 62; // the same for a nation's spawn
+const CLEAR = 60;
 export const FLAG_W = 48, FLAG_H = 32;
-const SOFT = ["air", "water", "flowing_water", "lava", "flowing_lava", "seagrass", "kelp", "short_grass", "tall_grass", "fern", "large_fern", "snow_layer", "bubble_column", "vine"].map((b) => `minecraft:${b}`);
 
 /**
  * Upright flag. dir is where someone reading it is looking.
@@ -46,34 +47,56 @@ export function drawFlag(p, id, x, y, z, dir, legs = 0) {
   }
 }
 
-/** Flat ground of half-size r, with a slope down or up to the terrain. */
-function ground(p, r) {
-  p.box(-r, 1, -r, r, CLEAR, r, "air");
-  for (let d = 1; d <= SKIRT; d++) {
-    const o = r + d;
-    for (const [x0, z0, x1, z1] of [[-o, -o, o, -o], [-o, o, o, o], [-o, -o + 1, -o, o - 1], [o, -o + 1, o, o - 1]]) {
-      p.box(x0, 1 + d, z0, x1, CLEAR, z1, "air");
-      p.box(x0, -d - 24, z0, x1, -d - 1, z1, "dirt", SOFT).box(x0, -d, z0, x1, -d, z1, "grass_block", SOFT);
-    }
+/** Flat ground of half-size r. */
+function flat(p, r) {
+  p.box(-r, 1, -r, r, CLEAR, r, "air").box(-r, -24, -r, r, -4, r, "stone", SOFT);
+  p.box(-r, 0, -r, r, 0, r, "grass_block").box(-r, -3, -r, r, -1, r, "dirt");
+}
+
+/** The buildings alone, on flat ground. */
+export function planFor(id, y) {
+  const n = byId[id], p = new Plan(n?.x ?? 0, y, n?.z ?? 0, n?.turn ?? 0);
+  flat(p, n ? SPOT : PAD);
+  if (n) drawNation(p, id);
+  else drawHub(p);
+  return p;
+}
+
+async function buildHub(y) {
+  const map = await survey(ring(0, 0, PAD, EASE)), p = new Plan(0, 0, 0);
+  ease(p, map, 0, 0, PAD, EASE, y);
+  // a loose belt of trees round the wall, clear of the gates
+  const q = p.at(0, 0, 0);
+  for (let x = -EASE + 8; x < EASE - 6; x += 9) for (let z = -EASE + 8; z < EASE - 6; z += 9) {
+    const X = x + Math.floor(noise(x, 90, z) * 6), Z = z + Math.floor(noise(x, 91, z) * 6), D = Math.max(Math.abs(X), Math.abs(Z));
+    if (D < PAD + 6 || D > EASE - 8 || noise(x, 92, z) < 0.35) continue;
+    if (Math.abs(X) < 14 || Math.abs(Z) < 14 || (Math.abs(Math.abs(X) - 72) < 20 && Math.abs(Z) > PAD)) continue;
+    const g = map.get(key(X, Z))?.[0];
+    if (g === undefined || g < 63) continue;
+    const kind = noise(x, 93, z);
+    TREE[kind < 0.45 ? "cherry" : kind < 0.75 ? "birch" : "oak"](q.at(X, g, Z), 0, 0);
   }
-  p.box(-r, -24, -r, r, -4, r, "stone", SOFT);
+  await execute(p);
+  await execute(planFor("hub", y));
 }
 
-const land = (p, r) => p.box(-r, 0, -r, r, 0, r, "grass_block").box(-r, -3, -r, r, -1, r, "dirt");
-
-function capital(n, y) {
-  const p = new Plan(n.x, y, n.z, n.turn);
-  ground(p, CAP);
-  land(p, CAP);
-  drawNation(p, n.id);
-  return p;
-}
-function hubPlan(y) {
-  const p = new Plan(0, y, 0);
-  ground(p, HUB + 4);
-  land(p, HUB + 4);
-  drawHub(p);
-  return p;
+async function buildNation(n, y0, y) {
+  const way = route(n), cols = new Map();
+  const want = (it) => { for (const c of it) cols.set(key(c[0], c[1]), [c[0], c[1]]); };
+  want(ring(n.x, n.z, SPOT, SPOT_EASE));
+  want(band(way.line).values());
+  want(fenceColumns(n));
+  const map = await survey(cols.values()), p = new Plan(0, 0, 0);
+  ease(p, map, n.x, n.z, SPOT, SPOT_EASE, y);
+  // trees before the way, so nothing hangs over it
+  const local = new Plan(n.x, y, n.z, n.turn);
+  local.ops = p.ops;
+  const free = band(way.line, 6);
+  plantRound(local, n.id, y, SPOT_EASE - 6, (x, z) => { const [X, Z] = local.xz(x, z), k = key(X, Z); return free.has(k) ? undefined : map.get(k)?.[0]; });
+  const h = drawWay(p, n, map, way, y0, y);
+  drawFence(p, n, map, Math.floor(h[way.door]));
+  await execute(p);
+  await execute(planFor(n.id, y));
 }
 
 export const SITES = ["hub", ...NATIONS.map((n) => n.id)];
@@ -89,29 +112,16 @@ export function siteSpawn(id) {
   return { x: x + 0.5, y: s.y + 1, z: z + 0.5, yaw: [180, -90, 0, 90][turn] };
 }
 
-const PLANTS = /:air$|leaves|log|wood|vine|grass$|fern|flower|bamboo|snow_layer|mushroom|water|seagrass|kelp|sapling|cactus|petals|poppy|dandelion|tulip|daisy|bluet|cornflower|allium|bush|litter/;
-/** Ground height, ignoring trees and water. */
-export function groundY(dim, x, z) {
-  let b = dim.getTopmostBlock({ x, z });
-  while (b && b.typeId !== "minecraft:grass_block" && PLANTS.test(b.typeId)) b = b.below();
-  return b?.y;
-}
-
 async function pickHeight(id) {
-  const c = centre(id), dim = world.getDimension(OVERWORLD), r = id === "hub" ? 96 : 48;
+  const c = centre(id), dim = world.getDimension(OVERWORLD), r = id === "hub" ? 105 : 21;
   const ys = [];
   await withArea(dim, c.x - r, c.z - r, c.x + r, c.z + r, async () => {
     for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) ys.push(groundY(dim, c.x + Math.round((i * r) / 3), c.z + Math.round((j * r) / 3)) ?? 64);
   });
   ys.sort((a, b) => a - b);
-  const y = Math.min(90, Math.max(65, ys[ys.length >> 1]));
-  if (id === "hub") return y;
-  // stay close enough to the city for a gentle road
-  const hub = meta.sites.hub?.y ?? y;
-  return Math.max(hub - 28, Math.min(hub + 28, y));
+  return Math.min(86, Math.max(65, ys[ys.length >> 1]));
 }
 
-export const planFor = (id, y) => (id === "hub" ? hubPlan(y) : capital(byId[id], y));
 export let building = "";
 
 /** Build whatever is missing, one site at a time. Safe to stop and resume. */
@@ -129,14 +139,14 @@ export async function buildSites(report = (_id, _f) => {}) {
             s = meta.sites[id] = { y, done: 0 };
             saveMeta();
           }
-          await execute(planFor(id, s.y));
-          if (id !== "hub") await buildRoad(byId[id], meta.sites.hub.y, s.y);
+          if (id === "hub") await buildHub(s.y);
+          else await buildNation(byId[id], meta.sites.hub.y, s.y);
           s.done = 1;
           saveMeta();
           if (id === "hub") world.setDefaultSpawnLocation({ x: HUB_ARRIVE.x, y: s.y + 1, z: HUB_ARRIVE.z });
           report(id, SITES.filter(siteReady).length);
         } catch (e) {
-          console.warn(`[nations] ${id}: ${e}`);
+          console.warn(`[nations] ${id}: ${e}\n${e?.stack ?? ""}`);
           await system.waitTicks(100);
         }
       }

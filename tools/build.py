@@ -12,12 +12,11 @@ import flags as F
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BP, RP = f'{ROOT}/addon/nations_bp', f'{ROOT}/addon/nations_rp'
-VERSION = [2, 0, 0]
+VERSION = [3, 0, 0]
 ENGINE = [1, 26, 70]
 ID = dict(bp='6a0f6b0e-53c0-4f0c-9a55-0f3d1b7a4c11', bp_data='c1d3a6de-0a6e-4a43-8f3c-6f1a7e2b9d22',
           bp_script='f2b8f5b4-7c1d-4a6e-b0d9-2e5c8a914f33', rp='0d9e2c47-1b8a-4d35-a6f2-7c4e5b3f8a44', rp_res='8e7c1f52-3a9b-4c60-9d1e-5a2f6b8c7d55')
-AR = dict(france='فرنسا', germany='ألمانيا', russia='روسيا', mongolia='منغوليا', italy='إيطاليا', china='الصين',
-          turkey='تركيا', japan='اليابان', algeria='الجزائر', egypt='مصر', iraq='العراق', uae='الإمارات')
+AR = dict(germany='ألمانيا', russia='روسيا', mongolia='منغوليا', china='الصين', turkey='تركيا', japan='اليابان', egypt='مصر', iraq='العراق')
 
 
 def out(path, data):
@@ -109,7 +108,7 @@ def art(font):
     out(f'{T}/nations/border.png', wall)
     icon = Image.new('RGBA', (256, 256), '#0d1b33')
     for i, n in enumerate(F.ORDER):
-        a = math.radians(-90 + i * 30)
+        a = math.radians(-90 + i * 45)
         icon.paste(F.flag(n, 48, 32), (round(128 + 98 * math.cos(a) - 24), round(128 + 98 * math.sin(a) - 16)))
     g = ss(124, globe); icon.paste(g, (66, 66), g)
     for p in (BP, RP): out(f'{p}/pack_icon.png', icon.convert('RGB'))
@@ -122,7 +121,7 @@ def art(font):
 
 def data():
     meta = {'authors': ['queZah-web'], 'product_type': 'addon'}
-    desc = 'عالم 10000×10000: 12 دولة بعواصم وأعلام وحدود واقتصاد وحروب. لبيدروك 1.26.70+'
+    desc = 'عالم 10000×10000: لوبي ياباني و8 دول بحدود وأعلام واقتصاد وحروب. لبيدروك 1.26.70+'
     out(f'{BP}/manifest.json', {'format_version': 2, 'metadata': meta,
         'header': {'name': 'دول العالم - Nations', 'description': desc, 'uuid': ID['bp'], 'version': VERSION, 'min_engine_version': ENGINE},
         'modules': [{'type': 'data', 'uuid': ID['bp_data'], 'version': VERSION},

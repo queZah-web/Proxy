@@ -1,10 +1,9 @@
 import { world, system, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, ItemStack, ItemLockMode } from "@minecraft/server";
 import { ICON, NATIONS, PAY_EVERY_MIN } from "./config.js";
-import { byId } from "./geo.js";
+import { byId, backInside } from "./geo.js";
 import { load, flushAll, rec, savePlayer, players, ready } from "./store.js";
 import { dropStaleAreas } from "./blocks.js";
 import { buildSites, SITES, siteReady } from "./sites.js";
-import { scanEdge, edgeTick, startEdge, linesNear, buildNearLines, backInside } from "./edge.js";
 import { installProtection, forget, inCombat, MENU_ITEM } from "./protect.js";
 import { holdFighters } from "./arena.js";
 import { hud, borderGlow, ranking, forgetHud } from "./hud.js";
@@ -24,8 +23,8 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: reg }) => {
     });
   const Any = CommandPermissionLevel.Any;
   add("menu", "قائمة الدول", Any, openMenu);
-  add("hub", "المدينة المحايدة", Any, (p) => travel(p, "hub"));
-  add("capital", "عاصمة دولتك", Any, (p) => travel(p, rec(p).nat || "hub"));
+  add("hub", "اللوبي", Any, (p) => travel(p, "hub"));
+  add("capital", "سبون دولتك", Any, (p) => travel(p, rec(p).nat || "hub"));
   add("nc", "محادثة الدولة", Any, (p, text) => {
     const r = rec(p);
     if (!r.nat) return p.sendMessage("§cما عندك دولة.");
@@ -65,7 +64,7 @@ function welcome(player) {
   if (r.nat) return;
   if (!arrive(player, "hub")) {
     waiting.add(player.id);
-    player.sendMessage(`${ICON.globe} §eالعالم ينبني لأول مرة، انتظر شوية وراح تنتقل للمدينة المحايدة.`);
+    player.sendMessage(`${ICON.globe} §eالعالم ينبني لأول مرة، انتظر شوية وراح تنتقل للوبي.`);
     return;
   }
   P.setHome(player);
@@ -96,7 +95,7 @@ const greeted = new Set();
 
 /* ---------- main loop ---------- */
 
-const STEPS = /** @type {[string, (p: any) => void][]} */ ([["hud", hud], ["edge scan", scanEdge], ["lines", linesNear], ["arena", (p) => holdFighters(p, inCombat(p.id) > 0)], ["glow", borderGlow]]);
+const STEPS = /** @type {[string, (p: any) => void][]} */ ([["hud", hud], ["arena", (p) => holdFighters(p, inCombat(p.id) > 0)], ["glow", borderGlow]]);
 /** Each player is handled once a second, but never all in the same tick. */
 function perSecond(player) {
   if (!greeted.has(player.id)) {
@@ -141,21 +140,19 @@ world.afterEvents.worldLoad.subscribe(() => {
       const p = list[i];
       if (p.isValid) safely("player", () => perSecond(p));
     }
-    safely("edge", edgeTick);
   }, 1);
   system.runInterval(() => safely("war", P.warTick), 20);
   system.runInterval(() => safely("ranking", ranking), 600);
   system.runInterval(() => safely("pay", P.payDay), PAY_EVERY_MIN * 1200);
-  startEdge(() => world.sendMessage(`§8[${ICON.globe}§8] §7اكتملت حافة العالم.`));
   buildSites((id, n) => {
-    const name = id === "hub" ? "المدينة المحايدة" : P.title(id);
+    const name = id === "hub" ? "اللوبي" : P.title(id);
     world.sendMessage(`§8[${ICON.globe}§8] §7اكتمل بناء §f${name} §8(${n}/${SITES.length})`);
     console.info(`[nations] built ${id} (${n}/${SITES.length})`);
     for (const p of world.getAllPlayers()) {
       if (id === "hub" && waiting.delete(p.id)) welcome(p);
       else if (rec(p).nat === id) P.setHome(p);
     }
-  }).then(buildNearLines).then(() => console.info("[nations] world ready")).then(() => NATIONS.every((n) => siteReady(n.id)) || console.warn("[nations] some sites are unfinished; use /nadmin to rebuild"));
+  }).then(() => console.info("[nations] world ready")).then(() => NATIONS.every((n) => siteReady(n.id)) || console.warn("[nations] some sites are unfinished; use /nadmin to rebuild"));
 });
 
 system.beforeEvents.shutdown.subscribe(() => safely("save", flushAll));

@@ -3,24 +3,25 @@
 
 export const NS = "nations";
 
-/** World is WORLD_SIZE x WORLD_SIZE blocks, centred on 0,0. Past it: void. */
-export const WORLD_SIZE = 10000;
-/** How many chunks past the edge are emptied (must exceed players' view distance). */
-export const VOID_CHUNKS = 14;
+/** The world is 625 x 625 chunks: exactly 10000 x 10000 blocks. */
+export const WORLD_CHUNKS = 625;
 
-/** Half side of the protected neutral city at 0,0. */
-export const HUB_RADIUS = 150;
-/** Half side of the protected square round every capital, and how far it is from 0,0. */
-export const CAPITAL_RADIUS = 64;
-export const CAPITAL_DIST = 420;
-/** Nations reach this far from the centre; the ring beyond is free land. */
-export const NATION_EDGE = 4000;
+/** Half side of the walled lobby at 0,0. */
+export const HUB_RADIUS = 110;
+/** Every nation is a square: this many blocks from its spawn to each side. */
+export const NATION_HALF = 400;
+/** Distance between the middles of neighbouring squares; the rest is a lane. */
+export const NATION_STEP = 816;
+/** Half side of the small protected spawn in the middle of a nation (15 x 15). */
+export const SPAWN_HALF = 7;
+/** Up to here is neutral ground or a nation; beyond is free land. */
+export const NATION_EDGE = 1232;
 /** Side of one claimable sector in the free lands. */
 export const SECTOR = 250;
 /** The two arenas: centre and radius of the fighting floor. soft = nobody loses items. */
 export const ARENAS = [
-  { id: "soft", soft: true, name: "أرينا المبتدئين", x: -62, z: -62, r: 18 },
-  { id: "hard", soft: false, name: "أرينا الأقوياء", x: 62, z: -62, r: 18 },
+  { id: "soft", soft: true, name: "أرينا المبتدئين", x: -68, z: 68, r: 18 },
+  { id: "hard", soft: false, name: "أرينا الأقوياء", x: 68, z: 68, r: 18 },
 ];
 
 export const START_MONEY = 500;
@@ -52,28 +53,20 @@ export const COMBAT_SEC = 15;
 export const BIG_FLAG_COST = 800;
 
 export const SHOW_BORDERS = true; // soft glow at the world's edge and round claimed sectors
-export const BORDER_LINES = true; // the coloured line in the ground between nations
 
 /**
- * The 12 nations are 12 equal slices round the neutral city, three per side
- * (slot -1, 0, 1 from west to east or north to south), so every one of them
- * touches the city and has its own gate and road.
- *
- * color: [main, accent], used in borders and on the city gates.
+ * The nations are the eight squares round the lobby: gx, gz is the place in the
+ * 3 x 3 grid (west/north = -1). color: [main, accent].
  */
 export const NATIONS = [
-  { id: "france",   name: "فرنسا", side: "w", slot: -1, rgb: [0.25, 0.4, 1],     c: "§9", glyph: "\uE300", color: ["blue_concrete", "white_concrete"] },
-  { id: "germany",  name: "ألمانيا", side: "n", slot: -1, rgb: [1, 0.8, 0.1],      c: "§e", glyph: "\uE301", color: ["yellow_concrete", "black_concrete"] },
-  { id: "russia",   name: "روسيا", side: "n", slot: 0, rgb: [1, 1, 1],          c: "§f", glyph: "\uE302", color: ["white_concrete", "blue_concrete"] },
-  { id: "mongolia", name: "منغوليا", side: "n", slot: 1, rgb: [0.2, 0.75, 1],     c: "§b", glyph: "\uE303", color: ["light_blue_concrete", "red_concrete"] },
-  { id: "italy",    name: "إيطاليا", side: "w", slot: 0, rgb: [0.2, 0.9, 0.35],   c: "§a", glyph: "\uE304", color: ["lime_concrete", "red_concrete"] },
-  { id: "china",    name: "الصين", side: "e", slot: -1, rgb: [1, 0.15, 0.1],     c: "§c", glyph: "\uE305", color: ["red_concrete", "yellow_concrete"] },
-  { id: "turkey",   name: "تركيا", side: "w", slot: 1, rgb: [1, 0.35, 0.35],    c: "§4", glyph: "\uE306", color: ["red_terracotta", "white_concrete"] },
-  { id: "japan",    name: "اليابان", side: "e", slot: 0, rgb: [1, 0.55, 0.8],     c: "§d", glyph: "\uE307", color: ["pink_concrete", "white_concrete"] },
-  { id: "algeria",  name: "الجزائر", side: "s", slot: -1, rgb: [0.1, 0.7, 0.3],    c: "§2", glyph: "\uE308", color: ["green_concrete", "white_concrete"] },
-  { id: "egypt",    name: "مصر", side: "s", slot: 0, rgb: [1, 0.65, 0.15],    c: "§6", glyph: "\uE309", color: ["orange_concrete", "black_concrete"] },
-  { id: "iraq",     name: "العراق", side: "s", slot: 1, rgb: [0.1, 0.85, 0.75],  c: "§3", glyph: "\uE30A", color: ["cyan_concrete", "red_concrete"] },
-  { id: "uae",      name: "الإمارات", side: "e", slot: 1, rgb: [0.75, 0.4, 1],     c: "§5", glyph: "\uE30B", color: ["purple_concrete", "white_concrete"] },
+  { id: "germany",  name: "ألمانيا", gx: -1, gz: -1, rgb: [1, 0.8, 0.1],     c: "§e", glyph: "\uE300", color: ["yellow_concrete", "black_concrete"] },
+  { id: "russia",   name: "روسيا", gx: 0, gz: -1, rgb: [1, 1, 1],         c: "§f", glyph: "\uE301", color: ["white_concrete", "blue_concrete"] },
+  { id: "mongolia", name: "منغوليا", gx: 1, gz: -1, rgb: [0.2, 0.75, 1],    c: "§b", glyph: "\uE302", color: ["light_blue_concrete", "red_concrete"] },
+  { id: "turkey",   name: "تركيا", gx: -1, gz: 0, rgb: [1, 0.35, 0.35],   c: "§4", glyph: "\uE303", color: ["red_concrete", "white_concrete"] },
+  { id: "china",    name: "الصين", gx: 1, gz: 0, rgb: [1, 0.15, 0.1],    c: "§c", glyph: "\uE304", color: ["red_concrete", "yellow_concrete"] },
+  { id: "egypt",    name: "مصر", gx: -1, gz: 1, rgb: [1, 0.65, 0.15],   c: "§6", glyph: "\uE305", color: ["orange_concrete", "black_concrete"] },
+  { id: "iraq",     name: "العراق", gx: 0, gz: 1, rgb: [0.1, 0.85, 0.75], c: "§3", glyph: "\uE306", color: ["cyan_concrete", "red_concrete"] },
+  { id: "japan",    name: "اليابان", gx: 1, gz: 1, rgb: [1, 0.55, 0.8],    c: "§d", glyph: "\uE307", color: ["pink_concrete", "white_concrete"] },
 ];
 
 export const ICON = { coin: "\uE310", crown: "\uE311", star: "\uE312", sword: "\uE313", shield: "\uE314", globe: "\uE315" };

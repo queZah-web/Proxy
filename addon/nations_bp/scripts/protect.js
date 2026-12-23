@@ -20,8 +20,9 @@ export function denyBuild(player, x, z) {
   if (player.hasTag(BYPASS)) return "";
   const zone = zoneAt(x, z, player.dimension.id), nat = players.get(player.id)?.nat;
   if (zone.kind === "void") return "§cهنا نهاية العالم.";
-  if (zone.kind === "hub" || zone.kind === "arena") return "§cالمدينة المحايدة محمية.";
-  if (zone.kind === "capital") return "§cالعاصمة محمية، ابنِ خارج السور.";
+  if (zone.kind === "hub" || zone.kind === "arena") return "§cاللوبي والمنطقة المحايدة محمية.";
+  if (zone.kind === "capital") return "§cسبون الدولة محمي (15×15)، ابنِ حوله.";
+  if (zone.kind === "fence") return "§cسياج الحدود محمي.";
   const owner = ownerAt(zone);
   if (!owner || owner === nat) return "";
   return `§cهاي أرض ${title(owner)}§c، ما تكدر تعدّل بيها.`;
@@ -94,8 +95,8 @@ export function installProtection(openMenu) {
       // the block would be placed on the clicked side: check that column too
       const [dx, dz] = STEP[ev.blockFace] ?? [0, 0];
       if (dx || dz) {
-        const zone = zoneAt(block.x + dx, block.z + dz, player.dimension.id);
-        if (zone.key !== zoneAt(block.x, block.z, player.dimension.id).key && !PUBLIC.test(block.typeId)) why = denyBuild(player, block.x + dx, block.z + dz);
+        const to = zoneAt(block.x + dx, block.z + dz, player.dimension.id), from = zoneAt(block.x, block.z, player.dimension.id);
+        if ((to.key !== from.key || to.kind !== from.kind) && !PUBLIC.test(block.typeId)) why = denyBuild(player, block.x + dx, block.z + dz);
       }
     }
     if (!why) return;

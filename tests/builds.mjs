@@ -3,11 +3,12 @@
 // would pop off or flow away, and no light left hanging in the air.
 import assert from "node:assert/strict";
 import { BlockPermutation } from "@minecraft/server";
+const { gateOf } = await import("../addon/nations_bp/scripts/lobby.js");
 const S = "../addon/nations_bp/scripts/";
 const { planFor, SITES } = await import(S + "sites.js"), geo = await import(S + "geo.js"), { Plan } = await import(S + "blocks.js"), { NATIONS } = await import(S + "config.js");
 let bad = 0;
 for (const id of process.argv.length > 2 ? process.argv.slice(2) : SITES) {
-  const p = planFor(id, 0), ids = [], num = new Map(), m = new Map(), K = (x, y, z) => ((x + 600) * 1300 + z + 600) * 256 + y + 40;
+  const p = planFor(id, 0), ids = [], num = new Map(), m = new Map(), K = (x, y, z) => ((x + 1300) * 2600 + z + 1300) * 256 + y + 40;
   for (const o of p.ops) {
     let k = num.get(o.t.key);
     if (k === undefined) { BlockPermutation.resolve(o.t.id, o.t.states); num.set(o.t.key, (k = ids.length)); ids.push(o.t); }
@@ -24,7 +25,7 @@ for (const id of process.argv.length > 2 ? process.argv.slice(2) : SITES) {
   const firm = (b) => b && !/water|_carpet|petals|tulip|poppy|dandelion|daisy|bluet|cornflower|allium|orchid|short_grass|lantern$/.test(b.id.replace("sea_lantern", "x"));
   const problems = new Map(), say = (what, x, y, z) => { const l = problems.get(what) ?? []; l.push(`${x},${y},${z}`); problems.set(what, l); };
   for (const [c, k] of m) {
-    const y = (c % 256) - 40, r = Math.floor(c / 256), z = (r % 1300) - 600, x = Math.floor(r / 1300) - 600, b = ids[k], n = b.id.slice(b.id.indexOf(":") + 1);
+    const y = (c % 256) - 40, r = Math.floor(c / 256), z = (r % 2600) - 1300, x = Math.floor(r / 2600) - 1300, b = ids[k], n = b.id.slice(b.id.indexOf(":") + 1);
     const below = at(x, y - 1, z), above = at(x, y + 1, z);
     if (/lantern$/.test(n) && n !== "sea_lantern") { if (b.states.hanging ? !firm(above) : !firm(below)) say(`${n} without support`, x, y, z); }
     else if (/_carpet$|^campfire$|^flower_pot$|^bell$|^waterlily$/.test(n)) { if (!below) say(`${n} on air`, x, y, z); }
@@ -39,13 +40,12 @@ for (const id of process.argv.length > 2 ? process.argv.slice(2) : SITES) {
     const OPEN = /carpet$|petals|tulip|poppy|dandelion|daisy|bluet|cornflower|allium|orchid|short_grass|wall_sign|panel_|waterlily|trapdoor|lantern$/;
     const top = (x, y, z) => { const b = at(x, y, z); if (!b || (OPEN.test(b.id) && !b.id.endsWith("sea_lantern"))) return 0; if (/_slab$/.test(b.id) && b.states["minecraft:vertical_half"] === "bottom") return 0.5; return /_wall$|_fence$/.test(b.id) ? 1.5 : /:water$/.test(b.id) ? 0.4 : 1; };
     const stand = (x, z, from) => { for (let y = Math.floor(from + 1.25); y > from - 4; y--) { const h = top(x, y, z); if (!h || y + h > from + 1.25) { if (h) return undefined; continue; } const feet = y + h; for (let v = Math.ceil(feet); v < feet + 1.8; v++) if (top(x, v, z) && v !== y) return undefined; return feet; } };
-    const lim = id === "hub" ? 122 : 52, seen = new Map(), a0 = id === "hub" ? [0, 30] : [0, 24], todo = [[...a0, 1]];
+    const lim = id === "hub" ? 114 : 9, seen = new Map(), a0 = id === "hub" ? [0, 8] : [0, 1], todo = [[...a0, 1]];
     seen.set(a0.join(), 1);
     while (todo.length) { const [x, z, h] = todo.pop(); for (const [a, d] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + a, Z = z + d, k = X + "," + Z; if (Math.abs(X) > lim || Math.abs(Z) > lim) continue; const w = q.xz(X, Z), g = stand(w[0], w[1], h); if (g === undefined || (seen.has(k) && seen.get(k) >= g)) continue; seen.set(k, g); todo.push([X, Z, g]); } }
-    const goals = id === "hub" ? { "soft floor": [-62, -60], "hard floor": [62, -60], "soft seats": [-38, -62], "hard seats": [38, -62], "seats far side": [-62, -86], bazaar: [62, 58], pavilion: [-60, 62], ...Object.fromEntries(geo.BORDERS && NATIONS.map((n) => ["gate " + n.id, geo.outward(n.side, 121, n.slot * 78)])) } : { gate: [0, 51], "behind the square": [0, -11] };
+    const goals = id === "hub" ? { "soft floor": [-68, 70], "hard floor": [68, 70], "soft seats": [-44, 68], "hard seats": [44, 68], "seats far side": [-68, 44], keep: [0, -64], "castle pagoda": [-19, -55], "lake pagoda": [68, -11], "torii bridge": [90, 0], "tea house": [-56, -17], "garden pagoda": [-85, -14], "village hall": [-68, -86], well: [-60, -56], shrine: [68, -85], "bamboo shrine": [20, 72], ...Object.fromEntries(NATIONS.map((n) => { const g = gateOf(n); return ["gate " + n.id, [g.x + Math.sign(g.x) * (n.gz ? 0 : 3), g.z + n.gz * 3]]; })) } : { "way in": [0, 9], back: [-2, -8], "table side": [6, 3] };
     for (const [name, [x, z]] of Object.entries(goals)) if (!seen.has(x + "," + z)) say(`cannot walk to ${name}`, x, 0, z);
-    if (id === "hub") { const h = seen.get("-62,-86"); if (!(h >= 7)) say(`seats are at height ${h}`, 0, 0, 0); }
-    else if (![...seen.keys()].some((k) => { const [x, z] = k.split(",").map(Number); return Math.abs(x) > 27 && Math.abs(x) < 36 && Math.abs(z - 12) < 24 && top(...((w) => [w[0], 5, w[1]])(q.xz(x, z))) + top(...((w) => [w[0], 6, w[1]])(q.xz(x, z))) + top(...((w) => [w[0], 4, w[1]])(q.xz(x, z))) > 0; })) say("no house can be entered", 0, 0, 0);
+    if (id === "hub") { const h = seen.get("-68,44"); if (!(h >= 7)) say(`seats are at height ${h}`, 0, 0, 0); if (process.env.WALK) console.log(Object.entries(goals).map(([k, v]) => k + "=" + seen.get(v.join())).join(" ")); }
   }
   for (const [w, l] of problems) { bad += l.length; console.log(`${id}: ${w} x${l.length}: ${l.slice(0, 6).join(" ")}`); }
   console.log(`ok - ${id}: ${m.size} blocks, ${ids.length} kinds, ${p.ops.length} steps`);

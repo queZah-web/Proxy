@@ -12,7 +12,8 @@ export function arrive(player, site) {
   const to = siteSpawn(site);
   if (!to) return false;
   // spread arrivals over a few blocks, so a full server does not stack up
-  const off = () => Math.floor(Math.random() * 7) - 3;
+  const wide = site === "hub" ? 3 : 2;
+  const off = () => Math.floor(Math.random() * (wide * 2 + 1)) - wide;
   player.teleport({ x: to.x + off(), y: to.y, z: to.z + off() }, { dimension: world.getDimension(OVERWORLD), rotation: { x: 0, y: to.yaw } });
   return true;
 }

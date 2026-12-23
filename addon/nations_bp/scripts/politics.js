@@ -255,7 +255,7 @@ export const maxSectors = (id) => C.SECTOR_BASE + active(id).length;
 export function claimHere(player) {
   const id = rec(player).nat, l = player.location;
   const z = zoneAt(Math.floor(l.x), Math.floor(l.z), player.dimension.id);
-  if (z.kind !== "sector") return "لازم توگف بالأراضي الحرة، وهي أطراف العالم ورا حدود الدول.";
+  if (z.kind !== "sector") return "لازم توگف بالأراضي الحرة، وهي ورا حدود الدول.";
   const owner = claims[z.sector];
   if (owner === id) return "هذا القطاع إلكم أصلاً.";
   if (owner) return "هذا القطاع محجوز، تكدر تحتله بالحرب فقط.";
@@ -301,7 +301,7 @@ export function warTick() {
     if (zone.kind === "sector" && claims[zone.sector]) {
       key = zone.sector;
       owner = claims[key];
-    } else if (zone.kind === "capital" && Math.hypot(x - zone.nation.x, z - zone.nation.z) <= 12) {
+    } else if (zone.kind === "capital") {
       key = `core:${zone.nation.id}`;
       owner = zone.nation.id;
     } else continue;
@@ -320,7 +320,7 @@ export function warTick() {
     const core = key.startsWith("core:"), need = core ? C.CORE_CAPTURE_SEC : C.SECTOR_CAPTURE_SEC;
     if (core && now - nations[s.owner].coreAt < C.CORE_COOLDOWN_MIN * MIN) continue;
     const c = captures.get(key) ?? { sec: 0 };
-    if (c.sec === 0) tellNation(s.owner, `${ICON.sword} §c§lانتبهوا!§r ${title(s.by)} §cتحتل ${core ? "قلب العاصمة" : `القطاع [${key}]`}`);
+    if (c.sec === 0) tellNation(s.owner, `${ICON.sword} §c§lانتبهوا!§r ${title(s.by)} §cتحتل ${core ? "سبون الدولة" : `القطاع [${key}]`}`);
     if (!s.defended) c.sec++;
     captures.set(key, c);
     const bar = Math.round((c.sec / need) * 20);
@@ -331,7 +331,7 @@ export function warTick() {
     if (core) {
       nations[s.owner].coreAt = now;
       saveNation(s.owner);
-      score(s.by, C.SCORE_CORE, "احتلال قلب العاصمة");
+      score(s.by, C.SCORE_CORE, "احتلال سبون الدولة");
     } else {
       claims[key] = s.by;
       saveClaims();

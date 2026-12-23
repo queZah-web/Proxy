@@ -10,8 +10,8 @@ export const players = new Map();
 export const nations = {};
 /** sector key -> nation id @type {Record<string,string>} */
 export const claims = {};
-/** @type {{wars:any[], history:Record<string,number>, sites:Record<string,any>, pillars:Record<string,string>, carve:number, autoEdge:boolean, borders:boolean}} */
-export const meta = { wars: [], history: {}, sites: {}, pillars: {}, carve: 0, autoEdge: true, borders: true };
+/** @type {{wars:any[], history:Record<string,number>, sites:Record<string,any>, borders:boolean}} */
+export const meta = { wars: [], history: {}, sites: {}, borders: true };
 export let ready = false;
 
 const read = (key) => {

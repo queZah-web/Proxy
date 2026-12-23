@@ -24,6 +24,9 @@ export const TILE = {
   stone: kit("stone_brick_stairs", "stone_brick_slab", "stone_bricks"),
   calcite: kit("polished_calcite_stairs", "polished_calcite_slab", "polished_calcite"),
   black: kit("polished_blackstone_brick_stairs", "polished_blackstone_brick_slab", "polished_blackstone_bricks"),
+  crimson: kit("mangrove_stairs", "mangrove_slab", "mangrove_planks"),
+  wine: kit("red_nether_brick_stairs", "red_nether_brick_slab", "red_nether_brick"),
+  andesite: kit("andesite_stairs", "andesite_slab", "andesite"),
   red: kit("red_concrete_stairs", "red_concrete_slab", "red_concrete"),
   green: kit("green_concrete_stairs", "green_concrete_slab", "green_concrete"),
   blue: kit("blue_concrete_stairs", "blue_concrete_slab", "blue_concrete"),
@@ -182,10 +185,11 @@ function soilAt(p, y) {
 const BLOOM = ["poppy", "dandelion", "cornflower", "azure_bluet", "oxeye_daisy", "allium", "orange_tulip", "white_tulip", "pink_tulip"];
 /** Scattered flowers and grass on lawns only (placed where there is air). */
 export function meadow(p, x0, z0, x1, z1, amount = 0.06, set = BLOOM) {
-  const lawn = soilAt(p, p.o[1]), raised = soilAt(p, p.o[1] + 1), air = ["minecraft:air"];
+  const lawn = soilAt(p, p.o[1]), air = ["minecraft:air"], soil = new Map([[p.o[1], lawn]]);
   for (const [x, y, z, d] of p.late.splice(0)) {
-    if (!(y === p.o[1] + 1 ? lawn : raised).has(x * 65536 + z)) continue;
-    const t = spec(`pink_petals@${"nsew"[d]}`);
+    if (!soil.has(y - 1)) soil.set(y - 1, soilAt(p, y - 1));
+    if (!soil.get(y - 1).has(x * 65536 + z)) continue;
+    const t = spec(typeof d === "string" ? d : `pink_petals@${"nsew"[d]}`);
     p.ops.push({ a: [x, y, z], b: [x, y, z], t, only: air });
   }
   for (let x = x0; x <= x1; x++)
@@ -220,6 +224,77 @@ export function lamp(p, x, z, kind = "stone") {
   else if (kind === "wood") p.set(x, 1, z, "cobblestone").box(x, 2, z, x, 4, z, "spruce_fence").set(x, 5, z, "spruce_slab").set(x + 1, 5, z, "spruce_slab").set(x + 1, 4, z, "lantern~");
   else if (kind === "white") p.set(x, 1, z, "smooth_quartz").box(x, 2, z, x, 4, z, "diorite_wall").set(x, 5, z, "sea_lantern").set(x, 6, z, "smooth_quartz_slab");
   else p.set(x, 1, z, "polished_andesite").box(x, 2, z, x, 3, z, "stone_brick_wall").set(x, 4, z, "glowstone").set(x, 5, z, "stone_brick_slab");
+}
+/** Japanese stone lantern. */
+export function toro(p, x, z, y = 0) {
+  p.set(x, y + 1, z, "stone_bricks").set(x, y + 2, z, "stone_brick_wall").set(x, y + 3, z, "ochre_froglight").set(x, y + 4, z, "stone_bricks").set(x, y + 5, z, "stone_brick_slab");
+  for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) p.set(x + a, y + 4, z + b, "stone_brick_slab");
+}
+/** One bamboo stalk with leaves at the top. */
+export function bamboo(p, x, z, h, y = 0) {
+  p.box(x, y + 1, z, x, y + h - 3, z, "bamboo").set(x, y + h - 2, z, "bamboo~").box(x, y + h - 1, z, x, y + h, z, "bamboo^");
+}
+/** A stand of bamboo on soil. keep(x, z) says where. */
+export function grove(p, x0, z0, x1, z1, density, keep = (_x, _z) => true) {
+  for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) if (noise(x, 31, z) < density && keep(x, z)) bamboo(p, x, z, 9 + Math.floor(noise(x, 32, z) * 6));
+}
+/** Torii: posts at x = -w and w, h blocks up to the lower beam. */
+export function torii(p, w, h, post = "red_concrete", T = TILE.slate, thick = 0) {
+  for (const s of [-1, 1]) {
+    p.box(s * w, 1, 0, s * (w + thick), h + 3, thick, post).box(s * w - (s < 0 ? thick : 0), 1, 0, s * w + (s > 0 ? thick : 0), 1, thick, "polished_blackstone");
+    if (thick) for (const z of [-3, thick + 3]) p.box(s * w, 1, z, s * (w + thick), Math.floor(h / 2), z, post).box(s * w, Math.floor(h / 2) - 1, Math.min(z, thick), s * (w + thick), Math.floor(h / 2) - 1, Math.max(z, 0), post).box(s * w, Math.floor(h / 2) + 1, z, s * (w + thick), Math.floor(h / 2) + 1, z, T.sl);
+  }
+  const o = w + thick + 2;
+  p.box(-o + 1, h, 0, o - 1, h, thick, post).box(-o, h + 3, 0, o, h + 3, thick, post).box(-1, h + 1, 0, 1, h + 2, thick, "polished_blackstone").set(0, h + 1, 0, "gold_block");
+  p.box(-o - 1, h + 4, 0, o + 1, h + 4, thick, T.bl).box(-o - 1, h + 4, -1, o + 1, h + 4, -1, `${T.st}@s`).box(-o - 1, h + 4, thick + 1, o + 1, h + 4, thick + 1, `${T.st}@n`);
+  p.box(-o - 1, h + 5, 0, o + 1, h + 5, thick, T.sl);
+  for (const s of [-1, 1]) p.box(s * (o + 1), h + 5, 0, s * (o + 2), h + 5, thick, T.bl).box(s * (o + 2), h + 6, 0, s * (o + 2), h + 6, thick, T.sl).set(s * (o - 1), h + 2, 0, "iron_chain").set(s * (o - 1), h + 1, 0, "lantern~");
+}
+/** Pagoda with `tiers` storeys; half = half width of the lowest one. Entrance at +z. */
+export function pagoda(p, half, tiers, S, spire = "gold_block") {
+  let y = 1, a = half;
+  p.box(-a - 2, 0, -a - 2, a + 2, 0, a + 2, S.base).walls(-a - 1, 1, -a - 1, a + 1, 1, a + 1, S.rail).box(-1, 1, a + 1, 1, 1, a + 1, "air");
+  for (let i = 0; i < tiers; i++) {
+    const h = i ? 3 : 4;
+    p.walls(-a, y, -a, a, y + h - 1, a, S.wall).box(-a + 1, y, -a + 1, a - 1, y + h - 1, a - 1, "air").box(-a + 1, y - 1, -a + 1, a - 1, y - 1, a - 1, S.floor);
+    for (let k = -a; k <= a; k += Math.max(2, Math.floor(a / 2))) for (const s of [-a, a]) p.box(k, y, s, k, y + h - 1, s, S.post).box(s, y, k, s, y + h - 1, k, S.post);
+    for (const s of [-a, a]) for (const t of [-a, a]) p.box(s, y, t, s, y + h - 1, t, S.post);
+    p.walls(-a, y + h - 1, -a, a, y + h - 1, a, S.post);
+    for (const [q, w] of [[p, a], [p.at(0, 0, 0, 1), a], [p.at(0, 0, 0, 2), a], [p.at(0, 0, 0, 3), a]]) if (i) q.box(-1, y + 1, w, 1, y + 1, w, S.glass);
+    if (!i) p.box(-1, 1, a, 1, 3, a, "air").box(-2, 1, a, -2, 3, a, S.post).box(2, 1, a, 2, 3, a, S.post);
+    p.set(0, y + h - 1, 0, S.floor).set(0, y + h - 2, 0, "lantern~");
+    const top = y + h, o = a + 3;
+    p.box(-a, top, -a, a, top, a, S.floor);
+    const next = eaves(p, -o, -o, o, o, top, S.T, S.ridge ?? S.T, i === tiers - 1 ? o + 1 : 3);
+    for (const s of [-o, o]) for (const t of [-o, o]) p.set(s, top - 1, t, S.lamp ?? "lantern~");
+    if (i < tiers - 1) {
+      // the storey above stands on the roof, behind a little balcony
+      p.box(-a - 1, top + 1, -a - 1, a + 1, next, a + 1, S.floor).walls(-a - 1, next + 1, -a - 1, a + 1, next + 1, a + 1, S.rail);
+      a = Math.max(2, a - 1);
+      y = next + 1;
+    } else {
+      p.box(0, top, 0, 0, next + 2, 0, S.post).box(0, next + 3, 0, 0, next + 7, 0, spire).set(0, next + 8, 0, "lightning_rod");
+      y = next;
+    }
+  }
+  return y;
+}
+/** Arched bridge along z from z0 to z1, half width w, rising `rise` blocks. */
+export function bridge(p, z0, z1, rise = 3, w = 2, rail = "mangrove_fence", post = "stripped_mangrove_log") {
+  const mid = (z0 + z1) / 2, half = (z1 - z0) / 2;
+  let last = 0;
+  for (let z = z0; z <= z1; z++) {
+    const h = Math.round(rise * 2 * Math.sqrt(Math.max(0, 1 - ((z - mid) / (half + 0.6)) ** 2))) / 2, y = Math.floor(h), slab = h > y;
+    p.box(-w, y, z, w, y, z, slab || !y ? "spruce_planks" : "stripped_spruce_log%z");
+    if (slab) p.box(-w, y + 1, z, w, y + 1, z, "spruce_slab");
+    const edge = z === z0 || z === z1 || (z - z0) % 5 === 0, top = y + 1;
+    for (const x of [-w - 1, w + 1]) {
+      p.box(x, y ? y : 0, z, x, top, z, "red_concrete").set(x, top + 1, z, edge ? post : rail);
+      if (z === z0 || z === z1) p.set(x, top + 2, z, "lantern");
+    }
+    last = y;
+  }
+  return last;
 }
 export function bench(p, x, z, dir, T = TILE.spruce) {
   const side = dir === "n" || dir === "s";

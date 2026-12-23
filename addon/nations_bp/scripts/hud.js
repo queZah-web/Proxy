@@ -12,11 +12,11 @@ const lastZone = new Map();
 export const forgetHud = (id) => lastZone.delete(id);
 
 export function zoneName(zone) {
-  if (zone.kind === "hub") return `${ICON.globe} §bالمدينة المحايدة`;
+  if (zone.kind === "hub") return `${ICON.globe} ${zone.lobby ? "§bاللوبي" : "§bالمنطقة المحايدة"}`;
   if (zone.kind === "arena") return `${ICON.sword} ${zone.arena.soft ? "§a" : "§c"}${zone.arena.name}`;
   if (zone.kind === "void") return "§8الفراغ";
   if (zone.kind === "wild") return zone.key.endsWith("nether") ? "§cالنذر" : "§dالإند";
-  if (zone.kind === "capital") return `${title(zone.nation.id)} §7- العاصمة`;
+  if (zone.kind === "capital") return `${title(zone.nation.id)} §7- السبون`;
   const owner = ownerAt(zone);
   return zone.kind === "sector" ? `${owner ? title(owner) : "§aأراضي حرة"} §8[${zone.sector}]` : title(owner);
 }
@@ -28,7 +28,7 @@ const clock = (ms) => {
 
 export function hud(player) {
   const { x, z } = player.location, zone = zoneAt(Math.floor(x), Math.floor(z), player.dimension.id);
-  const p = rec(player), owner = ownerAt(zone), key = `${zone.kind === "sector" ? (owner ?? "free") : zone.key}`;
+  const p = rec(player), owner = ownerAt(zone), key = `${zone.kind === "sector" ? (owner ?? "free") : zone.lobby ? "lobby" : zone.key}`;
   const before = lastZone.get(player.id);
   if (before !== key) {
     lastZone.set(player.id, key);

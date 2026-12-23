@@ -4,12 +4,6 @@
     1,
     0
   ],
-  "nations:flag_france": {
-    "sound": "cloth"
-  },
-  "nations:panel_france": {
-    "sound": "cloth"
-  },
   "nations:flag_germany": {
     "sound": "cloth"
   },
@@ -28,34 +22,16 @@
   "nations:panel_mongolia": {
     "sound": "cloth"
   },
-  "nations:flag_italy": {
-    "sound": "cloth"
-  },
-  "nations:panel_italy": {
-    "sound": "cloth"
-  },
-  "nations:flag_china": {
-    "sound": "cloth"
-  },
-  "nations:panel_china": {
-    "sound": "cloth"
-  },
   "nations:flag_turkey": {
     "sound": "cloth"
   },
   "nations:panel_turkey": {
     "sound": "cloth"
   },
-  "nations:flag_japan": {
+  "nations:flag_china": {
     "sound": "cloth"
   },
-  "nations:panel_japan": {
-    "sound": "cloth"
-  },
-  "nations:flag_algeria": {
-    "sound": "cloth"
-  },
-  "nations:panel_algeria": {
+  "nations:panel_china": {
     "sound": "cloth"
   },
   "nations:flag_egypt": {
@@ -70,10 +46,10 @@
   "nations:panel_iraq": {
     "sound": "cloth"
   },
-  "nations:flag_uae": {
+  "nations:flag_japan": {
     "sound": "cloth"
   },
-  "nations:panel_uae": {
+  "nations:panel_japan": {
     "sound": "cloth"
   }
 }

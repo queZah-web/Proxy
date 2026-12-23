@@ -1,24 +1,37 @@
-// node finish.mjs <db>: fill everything past the edge with empty chunks, tidy the saved state
-import { open, nbt, keyOf } from "./read.mjs"; import { WriteBatch } from "@jsprismarine/leveldb";
-const db = await open(process.argv[2]), OUT = 40, E0 = Math.floor(-5000 / 16), E1 = Math.floor(4999 / 16);
-const recs = new Map(); let removed = 0;
-for (const [k, v] of db.entries()) if (k.length === 9 || k.length === 10) { const cx = k.readInt32LE(0), cz = k.readInt32LE(4); if (cx < E0 || cx > E1 || cz < E0 || cz > E1) { const id = cx + "," + cz; if (!recs.has(id)) recs.set(id, []); recs.get(id).push([k, v]); } }
-// a chunk the server itself emptied: finalised, no block entities, only air
-let tpl; const { subchunk } = await import("./read.mjs");
-const empty = (v) => { const s = subchunk(v); return !s || s.pal.every((p, i) => p.name === "minecraft:air" || !s.idx.includes(i)); };
-for (const [id, l] of recs) { const fin = l.find(([k]) => k[8] === 54); if (!fin || fin[1].readInt32LE(0) !== 2) continue; if (!l.filter(([k]) => k.length === 10 && k[8] === 47).every(([, v]) => empty(v))) continue; if (!tpl || l.length < tpl.l.length) tpl = { id, l }; }
-if (!tpl) throw new Error("no emptied chunk to copy from " + recs.size);
-console.log("template", tpl.id, tpl.l.map(([k, v]) => k[8] + (k.length === 10 ? ":" + k.readInt8(9) : "") + "=" + v.length).join(" "));
-const keep = tpl.l.filter(([k]) => [43, 44, 47, 54, 64].includes(k[8])); let n = 0, b = new WriteBatch(), q = 0;
+// node finish.mjs <db>: writes empty, finished chunks all round the world's edge, so the game
+// neither generates land there nor ever has to erase any. The first empty column carries an
+// invisible barrier wall: nobody falls off by accident and the sea stays where it is.
+import { open, keyOf, subchunk, nbt } from "./read.mjs"; import { WriteBatch } from "@jsprismarine/leveldb"; import { readFileSync } from "node:fs";
+const geo = readFileSync(new URL("../../addon/nations_bp/scripts/config.js", import.meta.url), "utf8"), N = Number(/WORLD_CHUNKS = (\d+)/.exec(geo)[1]);
+const LO = -Math.floor(N / 2), HI = LO + N - 1, NLO = Math.floor(LO / 8), NHI = Math.ceil((HI + 1) / 8) - 1; // chunks, inclusive; the Nether is 8 times smaller
+const db = await open(process.argv[2]);
+const NAMES = { finished: 54, version: 44, biomes: 43, flags: 64, blocks: 47 };
+/** Records of a chunk without any block: `n` biome sections holding one biome. */
+const plain = (sections, biome) => { const s = Buffer.alloc(5); s[0] = 1; s.writeInt32LE(biome, 1); const fin = Buffer.alloc(4); fin.writeInt32LE(2); return [[NAMES.biomes, Buffer.concat([Buffer.alloc(512), ...Array(sections).fill(s)])], [NAMES.version, Buffer.from([42])], [NAMES.finished, fin], [NAMES.flags, Buffer.from([0, 12])]]; };
+const version = (() => { for (let y = -4; y < 6; y++) { const v = db.get(keyOf(0, 0, 47, y)); if (v) return subchunk(v).pal[0].version; } throw new Error("no lobby in this world"); })();
+const str = (s) => { const b = Buffer.alloc(2 + s.length); b.writeUInt16LE(s.length); b.write(s, 2); return b; };
+const entry = (name) => { const v = Buffer.alloc(4); v.writeInt32LE(version); return Buffer.concat([Buffer.from([10]), str(""), Buffer.from([8]), str("name"), str(name), Buffer.from([10]), str("states"), Buffer.from([0]), Buffer.from([3]), str("version"), v, Buffer.from([0])]); };
+/** One 16-high section with barriers where on(x, z). */
+const encode = (y, on) => { const words = Buffer.alloc(512); for (let i = 0; i < 4096; i++) if (on(i >> 8, (i >> 4) & 15)) words[i >> 3] |= 1 << (i & 7); const n = Buffer.alloc(4); n.writeInt32LE(2); return Buffer.concat([Buffer.from([9, 1, y & 255, 2]), words, n, entry("minecraft:air"), entry("minecraft:barrier")]); };
+const walls = new Map(), wall = (y, ax, az) => { const k = `${y},${ax},${az}`; if (!walls.has(k)) walls.set(k, encode(y, (x, z) => (ax < 0 || x === ax) && (az < 0 || z === az))); return walls.get(k); };
+{ const t = subchunk(wall(0, 15, -1)); if (t.pal[1].name !== "minecraft:barrier" || t.idx[15 * 256 + 7] !== 1 || t.idx[14 * 256] !== 0) throw new Error("wall encoding"); }
+let b = new WriteBatch(), q = 0, removed = 0, made = 0;
 const flush = async () => { if (q) await db.write(b); b = new WriteBatch(); q = 0; };
-for (let cx = E0 - OUT; cx <= E1 + OUT; cx++) for (let cz = E0 - OUT; cz <= E1 + OUT; cz++) {
-  if (cx >= E0 && cx <= E1 && cz >= E0 && cz <= E1) continue;
-  for (const [k] of recs.get(cx + "," + cz) ?? []) b.del(k), q++, removed++;
-  for (const [k, v] of keep) { b.put(keyOf(cx, cz, k[8], k.length === 10 ? k.readInt8(9) : undefined), v); q++; }
-  n++; if (q > 5000) await flush();
+const key = (cx, cz, dim, tag, sy) => { const k = keyOf(cx, cz, tag, sy); if (!dim) return k; const d = Buffer.alloc(4); d.writeInt32LE(dim); return Buffer.concat([k.subarray(0, 8), d, k.subarray(8)]); };
+const inside = (cx, cz, dim) => (dim ? cx >= NLO && cx <= NHI && cz >= NLO && cz <= NHI : cx >= LO && cx <= HI && cz >= LO && cz <= HI);
+for (const [k] of db.entries()) { // whatever the server already made out there
+  const dim = k.length === 13 || k.length === 14 ? k.readInt32LE(8) : k.length === 9 || k.length === 10 ? 0 : -1; if (dim < 0 || dim > 1 || inside(k.readInt32LE(0), k.readInt32LE(4), dim)) continue;
+  b.del(k); removed++; if (++q > 5000) await flush();
 }
-// saved state: the ring needs no background job any more
-let v = db.get(Buffer.from("DynamicProperties")); const [o] = nbt(v, 0); let meta = Object.values(o)[0].meta;
-const m = JSON.parse(meta); m.carve = 100000; m.autoEdge = false; const s = Buffer.from(JSON.stringify(m)), old = Buffer.from(meta), at = v.indexOf(old); const len = Buffer.alloc(2); len.writeUInt16LE(s.length);
-v = Buffer.concat([v.subarray(0, at - 2), len, s, v.subarray(at + old.length)]); if (JSON.parse(Object.values(nbt(v, 0)[0])[0].meta).carve !== 100000) throw new Error("state"); b.put(Buffer.from("DynamicProperties"), v); q++;
-await flush(); console.log("empty chunks written", n, "old records removed", removed, "sites", Object.keys(m.sites).length, Object.values(m.sites).every((x) => x.done)); await db.close();
+await flush();
+for (const [dim, lo, hi, out, recs, bottom, top] of [[0, LO, HI, 40, plain(24, 2), -4, 11], [1, NLO, NHI, 24, plain(8, 8), 0, 7]])
+  for (let cx = lo - out; cx <= hi + out; cx++) for (let cz = lo - out; cz <= hi + out; cz++) {
+    if (inside(cx, cz, dim)) continue;
+    for (const [tag, v] of recs) b.put(key(cx, cz, dim, tag), v), q++;
+    const ax = cx === hi + 1 ? 0 : cx === lo - 1 ? 15 : -1, az = cz === hi + 1 ? 0 : cz === lo - 1 ? 15 : -1;
+    if ((ax >= 0 || az >= 0) && cx >= lo - 1 && cx <= hi + 1 && cz >= lo - 1 && cz <= hi + 1) for (let y = bottom; y <= top; y++) b.put(key(cx, cz, dim, 47, y), wall(y, ax, az)), q++;
+    made++; if (q > 5000) await flush();
+  }
+await flush();
+const [o] = nbt(db.get(Buffer.from("DynamicProperties")), 0), sites = JSON.parse(Object.values(o)[0].meta).sites;
+console.log("empty chunks written", made, "old records removed", removed, "sites", Object.keys(sites).length, "all built", Object.values(sites).every((x) => x.done)); await db.close();

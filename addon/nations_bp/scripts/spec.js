@@ -1,6 +1,7 @@
 // Short block names used by the builders:
 //   stone_stairs@s    climbs towards the south      stone_stairs@s^   upside down
 //   stone_slab^       top half                      oak_log%x         lying along x
+//   bamboo^ bamboo~   large / small leaves
 //   lantern~          hanging                       spruce_trapdoor@s! open, against the north side
 //   nations:panel_iraq@s#2,1   flag tile, column 2, row 1, facing south
 // Directions and axes turn together with the plan that uses them.
@@ -30,6 +31,11 @@ export function spec(text, turn = 0) {
     s.open_bit = flags.includes("!");
     s.upside_down_bit = flags.includes("^");
   } else if (/_leaves$|^azalea_leaves/.test(name)) s.persistent_bit = true;
+  else if (name === "bamboo") {
+    s.age_bit = true; // does not grow any further
+    s.bamboo_stalk_thickness = "thick";
+    s.bamboo_leaf_size = flags.includes("^") ? "large_leaves" : flags.includes("~") ? "small_leaves" : "no_leaves";
+  }
   else if (/lantern$/.test(name) && !/sea_|jack/.test(name)) s.hanging = flags.includes("~");
   else if (/^(ladder|barrel|end_rod|wall_banner|.*wall_sign)$/.test(name)) s.facing_direction = dir ? FACE[dir] : 1;
   else if (dir) s["minecraft:cardinal_direction"] = NAME[dir];

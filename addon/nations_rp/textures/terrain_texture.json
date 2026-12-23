@@ -4,12 +4,6 @@
   "padding": 8,
   "num_mip_levels": 4,
   "texture_data": {
-    "nations_flag_france": {
-      "textures": "textures/nations/blocks/flag_france"
-    },
-    "nations_panel_france": {
-      "textures": "textures/nations/blocks/panel_france"
-    },
     "nations_flag_germany": {
       "textures": "textures/nations/blocks/flag_germany"
     },
@@ -28,35 +22,17 @@
     "nations_panel_mongolia": {
       "textures": "textures/nations/blocks/panel_mongolia"
     },
-    "nations_flag_italy": {
-      "textures": "textures/nations/blocks/flag_italy"
-    },
-    "nations_panel_italy": {
-      "textures": "textures/nations/blocks/panel_italy"
-    },
-    "nations_flag_china": {
-      "textures": "textures/nations/blocks/flag_china"
-    },
-    "nations_panel_china": {
-      "textures": "textures/nations/blocks/panel_china"
-    },
     "nations_flag_turkey": {
       "textures": "textures/nations/blocks/flag_turkey"
     },
     "nations_panel_turkey": {
       "textures": "textures/nations/blocks/panel_turkey"
     },
-    "nations_flag_japan": {
-      "textures": "textures/nations/blocks/flag_japan"
+    "nations_flag_china": {
+      "textures": "textures/nations/blocks/flag_china"
     },
-    "nations_panel_japan": {
-      "textures": "textures/nations/blocks/panel_japan"
-    },
-    "nations_flag_algeria": {
-      "textures": "textures/nations/blocks/flag_algeria"
-    },
-    "nations_panel_algeria": {
-      "textures": "textures/nations/blocks/panel_algeria"
+    "nations_panel_china": {
+      "textures": "textures/nations/blocks/panel_china"
     },
     "nations_flag_egypt": {
       "textures": "textures/nations/blocks/flag_egypt"
@@ -70,11 +46,11 @@
     "nations_panel_iraq": {
       "textures": "textures/nations/blocks/panel_iraq"
     },
-    "nations_flag_uae": {
-      "textures": "textures/nations/blocks/flag_uae"
+    "nations_flag_japan": {
+      "textures": "textures/nations/blocks/flag_japan"
     },
-    "nations_panel_uae": {
-      "textures": "textures/nations/blocks/panel_uae"
+    "nations_panel_japan": {
+      "textures": "textures/nations/blocks/panel_japan"
     }
   }
 }

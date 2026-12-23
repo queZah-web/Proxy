@@ -1,70 +1,70 @@
 // Territory maths. Pure functions: called for every block a player touches.
-import { WORLD_SIZE, HUB_RADIUS, CAPITAL_RADIUS, CAPITAL_DIST, NATION_EDGE, SECTOR, ARENAS, NATIONS } from "./config.js";
+import { WORLD_CHUNKS, HUB_RADIUS, NATION_HALF, NATION_STEP, NATION_EDGE, SPAWN_HALF, SECTOR, ARENAS, NATIONS } from "./config.js";
 
-export const HALF = WORLD_SIZE / 2;
 export const OVERWORLD = "minecraft:overworld";
 export const NETHER = "minecraft:nether";
 
 export const byId = Object.fromEntries(NATIONS.map((n) => [n.id, n]));
-const TURN = { n: 0, e: 1, s: 2, w: 3 };
-/** Major (away from the city) and minor axis of a side -> world x, z. */
-export const outward = (side, major, minor) => (side === "n" ? [minor, -major] : side === "s" ? [minor, major] : side === "w" ? [-major, minor] : [major, minor]);
-const slices = { n: [], e: [], s: [], w: [] };
+const grid = new Map();
 for (const n of NATIONS) {
-  [n.x, n.z] = outward(n.side, CAPITAL_DIST, Math.round((n.slot * CAPITAL_DIST * 2) / 3));
-  n.turn = TURN[n.side]; // quarter turns that make its gate face the city
-  slices[n.side][n.slot + 1] = n;
+  n.x = n.gx * NATION_STEP;
+  n.z = n.gz * NATION_STEP;
+  n.turn = n.gz < 0 ? 0 : n.gz > 0 ? 2 : n.gx < 0 ? 3 : 1; // quarter turns that make its gate face the lobby
+  grid.set(n.gx * 3 + n.gz, n);
 }
 
-/** Inclusive block bounds are [-half, half - 1]. The Nether is 8x smaller. */
-export const halfOf = (dim) => (dim === NETHER ? Math.floor(HALF / 8) : HALF);
+/**
+ * Inclusive bounds [lo, hi], the same for x and z. The edge lies between two
+ * chunks, so the empty chunks behind it come ready with the world file and
+ * nothing ever has to be erased while people play. The Nether is 8x smaller.
+ */
+const LO = -Math.floor(WORLD_CHUNKS / 2) * 16, HI = LO + WORLD_CHUNKS * 16 - 1;
+const SMALL = { lo: Math.floor(LO / 128) * 16, hi: Math.ceil((HI + 1) / 128) * 16 - 1 };
+const BIG = { lo: LO, hi: HI };
+export const bounds = (dim = OVERWORLD) => (dim === NETHER ? SMALL : BIG);
 export function inWorld(x, z, dim = OVERWORLD) {
-  const h = halfOf(dim);
-  return x >= -h && x < h && z >= -h && z < h;
+  const { lo, hi } = bounds(dim);
+  return x >= lo && x <= hi && z >= lo && z <= hi;
+}
+/** Nearest safe point inside, or undefined when already inside. */
+export function backInside(player) {
+  const { x, y, z } = player.location, dim = player.dimension.id;
+  if (dim !== OVERWORLD && dim !== NETHER) return undefined;
+  if (inWorld(Math.floor(x), Math.floor(z), dim)) return undefined;
+  const { lo, hi } = bounds(dim), c = (v) => Math.max(lo + 3, Math.min(hi - 2, v));
+  return { x: c(x), y, z: c(z) };
 }
 
 export const sectorKey = (x, z) => `${Math.floor(x / SECTOR)},${Math.floor(z / SECTOR)}`;
 
-/** The slice a column lies in. */
+/** The nation whose square holds this column, if any. */
 export function nationAt(x, z) {
-  const cx = x + 0.5, cz = z + 0.5, ax = Math.abs(cx), az = Math.abs(cz);
-  const ns = az >= ax, minor = ns ? cx : cz, major = ns ? az : ax;
-  return slices[ns ? (cz < 0 ? "n" : "s") : cx < 0 ? "w" : "e"][minor * 3 < -major ? 0 : minor * 3 > major ? 2 : 1];
+  const gx = Math.round(x / NATION_STEP), gz = Math.round(z / NATION_STEP);
+  if (gx < -1 || gx > 1 || gz < -1 || gz > 1) return undefined;
+  const n = grid.get(gx * 3 + gz);
+  return n && Math.abs(x - n.x) <= NATION_HALF && Math.abs(z - n.z) <= NATION_HALF ? n : undefined;
 }
 
 /**
  * What is at this column?
- * kind: void | hub | arena | capital | nation | sector | wild
+ * kind: void | hub (lobby and neutral ground) | arena | capital (the 15 x 15
+ * spawn) | fence | nation | sector | wild
  */
 export function zoneAt(x, z, dim = OVERWORLD) {
-  if (!inWorld(x, z, dim)) return { kind: "void", key: "void" };
+  if (!inWorld(x, z, dim) && (dim === OVERWORLD || dim === NETHER)) return { kind: "void", key: "void" };
   if (dim !== OVERWORLD) return { kind: "wild", key: dim };
-  const far = Math.max(Math.abs(x + 0.5), Math.abs(z + 0.5));
-  if (far <= HUB_RADIUS) {
-    for (const a of ARENAS) if ((x - a.x) ** 2 + (z - a.z) ** 2 <= (a.r + 0.5) ** 2) return { kind: "arena", arena: a, key: a.id };
-    return { kind: "hub", key: "hub" };
-  }
-  if (far > NATION_EDGE) {
+  if (Math.max(Math.abs(x), Math.abs(z)) > NATION_EDGE) {
     const s = sectorKey(x, z);
     return { kind: "sector", sector: s, key: s };
   }
   const n = nationAt(x, z);
-  const cap = Math.abs(x - n.x) <= CAPITAL_RADIUS && Math.abs(z - n.z) <= CAPITAL_RADIUS;
-  return { kind: cap ? "capital" : "nation", nation: n, key: n.id + (cap ? "*" : "") };
-}
-
-/**
- * Border lines: 12 rays between the slices, then the square round all nations.
- * A line is walked along its longer axis t; at(t) gives the middle column and
- * (sx, sz) is the step to its left and right neighbour.
- */
-export const BORDERS = [];
-for (const side of ["n", "e", "s", "w"]) {
-  const ns = side === "n" || side === "s";
-  // the diagonals belong to n and s, one each way
-  for (const k of ns ? [-1, -1 / 3, 1 / 3, 1] : [-1 / 3, 1 / 3])
-    BORDERS.push({ from: HUB_RADIUS + 1, to: NATION_EDGE, at: (t) => outward(side, t, Math.round(t * k)), sx: ns ? 1 : 0, sz: ns ? 0 : 1 });
-  BORDERS.push({ from: -NATION_EDGE, to: NATION_EDGE, at: (t) => outward(side, NATION_EDGE, t), sx: ns ? 0 : 1, sz: ns ? 1 : 0 });
+  if (!n) {
+    for (const a of ARENAS) if ((x - a.x) ** 2 + (z - a.z) ** 2 <= (a.r + 0.5) ** 2) return { kind: "arena", arena: a, key: a.id };
+    return { kind: "hub", key: "hub", lobby: Math.max(Math.abs(x), Math.abs(z)) <= HUB_RADIUS };
+  }
+  const d = Math.max(Math.abs(x - n.x), Math.abs(z - n.z));
+  if (d <= SPAWN_HALF) return { kind: "capital", nation: n, key: `${n.id}*` };
+  return { kind: d >= NATION_HALF - 1 ? "fence" : "nation", nation: n, key: n.id };
 }
 
 /**
@@ -73,10 +73,13 @@ for (const side of ["n", "e", "s", "w"]) {
  */
 export function wallsNear(x, z, range) {
   const out = [];
-  if (Math.max(Math.abs(x), Math.abs(z)) < NATION_EDGE + range) return out;
+  if (Math.max(Math.abs(x), Math.abs(z)) < NATION_EDGE) return out;
   for (const axis of ["x", "z"]) {
-    const p = axis === "x" ? x : z, line = Math.round(p / SECTOR) * SECTOR, dist = Math.abs(p - line);
-    if (dist <= range && Math.abs(line) <= HALF) out.push({ axis, at: line, dist });
+    const p = axis === "x" ? x : z;
+    for (const at of [Math.round(p / SECTOR) * SECTOR, LO, HI + 1]) {
+      const dist = Math.abs(p - at);
+      if (dist <= range && at >= LO && at <= HI + 1) out.push({ axis, at, dist });
+    }
   }
   return out;
 }

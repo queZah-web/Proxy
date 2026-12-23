@@ -20,7 +20,7 @@ export class Plan {
     this.turn = turn;
     /** @type {{a:number[], b:number[], t:ReturnType<typeof spec>, only?:string[], text?:string}[]} */
     this.ops = [];
-    /** Petals and the like, placed at the end where there is soil. @type {number[][]} */
+    /** Petals and the like, placed at the end where there is soil. @type {[number, number, number, number | string][]} */
     this.late = [];
   }
   /** Local x, z -> world, turned clockwise by quarter turns. */
@@ -105,9 +105,9 @@ function* pieces(op, x0, z0, x1, z1) {
 export const BUDGET_MS = 14;
 const COST_PER_TICK = 200000;
 
-function* runTile(dim, plan, box, fail) {
+function* runTile(dim, ops, box, fail) {
   let cost = 0, start = Date.now();
-  for (const op of plan.ops)
+  for (const op of ops)
     for (const [from, to] of pieces(op, ...box)) {
       try {
         dim.fillBlocks(new BlockVolume(from, to), placeable(op.t), op.only ? { blockFilter: { includeTypes: op.only } } : undefined);
@@ -184,22 +184,31 @@ export const job = (gen) =>
 
 export async function execute(plan, onProgress = (_) => {}) {
   const dim = world.getDimension(OVERWORLD);
-  let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
-  for (const { a, b } of plan.ops) {
-    x0 = Math.min(x0, a[0]); z0 = Math.min(z0, a[2]);
-    x1 = Math.max(x1, b[0]); z1 = Math.max(z1, b[2]);
-  }
+  // sort the ops by 64 x 64 tile; long thin plans leave most tiles empty, and
+  // only the chunks really touched are loaded
   const T = 64;
-  const tiles = [];
-  for (let x = Math.floor(x0 / T) * T; x <= x1; x += T)
-    for (let z = Math.floor(z0 / T) * T; z <= z1; z += T) tiles.push([x, z, x + T - 1, z + T - 1]);
+  /** @type {Map<string, {ops: any[], box: number[], area: number[]}>} */
+  const byTile = new Map();
+  for (const op of plan.ops) {
+    const { a, b } = op;
+    for (let tx = Math.floor(a[0] / T); tx <= Math.floor(b[0] / T); tx++) for (let tz = Math.floor(a[2] / T); tz <= Math.floor(b[2] / T); tz++) {
+      const k = `${tx},${tz}`, X = tx * T, Z = tz * T;
+      let t = byTile.get(k);
+      if (!t) byTile.set(k, (t = { ops: [], box: [X, Z, X + T - 1, Z + T - 1], area: [Infinity, Infinity, -Infinity, -Infinity] }));
+      t.ops.push(op);
+      const r = t.area;
+      r[0] = Math.min(r[0], Math.max(X, a[0])); r[1] = Math.min(r[1], Math.max(Z, a[2]));
+      r[2] = Math.max(r[2], Math.min(X + T - 1, b[0])); r[3] = Math.max(r[3], Math.min(Z + T - 1, b[2]));
+    }
+  }
+  const tiles = [...byTile.values()];
   // loading is slow and building is quick: keep the next few tiles loading
   const AHEAD = 6;
   /** @type {Promise<() => void>[]} */
   const loads = [];
   const want = (n) => {
     while (loads.length < Math.min(n, tiles.length)) {
-      const p = openArea(dim, tiles[loads.length][0], tiles[loads.length][1], tiles[loads.length][2], tiles[loads.length][3]);
+      const p = openArea(dim, .../** @type {[number, number, number, number]} */ (tiles[loads.length].area));
       p.catch(() => {}); // reported when its turn comes
       loads.push(p);
     }
@@ -211,7 +220,7 @@ export async function execute(plan, onProgress = (_) => {}) {
       const close = await loads[i];
       let err;
       try {
-        await job(runTile(dim, plan, tiles[i], (e) => (err = e)));
+        await job(runTile(dim, tiles[i].ops, tiles[i].box, (e) => (err = e)));
       } finally {
         close();
       }

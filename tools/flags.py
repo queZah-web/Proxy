@@ -15,8 +15,7 @@ BLOCK = {
 }
 KEY = {'red': 'r', 'white': 'w', 'black': 'k', 'green': 'g', 'blue': 'b', 'navy': 'b', 'gold': 'y', 'eagle': 'y'}
 
-ORDER = ['france', 'germany', 'russia', 'mongolia', 'italy', 'china',
-         'turkey', 'japan', 'algeria', 'egypt', 'iraq', 'uae']
+ORDER = ['germany', 'russia', 'mongolia', 'turkey', 'china', 'egypt', 'iraq', 'japan']
 
 TAKBIR = None  # mask of the shaped "Allahu Akbar", see load_takbir
 

@@ -10,7 +10,6 @@ import { travel, arrive } from "./travel.js";
 import { SELL, BUY } from "./market.js";
 import { flagSpot, flagSpotClear, buildFlag, building, SITES, siteReady, buildSites } from "./sites.js";
 import { denyBuild, BYPASS } from "./protect.js";
-import { carveState } from "./edge.js";
 import { ranking } from "./hud.js";
 
 const { ICON } = C;
@@ -98,7 +97,7 @@ export async function pickNation(player) {
   await menu(
     player,
     "اختار دولتك",
-    "§7كل دولة إلها أرض وعاصمة وعلم. أول واحد ينضم يصير §6الرئيس§7.",
+    "§7كل دولة إلها أرض وسبون وعلم. أول واحد ينضم يصير §6الرئيس§7.",
     C.NATIONS.map((n) => {
       const c = P.active(n.id).length;
       return [`§l§0${n.name}§r\n${c >= cap ? "§4ممتلئة" : "§8المواطنين"} ${c}/${cap}${nations[n.id].president ? "" : " §2بدون رئيس"}`, flagIcon(n.id), async () => {
@@ -118,7 +117,7 @@ export async function pickNation(player) {
           give(player, "minecraft:stone_sword", 1);
         }
         ranking();
-        if (!arrive(player, n.id)) player.sendMessage("§eعاصمتك قيد البناء، راح تكدر تنتقل إلها من الجواز بعد شوية.");
+        if (!arrive(player, n.id)) player.sendMessage("§eسبون دولتك قيد البناء، راح تكدر تنتقل إلها من الجواز بعد شوية.");
       }];
     }),
   );
@@ -139,8 +138,8 @@ export function give(player, type, amount) {
 async function travelMenu(player, back) {
   const nat = rec(player).nat;
   await menu(player, "الانتقال", "§7لا تتحرك خلال العد.", [
-    ["§1عاصمتي", flagIcon(nat), () => travel(player, nat)],
-    ["§1المدينة المحايدة", "textures/nations/globe", () => travel(player, "hub")],
+    ["§1سبون دولتي", flagIcon(nat), () => travel(player, nat)],
+    ["§1اللوبي", "textures/nations/globe", () => travel(player, "hub")],
     ...nations[nat].allies.map((a) => [`§2الحليف: ${byId[a].name}`, flagIcon(a), () => travel(player, P.allied(rec(player).nat, a) ? a : "hub")]),
   ], back);
 }
@@ -377,7 +376,7 @@ async function allNations(player, back) {
       `§7المواطنين: §f${P.members(n.id).length}   §7متصل: §a${P.online(n.id).length}`,
       `§7القطاعات: §f${P.sectorsOf(n.id).length}   §7الانتصارات: §a${s.wins}§7/§c${s.losses}`,
       `§7الحلفاء: ${s.allies.map(P.title).join(" ") || "-"}`,
-      `§7العاصمة: §f${n.x}, ${n.z}`,
+      `§7السبون: §f${n.x}, ${n.z}`,
     ].join("\n"), [], () => allNations(player, back));
   }]), back);
 }
@@ -391,15 +390,10 @@ export function openAdmin(player) {
 async function admin(player) {
   const again = () => admin(player), by = player.hasTag(BYPASS);
   const online = world.getAllPlayers();
-  await menu(player, "لوحة الإدارة", `§7المباني: §f${SITES.filter(siteReady).length}/${SITES.length}${building ? ` §e(${building})` : ""}\n§7تجهيز الحافة: §f${Math.floor(carveState() * 100)}%`, [
+  await menu(player, "لوحة الإدارة", `§7المباني: §f${SITES.filter(siteReady).length}/${SITES.length}${building ? ` §e(${building})` : ""}`, [
     [by ? "§4إيقاف تجاوز الحماية" : "§1تجاوز الحماية (إلي)", undefined, () => {
       if (by) player.removeTag(BYPASS);
       else player.addTag(BYPASS);
-      return again();
-    }],
-    carveState() < 1 && [meta.autoEdge ? "§4إيقاف تجهيز الحافة بالخلفية" : "§1تشغيل تجهيز الحافة بالخلفية", undefined, () => {
-      meta.autoEdge = !meta.autoEdge;
-      saveMeta();
       return again();
     }],
     [meta.borders ? "§4إخفاء توهج الحدود" : "§1إظهار توهج الحدود", undefined, () => {
@@ -408,7 +402,7 @@ async function admin(player) {
       return again();
     }],
     ["§1إعادة بناء موقع", undefined, () =>
-      menu(player, "إعادة بناء", "§cيمسح كل شي داخل المنطقة ويبنيها من جديد.", SITES.map((id) => [`§0${id === "hub" ? "المدينة المحايدة" : byId[id].name}`, id === "hub" ? "textures/nations/globe" : flagIcon(id), async () => {
+      menu(player, "إعادة بناء", "§cيمسح كل شي داخل المنطقة ويبنيها من جديد.", SITES.map((id) => [`§0${id === "hub" ? "اللوبي" : byId[id].name}`, id === "hub" ? "textures/nations/globe" : flagIcon(id), async () => {
         if (building) return oops(player, "أكو بناء شغال، انتظر.");
         if (!(await confirm(player, "تأكيد", "§cمتأكد؟")) || !meta.sites[id]) return;
         meta.sites[id].done = 0;
