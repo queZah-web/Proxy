@@ -13,9 +13,14 @@ data, dest, vanilla, font = json.load(open(sys.argv[1])), sys.argv[2], sys.argv[
 K = 4
 
 
+def num(s):
+    """The game turns a computed text that begins like a number into that number: "4,123,456" becomes 4."""
+    m = re.match(r'\s*-?\d+', s); return T(m[0].strip()) if m else T(s)
+
+
 class T(str):  # the few string operations JSON UI has
-    def __mul__(s, o): return T(o[:int(re.fullmatch(r'%\.(\d+)s', s)[1])])
-    def __sub__(s, o): return T(s.replace(o, '')) if o else s
+    def __mul__(s, o): return num(o[:int(re.fullmatch(r'%\.(\d+)s', s)[1])])
+    def __sub__(s, o): return num(s.replace(o, '')) if o else s
     def __add__(s, o): return T(str(s) + o)
 
 
@@ -51,15 +56,30 @@ def paste(im, p, x, y, w, h):
     p = p.resize((round(w * K), round(h * K)), Image.LANCZOS); layer = Image.new('RGBA', im.size); layer.paste(p, (round(x * K), round(y * K))); im.alpha_composite(layer)
 
 
-def draw(im, node, x, y, env, out):
+def tall(node, env):  # the height of a stack or of its text
+    h = node['size'][1]
+    if isinstance(h, int): return h
+    if node['type'] == 'label': return round(9.4 * len(env.get('text', node['text']).split('\n')) + 1)
+    kids = [next(iter(k.values())) for k in node['controls']]
+    return (sum if node['type'] == 'stack_panel' else max)(tall(k, live(k, env)) for k in kids) + (6 if '+' in h else 0)
+
+
+def live(node, env):
     env = dict(env)
     for b in node.get('bindings', []):
         if b.get('binding_type') == 'view': env[b['target_property_name'][1:]] = ev(b['source_property_name'], env)
+        elif b.get('binding_name_override') == '#text': env['text'] = env[b['binding_name'][1:]]
+    if node.get('type') == 'label' and not node['text'].startswith('#'): env['text'] = node['text']
+    return env
+
+
+def draw(im, node, x, y, env, out):
+    env = live(node, env)
     if env.pop('visible', True) is False: return
     size = node.get('size', [0, 0])
     if node.get('type') == 'image': paste(im, picture(node['texture']), x, y, *size)
     if node.get('type') == 'label':
-        t = env.get(node['text'][1:], ''); out.append(re.sub('§.', '', t).strip())
+        t = env.get('text', '') if node['text'] != '#form_text' else env['form_text']; out.append(re.sub('§.', '', t).strip())
         label(im, x, y, size[0], t, node['color'], node.get('text_alignment', 'left'), node.get('shadow'))
     for kid in sorted(node.get('controls', []), key=lambda k: next(iter(k.values())).get('layer', 0)):
         (name, k), = kid.items()
@@ -67,19 +87,62 @@ def draw(im, node, x, y, env, out):
         ox, oy = k.get('offset', [0, 0]); draw(im, k, x + ox, y + oy, {a: v for a, v in env.items() if a != 'text'}, out)
 
 
+GLYPH = Image.open(f'{RP}/font/glyph_E3.png').convert('RGBA')
+def text(im, x, y, w, t, base, align, scale=1.0, step=9.4):
+    """Lines the way the game writes them: colours by code, icons from the glyph page."""
+    d = ImageDraw.Draw(im)
+    for i, line in enumerate(t.split('\n')):
+        runs, c = [], tuple(round(v * 255) for v in base)
+        for part in re.split('(§.|[\ue300-\ue3ff] ?)', line):
+            if not part: continue
+            if part[0] == '§': c = COL.get(part[1], {'8': (110, 110, 110), 'b': (85, 255, 255)}.get(part[1], c)) if part[1] not in 'lz' else c
+            else: runs.append((part, c))
+        def piece(p):
+            if '\ue300' <= p[0] <= '\ue3ff': g = ord(p[0]) - 0xe300; return GLYPH.crop((g % 16 * 16, g // 16 * 16, g % 16 * 16 + 16, g // 16 * 16 + 16)).resize((15 * K, 15 * K), 0), 14
+            ar = any('\u0600' <= ch <= '\u06ff' for ch in p); f = ImageFont.truetype(font if ar else '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', round((6.6 if ar else 6.7) * K * scale))
+            kw = {'direction': 'rtl', 'language': 'ar'} if ar else {}; return (f, kw), f.getlength(p, **kw) / K
+        got = [(p, c, *piece(p)) for p, c in runs]; total = sum(g[3] for g in got)
+        if align == 'right' or any('\u0600' <= ch <= '\u06ff' for ch in line): got = got[::-1] if any('\ue300' <= ch <= '\ue3ff' for ch in line) else got
+        px = x if align == 'left' else x + (w - total) / 2 if align == 'center' else x + w - total
+        cy = y + i * step + 5
+        for p, c, how, wide in got:
+            if isinstance(how, Image.Image): im.alpha_composite(how, (round(px * K), round((cy - 7.5) * K)))
+            else:
+                for off, col in ((3, (0, 0, 0)), (0, c)): d.text((px * K + off, cy * K + off), p, font=how[0], fill=col, anchor='lm', **how[1])
+            px += wide
+
+
+def dash(im, node, env, W, H, out):
+    env = live(node, env)
+    if not env.pop('visible'): return
+    w, h = node['size'][0], tall(node, env); ox, oy = node['offset']
+    x, y = (W + ox - w if ox < 0 else ox), (H - h) / 2 + oy
+    paste(im, Image.new('RGBA', (8, 8), (0, 0, 0, 128)), x, y, w, h)
+    y += 3; x += 4
+    for kid in node['controls'][0]['content']['controls']:
+        (name, k), = kid.items(); hh = tall(k, env)
+        if k['type'] == 'image': paste(im, picture(k['texture']), x, y, w - 8, 1)
+        for sub in k.get('controls', []):
+            (n, l), = sub.items(); t = live(l, env)['text']; out[n] = t; wide = w - 8 - (15 if n == 'names' and '15px' in str(l['size'][0]) else 0)
+            text(im, x, y, wide, t, l.get('color', [1, 1, 1]), l['text_alignment'], l.get('font_scale_factor', 1))
+        y += hh
+
+
 hud, form = (json.load(open(f'{RP}/ui/{n}.json', encoding='utf8')) for n in ('hud_screen', 'server_form'))
 env = {'hud_title_text_string': T(data['title']), 'hud_subtitle_text_string': T(data['subtitle'])}
 assert ev(hud['hud_title_text']['bindings'][1]['source_property_name'], env) is False, 'the big title must stay hidden'
 assert ev(hud['hud_title_text']['bindings'][1]['source_property_name'], {'hud_title_text_string': T('hello')}) is True, 'other titles still show'
 W, H = 480, 270
-screen = Image.new('RGBA', (W * K, H * K), (110, 150, 110, 255)); d = ImageDraw.Draw(screen); d.rectangle([0, 0, W * K, 120 * K], fill=(126, 170, 226))
-seen = []
-r, l = hud['nations_right'], hud['nations_left']
-draw(screen, r, W - r['size'][0] + r['offset'][0], r['offset'][1], env, seen)
-draw(screen, l, l['offset'][0], (H - l['size'][1]) / 2 + l['offset'][1], env, seen)
-t, s = data['title'], data['subtitle']
-want = [t[48:]] + [t[a:b].strip() for a, b in ((6, 16), (16, 26), (26, 31), (31, 41), (41, 48))] + [s[5 + i * 8:12 + i * 8].strip() for i in range(8)]
-assert seen == want, (seen, want)
+backs = [Image.open(f'{ROOT}/docs/hub.png').convert('RGBA')]
+b = backs[0]; k = max(W * K / b.width, H * K / b.height); b = b.resize((round(b.width * k) + 1, round(b.height * k) + 1), Image.LANCZOS); screen = b.crop((0, (b.height - H * K) // 2, W * K, (b.height - H * K) // 2 + H * K))
+plain = lambda v: re.sub('§.', '', v)
+r, l = {}, {}
+boards = {k: v for k, v in hud.items() if k.startswith('nations_right_')}
+assert sum(live(v, env)['visible'] for v in boards.values()) == 1, 'one width at a time'
+for v in boards.values(): dash(screen, v, env, W, H, r)
+dash(screen, hud['nations_left'], env, W, H, l)
+assert r['values'] == data['subtitle'] and r['values'].count('\n') == r['names'].count('\n'), r
+assert plain(l['sums']) == data['title'][5:92] and l['names'] == data['title'][92:] and [v.count('\n') for v in l.values() if '\n' in v] == [7, 7, 7], l
 
 
 def form_shot(f, kind):
@@ -105,7 +168,7 @@ def form_shot(f, kind):
 
 
 pas, out = form_shot(data['pass'], 'pass'); raw = data['pass']['raw']
-assert out[1:] == [raw[46:], raw[5:15].strip(), raw[15:25].strip(), raw[25:30].strip(), raw[40:46].strip(), raw[30:40].strip()], out
+assert out[1:] == [raw[54:], raw[5:19].strip(), raw[19:33].strip(), raw[33:38].strip(), raw[48:54].strip(), raw[38:48].strip()], out
 men, _ = form_shot(data['menu'], 'menu')
 sheet = Image.new('RGBA', (screen.width, screen.height + pas.height + 60), (24, 28, 38, 255))
 sheet.paste(screen, (0, 0)); sheet.alpha_composite(pas, (20, screen.height + 30)); sheet.alpha_composite(men.resize((round(men.width * .72), round(men.height * .72))), (pas.width - 20 + 50, screen.height + 120))

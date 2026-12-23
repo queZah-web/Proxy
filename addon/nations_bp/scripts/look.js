@@ -15,13 +15,11 @@ export class List extends ActionFormData {
 
 /** Numbers and nations travel in columns of a fixed width, ASCII only. */
 export const pad = (v, n) => String(v).slice(0, n).padEnd(n);
-/** Exact with commas while it fits, then 12.34M. */
-export function exact(n) {
-  if (n < 1e7) return String(n).replace(/\B(?=(\d{3})+$)/g, ",");
-  return short(n);
-}
-export function short(n) {
-  for (const [k, s] of /** @type {[number, string][]} */ ([[1e12, "T"], [1e9, "B"], [1e6, "M"], [1e3, "K"]]))
-    if (n >= k) return `${(Math.floor((n / k) * 100) / 100).toFixed(n >= k * 100 ? 0 : n >= k * 10 ? 1 : 2)}${s}`;
-  return String(n);
+export const commas = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, ",");
+/** Every digit; only what no column could hold is cut to 12.34B. */
+export function exact(n, most = 1e10) {
+  if (n < most) return commas(n);
+  for (const [k, s] of /** @type {[number, string][]} */ ([[1e12, "T"], [1e9, "B"], [1e6, "M"]]))
+    if (n >= k) return `${(Math.floor((n / k) * 100) / 100).toFixed(2)}${s}`;
+  return commas(n);
 }

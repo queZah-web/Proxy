@@ -320,20 +320,19 @@ ok(`${visited} menu paths open without errors`);
 store.meta.sites.iraq.done = 0; await sites.buildSites; const pr2 = sites.buildSites(); await tick(2500); await pr2; ok("interrupted site is rebuilt", sites.siteReady("iraq"));
 assert.deepEqual(stats.warnings, []); ok("no warnings logged");
 ok("no title was ever put across anybody's view", stats.titles === 0 || (console.log(stats.badTitle), false));
-{ // dashboards: sent when a number changes, and otherwise left alone
-  const B = await import(S + "board.js"), last = () => op.titles.at(-1), sent = () => stats.boards;
-  store.rec(op).noLeft = store.rec(op).noRight = 0; store.meta.noBoard = false;  store.rec(op).money = 1234567; store.nations.iraq.treasury = 5e6; store.nations.japan.treasury = 9e9; await tick(100);
-  ok("the right dashboard shows the exact money", last()[0].slice(6, 16).trim() === "1,234,567" && last()[0][4] === "g" && last()[0][5] === "2" && last()[0].slice(48) === "Admin");
-  ok("the left one ranks the nations by treasury and people's money", last()[1].startsWith("ns~1h9.00B  g6.23M  "));
-  ok("and the right one agrees with it", last()[0].slice(26, 31).trim() === "2/8");
-  let n0 = sent(); await tick(400); ok("nothing changed: nothing is sent", sent() === n0);
-  P.money(op.id, 5); await tick(25); ok("a change shows within a second", sent() === n0 + 1 && last()[0].slice(6, 16).trim() === "1,234,572");
-  B.count(); await tick(25);
+{ // dashboards: sent when something in them changes, and otherwise left alone
+  const B = await import(S + "board.js"), last = () => op.titles.at(-1), sent = () => op.titles.length, row = (i) => last()[1].split("\n")[i];
+  store.rec(op).noLeft = store.rec(op).noRight = 0; store.meta.noBoard = false; store.rec(op).money = 4123456; store.nations.iraq.treasury = 5e6; store.nations.japan.treasury = 9e9; store.rec(op).time = 7200; await tick(100);
+  ok("the right dashboard shows every digit of the money", row(3) === "§a$4,123,456" && row(4) === "§6$5,000,000" && row(0) === "§8» §fAdmin" && row(1).includes("العراق") && row(2).includes("الرئيس") && row(8) === "§b2h 0m");
+  const sums = last()[0].slice(5, 92).split("\n").map((v) => v.trim()), names = last()[0].slice(92).split("\n");
+  ok("the left one ranks the nations by treasury and people's money", sums[0] === "9.00B" && names[0].includes("اليابان") && sums[1].startsWith("9,1") && names[1].startsWith("§e") && names[1].includes("العراق"));
+  B.forgetBoard(op.id); store.rec(op).time = 7201; await tick(25); let n0 = sent(); await tick(400); ok("nothing changed: nothing is sent", sent() === n0);
+  P.money(op.id, 4e9); await tick(25); ok("billions are written out too, on a wider panel", row(3) === "§a$4,004,123,456" && last()[0][3] === "c"); P.money(op.id, -4e9); await tick(65);
   op.forms = ["لوحات الشاشة", "ثروة الدول"]; world.afterEvents.itemUse.fire({ source: op, itemStack: { typeId: "nations:passport" } }); await tick(10);
-  ok("a player can hide the left one", last()[1] === "ns~0" && last()[0].startsWith("nd~1"));
+  ok("a player can hide the left one", last()[0][4] === "n" && last()[0][3] === "a");
   op.forms = ["لوحات الشاشة", "لوحتك"]; world.afterEvents.itemUse.fire({ source: op, itemStack: { typeId: "nations:passport" } }); await tick(30);
-  ok("and the right one, then the money is back in the line below", last()[0] === "nd~0" && op.bar.includes("1234572"));
-  store.rec(op).noLeft = store.rec(op).noRight = 0; store.meta.noBoard = true; await tick(25); ok("an admin can turn the ranking off for all", last()[1] === "ns~0"); store.meta.noBoard = false; await tick(25);
+  ok("and the right one, then the money is back in the line below", last()[0][3] === "0" && op.bar.includes("4123456"));
+  store.rec(op).noLeft = store.rec(op).noRight = 0; store.meta.noBoard = true; await tick(25); ok("an admin can turn the ranking off for all", last()[0][4] === "n"); store.meta.noBoard = false; await tick(65);
   world.scoreboard.slot = { objective: { id: "nations_power" } }; (await import(S + "hud.js")).dropOldRanking(); ok("the old sidebar goes away", world.scoreboard.slot === undefined);
   if (process.env.DUMP) { store.nations.iraq.note = "اجتماع الليلة الساعة 9 يم بوابة عشتار"; const g = async (path) => { op.forms = path; op.lastForm = undefined; world.afterEvents.itemUse.fire({ source: op, itemStack: { typeId: "nations:passport" } }); await tick(10); const f = op.lastForm; return { raw: f.raw, b: f.b, buttons: f.buttons }; };
     writeFileSync(`${process.env.DUMP}/ui.json`, JSON.stringify({ title: last()[0], subtitle: last()[1], pass: await g([]), menu: await g(["الخدمات"]) })); }

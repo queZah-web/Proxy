@@ -17,7 +17,7 @@ import { openTools } from "./tools.js";
 import { flagSpot, flagSpotClear, buildFlag, building, SITES, siteReady, buildSites } from "./sites.js";
 import { denyBuild, BYPASS } from "./protect.js";
 import { List, PASS, pad, exact } from "./look.js";
-import { board, columns, order, wealth, count } from "./board.js";
+import { draw, columns, order, wealth, count } from "./board.js";
 
 const { ICON } = C;
 const flagIcon = (id) => `textures/nations/flags/${id}`;
@@ -113,7 +113,7 @@ async function boards(player, back) {
   const flip = (k) => () => {
     p[k] = p[k] ? 0 : 1;
     savePlayer(player.id);
-    board(player);
+    draw(player);
     return again();
   };
   await menu(player, "لوحات الشاشة", "§7إذا وحدة تغطي على أزرارك أو تريد شاشة فاضية، طفيها من هنا. الاختيار إلك وحدك.", [

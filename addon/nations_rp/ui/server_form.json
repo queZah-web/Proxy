@@ -867,7 +867,7 @@
       },
       {
        "binding_type": "view",
-       "source_property_name": "('§z' + (#title_text - ('%.46s' * #title_text)))",
+       "source_property_name": "(#title_text - ('%.54s' * #title_text))",
        "target_property_name": "#text"
       }
      ],
@@ -902,7 +902,7 @@
       },
       {
        "binding_type": "view",
-       "source_property_name": "('§z' + (('%.15s' * #title_text) - ('%.5s' * #title_text)))",
+       "source_property_name": "(('§z' + ('%.19s' * #title_text)) - ('%.5s' * #title_text))",
        "target_property_name": "#text"
       }
      ],
@@ -913,7 +913,7 @@
       121
      ],
      "size": [
-      56,
+      78,
       10
      ],
      "layer": 5
@@ -937,7 +937,7 @@
       },
       {
        "binding_type": "view",
-       "source_property_name": "('§z' + (('%.25s' * #title_text) - ('%.15s' * #title_text)))",
+       "source_property_name": "(('§z' + ('%.33s' * #title_text)) - ('%.19s' * #title_text))",
        "target_property_name": "#text"
       }
      ],
@@ -948,7 +948,7 @@
       135
      ],
      "size": [
-      56,
+      78,
       10
      ],
      "layer": 5
@@ -972,7 +972,7 @@
       },
       {
        "binding_type": "view",
-       "source_property_name": "('§z' + (('%.30s' * #title_text) - ('%.25s' * #title_text)))",
+       "source_property_name": "(('§z' + ('%.38s' * #title_text)) - ('%.33s' * #title_text))",
        "target_property_name": "#text"
       }
      ],
@@ -983,7 +983,7 @@
       149
      ],
      "size": [
-      56,
+      78,
       10
      ],
      "layer": 5
@@ -1007,7 +1007,7 @@
       },
       {
        "binding_type": "view",
-       "source_property_name": "('§z' + (('%.46s' * #title_text) - ('%.40s' * #title_text)))",
+       "source_property_name": "(('§z' + ('%.54s' * #title_text)) - ('%.48s' * #title_text))",
        "target_property_name": "#text"
       }
      ],
@@ -1018,7 +1018,7 @@
       163
      ],
      "size": [
-      56,
+      78,
       10
      ],
      "layer": 5
@@ -1042,7 +1042,7 @@
       },
       {
        "binding_type": "view",
-       "source_property_name": "('§z' + (('%.40s' * #title_text) - ('%.30s' * #title_text)))",
+       "source_property_name": "(('§z' + ('%.48s' * #title_text)) - ('%.38s' * #title_text))",
        "target_property_name": "#text"
       }
      ],
@@ -1053,7 +1053,7 @@
       177
      ],
      "size": [
-      56,
+      78,
       10
      ],
      "layer": 5

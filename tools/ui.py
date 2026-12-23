@@ -92,6 +92,8 @@ def save(im, name, nine=0):
 
 # ---------------------------------------------------------------- JSON UI helpers
 def cut(src, a, n): return f"(('%.{a + n}s' * {src}) - ('%.{a}s' * {src}))"
+# the game reads a piece like "4,123,456" as the number 4 unless a colour code is in front before the cut
+def text_cut(src, a, n): return f"(('§z' + ('%.{a + n}s' * {src})) - ('%.{a}s' * {src}))"
 def has(src, mark): return f"(not (({src} - '{mark}') = {src}))"
 def lacks(src, mark): return f"(({src} - '{mark}') = {src})"
 def bind(src, expr, target, collection=None):
@@ -111,98 +113,77 @@ def pic(tex, x, y, w, h, layer=1, bindings=None):
     return c
 
 
-def value(src, expr, x, y, w, colour, align='left', shadow=True, h=10):
-    # the colour in front also keeps the game from reading the text as a number
+def value(src, a, n, x, y, w, colour, align='left', shadow=True, h=10):
     return at({'type': 'label', 'text': '#text', 'localize': False, 'shadow': shadow, 'text_alignment': align, 'color': colour,
-               'bindings': bind(src, f"('§z' + {expr})", '#text')}, x, y, w, h, 5)
+               'bindings': bind(src, text_cut(src, a, n) if n else f"({src} - ('%.{a}s' * {src}))", '#text')}, x, y, w, h, 5)
 
 
+WHITE = [1, 1, 1]
 T, S, P = '#hud_title_text_string', '#hud_subtitle_text_string', '#title_text'
-WHITE, YELLOW, MINT, ROSE = [1, 1, 1], [1, 0.87, 0.4], [0.55, 1, 0.65], [1, 0.62, 0.55]
-# columns after a mark of three letters and, on the screen, a switch
-def cols(base): return dict(nat=(base, 1), role=(base + 1, 1), money=(base + 2, 10), bank=(base + 12, 10), rank=(base + 22, 5), kd=(base + 27, 10), more=(base + 37, None))
+# the columns of the passport, after its mark
+COLS = dict(nat=(3, 1), role=(4, 1), money=(5, 14), bank=(19, 14), rank=(33, 5), kd=(38, 10), people=(48, 6), name=(54, 0))
 
 
 # ---------------------------------------------------------------- the dashboards
-RW, LW = 96, 82
+# Place, size and order are those of the owner's SMP add-on: a black panel at half
+# strength, 8 units off the middle of the side, a bold name, a line, small lines.
+def lines(text, align, colour=WHITE, bindings=None, scale=0.92):
+    """All columns of a panel share size and spacing, so their lines stay level."""
+    c = {'type': 'label', 'text': text, 'size': ['100%', 'default'], 'anchor_from': 'top_left', 'anchor_to': 'top_left', 'text_alignment': align, 'color': colour,
+         'shadow': True, 'localize': False, 'layer': 2, 'font_scale_factor': scale, 'line_padding': 0.95}
+    if bindings: c['bindings'] = bindings
+    return c
 
 
-def right_board():
-    c, rows = cols(4), [('فلوسك', 'coin', 'money', YELLOW), ('الخزينة', 'crown', 'bank', PALE_F), ('الترتيب', 'starred', 'rank', WHITE), ('قتل وموت', 'sword', 'kd', ROSE), ('المتصلين', 'globe', None, MINT)]
-    h = 47 + len(rows) * 11 + 3
-    im = frame(RW, h, 206, 17)
-    g = icon('globe', 11); im.paste(g, ((RW - 15) * K, 3 * K), g)
-    write(im, (RW - 19, 8), 'دول العالم', 9, PALE)
-    d = ImageDraw.Draw(im)
-    for i, (label, ic, *_ ) in enumerate(rows):
-        y = 47 + i * 11
-        if i % 2 == 0: d.rectangle([3 * K, y * K, (RW - 3) * K - 1, (y + 11) * K - 1], fill=(28, 45, 82, 206))
-        g = icon(ic, 8); im.paste(g, ((RW - 13) * K, round((y + 1.5) * K)), g)
-        write(im, (RW - 16, y + 5), label, 6.4, SOFT)
-    save(im, 'board_right')
-    kids = [{'back': pic('board_right', 0, 0, RW, h)},
-            {'name': value(T, f"({T} - ('%.48s' * {T}))", 3, 18, RW - 6, WHITE, 'center')}]
-    for i, n in enumerate(ORDER + ['none']):
-        strip = rounded(90 * K, 15 * K, 2 * K, grad(90 * K, 15 * K, (40, 62, 106), (26, 42, 76), 235))
-        if n != 'none':
-            strip.paste(flagpic(n, 18, 12), (70 * K, round(1.5 * K))); write(strip, (67, 7), AR[n], 8.4, (255, 255, 255))
-        else: write(strip, (86, 7), 'اختار دولتك', 8, PALE)
-        save(strip, f'nation_{"abcdefgh-"[i]}'.replace('-', 'none'))
-        kids.append({f'nation_{i}': pic(f'nation_{"abcdefgh"[i] if i < 8 else "none"}', 3, 30, 90, 15, 2, bind(T, f"({cut(T, *c['nat'])} = '{'abcdefgh-'[i]}')", '#visible'))})
-    for i, (r, col) in enumerate([('مواطن', SOFT), ('وزير', (150, 220, 255)), ('الرئيس', PALE)]):
-        t = new(30, 15); write(t, (2, 7), r, 6.6, col, 'lm'); save(t, f'role_{i}')
-        kids.append({f'role_{i}': pic(f'role_{i}', 4, 30, 30, 15, 3, bind(T, f"({cut(T, *c['role'])} = '{i}')", '#visible'))})
-    for i, (_, _, k, col) in enumerate(rows):
-        kids.append({f'v_{i}': value(T, cut(T, *(c[k] if k else (c['more'][0], 7))), 6, 47 + i * 11 + 1, 56, col)})
-    return {'type': 'panel', 'size': [RW, h], 'anchor_from': 'top_right', 'anchor_to': 'top_right', 'offset': [-3, 3], 'layer': 20,
-            'bindings': bind(T, has(T, 'nd~1'), '#visible'), 'controls': kids}
+def panel(side, width, head, columns, shown, foot=None):
+    inner = width - 8
+    gap = lambda n, h: {n: {'type': 'panel', 'size': [inner, h]}}
+    title = lambda n, t, scale: {n: {'type': 'panel', 'size': [inner, 9 if scale < 1 else 10], 'controls': [{'t': {'type': 'label', 'text': t, 'size': ['default', 'default'], 'anchor_from': 'center', 'anchor_to': 'center',
+        'text_alignment': 'center', 'shadow': True, 'localize': False, 'layer': 2, 'font_scale_factor': scale}}]}}
+    line = lambda n: {n: {'type': 'image', 'texture': f'{TEX}/line', 'size': [inner, 1], 'layer': 2}}
+    rows = [title('head', head, 1.0), gap('g1', 2), line('l1'), gap('g2', 3), {'body': {'type': 'panel', 'size': [inner, '100%c'], 'controls': columns}}]
+    if foot: rows += [gap('g3', 2), line('l2'), gap('g4', 2), title('foot', foot, 0.85)]
+    return {'type': 'image', 'texture': 'textures/smp/board_black', 'alpha': 0.5, 'keep_ratio': False, 'anchor_from': f'{side}_middle', 'anchor_to': f'{side}_middle',
+            'offset': [-8 if side == 'right' else 8, 9], 'size': [width, '100%c + 6px'], 'layer': 40, 'bindings': shown,
+            'controls': [{'content': {'type': 'stack_panel', 'orientation': 'vertical', 'size': [inner, '100%c'], 'anchor_from': 'center', 'anchor_to': 'center', 'layer': 1, 'controls': rows}}]}
 
 
-PALE_F = [1, 0.93, 0.75]
+# in the order of values() in board.js; the first line is the player's own name
+NAMES = ['', 'الدولة', 'الرتبة', 'الفلوس', 'الخزينة', 'القتل', 'الموت', 'K/D', 'وقت اللعب', 'المتصلين']
+WIDTHS = dict(a=98, b=114, c=130, d=150)
+HEAD = 5  # nd~, the width, the switch of the left panel
+SUMS = HEAD + 8 * 11 - 1
+
+
+def right_board(code):
+    return panel('right', WIDTHS[code], '§l§6✦ §eدول العالم §6✦', [
+        {'names': lines('§7' + '\n§7'.join(NAMES), 'right')},
+        {'values': lines('#text', 'left', bindings=[{'binding_name': S, 'binding_name_override': '#text', 'binding_type': 'global'}])}],
+        bind(T, has(T, 'nd~' + code), '#visible'), '§8/menu §7• §8/shop §7• §8/ah')
 
 
 def left_board():
-    row, top = 10, 15
-    h = top + 8 * row + 3
-    im = frame(LW, h, 196, 14)
-    g = icon('coin', 9); im.paste(g, ((LW - 13) * K, round(2.5 * K)), g)
-    write(im, (LW - 16, 6.6), 'ثروة الدول', 7.6, PALE)
-    d = ImageDraw.Draw(im)
-    for i in range(8):
-        y = top + 1 + i * row
-        if i % 2: d.rectangle([3 * K, y * K, (LW - 3) * K - 1, (y + row) * K - 1], fill=(28, 45, 82, 196))
-        medal = [(255, 205, 60), (205, 214, 226), (214, 140, 82)][i] if i < 3 else (44, 62, 98)
-        d.ellipse([(LW - 12.5) * K, (y + .8) * K, (LW - 4.1) * K, (y + 9.2) * K], fill=medal)
-        write(im, (LW - 8.2, y + 5), str(i + 1), 6, INK if i < 3 else (230, 236, 246), 'mm', False)
-    save(im, 'board_left')
-    mine = Image.new('RGBA', ((LW - 4) * K, row * K), (236, 184, 72, 60)); ImageDraw.Draw(mine).rectangle([0, 0, mine.width - 1, mine.height - 1], outline=GOLD + (230,), width=2)
-    save(mine, 'mine')
-    for n, code in zip(ORDER, CODES):
-        p = new(42, row); p.paste(flagpic(n, 11, 8), (31 * K, K)); write(p, (29, 5), AR[n], 6.4, (255, 255, 255)); save(p, f'row_{code}')
-    kids = [{'back': pic('board_left', 0, 0, LW, h)}]
-    for i in range(8):
-        y, code = top + 1 + i * row, cut(S, 4 + i * 8, 1)
-        kids.append({f'mine_{i}': pic('mine', 2, y, LW - 4, row, 2, bind([S, T], f"({code} = {cut(T, 4, 1)})", '#visible'))})
-        for c in CODES: kids.append({f'row_{i}{c}': pic(f'row_{c}', LW - 56, y, 42, row, 3, bind(S, f"({code} = '{c}')", '#visible'))})
-        kids.append({f'v_{i}': value(S, cut(S, 5 + i * 8, 7), 4, y + 1, 34, YELLOW)})
-    # over the middle: free of the stick below, the coordinates and the chat above
-    return {'type': 'panel', 'size': [LW, h], 'anchor_from': 'left_middle', 'anchor_to': 'left_middle', 'offset': [3, -14], 'layer': 19,
-            'bindings': bind(S, has(S, 'ns~1'), '#visible'), 'controls': kids}
+    medals = ['§6#1', '§f#2', '§c#3'] + [f'§7#{i}' for i in range(4, 9)]
+    names = lines('#text', 'right', bindings=bind(T, f"({T} - ('%.{SUMS}s' * {T}))", '#text')); names['size'] = ['100% - 15px', 'default']
+    return panel('left', 112, '§l§6✦ §eثروة الدول §6✦', [
+        {'ranks': lines('\n'.join(medals), 'right')}, {'names': names},
+        {'sums': lines('#text', 'left', [0.33, 1, 0.33], bind(T, text_cut(T, HEAD, SUMS - HEAD), '#text'))}],
+        bind(T, f"({cut(T, 4, 1)} = 'y')", '#visible'))
 
 
 def hud():
     pill = rounded(24 * K, 12 * K, 4 * K, Image.new('RGBA', (24 * K, 12 * K), NAVY + (205,)))
     ImageDraw.Draw(pill).rounded_rectangle([1, 1, pill.width - 2, pill.height - 2], 4 * K, outline=GOLD + (170,), width=2)
     save(pill.resize((48, 24), Image.LANCZOS), 'pill', 9)
+    line = Image.new('RGBA', (128, 1))
+    for x in range(128): line.putpixel((x, 0), PALE + (round(255 * min(1, 1.6 * (1 - abs(x / 63.5 - 1)))),))
+    save(line, 'line')
+    boards = {f'nations_right_{c}': right_board(c) for c in WIDTHS} | {'nations_left': left_board()}
     return {'namespace': 'hud',
             # titles with the mark are the dashboards' post, not something to read
             'hud_title_text': {'bindings': bind(T, lacks(T, 'nd~'), '#visible')},
-            'hud_actionbar_text': {'texture': f'{TEX}/pill'},
-            'nations_right': right_board(), 'nations_left': left_board(),
-            # potion effects stand left of the right dashboard
-            'root_panel/mob_effects_renderer': {'offset': [-(RW + 4), 24]},
-            'root_panel': {'modifications': [{'array_name': 'controls', 'operation': 'insert_back', 'value': [
-                {'nations_right@hud.nations_right': {}}, {'nations_left@hud.nations_left': {}}]}]}}
+            'hud_actionbar_text': {'texture': f'{TEX}/pill'}, **boards,
+            'root_panel': {'modifications': [{'array_name': 'controls', 'operation': 'insert_back', 'value': [{f'{b}@hud.{b}': {}} for b in boards]}]}}
 
 
 # ---------------------------------------------------------------- forms
@@ -230,7 +211,7 @@ PW, PH, IDW = 304, 214, 116
 
 
 def passport():
-    c, x0 = cols(3), PW - IDW - 5
+    c, x0 = COLS, PW - IDW - 5
     im = frame(PW, PH, 250, 20)
     write(im, (x0 - 10, 9.5), 'خدمات المواطن', 10, PALE)
     # the holder's page
@@ -260,8 +241,7 @@ def passport():
         kids.append({f'role_{i}': pic(f'rank_{i}', x0 + 5, y0 + step, 50, 11, 3, bind(P, f"({cut(P, *c['role'])} = '{i}')", '#visible'))})
     for i, (_, k) in enumerate(labels):
         if k == 'role': continue
-        e = f"({P} - ('%.46s' * {P}))" if k == 'name' else cut(P, c['more'][0], 6) if k == 'people' else cut(P, *c[k])
-        kids.append({f'v_{k}': value(P, e, x0 + 6, y0 + i * step + 1, 78 if k == 'name' else 56, dark, shadow=False)})
+        kids.append({f'v_{k}': value(P, *c[k], x0 + 6, y0 + i * step + 1, 78, dark, shadow=False)})
     # the tiles
     for name, a, b, line in (('tile', (38, 60, 104), (24, 40, 74), (86, 112, 164)), ('tile_on', (66, 98, 160), (40, 64, 112), PALE)):
         t = rounded(56 * K, 40 * K, 3 * K, grad(56 * K, 40 * K, a, b, 255)); ImageDraw.Draw(t).rounded_rectangle([1, 1, t.width - 2, t.height - 2], 3 * K, outline=line, width=3); save(t, name)

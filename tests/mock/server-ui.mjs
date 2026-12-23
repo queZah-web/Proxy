@@ -13,7 +13,7 @@ class Form {
   async show(player) {
     seen.push(this); player.lastForm = this;
     if (this.chest) { if (this.buttons.length !== 99) throw new Error("chest size"); for (const b of this.buttons) if (!/^[cgdhx][ \d]{3}(#$|~\D)/.test(b.t) || b.t.slice(5).includes("~")) throw new Error(`chest button ${b.t}`); }
-    if (this.raw?.startsWith("np~") && (this.buttons.length !== 12 || !/^np~[a-h][012][\d,.MBT ]{10}[\d,.MBT ]{10}\d\/8  [\d/ ]{10}\d+\/10 *\S/.test(this.raw))) throw new Error(`passport ${this.raw}`);
+    if (this.raw?.startsWith("np~") && (this.buttons.length !== 12 || !/^np~[a-h][012][\d,.MBT ]{14}[\d,.MBT ]{14}\d\/8  [\d/ ]{10}\d+\/10 *\S/.test(this.raw))) throw new Error(`passport ${this.raw}`);
     if (!player.forms.length) return { canceled: true, cancelationReason: "UserClosed" };
     const a = player.forms.shift(), v = typeof a === "function" ? a(this) : a;
     if (typeof v === "string") {
