@@ -1,0 +1,89 @@
+// In-memory state, saved to world dynamic properties in small batches so
+// 60 players never cause a burst of writes in one tick.
+import { world, system } from "@minecraft/server";
+import { NATIONS, START_MONEY } from "./config.js";
+
+const dirty = new Set();
+/** @type {Map<string, any>} */
+export const players = new Map();
+/** @type {Record<string, any>} */
+export const nations = {};
+/** sector key -> nation id @type {Record<string,string>} */
+export const claims = {};
+/** @type {{wars:any[], history:Record<string,number>, sites:Record<string,any>, pillars:Record<string,string>, carve:number, borders:boolean}} */
+export const meta = { wars: [], history: {}, sites: {}, pillars: {}, carve: -1, borders: true };
+export let ready = false;
+
+const read = (key) => {
+  const raw = world.getDynamicProperty(key);
+  if (typeof raw !== "string") return undefined;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    console.warn(`[nations] bad save data in ${key}, ignored`);
+    return undefined;
+  }
+};
+const source = (key) => {
+  if (key === "claims") return claims;
+  if (key === "meta") return meta;
+  return key[0] === "p" ? players.get(key.slice(2)) : nations[key.slice(2)];
+};
+const write = (key) => {
+  const value = source(key);
+  world.setDynamicProperty(key, value === undefined ? undefined : JSON.stringify(value));
+};
+
+export function load() {
+  for (const n of NATIONS)
+    nations[n.id] = {
+      treasury: 0, tax: 5, president: "", allies: [], asks: [], wins: 0, losses: 0, note: "", coreAt: 0,
+      ...read(`n:${n.id}`),
+    };
+  for (const key of world.getDynamicPropertyIds())
+    if (key.startsWith("p:")) {
+      const p = read(key);
+      if (p) players.set(key.slice(2), p);
+    }
+  Object.assign(claims, read("claims"));
+  Object.assign(meta, read("meta"));
+  ready = true;
+  system.runInterval(() => {
+    let n = 0;
+    for (const key of dirty) {
+      dirty.delete(key);
+      write(key);
+      if (++n >= 4) break;
+    }
+  }, 5);
+}
+
+export function flushAll() {
+  for (const key of dirty) write(key);
+  dirty.clear();
+}
+
+export const saveNation = (id) => dirty.add(`n:${id}`);
+export const savePlayer = (id) => dirty.add(`p:${id}`);
+export const saveClaims = () => dirty.add("claims");
+export const saveMeta = () => dirty.add("meta");
+
+/** Player record, created on first sight. nat "" = no nation; role 0 citizen, 1 minister, 2 president. */
+export function rec(player) {
+  let p = players.get(player.id);
+  if (!p) {
+    p = { name: player.name, nat: "", role: 0, money: START_MONEY, kills: 0, deaths: 0, seen: Date.now(), left: 0, fresh: 1 };
+    players.set(player.id, p);
+    savePlayer(player.id);
+  }
+  return p;
+}
+
+/* Short messages on the action bar keep the normal status line away for a moment. */
+const quiet = new Map();
+export const isQuiet = (id) => (quiet.get(id) ?? 0) > Date.now();
+export function notice(player, text) {
+  quiet.set(player.id, Date.now() + 1600);
+  player.onScreenDisplay.setActionBar(text);
+}
+export const forgetNotice = (id) => quiet.delete(id);

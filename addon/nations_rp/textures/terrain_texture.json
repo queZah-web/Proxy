@@ -1,0 +1,44 @@
+{
+  "resource_pack_name": "nations",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "nations_flag_france": {
+      "textures": "textures/nations/blocks/flag_france"
+    },
+    "nations_flag_germany": {
+      "textures": "textures/nations/blocks/flag_germany"
+    },
+    "nations_flag_russia": {
+      "textures": "textures/nations/blocks/flag_russia"
+    },
+    "nations_flag_mongolia": {
+      "textures": "textures/nations/blocks/flag_mongolia"
+    },
+    "nations_flag_italy": {
+      "textures": "textures/nations/blocks/flag_italy"
+    },
+    "nations_flag_china": {
+      "textures": "textures/nations/blocks/flag_china"
+    },
+    "nations_flag_turkey": {
+      "textures": "textures/nations/blocks/flag_turkey"
+    },
+    "nations_flag_japan": {
+      "textures": "textures/nations/blocks/flag_japan"
+    },
+    "nations_flag_algeria": {
+      "textures": "textures/nations/blocks/flag_algeria"
+    },
+    "nations_flag_egypt": {
+      "textures": "textures/nations/blocks/flag_egypt"
+    },
+    "nations_flag_iraq": {
+      "textures": "textures/nations/blocks/flag_iraq"
+    },
+    "nations_flag_uae": {
+      "textures": "textures/nations/blocks/flag_uae"
+    }
+  }
+}

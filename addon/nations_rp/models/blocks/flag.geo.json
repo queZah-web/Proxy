@@ -1,0 +1,179 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.nations_flag",
+        "texture_width": 128,
+        "texture_height": 128,
+        "visible_bounds_width": 4,
+        "visible_bounds_height": 4,
+        "visible_bounds_offset": [
+          0,
+          1,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "flag",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -7,
+                0,
+                -1
+              ],
+              "size": [
+                2,
+                30,
+                2
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    100,
+                    0
+                  ],
+                  "uv_size": [
+                    14,
+                    128
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    100,
+                    0
+                  ],
+                  "uv_size": [
+                    14,
+                    128
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    100,
+                    0
+                  ],
+                  "uv_size": [
+                    14,
+                    128
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    100,
+                    0
+                  ],
+                  "uv_size": [
+                    14,
+                    128
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    100,
+                    0
+                  ],
+                  "uv_size": [
+                    8,
+                    8
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    100,
+                    60
+                  ],
+                  "uv_size": [
+                    8,
+                    8
+                  ]
+                }
+              }
+            },
+            {
+              "origin": [
+                -5,
+                15,
+                -0.5
+              ],
+              "size": [
+                21,
+                14,
+                1
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    96,
+                    60
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    60
+                  ],
+                  "uv_size": [
+                    96,
+                    60
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    94,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    60
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    94,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    60
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    96,
+                    2
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    57
+                  ],
+                  "uv_size": [
+                    96,
+                    2
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

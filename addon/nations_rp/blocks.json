@@ -1,0 +1,43 @@
+{
+  "format_version": [
+    1,
+    1,
+    0
+  ],
+  "nations:flag_france": {
+    "sound": "cloth"
+  },
+  "nations:flag_germany": {
+    "sound": "cloth"
+  },
+  "nations:flag_russia": {
+    "sound": "cloth"
+  },
+  "nations:flag_mongolia": {
+    "sound": "cloth"
+  },
+  "nations:flag_italy": {
+    "sound": "cloth"
+  },
+  "nations:flag_china": {
+    "sound": "cloth"
+  },
+  "nations:flag_turkey": {
+    "sound": "cloth"
+  },
+  "nations:flag_japan": {
+    "sound": "cloth"
+  },
+  "nations:flag_algeria": {
+    "sound": "cloth"
+  },
+  "nations:flag_egypt": {
+    "sound": "cloth"
+  },
+  "nations:flag_iraq": {
+    "sound": "cloth"
+  },
+  "nations:flag_uae": {
+    "sound": "cloth"
+  }
+}
