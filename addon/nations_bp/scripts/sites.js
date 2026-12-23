@@ -1,18 +1,18 @@
 // Puts the lobby, the eight nation spawns, their fences and roads into the
 // world, and draws the giant flags players can buy.
 import { world, system, BlockVolume } from "@minecraft/server";
-import { NATIONS } from "./config.js";
+import { NATIONS, LOBBY_HALF } from "./config.js";
 import { byId, OVERWORLD } from "./geo.js";
 import { Plan, execute, withArea } from "./blocks.js";
 import { FLAGS, FLAG_BLOCKS } from "./flags.js";
 import { ARRIVE, drawNation, plantRound } from "./nations.js";
-import { HUB, HUB_ARRIVE, drawHub } from "./lobby.js";
+import { HUB_ARRIVE, drawHub, drawButton, drawLimit } from "./lobby.js";
 import { route, band, drawWay, drawFence, fenceColumns } from "./roads.js";
 import { survey, groundY, ease, ring, key, SOFT } from "./terrain.js";
 import { TREE, noise } from "./arch.js";
 import { meta, saveMeta } from "./store.js";
 
-const PAD = HUB + 5, EASE = PAD + 54; // flat ground of the lobby, and where the natural land begins
+const PAD = LOBBY_HALF, EASE = PAD + 54; // flat ground of the lobby, and where the natural land begins
 const SPOT = 9, SPOT_EASE = 62; // the same for a nation's spawn
 const CLEAR = 60;
 export const FLAG_W = 48, FLAG_H = 32;
@@ -139,7 +139,10 @@ export async function buildSites(report = (_id, _f) => {}) {
             s = meta.sites[id] = { y, done: 0 };
             saveMeta();
           }
-          if (id === "hub") await buildHub(s.y);
+          if (id === "hub") {
+            meta.extras = 0;
+            await buildHub(s.y);
+          }
           else await buildNation(byId[id], meta.sites.hub.y, s.y);
           s.done = 1;
           saveMeta();
@@ -151,6 +154,18 @@ export async function buildSites(report = (_id, _f) => {}) {
         }
       }
     }
+    if (!meta.extras && siteReady("hub")) {
+      // also reaches worlds that were built before the button existed
+      building = "hub";
+      const p = new Plan(0, meta.sites.hub.y, 0);
+      drawButton(p);
+      drawLimit(p);
+      await execute(p);
+      meta.extras = 1;
+      saveMeta();
+    }
+  } catch (e) {
+    console.warn(`[nations] extras: ${e}\n${e?.stack ?? ""}`);
   } finally {
     building = "";
   }

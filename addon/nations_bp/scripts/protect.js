@@ -1,10 +1,11 @@
 // Who may touch what. The before-events here run for every click, so they
 // only do arithmetic and map lookups.
 import { world, system } from "@minecraft/server";
-import { COMBAT_SEC, SCORE_KILL } from "./config.js";
-import { zoneAt, inWorld } from "./geo.js";
-import { players, claims, savePlayer, ready, notice, forgetNotice } from "./store.js";
+import { COMBAT_SEC, SCORE_KILL, DANGER_RANGE, LOBBY_HALF } from "./config.js";
+import { zoneAt, inWorld, nationAt, OVERWORLD } from "./geo.js";
+import { players, claims, plots, savePlayer, ready, notice, forgetNotice } from "./store.js";
 import { friends, fighting, title, score } from "./politics.js";
+import { lockedFor, ownerName } from "./plots.js";
 import { softSave, arenaAt, hardKill, forgetArena } from "./arena.js";
 
 export const BYPASS = "nations_bypass";
@@ -13,6 +14,9 @@ export const MENU_ITEM = "nations:passport";
 /** Things anyone may use in public places. */
 const PUBLIC = /door|button|pressure_plate|gate|lever|crafting_table|ender_chest|cartography|loom|smithing|stonecutter|lectern|bell$|(^|:)bed$/;
 
+/** Clicking these opens them instead of placing something. */
+const HOLDS = /chest|barrel|furnace|smoker|shulker_box|hopper|dropper|dispenser|anvil|enchanting_table|brewing_stand|crafter|beacon|grindstone/;
+
 export const ownerAt = (zone) => (zone.kind === "sector" ? claims[zone.sector] : zone.nation?.id);
 
 /** "" = allowed, otherwise why not. */
@@ -20,11 +24,15 @@ export function denyBuild(player, x, z) {
   if (player.hasTag(BYPASS)) return "";
   const zone = zoneAt(x, z, player.dimension.id), nat = players.get(player.id)?.nat;
   if (zone.kind === "void") return "§cهنا نهاية العالم.";
-  if (zone.kind === "hub" || zone.kind === "arena") return "§cاللوبي والمنطقة المحايدة محمية.";
+  if (zone.kind === "hub" || zone.kind === "arena") return "§cاللوبي محمي، ما تكدر تبني أو تكسر بيه.";
   if (zone.kind === "capital") return "§cسبون الدولة محمي (15×15)، ابنِ حوله.";
   if (zone.kind === "fence") return "§cسياج الحدود محمي.";
   const owner = ownerAt(zone);
-  if (!owner || owner === nat) return "";
+  if (!owner) return "";
+  if (owner === nat) {
+    const lock = zone.kind === "nation" && lockedFor(player.id, nat, x, z);
+    return lock ? `§cهاي المنطقة محمية باسم §f${ownerName(lock)}§c.` : "";
+  }
   return `§cهاي أرض ${title(owner)}§c، ما تكدر تعدّل بيها.`;
 }
 
@@ -36,6 +44,20 @@ function denyUse(player, block, holding) {
     if (zone.kind === "hub" || zone.kind === "arena" || zone.kind === "capital" || !owner || friends(nat, owner)) return "";
   }
   return denyBuild(player, block.x, block.z);
+}
+
+/** Things that spread, flow or push into the land next door. */
+const DANGER = /lava|water_bucket|cod_bucket|salmon_bucket|pufferfish_bucket|tropical_fish_bucket|axolotl_bucket|tadpole_bucket|powder_snow_bucket|flint_and_steel|fire_charge|piston|dispenser/;
+/** Too close to protected land for one of those? */
+export function tooClose(player, x, z) {
+  if (player.dimension.id !== OVERWORLD || player.hasTag(BYPASS)) return false;
+  const R = DANGER_RANGE, nat = players.get(player.id)?.nat, far = Math.max(Math.abs(x), Math.abs(z));
+  if (far <= LOBBY_HALF + R) return true;
+  for (const dx of [-R, 0, R]) for (const dz of [-R, 0, R]) {
+    const n = nationAt(x + dx, z + dz);
+    if (n && n.id !== nat) return true;
+  }
+  return !!nat && plots[nat].some((p) => p.on && p.o !== player.id && !p.ok.includes(player.id) && x >= p.a - R && x <= p.c + R && z >= p.b - R && z <= p.d + R);
 }
 
 const lastWarn = new Map();
@@ -65,7 +87,7 @@ export function pvpAllowed(a, b) {
   if (["hub", "arena"].includes(za.kind) || ["hub", "arena"].includes(zb.kind)) return false;
   if (na && friends(na, nb)) return false;
   if (fighting(na, nb)) return true;
-  // outside a war you can only fight in unclaimed land
+  // outside a war you can fight anywhere but in the lobby and on a nation's land
   return !ownerAt(za) && !ownerAt(zb);
 }
 
@@ -95,10 +117,11 @@ export function installProtection(openMenu) {
       // the block would be placed on the clicked side: check that column too
       const [dx, dz] = STEP[ev.blockFace] ?? [0, 0];
       if (dx || dz) {
-        const to = zoneAt(block.x + dx, block.z + dz, player.dimension.id), from = zoneAt(block.x, block.z, player.dimension.id);
-        if ((to.key !== from.key || to.kind !== from.kind) && !PUBLIC.test(block.typeId)) why = denyBuild(player, block.x + dx, block.z + dz);
+        const opens = PUBLIC.test(block.typeId) || (HOLDS.test(block.typeId) && !player.isSneaking);
+        if (!opens) why = denyBuild(player, block.x + dx, block.z + dz);
       }
     }
+    if (!why && itemStack && DANGER.test(itemStack.typeId) && tooClose(player, block.x, block.z)) why = `§cممنوع هذا الشي على بعد ${DANGER_RANGE} بلوكات من أرض محمية.`;
     if (!why) return;
     ev.cancel = true;
     if (ev.isFirstEvent) warn(player, why);
@@ -126,7 +149,7 @@ export function installProtection(openMenu) {
     const open = all.filter((b) => {
       if (!inWorld(b.x, b.z, dim)) return false;
       const zone = zoneAt(b.x, b.z, dim);
-      return zone.kind === "wild" || (zone.kind === "sector" && !claims[zone.sector]);
+      return zone.kind === "wild" || zone.kind === "open" || (zone.kind === "sector" && !claims[zone.sector]);
     });
     if (open.length !== all.length) ev.setImpactedBlocks(open);
   });
@@ -141,7 +164,7 @@ export function installProtection(openMenu) {
     if (b.typeId === "minecraft:player") {
       if (!pvpAllowed(a, b)) {
         ev.cancel = true;
-        warn(/** @type {any} */ (a), "§cالقتال ممنوع هنا بدون حرب.");
+        warn(/** @type {any} */ (a), "§cالقتال ممنوع هنا، هاي منطقة محمية.");
         return;
       }
       const until = Date.now() + COMBAT_SEC * 1000;

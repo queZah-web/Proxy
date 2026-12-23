@@ -132,6 +132,9 @@ export class Dimension {
   containsBlock(v, f) { const no = f.excludeTypes.map((i) => ids.get(i)); let hit = false; this.each(v, (c, i) => { if (!no.includes(c[i])) { hit = true; return false; } }); return hit; }
   setBlockType(l, t) { free("setBlockType"); check(t); this.each({ from: l, to: l }, (c, i) => { c[i] = num(t); }); }
   spawnItem() { free("spawnItem"); }
+  entities = [];
+  spawnEntity(typeId, l) { free("spawnEntity"); if (typeId !== "nations:hologram" || !this.isChunkLoaded(l)) throw new Error(`spawn ${typeId}`); const e = { typeId, location: { ...l }, nameTag: "", isValid: true, teleport(t) { this.location = { ...t }; }, remove: () => { this.entities = this.entities.filter((v) => v !== e); } }; this.entities.push(e); return e; }
+  getEntities({ type }) { return this.entities.filter((e) => e.typeId === type); }
 }
 const dims = { "minecraft:overworld": new Dimension("minecraft:overworld", MIN, MAX), "minecraft:nether": new Dimension("minecraft:nether", 0, 128), "minecraft:the_end": new Dimension("minecraft:the_end", 0, 256) };
 

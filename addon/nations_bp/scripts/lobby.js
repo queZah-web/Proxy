@@ -2,7 +2,7 @@
 // four streets. Middle: the arrival square. North: the castle on its rock.
 // East: the lake with pagoda and great torii. West: zen garden and tea house.
 // South: bamboo walk along the water. Corners: village, shrine, two arenas.
-import { NATIONS, ARENAS, HUB_RADIUS } from "./config.js";
+import { NATIONS, ARENAS, HUB_RADIUS, LOBBY_HALF } from "./config.js";
 import * as A from "./arch.js";
 const { TILE, TREE, noise, toro, bench, bed, pond, grove, torii, pagoda, bridge, eaves, irimoya, stairRing, house, blob, petals, meadow } = A;
 
@@ -476,6 +476,28 @@ function gate(q, n) {
   q.sign(-6, 2, -3, "n", `§l${n.name}`).sign(6, 2, -3, "n", `§l${n.name}`);
 }
 
+/** Middle of the square: a small stand with a button on each side, see wild.js. */
+export function drawButton(p) {
+  p.box(-3, 1, -3, 3, 7, 3, "air").cyl(0, 0, 3.4, 0, 0, "prismarine_bricks").cyl(0, 0, 2.4, 1, 1, "smooth_quartz_slab");
+  p.box(-2, 1, -2, 2, 1, 2, "air").cyl(0, 0, 2.4, 1, 1, "smooth_quartz_slab");
+  both((a) => both((b) => p.set(a * 2, 0, b * 2, "sea_lantern").set(a * 2, 1, b * 2, "quartz_bricks").set(a * 2, 2, b * 2, "cherry_fence").set(a * 2, 3, b * 2, "lantern")));
+  p.set(0, 1, 0, "chiseled_quartz_block").set(0, 2, 0, "lodestone").set(0, 3, 0, "smooth_quartz_slab");
+  p.set(0, 2, 1, "cherry_button@s").set(0, 2, -1, "cherry_button@n").set(1, 2, 0, "cherry_button@e").set(-1, 2, 0, "cherry_button@w");
+}
+/** Bright line in the ground where the lobby's protection ends. */
+export function drawLimit(p) {
+  const L = LOBBY_HALF - 1;
+  for (let k = 0; k < 4; k++) {
+    const q = p.at(0, 0, 0, k);
+    q.box(-L, 0, L, L - 1, 0, L, "light_blue_concrete");
+    for (let m = -L; m < L; m++) {
+      const v = (m + L) % 6;
+      if (v === 0) q.set(m, 0, L, "sea_lantern");
+      else if (v === 1 || v === 5) q.set(m, 0, L, "white_concrete");
+    }
+  }
+}
+
 export function drawHub(p) {
   plaza(p);
   village(p.at(-68, 0, -68));
@@ -487,5 +509,7 @@ export function drawHub(p) {
   for (const a of ARENAS) arena(p.at(a.x, 0, a.z), a.soft);
   streets(p);
   wallAndGates(p);
+  drawButton(p);
+  drawLimit(p);
   meadow(p, -HUB + 2, -HUB + 2, HUB - 2, HUB - 2, 0.1);
 }

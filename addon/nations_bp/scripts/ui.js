@@ -4,8 +4,9 @@ import { world, system, ItemStack } from "@minecraft/server";
 import { ActionFormData, ModalFormData, MessageFormData, FormCancelationReason } from "@minecraft/server-ui";
 import * as C from "./config.js";
 import { byId, zoneAt } from "./geo.js";
-import { rec, players, nations, claims, meta, saveNation, saveMeta, savePlayer } from "./store.js";
+import { rec, players, nations, claims, meta, savePlots, saveNation, saveMeta, savePlayer } from "./store.js";
 import * as P from "./politics.js";
+import { addPlot, dropPlot, plotsOf, marking, showing } from "./plots.js";
 import { travel, arrive } from "./travel.js";
 import { SELL, BUY } from "./market.js";
 import { flagSpot, flagSpotClear, buildFlag, building, SITES, siteReady, buildSites } from "./sites.js";
@@ -81,6 +82,7 @@ async function main(player) {
     [
       ["§1الانتقال", "textures/items/ender_pearl", () => travelMenu(player, back)],
       ["§1دولتي", flagIcon(n.id), () => nationMenu(player, back)],
+      ["§1حماية بنائي", "textures/nations/shield", () => plotMenu(player, back)],
       ["§1السوق", "textures/items/emerald", () => market(player, back)],
       ["§1الأعلام", "textures/nations/passport", () => flags(player, back)],
       [w ? "§4الحرب الحالية" : "§1الحرب والدبلوماسية", "textures/items/diamond_sword", () => diplomacy(player, back)],
@@ -93,13 +95,13 @@ async function main(player) {
 /* ---------- choosing a nation ---------- */
 
 export async function pickNation(player) {
-  const cap = P.capacity();
+  const cap = C.MAX_MEMBERS, l = player.location, out = zoneAt(Math.floor(l.x), Math.floor(l.z), player.dimension.id).kind !== "hub";
   await menu(
     player,
     "اختار دولتك",
-    "§7كل دولة إلها أرض وسبون وعلم. أول واحد ينضم يصير §6الرئيس§7.",
-    C.NATIONS.map((n) => {
-      const c = P.active(n.id).length;
+    "§7كل دولة إلها أرض وسبون وعلم. أول واحد ينضم يصير §6الرئيس§7، وبعده 9 مواطنين.\n\nتريد تجمع موارد أول؟ سد القائمة واضغط زر الانتقال العشوائي بنص اللوبي.",
+    [out && ["§1الرجوع للوبي", "textures/nations/globe", () => travel(player, "hub")], ...C.NATIONS.map((n) => {
+      const c = P.members(n.id).length;
       return [`§l§0${n.name}§r\n${c >= cap ? "§4ممتلئة" : "§8المواطنين"} ${c}/${cap}${nations[n.id].president ? "" : " §2بدون رئيس"}`, flagIcon(n.id), async () => {
         const pres = players.get(nations[n.id].president);
         const yes = await confirm(player, `${n.glyph} ${n.name}`, `§7الرئيس: §f${pres?.name ?? "ماكو، تصير انت!"}\n§7القوة: §e${P.power(n.id)}\n§7القطاعات: §e${P.sectorsOf(n.id).length}\n\n§fتنضم إلى ${n.name}؟`);
@@ -119,7 +121,7 @@ export async function pickNation(player) {
         ranking();
         if (!arrive(player, n.id)) player.sendMessage("§eسبون دولتك قيد البناء، راح تكدر تنتقل إلها من الجواز بعد شوية.");
       }];
-    }),
+    })],
   );
 }
 
@@ -144,6 +146,75 @@ async function travelMenu(player, back) {
   ], back);
 }
 
+/* ---------- private plots ---------- */
+
+async function plotMenu(player, back) {
+  const id = rec(player).nat, again = () => plotMenu(player, back), from = marking.get(player.id);
+  if (!id) return;
+  const mine = plotsOf(id, player.id);
+  const made = (err) => {
+    if (err) return oops(player, err);
+    marking.delete(player.id);
+    showing.set(player.id, Date.now() + 20000);
+    player.sendMessage(`${ICON.shield} §aانحمت المنطقة! §7محد غيرك يكدر يكسر أو يبني أو يفتح صناديق بيها.`);
+    player.playSound("random.levelup", { volume: 0.5 });
+  };
+  await menu(player, "حماية بنائي", `§7اقفل منطقة بيها بناءك، وحتى مواطنين دولتك ما يكدرون يخربوها. الحماية من القاع للسما.\n\n§7مناطقك: §e${mine.length}/${C.MAX_PLOTS}§7   أكبر حجم: §e${C.PLOT_SIDE}×${C.PLOT_SIDE}${from ? `\n§eالزاوية الأولى: ${from.x}, ${from.z}` : ""}`, [
+    from && ["§2هنا الزاوية الثانية (احمِ المنطقة)", undefined, () => {
+      const l = player.location;
+      made(addPlot(player, from.x, from.z, Math.floor(l.x), Math.floor(l.z)));
+    }],
+    from && ["§4إلغاء التحديد", undefined, () => {
+      marking.delete(player.id);
+      return again();
+    }],
+    !from && ["§1مربع حولي\n§8أسهل طريقة", undefined, async () => {
+      const max = Math.floor((C.PLOT_SIDE - 1) / 2);
+      const r = await show(new ModalFormData().title("مربع حولي").slider("كم بلوكة من مكانك لكل جهة؟", 1, max, { defaultValue: 10, valueStep: 1 }).submitButton("احمِ المنطقة"), player);
+      if (r.canceled) return;
+      const v = Number(r.formValues?.[0]), x = Math.floor(player.location.x), z = Math.floor(player.location.z);
+      made(addPlot(player, x - v, z - v, x + v, z + v));
+    }],
+    !from && ["§1تحديد زاويتين\n§8اوگف بالزاوية الأولى واضغط", undefined, () => {
+      marking.set(player.id, { x: Math.floor(player.location.x), z: Math.floor(player.location.z) });
+      player.sendMessage(`${ICON.shield} §eتحددت الزاوية الأولى. §7روح للزاوية المقابلة وافتح نفس القائمة. الخط الأصفر يوضح المنطقة.`);
+    }],
+    ...mine.map((p, i) => [`§0منطقة ${i + 1}: ${p.c - p.a + 1}×${p.d - p.b + 1}\n${p.on ? "§2مقفلة" : "§4مفتوحة"} §8(${p.a}, ${p.b})`, undefined, () => plotEdit(player, id, p, again)]),
+    ["§1إظهار حدود المناطق (30 ثانية)", undefined, () => {
+      showing.set(player.id, Date.now() + 30000);
+      player.sendMessage("§aالأخضر مناطقك§7، و§cالأحمر مناطق غيرك§7.");
+    }],
+  ], back);
+}
+
+async function plotEdit(player, id, plot, back) {
+  const still = () => rec(player).nat === id && plotsOf(id, player.id).includes(plot);
+  if (!still()) return;
+  const friends = plot.ok.map((v) => players.get(v)?.name).filter(Boolean);
+  await menu(player, "المنطقة", `§7الحجم: §e${plot.c - plot.a + 1}×${plot.d - plot.b + 1}\n§7الحالة: ${plot.on ? "§aمقفلة: محد غيرك يعدّل بيها" : "§cمفتوحة لكل المواطنين"}\n§7المسموح إلهم: §f${friends.join("، ") || "-"}`, [
+    [plot.on ? "§4فتح للمواطنين" : "§2قفل على المواطنين", undefined, () => {
+      if (!still()) return;
+      plot.on = !plot.on;
+      savePlots(id);
+      return plotEdit(player, id, plot, back);
+    }],
+    ["§1السماح لأصدقائي", undefined, async () => {
+      const others = P.members(id).filter(([pid]) => pid !== player.id);
+      if (!others.length) return oops(player, "ماكو مواطنين غيرك حالياً.");
+      const f = new ModalFormData().title("المسموح إلهم");
+      for (const [pid, m] of others) f.toggle(m.name, { defaultValue: plot.ok.includes(pid) });
+      const r = await show(f.submitButton("حفظ"), player);
+      if (r.canceled || !still()) return;
+      plot.ok = others.filter(([pid], i) => r.formValues?.[i] && players.get(pid)?.nat === id).map(([pid]) => pid);
+      savePlots(id);
+      player.sendMessage("§aتم الحفظ.");
+    }],
+    ["§4حذف الحماية", undefined, async () => {
+      if ((await confirm(player, "حذف الحماية", "§cبناءك يبقى، بس كل المواطنين يكدرون يعدّلون بيه. متأكد؟")) && still()) dropPlot(id, plot);
+    }],
+  ], back);
+}
+
 /* ---------- my nation ---------- */
 
 async function nationMenu(player, back) {
@@ -154,7 +225,7 @@ async function nationMenu(player, back) {
   const body = [
     `§7القوة: §e${P.power(id)}   §7القطاعات: §e${P.sectorsOf(id).length}/${P.maxSectors(id)}`,
     `§7الضريبة: §e${n.tax}%   §7الانتصارات: §a${n.wins}§7/§c${n.losses}`,
-    `§7المواطنين (${list.length}):`,
+    `§7اللاعبين (${list.length}/${C.MAX_MEMBERS}):`,
     ...list.slice(0, 25).map(([pid, m]) => `${on.has(pid) ? "§a●" : "§8○"} §f${m.name} §8- §e${P.RANKS[m.role]}`),
   ].join("\n");
   const boss = p.role === 2;
@@ -341,7 +412,7 @@ async function diplomacy(player, back) {
   const boss = p.role === 2;
   if (w) {
     const foe = w.a === id ? w.b : w.a;
-    return menu(player, "الحرب", `${P.title(w.a)} §f${w.sa} - ${w.sb} ${P.title(w.b)}\n\n§7الحالة: ${w.phase === "on" ? "§cقتال" : "§eتحضير"}\n§7اقتل العدو: §e+${C.SCORE_KILL}\n§7احتل قطاع: §e+${C.SCORE_SECTOR}\n§7وقف ${C.CORE_CAPTURE_SEC} ثانية بساحة عاصمتهم: §e+${C.SCORE_CORE}${w.peace === foe ? "\n\n§aالعدو يعرض السلام!" : ""}`, [
+    return menu(player, "الحرب", `${P.title(w.a)} §f${w.sa} - ${w.sb} ${P.title(w.b)}\n\n§7الحالة: ${w.phase === "on" ? "§cقتال" : "§eتحضير"}\n§7اقتل العدو: §e+${C.SCORE_KILL}\n§7احتل قطاع: §e+${C.SCORE_SECTOR}\n§7وقف ${C.CORE_CAPTURE_SEC} ثانية بسبون دولتهم: §e+${C.SCORE_CORE}${w.peace === foe ? "\n\n§aالعدو يعرض السلام!" : ""}`, [
       boss && [w.peace === foe ? "§2قبول السلام" : "§1عرض السلام", undefined, () => bossOf(player, id) && oops(player, P.offerPeace(id))],
       boss && ["§4استسلام", undefined, async () => {
         if ((await confirm(player, "استسلام", "§cتخسرون الحرب وجزء من الخزينة. متأكد؟")) && bossOf(player, id)) oops(player, P.surrender(id));
@@ -417,6 +488,7 @@ async function admin(player) {
         if (r.canceled || !o.isValid) return;
         const [ni, boss, cash] = r.formValues ?? [], want = C.NATIONS[Number(ni) - 1]?.id ?? "";
         const p = rec(o);
+        if (p.nat !== want && want && P.isFull(want)) return oops(player, "الدولة ممتلئة.");
         if (p.nat !== want) {
           if (p.nat) P.leave(o.id, true);
           p.left = 0;

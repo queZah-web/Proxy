@@ -8,13 +8,15 @@ export const WORLD_CHUNKS = 625;
 
 /** Half side of the walled lobby at 0,0. */
 export const HUB_RADIUS = 110;
+/** The protected square round the lobby ends here: five blocks outside its wall. */
+export const LOBBY_HALF = HUB_RADIUS + 5;
 /** Every nation is a square: this many blocks from its spawn to each side. */
 export const NATION_HALF = 400;
 /** Distance between the middles of neighbouring squares; the rest is a lane. */
 export const NATION_STEP = 816;
 /** Half side of the small protected spawn in the middle of a nation (15 x 15). */
 export const SPAWN_HALF = 7;
-/** Up to here is neutral ground or a nation; beyond is free land. */
+/** Up to here are the nations and the open ground between them; beyond is claimable land. */
 export const NATION_EDGE = 1232;
 /** Side of one claimable sector in the free lands. */
 export const SECTOR = 250;
@@ -23,6 +25,16 @@ export const ARENAS = [
   { id: "soft", soft: true, name: "أرينا المبتدئين", x: -68, z: 68, r: 18 },
   { id: "hard", soft: false, name: "أرينا الأقوياء", x: 68, z: 68, r: 18 },
 ];
+
+/** Citizens of one nation: nine and their president. */
+export const MAX_MEMBERS = 10;
+/** Private plots of one citizen, and the longest side of a plot. */
+export const MAX_PLOTS = 3;
+export const PLOT_SIDE = 64;
+/** Wait between two random trips. */
+export const WILD_COOLDOWN_SEC = 60;
+/** Nobody pours lava or lights fires this close to land where they may not build. */
+export const DANGER_RANGE = 8;
 
 export const START_MONEY = 500;
 export const PAY_EVERY_MIN = 10; // online salary period
@@ -52,7 +64,7 @@ export const TELEPORT_SEC = 5;
 export const COMBAT_SEC = 15;
 export const BIG_FLAG_COST = 800;
 
-export const SHOW_BORDERS = true; // soft glow at the world's edge and round claimed sectors
+export const SHOW_BORDERS = true; // soft glow at the world's edge, the lobby's limit and round claimed sectors
 
 /**
  * The nations are the eight squares round the lobby: gx, gz is the place in the

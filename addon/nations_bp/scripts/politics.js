@@ -4,6 +4,7 @@ import * as C from "./config.js";
 import { zoneAt, byId, OVERWORLD } from "./geo.js";
 import { players, nations, claims, meta, rec, savePlayer, saveNation, saveClaims, saveMeta, notice } from "./store.js";
 import { siteSpawn } from "./sites.js";
+import { dropPlotsOf } from "./plots.js";
 
 const MIN = 60000, DAY = 86400000;
 export const RANKS = ["مواطن", "وزير", "رئيس"];
@@ -42,12 +43,8 @@ export function treasury(id, delta) {
 
 /* ---------- membership ---------- */
 
-/** Keeps nations balanced: nobody can grow far past the average. */
-export function capacity() {
-  let total = 0;
-  for (const n of C.NATIONS) total += active(n.id).length;
-  return Math.max(6, Math.ceil(((total + 1) / C.NATIONS.length) * 1.6) + 1);
-}
+/** Nine citizens and a president, whoever is online. */
+export const isFull = (id) => members(id).length >= C.MAX_MEMBERS;
 
 /** Every action returns "" when it worked, or the reason it did not. */
 export function join(player, id) {
@@ -55,7 +52,7 @@ export function join(player, id) {
   if (p.nat) return "انت أصلاً بدولة، اطلع منها أول.";
   const wait = p.left + C.SWITCH_HOURS * 60 * MIN - Date.now();
   if (wait > 0) return `لازم تنتظر ${Math.ceil(wait / (60 * MIN))} ساعة قبل ما تنضم لدولة ثانية.`;
-  if (active(id).length >= capacity()) return "هاي الدولة ممتلئة حالياً، اختار دولة ثانية حتى تبقى متوازنة.";
+  if (isFull(id)) return `هاي الدولة ممتلئة (${C.MAX_MEMBERS} لاعبين: رئيس و${C.MAX_MEMBERS - 1} مواطنين). اختار دولة ثانية.`;
   p.nat = id;
   p.role = 0;
   if (!players.has(nations[id].president)) {
@@ -84,6 +81,7 @@ export function leave(pid, kicked = false) {
   p.role = 0;
   p.left = kicked ? 0 : Date.now();
   savePlayer(pid);
+  dropPlotsOf(id, pid);
   if (nations[id].president === pid) {
     const next = active(id).sort(([, a], [, b]) => b.role - a.role || b.seen - a.seen)[0];
     nations[id].president = next ? next[0] : "";

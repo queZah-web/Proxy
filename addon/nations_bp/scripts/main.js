@@ -6,7 +6,8 @@ import { dropStaleAreas } from "./blocks.js";
 import { buildSites, SITES, siteReady } from "./sites.js";
 import { installProtection, forget, inCombat, MENU_ITEM } from "./protect.js";
 import { holdFighters } from "./arena.js";
-import { hud, borderGlow, ranking, forgetHud } from "./hud.js";
+import { installWild, forgetTrip } from "./wild.js";
+import { hud, borderGlow, plotGlow, ranking, forgetHud } from "./hud.js";
 import { openMenu, openAdmin, pickNation } from "./ui.js";
 import { arrive, travel } from "./travel.js";
 import * as P from "./politics.js";
@@ -34,6 +35,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: reg }) => {
 });
 
 installProtection(openMenu);
+installWild();
 
 world.afterEvents.itemUse.subscribe(({ source, itemStack }) => {
   if (itemStack?.typeId === MENU_ITEM && ready) openMenu(source);
@@ -61,14 +63,16 @@ function welcome(player) {
   savePlayer(player.id);
   P.tag(player);
   passport(player);
-  if (r.nat) return;
+  // whoever is out gathering before choosing a nation stays where they were
+  if (r.nat || r.met) return;
   if (!arrive(player, "hub")) {
     waiting.add(player.id);
     player.sendMessage(`${ICON.globe} §eالعالم ينبني لأول مرة، انتظر شوية وراح تنتقل للوبي.`);
     return;
   }
+  r.met = 1;
   P.setHome(player);
-  player.sendMessage(`${ICON.globe} §6أهلاً بيك بعالم الدول!§r §7استخدم §fالجواز§7 أو اكتب §f/menu`);
+  player.sendMessage(`${ICON.globe} §6أهلاً بيك بعالم الدول!§r §7استخدم §fالجواز§7 أو اكتب §f/menu§7. وتريد تجمع موارد أول؟ زر الانتقال العشوائي بنص اللوبي.`);
   system.runTimeout(() => {
     if (player.isValid && !rec(player).nat) pickNation(player).catch((e) => console.warn(`[nations] pick: ${e}`));
   }, 60);
@@ -82,6 +86,7 @@ world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
 });
 world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   forget(playerId);
+  forgetTrip(playerId);
   forgetHud(playerId);
   waiting.delete(playerId);
   greeted.delete(playerId);
@@ -95,7 +100,7 @@ const greeted = new Set();
 
 /* ---------- main loop ---------- */
 
-const STEPS = /** @type {[string, (p: any) => void][]} */ ([["hud", hud], ["arena", (p) => holdFighters(p, inCombat(p.id) > 0)], ["glow", borderGlow]]);
+const STEPS = /** @type {[string, (p: any) => void][]} */ ([["hud", hud], ["arena", (p) => holdFighters(p, inCombat(p.id) > 0)], ["glow", borderGlow], ["plots", plotGlow]]);
 /** Each player is handled once a second, but never all in the same tick. */
 function perSecond(player) {
   if (!greeted.has(player.id)) {

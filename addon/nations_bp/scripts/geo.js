@@ -1,5 +1,5 @@
 // Territory maths. Pure functions: called for every block a player touches.
-import { WORLD_CHUNKS, HUB_RADIUS, NATION_HALF, NATION_STEP, NATION_EDGE, SPAWN_HALF, SECTOR, ARENAS, NATIONS } from "./config.js";
+import { WORLD_CHUNKS, LOBBY_HALF, NATION_HALF, NATION_STEP, NATION_EDGE, SPAWN_HALF, SECTOR, ARENAS, NATIONS } from "./config.js";
 
 export const OVERWORLD = "minecraft:overworld";
 export const NETHER = "minecraft:nether";
@@ -10,6 +10,7 @@ for (const n of NATIONS) {
   n.x = n.gx * NATION_STEP;
   n.z = n.gz * NATION_STEP;
   n.turn = n.gz < 0 ? 0 : n.gz > 0 ? 2 : n.gx < 0 ? 3 : 1; // quarter turns that make its gate face the lobby
+  n.door = n.gz ? { x: n.gx * 448, z: n.gz * 416 } : { x: n.gx * 416, z: 0 }; // the gate in its fence
   grid.set(n.gx * 3 + n.gz, n);
 }
 
@@ -47,8 +48,9 @@ export function nationAt(x, z) {
 
 /**
  * What is at this column?
- * kind: void | hub (lobby and neutral ground) | arena | capital (the 15 x 15
- * spawn) | fence | nation | sector | wild
+ * kind: void | hub (the lobby) | arena | open (roads and all ground between
+ * the nations) | capital (the 15 x 15 spawn) | fence (with its gate) | nation |
+ * sector | wild. Only hub, arena and the land of a nation are protected.
  */
 export function zoneAt(x, z, dim = OVERWORLD) {
   if (!inWorld(x, z, dim) && (dim === OVERWORLD || dim === NETHER)) return { kind: "void", key: "void" };
@@ -60,7 +62,11 @@ export function zoneAt(x, z, dim = OVERWORLD) {
   const n = nationAt(x, z);
   if (!n) {
     for (const a of ARENAS) if ((x - a.x) ** 2 + (z - a.z) ** 2 <= (a.r + 0.5) ** 2) return { kind: "arena", arena: a, key: a.id };
-    return { kind: "hub", key: "hub", lobby: Math.max(Math.abs(x), Math.abs(z)) <= HUB_RADIUS };
+    const far = Math.max(Math.abs(x), Math.abs(z));
+    if (far <= LOBBY_HALF) return { kind: "hub", key: "hub" };
+    // the gates stick out of the fence a little
+    if (far >= NATION_HALF && far <= NATION_HALF + 60) for (const v of NATIONS) if (Math.max(Math.abs(x - v.door.x), Math.abs(z - v.door.z)) <= 6) return { kind: "fence", nation: v, key: v.id };
+    return { kind: "open", key: "open" };
   }
   const d = Math.max(Math.abs(x - n.x), Math.abs(z - n.z));
   if (d <= SPAWN_HALF) return { kind: "capital", nation: n, key: `${n.id}*` };
@@ -68,12 +74,19 @@ export function zoneAt(x, z, dim = OVERWORLD) {
 }
 
 /**
- * Straight walls near a point, for the glow: the world's edge and the sides of
- * sectors. Returns [{axis, at, dist}] - axis "x" is the plane x = at.
+ * Straight walls near a point, for the glow: the limit of the lobby, the
+ * world's edge and the sides of sectors. Returns [{axis, at, dist}] - axis "x" is the plane x = at.
  */
 export function wallsNear(x, z, range) {
   const out = [];
-  if (Math.max(Math.abs(x), Math.abs(z)) < NATION_EDGE) return out;
+  if (Math.max(Math.abs(x), Math.abs(z)) < NATION_EDGE) {
+    if (Math.max(Math.abs(x), Math.abs(z)) > LOBBY_HALF + range) return out;
+    for (const axis of ["x", "z"]) for (const at of [-LOBBY_HALF, LOBBY_HALF + 1]) {
+      const dist = Math.abs((axis === "x" ? x : z) - at);
+      if (dist <= range) out.push({ axis, at, dist });
+    }
+    return out;
+  }
   for (const axis of ["x", "z"]) {
     const p = axis === "x" ? x : z;
     for (const at of [Math.round(p / SECTOR) * SECTOR, LO, HI + 1]) {

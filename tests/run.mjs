@@ -26,8 +26,8 @@ ok("world is exactly 10000 x 10000, cut between two chunks", hi - lo + 1 === 100
 ok("8 nations, each 400 to every side of its spawn", C.NATIONS.length === 8 && C.NATIONS.every((v) => [[400, 0], [-400, 0], [0, 400], [0, -400]].every(([a, b]) => geo.zoneAt(v.x + a, v.z + b).key === v.id && geo.zoneAt(v.x + a * 1.0025, v.z + b * 1.0025).kind !== "nation" && geo.nationAt(v.x + Math.sign(a) * 401 , v.z + Math.sign(b) * 401) !== v)));
 { const far = C.NATIONS.map((v) => { let d = 0; for (;;d++) { const k = Math.max(Math.abs(v.x), Math.abs(v.z)); if (geo.nationAt(Math.round((v.x / k) * d), Math.round((v.z / k) * d)) === v) return d - C.HUB_RADIUS; } }); ok(`every border starts ${Math.min(...far)}-${Math.max(...far)} blocks from the lobby wall`, Math.min(...far) > 280 && Math.max(...far) < 320); }
 ok("the spawn is 15 x 15", geo.zoneAt(geo.byId.iraq.x + 7, geo.byId.iraq.z - 7).kind === "capital" && geo.zoneAt(geo.byId.iraq.x + 8, geo.byId.iraq.z).kind === "nation");
-for (const v of C.NATIONS) { const w = roads.route(v); w.line.forEach(([x, z], i) => { const k = geo.zoneAt(Math.round(x), Math.round(z)); const D = roads.doorOf(v); if (Math.hypot(x - D.x, z - D.z) < 3) return; if (i < w.door) assert.equal(k.kind, "hub", `${v.id} ${x},${z}`); else assert.ok(!k.nation || k.nation === v, `${v.id} ${x},${z}`); }); }
-ok("roads cross neutral ground only, then their own nation");
+for (const v of C.NATIONS) { const w = roads.route(v); w.line.forEach(([x, z], i) => { const k = geo.zoneAt(Math.round(x), Math.round(z)); const D = roads.doorOf(v); if (Math.hypot(x - D.x, z - D.z) < 3) return; if (i < w.door) assert.ok(["hub", "open"].includes(k.kind) || (k.kind === "fence" && k.nation === v), `${v.id} ${x},${z} ${k.kind}`); else assert.ok(!k.nation || k.nation === v, `${v.id} ${x},${z}`); }); }
+ok("roads cross open ground only, then their own nation");
 
 /* world start: a first player arrives before anything is built */
 world.afterEvents.worldLoad.fire({});
@@ -74,12 +74,15 @@ const use = (p, x, z, type, item, face = "Up") => world.beforeEvents.playerInter
 const iq = geo.byId.iraq, de = geo.byId.germany;
 ok("citizens build at home", !brk(ali, iq.x + 90, iq.z) && !use(ali, iq.x + 90, iq.z, "chest"));
 ok("foreigners cannot break, open or place", brk(hans, iq.x + 90, iq.z) && use(hans, iq.x + 90, iq.z, "chest") && use(hans, iq.x + 90, iq.z, "stone", "minecraft:tnt"));
-ok("spawn, fence and neutral ground are locked for everybody", brk(ali, iq.x + 400, iq.z + 9) && brk(ali, iq.x - 7, iq.z + 7) && !brk(ali, iq.x - 8, iq.z) && !brk(ali, iq.x + 398, iq.z)); ok("lobby is locked, its tables are not", brk(ali, iq.x, iq.z) && brk(ali, 0, 0) && brk(ali, -68, 68) && brk(ali, 0, 300) && brk(ali, 408, 1000) && !use(ali, 0, 0, "crafting_table"));
+ok("spawn and fence are locked for everybody", brk(ali, iq.x + 400, iq.z + 9) && brk(ali, iq.x - 7, iq.z + 7) && !brk(ali, iq.x - 8, iq.z) && !brk(ali, iq.x + 398, iq.z)); ok("lobby is locked, its tables are not", brk(ali, iq.x, iq.z) && brk(ali, 0, 0) && brk(ali, -68, 68) && brk(ali, 115, -115) && !use(ali, 0, 0, "crafting_table"));
+ok("roads and all ground between the nations are open to everybody", [[0, 300], [0, 116], [-116, 0], [408, 1000], [300, 300]].every(([x, z]) => !brk(ali, x, z) && !brk(hans, x, z) && !use(hans, x, z, "stone", "minecraft:dirt")));
+ok("the gates are protected on the outside too", C.NATIONS.every((v) => { const d = v.door, o = v.gz ? [0, -v.gz * 2] : [-v.gx * 2, 0]; return [-5, 0, 5].every((k) => brk(ali, d.x + o[0] + (v.gz ? k : 0), d.z + o[1] + (v.gz ? 0 : k))); }));
+{ const d = "minecraft:lava_bucket"; ok("no lava beside protected land, but at home and further off", use(hans, 200, 409, "stone", d) && use(hans, 0, 120, "stone", d) && !use(hans, 200, 300, "stone", d) && !use(ali, iq.x + 395, iq.z + 9, "stone", d) && use(hans, 200, 409, "stone", "minecraft:sticky_piston") && !use(hans, 200, 409, "stone", "minecraft:dirt")); }
 ok("cannot place across a border", use(ali, iq.x + 398, iq.z + 20, "stone", "minecraft:dirt", "East") && !use(ali, iq.x + 397, iq.z + 20, "stone", "minecraft:dirt", "East"));
 ok("cannot build past the edge", use(ali, hi, 4500, "stone", "minecraft:dirt", "East"));
 ok("free lands are open", !brk(hans, 4400, 4400));
-let left; world.beforeEvents.explosion.fire({ dimension: ow, getImpactedBlocks: () => [{ x: iq.x, z: iq.z }, { x: 4400, z: 4400 }, { x: 0, z: 0 }], setImpactedBlocks: (b) => (left = b) });
-ok("explosions only hurt free lands", left.length === 1 && left[0].x === 4400);
+let left; world.beforeEvents.explosion.fire({ dimension: ow, getImpactedBlocks: () => [{ x: iq.x, z: iq.z }, { x: 4400, z: 4400 }, { x: 0, z: 0 }, { x: 0, z: 300 }], setImpactedBlocks: (b) => (left = b) });
+ok("explosions only hurt open land", left.length === 2 && left[0].x === 4400);
 
 let gone = 0; const mob = (x, z) => world.afterEvents.entitySpawn.fire({ entity: { isValid: true, typeId: "minecraft:zombie", location: { x, y: 70, z }, dimension: ow, matches: () => true, remove: () => gone++ } });
 mob(10, 10); mob(iq.x, iq.z); mob(4400, 4400); ok("monsters are kept out of the cities only", gone === 2);
@@ -90,6 +93,45 @@ put(ali, iq.x + 90, iq.z); put(hans, iq.x + 92, iq.z); put(omar, iq.x + 93, iq.z
 ok("no pvp in a nation at peace, no friendly fire", !hit(hans, ali) && !hit(ali, omar));
 put(ali, 4400, 4400); put(hans, 4401, 4400); ok("pvp in free lands", hit(ali, hans));
 put(hans, 100, 100); ok("lobby is safe", !hit(ali, hans));
+put(ali, 0, 300); put(hans, 0, 302); ok("roads are not", hit(ali, hans)); put(hans, 0, 114); ok("no hitting into the lobby from outside", !hit(ali, hans)); skipTime(16000);
+put(ali, 200, 407); put(hans, 200, 420); ok("no hitting across a nation's fence, either way", !hit(ali, hans) && !hit(hans, ali));
+
+/* the lobby's limit is visible */
+ali.particles = 0; put(ali, 40, 110, 80); await tick(40); ok("glow at the lobby's limit", ali.particles > 0); ali.particles = 0; put(ali, 40, 40, 80); await tick(40); ok("and none in the middle", ali.particles === 0);
+{ const y = store.meta.sites.hub.y; ok("a bright line in the ground all round", [...Array(228).keys()].every((i) => [[i - 114, 114], [i - 114, -114], [114, i - 114], [-114, i - 114]].every(([x, z]) => /concrete$|sea_lantern$/.test(ow.id_(x, y, z))))); }
+
+/* private plots */
+{ const X = iq.x + 100, Z = iq.z + 100;
+  put(ali, X, Z); button(ali, "حماية بنائي", "مربع حولي", [10]); await tick(5);
+  ok("a square round the player is protected", store.plots.iraq.length === 1 && ali.log.at(-1).includes("انحمت") && brk(omar, X + 10, Z - 10) && use(omar, X, Z, "chest") && !brk(omar, X + 11, Z) && !brk(ali, X, Z) && brk(hans, X, Z));
+  ok("doors stay usable, placing into it does not", !use(omar, X, Z, "wooden_door") && use(omar, X + 11, Z, "stone", "minecraft:dirt", "West") && use(omar, X + 13, Z, "stone", "minecraft:lava_bucket"));
+  button(ali, "حماية بنائي", "منطقة 1", "السماح", [true]); await tick(5); ok("friends can be let in", !brk(omar, X, Z));
+  button(ali, "حماية بنائي", "منطقة 1", "السماح", [false]); await tick(5); ok("and out again", brk(omar, X, Z));
+  button(ali, "حماية بنائي", "منطقة 1", "فتح للمواطنين"); await tick(5); ok("the lock can be opened", !brk(omar, X, Z)); button(ali, "حماية بنائي", "منطقة 1", "قفل على"); await tick(5); ok("and closed", brk(omar, X, Z));
+  put(omar, X + 5, Z); button(omar, "حماية بنائي", "مربع حولي", [10]); await tick(5); ok("plots cannot overlap", store.plots.iraq.length === 1 && omar.log.at(-1).includes("تتداخل"));
+  put(omar, X + 20, Z); omar.particles = 0; button(omar, "حماية بنائي", "تحديد زاويتين"); await tick(5); put(omar, X + 60, Z + 30); await tick(25); ok("the outline is shown while marking", omar.particles > 0);
+  button(omar, "حماية بنائي", "هنا الزاوية الثانية"); await tick(5); ok("two corners make a plot", store.plots.iraq.length === 2 && brk(ali, X + 20, Z) && brk(ali, X + 60, Z + 30) && !brk(ali, X + 61, Z + 30));
+  put(omar, iq.x + 5, iq.z); button(omar, "حماية بنائي", "مربع حولي", [20]); await tick(5); put(omar, iq.x + 395, iq.z); button(omar, "حماية بنائي", "مربع حولي", [10]); await tick(5); put(omar, 0, 300); button(omar, "حماية بنائي", "مربع حولي", [10]); await tick(5);
+  ok("not over the spawn, the fence or outside", store.plots.iraq.length === 2);
+  const w = P.leave(omar.id, true); ok("leaving gives the land back", w === "" && store.plots.iraq.length === 1 && !brk(ali, X + 20, Z)); omar.location = { x: 0, y: 90, z: 0 }; button(omar, "العراق", "نعم"); await tick(5); ok("and he may come back", store.players.get(omar.id).nat === "iraq");
+  await tick(60); ok("plots are saved", JSON.parse(props.get("z:iraq")).length === 1);
+  button(ali, "حماية بنائي", "منطقة 1", "حذف", "نعم"); await tick(5); ok("a plot can be removed", store.plots.iraq.length === 0 && !brk(omar, X, Z)); }
+
+/* the button in the middle */
+{ const y = store.meta.sites.hub.y, press = (p, x = 0, z = 1) => world.afterEvents.buttonPush.fire({ block: { x, y: y + 2, z }, source: p, dimension: ow });
+  const zoe = connect("Zoe"); await tick(130);
+  ok("one floating text over the button", ow.entities.length === 1 && ow.entities[0].nameTag.includes("الانتقال العشوائي"));
+  ow.entities[0].remove(); await tick(101); ow.spawnEntity("nations:hologram", { x: 0, y: y + 3, z: 0 }); await tick(101); ok("it comes back, and never twice", ow.entities.length === 1);
+  ok("all four sides have a button", [[0, 1], [0, -1], [1, 0], [-1, 0]].every(([x, z]) => ow.id_(x, y + 2, z) === "minecraft:cherry_button"));
+  press(zoe); await tick(200); const l = { ...zoe.location }, k = geo.zoneAt(Math.floor(l.x), Math.floor(l.z));
+  ok(`the button leads to free land (${Math.round(l.x)}, ${Math.round(l.z)})`, k.kind === "sector" && ow.id_(Math.floor(l.x), l.y - 1, Math.floor(l.z)) === "minecraft:grass_block" && ow.id_(Math.floor(l.x), l.y, Math.floor(l.z)) === "minecraft:air");
+  ok("she can gather there without a nation", !brk(zoe, Math.floor(l.x), Math.floor(l.z)));
+  disconnect(zoe); const z2 = connect("Zoe", { ...l }); z2.id = zoe.id; await tick(5);
+  put(z2, 0, 2, y + 1); press(z2); await tick(60); ok("a minute between two trips", z2.location.z === 2 && z2.log.at(-1).includes("انتظر")); skipTime(61000); press(z2); await tick(3); put(z2, 0, 300); await tick(100); ok("walking away cancels it", z2.location.z === 300);
+  button(z2, "الرجوع للوبي"); await tick(130); ok("back to the lobby from the passport", geo.zoneAt(Math.floor(z2.location.x), Math.floor(z2.location.z)).kind === "hub");
+  const many = Array.from({ length: 30 }, (_, i) => connect(`W${i}`)); await tick(70); many.forEach((p, i) => { put(p, 0, 3, y + 1); press(p, ...[[0, 1], [0, -1], [1, 0], [-1, 0]][i % 4]); }); let peak = 0; for (let i = 0; i < 90; i++) { await tick(20); peak = Math.max(peak, world.tickingAreaManager.chunkCount); }
+  ok(`30 at once all get a place of their own, ${peak} chunks loading at most`, peak <= 3 && many.every((p) => geo.zoneAt(Math.floor(p.location.x), Math.floor(p.location.z)).kind === "sector") && new Set(many.map((p) => p.location.x + "," + p.location.z)).size === 30);
+  for (const p of [...many, z2]) { disconnect(p); store.players.delete(p.id); } await tick(5); }
 /* arenas */
 const blow = (a, b, damage) => { const e = { hurtEntity: b, damage, damageSource: { damagingEntity: a }, cancel: false }; b.hp -= damage; world.beforeEvents.entityHurt.fire(e); if (e.cancel) b.hp += damage; return !e.cancel; };
 const hubY = store.meta.sites.hub.y + 1; const [soft, hard] = C.ARENAS;
@@ -165,13 +207,15 @@ await tick(100); ok("state is saved", JSON.parse(props.get("n:iraq")).wins === 1
 
 /* 80 players, everywhere, for ten minutes */
 const crowd = []; let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-for (let i = 0; i < 80; i++) { const p = connect(`P${i}`); crowd.push(p); if (i % 8 === 7) await tick(1); }
+{ const full = connect("Full"); await tick(65); for (let i = P.members("japan").length; i < 10; i++) store.players.set(`fake${i}`, { name: `F${i}`, nat: "japan", role: 0, seen: 0, left: 0, money: 0, kills: 0, deaths: 0 }); button(full, "اليابان", "نعم"); await tick(5); ok("a nation is full with ten, even when they are away", !store.players.get(full.id).nat && full.log.at(-1).includes("ممتلئة")); store.players.delete("fake9"); button(full, "اليابان", "نعم"); await tick(5); ok("the tenth place is free again", store.players.get(full.id).nat === "japan"); disconnect(full); for (const k of [...store.players.keys()]) if (k.startsWith("fake") || k === full.id) store.players.delete(k); store.nations.japan.president = ""; }
+const seats = 80 - C.NATIONS.reduce((s, v) => s + P.members(v.id).length, 0);
+for (let i = 0; i < seats; i++) { const p = connect(`P${i}`); crowd.push(p); if (i % 8 === 7) await tick(1); }
 await tick(70);
 // a nation can fill up between looking and choosing: then they simply choose again
-for (let round = 0; round < 3; round++) { for (const p of crowd.filter((v) => !store.players.get(v.id).nat)) { const pick = (f) => f.buttons.filter((b) => !b.t.includes("ممتلئة"))[Math.floor(rnd() * f.buttons.filter((b) => !b.t.includes("ممتلئة")).length)].t; button(p, pick, "نعم"); } await tick(5); }
+for (let round = 0; round < 12; round++) { for (const p of crowd.filter((v) => !store.players.get(v.id).nat)) { const pick = (f) => f.buttons.filter((b) => !b.t.includes("ممتلئة"))[Math.floor(rnd() * f.buttons.filter((b) => !b.t.includes("ممتلئة")).length)].t; button(p, pick, "نعم"); } await tick(5); }
 await tick(5);
 const sizes = C.NATIONS.map((v) => P.members(v.id).length);
-ok(`80 players spread evenly: ${sizes}`, crowd.every((p) => store.players.get(p.id).nat) && Math.max(...sizes) <= P.capacity());
+ok(`80 places, 80 players: ${sizes}`, crowd.every((p) => store.players.get(p.id).nat) && sizes.every((v) => v === 10));
 stats.props = 0; stats.maxTickVolume = 0; const t1 = performance.now(); let worst = 0;
 for (const p of crowd) put(p, (rnd() - 0.5) * 9000, (rnd() - 0.5) * 9000);
 for (let i = 0; i < 12000 / 20; i++) {
@@ -179,13 +223,14 @@ for (let i = 0; i < 12000 / 20; i++) {
   const a = performance.now(); await tick(20); if (i > 5) worst = Math.max(worst, (performance.now() - a) / 20);
 }
 const per = (performance.now() - t1) / 12000;
-ok(`script time with 82 players: ${per.toFixed(2)} ms/tick average, ${worst.toFixed(2)} ms worst second`, per < 10);
+ok(`script time with 80 players: ${per.toFixed(2)} ms/tick average, ${worst.toFixed(2)} ms worst second`, per < 10);
 ok(`${(stats.props / 12000).toFixed(2)} saves per tick`, stats.props / 12000 < 1);
 /* twenty people running along the edge at once */
 stats.fills = 0; crowd.slice(0, 20).forEach((p, i) => put(p, 4900, -4000 + i * 400));
 for (let i = 0; i < 60; i++) { crowd.slice(0, 20).forEach((p) => (p.location.z += 5.6)); await tick(20); }
 ok("20 runners at the edge: not one block is touched", stats.fills === 0);
 for (const p of crowd) disconnect(p);
+for (const p of crowd) P.leave(p.id, true);
 await tick(40);
 
 /* menus: walk every button once */

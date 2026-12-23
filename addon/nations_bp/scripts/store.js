@@ -10,8 +10,10 @@ export const players = new Map();
 export const nations = {};
 /** sector key -> nation id @type {Record<string,string>} */
 export const claims = {};
-/** @type {{wars:any[], history:Record<string,number>, sites:Record<string,any>, borders:boolean}} */
-export const meta = { wars: [], history: {}, sites: {}, borders: true };
+/** @type {{wars:any[], history:Record<string,number>, sites:Record<string,any>, borders:boolean, extras:number}} */
+export const meta = { wars: [], history: {}, sites: {}, borders: true, extras: 0 };
+/** nation id -> private plots, see plots.js @type {Record<string, any[]>} */
+export const plots = {};
 export let ready = false;
 
 const read = (key) => {
@@ -27,6 +29,7 @@ const read = (key) => {
 const source = (key) => {
   if (key === "claims") return claims;
   if (key === "meta") return meta;
+  if (key.startsWith("z:")) return plots[key.slice(2)];
   return key[0] === "p" ? players.get(key.slice(2)) : nations[key.slice(2)];
 };
 const write = (key) => {
@@ -35,11 +38,13 @@ const write = (key) => {
 };
 
 export function load() {
-  for (const n of NATIONS)
+  for (const n of NATIONS) {
+    plots[n.id] = read(`z:${n.id}`) ?? [];
     nations[n.id] = {
       treasury: 0, tax: 5, president: "", allies: [], asks: [], wins: 0, losses: 0, note: "", coreAt: 0,
       ...read(`n:${n.id}`),
     };
+  }
   for (const key of world.getDynamicPropertyIds())
     if (key.startsWith("p:")) {
       const p = read(key);
@@ -65,6 +70,7 @@ export function flushAll() {
 
 export const saveNation = (id) => dirty.add(`n:${id}`);
 export const savePlayer = (id) => dirty.add(`p:${id}`);
+export const savePlots = (id) => dirty.add(`z:${id}`);
 export const saveClaims = () => dirty.add("claims");
 export const saveMeta = () => dirty.add("meta");
 

@@ -37,7 +37,7 @@ export function spec(text, turn = 0) {
     s.bamboo_leaf_size = flags.includes("^") ? "large_leaves" : flags.includes("~") ? "small_leaves" : "no_leaves";
   }
   else if (/lantern$/.test(name) && !/sea_|jack/.test(name)) s.hanging = flags.includes("~");
-  else if (/^(ladder|barrel|end_rod|wall_banner|.*wall_sign)$/.test(name)) s.facing_direction = dir ? FACE[dir] : 1;
+  else if (/^(ladder|barrel|end_rod|wall_banner|.*wall_sign|.*_button)$/.test(name)) s.facing_direction = dir ? FACE[dir] : 1;
   else if (dir) s["minecraft:cardinal_direction"] = NAME[dir];
   if (m[3]) s.pillar_axis = turn % 2 ? (m[3] === "x" ? "z" : "x") : m[3];
   if (m[4]) {

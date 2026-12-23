@@ -10,7 +10,7 @@ import { noise } from "./arch.js";
 
 const H = NATION_HALF;
 /** Gate of a nation in its fence, on the side towards the lobby. */
-export const doorOf = (n) => (n.gz ? { x: n.gx * 448, z: n.gz * 416 } : { x: n.gx * 416, z: 0 });
+export const doorOf = (n) => n.door;
 const step = (n) => (n.gz ? [0, n.gz] : [n.gx, 0]); // direction into the nation
 
 /** Corner points of the way, before rounding. */

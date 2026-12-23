@@ -12,7 +12,7 @@ import flags as F
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BP, RP = f'{ROOT}/addon/nations_bp', f'{ROOT}/addon/nations_rp'
-VERSION = [3, 0, 0]
+VERSION = [3, 1, 0]
 ENGINE = [1, 26, 70]
 ID = dict(bp='6a0f6b0e-53c0-4f0c-9a55-0f3d1b7a4c11', bp_data='c1d3a6de-0a6e-4a43-8f3c-6f1a7e2b9d22',
           bp_script='f2b8f5b4-7c1d-4a6e-b0d9-2e5c8a914f33', rp='0d9e2c47-1b8a-4d35-a6f2-7c4e5b3f8a44', rp_res='8e7c1f52-3a9b-4c60-9d1e-5a2f6b8c7d55')
@@ -102,6 +102,7 @@ def art(font):
     out(f'{RP}/font/glyph_E3.png', page)
     out(f'{T}/nations/passport.png', ss(32, passport))
     out(f'{T}/nations/globe.png', ss(64, globe))
+    out(f'{T}/nations/shield.png', ss(64, shield))
     wall = Image.new('RGBA', (32, 32), (255, 255, 255, 60)); d = ImageDraw.Draw(wall)
     for k in range(-32, 64, 16): d.line([k, 32, k + 32, 0], fill=(255, 255, 255, 190), width=3)
     d.rectangle([0, 0, 31, 31], outline=(255, 255, 255, 220))
@@ -182,6 +183,20 @@ def data():
             {'origin': [-7, 0, -1], 'size': [2, 30, 2], 'uv': pole},
             {'origin': [-5, 15, -0.5], 'size': [21, 14, 1], 'uv': {
                 'north': face(0, 0, 96, 60), 'south': face(0, 60, 96, 60), 'west': face(94, 0, 2, 60), 'east': face(94, 0, 2, 60), 'up': face(0, 0, 96, 2), 'down': face(0, 57, 96, 2)}}]}]}]})
+    # the floating text over the lobby's button: a name tag without a body
+    out(f'{BP}/entities/hologram.json', {'format_version': '1.26.50', 'minecraft:entity': {
+        'description': {'identifier': 'nations:hologram', 'is_spawnable': False, 'is_summonable': True, 'spawn_category': 'misc'},
+        'components': {
+            'minecraft:type_family': {'family': ['inanimate']}, 'minecraft:collision_box': {'width': 0.1, 'height': 0.1}, 'minecraft:health': {'value': 1, 'max': 1},
+            'minecraft:damage_sensor': {'triggers': [{'cause': 'all', 'deals_damage': 'no'}]}, 'minecraft:fire_immune': {},
+            'minecraft:knockback_resistance': {'value': 1.0}, 'minecraft:physics': {'has_gravity': False, 'has_collision': False},
+            'minecraft:nameable': {'always_show': True, 'allow_name_tag_renaming': False}, 'minecraft:persistent': {}}}})
+    out(f'{RP}/entity/hologram.entity.json', {'format_version': '1.10.0', 'minecraft:client_entity': {'description': {
+        'identifier': 'nations:hologram', 'materials': {'default': 'entity_alphatest'}, 'textures': {'default': 'textures/nations/border'},
+        'geometry': {'default': 'geometry.nations_hologram'}, 'render_controllers': ['controller.render.default']}}})
+    out(f'{RP}/models/entity/hologram.geo.json', {'format_version': '1.12.0', 'minecraft:geometry': [{
+        'description': {'identifier': 'geometry.nations_hologram', 'texture_width': 32, 'texture_height': 32, 'visible_bounds_width': 6, 'visible_bounds_height': 6, 'visible_bounds_offset': [0, 1, 0]},
+        'bones': [{'name': 'root', 'pivot': [0, 0, 0]}]}]})
     panels = []
     for c in range(6):
         for r in range(4):

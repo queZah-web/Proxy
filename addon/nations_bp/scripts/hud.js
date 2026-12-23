@@ -6,13 +6,20 @@ import { zoneAt, wallsNear, byId, OVERWORLD } from "./geo.js";
 import { rec, meta, isQuiet } from "./store.js";
 import { title, warOf, power } from "./politics.js";
 import { ownerAt } from "./protect.js";
+import { plots } from "./store.js";
+import { plotAt, ownerName, marking, showing } from "./plots.js";
 import { building, SITES, siteReady } from "./sites.js";
 
 const lastZone = new Map();
-export const forgetHud = (id) => lastZone.delete(id);
+export const forgetHud = (id) => {
+  lastZone.delete(id);
+  marking.delete(id);
+  showing.delete(id);
+};
 
 export function zoneName(zone) {
-  if (zone.kind === "hub") return `${ICON.globe} ${zone.lobby ? "§bاللوبي" : "§bالمنطقة المحايدة"}`;
+  if (zone.kind === "hub") return `${ICON.globe} §bاللوبي`;
+  if (zone.kind === "open") return "§6أرض مفتوحة";
   if (zone.kind === "arena") return `${ICON.sword} ${zone.arena.soft ? "§a" : "§c"}${zone.arena.name}`;
   if (zone.kind === "void") return "§8الفراغ";
   if (zone.kind === "wild") return zone.key.endsWith("nether") ? "§cالنذر" : "§dالإند";
@@ -28,18 +35,19 @@ const clock = (ms) => {
 
 export function hud(player) {
   const { x, z } = player.location, zone = zoneAt(Math.floor(x), Math.floor(z), player.dimension.id);
-  const p = rec(player), owner = ownerAt(zone), key = `${zone.kind === "sector" ? (owner ?? "free") : zone.lobby ? "lobby" : zone.key}`;
+  const p = rec(player), owner = ownerAt(zone), key = `${zone.kind === "sector" ? (owner ?? "free") : zone.key}`;
   const before = lastZone.get(player.id);
   if (before !== key) {
     lastZone.set(player.id, key);
     if (before !== undefined && zone.kind !== "void") {
-      const sub = zone.kind === "arena" ? (zone.arena.soft ? "§aكيب انفنتوري: ما تخسر أغراضك" : "§cبدون كيب: تموت = تطيح أغراضك") : zone.kind === "hub" ? "§7منطقة أمان" : zone.kind === "capital" ? "§7منطقة محمية" : owner ? (owner === p.nat ? "§aأرضك" : "§7حدود دولة ثانية") : "§7تكدر تبني وتقاتل";
+      const sub = zone.kind === "arena" ? (zone.arena.soft ? "§aكيب انفنتوري: ما تخسر أغراضك" : "§cبدون كيب: تموت = تطيح أغراضك") : zone.kind === "hub" ? "§aمنطقة محمية: بدون قتال وبدون تكسير" : zone.kind === "open" ? "§cبدون حماية: القتال والتكسير مسموح" : zone.kind === "capital" ? "§7منطقة محمية" : owner ? (owner === p.nat ? "§aأرضك" : "§7دولة محمية: البناء لمواطنيها بس") : "§7تكدر تبني وتقاتل";
       player.onScreenDisplay.setTitle(zoneName(zone), { fadeInDuration: 5, stayDuration: 30, fadeOutDuration: 10, subtitle: sub });
     }
   }
   if (isQuiet(player.id)) return;
-  const w = p.nat && warOf(p.nat);
+  const w = p.nat && warOf(p.nat), plot = zone.kind === "nation" && plotAt(zone.nation.id, Math.floor(x), Math.floor(z));
   let line = `${zoneName(zone)}§r  §8|  ${ICON.coin} §e${p.money}`;
+  if (plot) line += `  §8|  ${ICON.shield} ${plot.on ? "§a" : "§7"}${ownerName(plot)}`;
   if (w) line += `  §8|  ${ICON.sword} ${byId[w.a].glyph}§c${w.sa}§7-§c${w.sb}${byId[w.b].glyph} §f${clock(w.ends - Date.now())}`;
   else if (building) line += `  §8|  §7بناء العالم ${SITES.filter(siteReady).length}/${SITES.length}`;
   else if (!p.nat) line += "  §8|  §6اختار دولتك من الجواز";
@@ -47,8 +55,9 @@ export function hud(player) {
 }
 
 const RANGE = 20;
+const LOBBY = [0.2, 1, 0.6]; // green: you are safe on the inner side
 const GREY = [0.8, 0.8, 0.8];
-const rgb = (zone) => byId[ownerAt(zone) ?? ""]?.rgb ?? (zone.kind === "hub" ? [0.3, 0.9, 1] : GREY);
+const rgb = (zone) => byId[ownerAt(zone) ?? ""]?.rgb ?? GREY;
 const colours = new Map();
 /** @param {number[]} c */
 function molang(c) {
@@ -79,9 +88,31 @@ export function borderGlow(player) {
       const spot = w.axis === "x" ? { x: w.at, y, z: v } : { x: v, y, z: w.at };
       if (!player.dimension.isChunkLoaded(spot)) continue;
       for (const h of [0.5, 3.5])
-        player.spawnParticle(`nations:border_${w.axis}`, { ...spot, y: y + h }, molang(far.kind === "void" ? [1, 0.1, 0.1] : rgb(far)));
+        player.spawnParticle(`nations:border_${w.axis}`, { ...spot, y: y + h }, molang(far.kind === "void" ? [1, 0.1, 0.1] : a.kind === "hub" || b.kind === "hub" ? LOBBY : rgb(far)));
     }
   }
+}
+
+/** Outline of a rectangle, only the part near the player. */
+function outline(player, q, colour) {
+  const { x, y, z } = player.location, R = 28, m = molang(colour);
+  const put = (axis, at, v) => {
+    const spot = axis === "x" ? { x: at, y: y + 1, z: v } : { x: v, y: y + 1, z: at };
+    if (Math.abs(spot.x - x) <= R && Math.abs(spot.z - z) <= R && player.dimension.isChunkLoaded(spot)) player.spawnParticle(`nations:border_${axis}`, spot, m);
+  };
+  for (let v = q.b + 1; v <= q.d; v += 4) for (const at of [q.a, q.c + 1]) put("x", at, v);
+  for (let v = q.a + 1; v <= q.c; v += 4) for (const at of [q.b, q.d + 1]) put("z", at, v);
+}
+/** Private plots: seen while marking one out, or for a while after asking. */
+export function plotGlow(player) {
+  const nat = rec(player).nat, from = marking.get(player.id);
+  if (!nat || player.dimension.id !== OVERWORLD) return;
+  if (from) {
+    const x = Math.floor(player.location.x), z = Math.floor(player.location.z);
+    outline(player, { a: Math.min(x, from.x), b: Math.min(z, from.z), c: Math.max(x, from.x), d: Math.max(z, from.z) }, [1, 0.9, 0.2]);
+  }
+  if ((showing.get(player.id) ?? 0) < Date.now()) return;
+  for (const p of plots[nat]) outline(player, p, p.o === player.id ? [0.2, 1, 0.4] : p.on ? [1, 0.25, 0.2] : GREY);
 }
 
 export function ranking() {
