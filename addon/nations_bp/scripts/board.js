@@ -5,7 +5,8 @@
 //
 // They travel as a title, which the resource pack keeps off the middle of the
 // screen: it hides every title that starts with "nd~".
-//   title:    nd~ <width of the right panel, or 0> <y/n: left panel> <8 sums, 10 wide> <8 names>
+//   title:    nd~ <right panel: a..d by width, e..h the same beside the touch buttons, 0 off>
+//             <y/n: left panel> <a..h: place of the player's nation, or -> <8 sums, 11 wide> <8 names>
 //   subtitle: the values of the right panel, a line each, shown as they are.
 // JSON UI reads a cut piece like "4,123,456" as the number 4, so money is either
 // not cut at all (subtitle) or cut with a colour code already in front (ui.py).
@@ -30,7 +31,7 @@ export function count() {
   for (const n of NATIONS) wealth.set(n.id, nations[n.id].treasury);
   for (const p of players.values()) if (p.nat && wealth.has(p.nat)) wealth.set(p.nat, (wealth.get(p.nat) ?? 0) + p.money);
   order = NATIONS.map((n) => n.id).sort((a, b) => (wealth.get(b) ?? 0) - (wealth.get(a) ?? 0));
-  sums = order.map((id) => pad(exact(wealth.get(id) ?? 0, 1e8), 10)).join("\n");
+  sums = order.map((id) => pad(`$${exact(wealth.get(id) ?? 0, 1e8)}`, 11)).join("\n");
   people = world.getAllPlayers().length;
 }
 export const rankOf = (nat) => (nat ? `${order.indexOf(nat) + 1}/${NATIONS.length}` : "-");
@@ -52,13 +53,13 @@ function values(p) {
     n ? `§6$${commas(nations[p.nat].treasury)}` : "§7-",
     `§c${p.kills}`,
     `§c${p.deaths}`,
-    `§e${(p.kills / Math.max(1, p.deaths)).toFixed(2)}`,
+    `§c${(p.kills / Math.max(1, p.deaths)).toFixed(2)}`,
     `§b${played(Math.floor((p.time ?? 0) / 60))}`,
-    `§f${people}`,
+    `§b${people}`,
   ];
 }
 /** The panel is as wide as its money needs: a..d in ui.py. */
-const widthOf = (p) => "abcd"[Math.min(3, Math.max(0, Math.ceil((Math.max(commas(p.money).length, p.nat ? commas(nations[p.nat].treasury).length : 0) - 9) / 3)))];
+const widthOf = (p) => (p.aside ? "efgh" : "abcd")[Math.min(3, Math.max(0, Math.ceil((Math.max(commas(p.money).length, p.nat ? commas(nations[p.nat].treasury).length : 0) - 9) / 3)))];
 
 /** @type {Map<string, {text: string, at: number}>} */
 const sent = new Map();
@@ -73,7 +74,7 @@ export function board(player) {
 }
 export function draw(player, p = rec(player)) {
   const names = order.map((id) => `${id === p.nat ? "§e" : "§f"}${byId[id].glyph} ${byId[id].name}`).join("\n");
-  const title = `nd~${p.noRight ? "0" : widthOf(p)}${p.noLeft || meta.noBoard ? "n" : "y"}${sums}${names}`;
+  const title = `nd~${p.noRight ? "0" : widthOf(p)}${p.noLeft || meta.noBoard ? "n" : "y"}${p.nat ? "abcdefgh"[order.indexOf(p.nat)] : "-"}${sums}${names}`;
   const subtitle = p.noRight ? " " : values(p).join("\n");
   const text = title + subtitle, last = sent.get(player.id), now = Date.now();
   if (last && last.text === text && now - last.at < AGAIN) return;

@@ -118,6 +118,7 @@ async function boards(player, back) {
   };
   await menu(player, "لوحات الشاشة", "§7إذا وحدة تغطي على أزرارك أو تريد شاشة فاضية، طفيها من هنا. الاختيار إلك وحدك.", [
     [p.noRight ? "§4لوحتك اليمين: مطفية" : "§2لوحتك اليمين: شغالة", "textures/nations/passport", flip("noRight")],
+    [p.aside ? "§1مكان لوحتك اليمين: يم أزرار الموبايل" : "§1مكان لوحتك اليمين: على الحافة", "textures/items/compass_item", flip("aside")],
     [p.noLeft ? "§4ثروة الدول اليسار: مطفية" : "§2ثروة الدول اليسار: شغالة", "textures/items/gold_ingot", flip("noLeft")],
   ], back);
 }
@@ -467,6 +468,11 @@ async function admin(player) {
     }],
     [meta.borders ? "§4إخفاء توهج الحدود" : "§1إظهار توهج الحدود", undefined, () => {
       meta.borders = !meta.borders;
+      saveMeta();
+      return again();
+    }],
+    [meta.noWind ? "§1تشغيل: النذرايت يطير مثل الدايموند بالويند چارج" : "§4إطفاء: النذرايت يطير مثل الدايموند بالويند چارج", undefined, () => {
+      meta.noWind = !meta.noWind;
       saveMeta();
       return again();
     }],

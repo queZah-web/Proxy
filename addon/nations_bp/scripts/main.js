@@ -15,6 +15,7 @@ import { openAuction, listHand, forgetAuction } from "./auction.js";
 import { openHomes, setHomeHere, askVisit, answer, openVisits, openBack, byName, forgetAsks, installVisits } from "./visits.js";
 import { openDaily, openKits, openCrates, openBounty, dailyReady, installRewards } from "./rewards.js";
 import { openTools, installTools } from "./tools.js";
+import { installWind } from "./wind.js";
 import { installSpawners } from "./spawners.js";
 import { forgetForms } from "./chest.js";
 import { readMail } from "./mail.js";
@@ -68,6 +69,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: reg }) => {
 installProtection(openMenu);
 installWild();
 installVisits();
+installWind();
 installRewards();
 installTools();
 installSpawners();

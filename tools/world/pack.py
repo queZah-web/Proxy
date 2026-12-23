@@ -4,7 +4,7 @@
 1. New BDS world (seed 11018) with only tools/world/belt as behavior pack: it loads the natural land round the
    nations until the log says "DONE". Stop it, then  node tools/world/terrain.mjs <world>/db  writes the green land.
 2. Swap the pack for addon/nations_bp + nations_rp and run BDS until the log says "[nations] world ready"; stop it.
-   cd tools/world && npm install && node name.mjs <world> "دول العالم" && node finish.mjs <world>/db
+   cd tools/world && npm install && node name.mjs <world> "Zyther Kingdoms" && node finish.mjs <world>/db
 3. python3 tools/world/pack.py <world>"""
 import json, pathlib, sys, zipfile
 root = pathlib.Path(__file__).resolve().parents[2]

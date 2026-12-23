@@ -12,7 +12,8 @@ import flags as F
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BP, RP = f'{ROOT}/addon/nations_bp', f'{ROOT}/addon/nations_rp'
-VERSION = [4, 0, 0]
+VERSION = [4, 1, 0]
+NAME = 'Zyther Kingdoms'  # the server's name: here once, for the packs, the dashboards and the pictures
 ENGINE = [1, 26, 70]
 ID = dict(bp='6a0f6b0e-53c0-4f0c-9a55-0f3d1b7a4c11', bp_data='c1d3a6de-0a6e-4a43-8f3c-6f1a7e2b9d22',
           bp_script='f2b8f5b4-7c1d-4a6e-b0d9-2e5c8a914f33', rp='0d9e2c47-1b8a-4d35-a6f2-7c4e5b3f8a44', rp_res='8e7c1f52-3a9b-4c60-9d1e-5a2f6b8c7d55')
@@ -121,18 +122,18 @@ def data():
     meta = {'authors': ['queZah-web'], 'product_type': 'addon'}
     desc = '§68 دول§r، لوبي ياباني، اقتصاد ومتجر ومزاد، أحلاف وحروب. عالم 10000×10000 لبيدروك 1.26.70+'
     out(f'{BP}/manifest.json', {'format_version': 2, 'metadata': meta,
-        'header': {'name': f'§l§6دول العالم§r §7v{VERSION[0]}.{VERSION[1]}', 'description': desc, 'uuid': ID['bp'], 'version': VERSION, 'min_engine_version': ENGINE},
+        'header': {'name': f'§l§6{NAME}§r §7v{VERSION[0]}.{VERSION[1]}', 'description': desc, 'uuid': ID['bp'], 'version': VERSION, 'min_engine_version': ENGINE},
         'modules': [{'type': 'data', 'uuid': ID['bp_data'], 'version': VERSION},
                     {'type': 'script', 'language': 'javascript', 'uuid': ID['bp_script'], 'version': VERSION, 'entry': 'scripts/main.js'}],
         'dependencies': [{'uuid': ID['rp'], 'version': VERSION}, {'module_name': '@minecraft/server', 'version': '2.12.0'}, {'module_name': '@minecraft/server-ui', 'version': '2.4.0'}]})
     out(f'{RP}/manifest.json', {'format_version': 2, 'metadata': meta,
-        'header': {'name': f'§l§6دول العالم§r §7v{VERSION[0]}.{VERSION[1]}', 'description': desc, 'uuid': ID['rp'], 'version': VERSION, 'min_engine_version': ENGINE},
+        'header': {'name': f'§l§6{NAME}§r §7v{VERSION[0]}.{VERSION[1]}', 'description': desc, 'uuid': ID['rp'], 'version': VERSION, 'min_engine_version': ENGINE},
         'modules': [{'type': 'resources', 'uuid': ID['rp_res'], 'version': VERSION}]})
     out(f'{BP}/items/passport.json', {'format_version': '1.26.30', 'minecraft:item': {
         'description': {'identifier': 'nations:passport', 'menu_category': {'category': 'items'}},
         'components': {'minecraft:icon': {'textures': {'default': 'nations_passport'}}, 'minecraft:display_name': {'value': 'item.nations:passport.name'},
                        'minecraft:max_stack_size': 1, 'minecraft:glint': True}}})
-    lang = [f'pack.name=§l§6دول العالم§r §7v{VERSION[0]}.{VERSION[1]}', f'pack.description={desc}', 'item.nations:passport.name=جواز الدول']
+    lang = [f'pack.name=§l§6{NAME}§r §7v{VERSION[0]}.{VERSION[1]}', f'pack.description={desc}', 'item.nations:passport.name=جواز الدول']
     terrain, sounds = {}, {'format_version': [1, 1, 0]}
     for n in F.ORDER:
         k = f'nations_flag_{n}'

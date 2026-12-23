@@ -195,7 +195,7 @@ export class Player {
   typeId = "minecraft:player"; isValid = true; isSneaking = false; tags = new Set(); log = []; bar = ""; titles = []; particles = 0; forms = []; hp = 20; yaw = 180;
   constructor(name, at = { x: 0.5, y: 80, z: 0.5 }) {
     this.name = name; this.nameTag_ = name; this.id = `-${4294967296 * seq++}`; this.location = at; this.dimension = dims["minecraft:overworld"]; this.inv = new Container(); this.inv.changed = (itemStack) => queueMicrotask(() => world.afterEvents.playerInventoryItemChange.fire({ player: this, itemStack: itemStack.clone() }));
-    this.onScreenDisplay = { setActionBar: (t) => { free("bar"); this.bar = t; }, setTitle: (t, o) => { free("title"); if (/^nd~[0abcd][yn]([\d,.BT ]{10}\n){7}[\d,.BT ]{10}(§[ef][^\n]+\n){7}§[ef][^\n]+$/.test(t.replace(/M/g, "B")) && (t[3] === "0" ? o?.subtitle === " " : o?.subtitle.split("\n").length === 10 && !/undefined|NaN/.test(o.subtitle))) stats.boards++; else { stats.titles++; stats.badTitle = [t, o?.subtitle]; } if (o && !("fadeInDuration" in o && "stayDuration" in o && "fadeOutDuration" in o)) throw new Error("title opts"); this.titles.push([t, o?.subtitle]); } };
+    this.onScreenDisplay = { setActionBar: (t) => { free("bar"); this.bar = t; }, setTitle: (t, o) => { free("title"); if (/^nd~[0a-h][yn][a-h-](\$[\d,.BT ]{10}\n){7}\$[\d,.BT ]{10}(§[ef][^\n]+\n){7}§[ef][^\n]+$/.test(t.replace(/M/g, "B")) && (t[3] === "0" ? o?.subtitle === " " : o?.subtitle.split("\n").length === 10 && !/undefined|NaN/.test(o.subtitle))) stats.boards++; else { stats.titles++; stats.badTitle = [t, o?.subtitle]; } if (o && !("fadeInDuration" in o && "stayDuration" in o && "fadeOutDuration" in o)) throw new Error("title opts"); this.titles.push([t, o?.subtitle]); } };
   }
   set nameTag(v) { free("nameTag"); this.nameTag_ = v; } get nameTag() { return this.nameTag_; }
   sendMessage(m) { if (typeof m !== "string" || /undefined|NaN|null/.test(m)) throw new Error(`bad message ${m}`); this.log.push(m); }
@@ -228,3 +228,4 @@ export const DisplaySlotId = { Sidebar: "Sidebar" }, ObjectiveSortOrder = { Desc
 export const CommandPermissionLevel = { Any: 0, Admin: 2 }, CustomCommandParamType = { String: "String", Integer: "Integer", Enum: "Enum" }, GameMode = { Survival: "Survival", Creative: "Creative" }, CustomCommandStatus = { Success: 0, Failure: 1 };
 const warn = console.warn;
 console.warn = (m) => { stats.warnings.push(m); warn(m); };
+export const EquipmentSlot = { Head: "Head", Chest: "Chest", Legs: "Legs", Feet: "Feet", Mainhand: "Mainhand", Offhand: "Offhand" };

@@ -10,6 +10,7 @@ import argparse, json, os, sys
 from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, os.path.dirname(__file__))
 import flags as F
+from build import NAME
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RP = f'{ROOT}/addon/nations_rp'
@@ -126,46 +127,93 @@ COLS = dict(nat=(3, 1), role=(4, 1), money=(5, 14), bank=(19, 14), rank=(33, 5),
 
 # ---------------------------------------------------------------- the dashboards
 # Place, size and order are those of the owner's SMP add-on: a black panel at half
-# strength, 8 units off the middle of the side, a bold name, a line, small lines.
+# strength, 8 units off the middle of the side, a name, a line, small lines.
+# Every height is a plain number. ("100%c" is the SUM of the children: with columns
+# side by side it made the panel two and three times as tall as its text.)
+PITCH = 10.15  # from one line to the next: 10 * 0.92 + 0.95, for Latin and Arabic alike
+PIXELS = dict(Z='11111 00001 00010 00100 01000 10000 11111', Y='10001 10001 01010 00100 00100 00100 00100', T='11111 00100 00100 00100 00100 00100 00100', H='10001 10001 10001 11111 10001 10001 10001',
+              E='11111 10000 10000 11110 10000 10000 11111', R='11110 10001 10001 11110 10100 10010 10001', K='10001 10010 10100 11000 10100 10010 10001', I='111 010 010 010 010 010 111',
+              N='10001 11001 10101 10011 10001 10001 10001', G='01110 10001 10000 10111 10001 10001 01110', D='11110 10001 10001 10001 10001 10001 11110', O='01110 10001 10001 10001 10001 10001 01110',
+              M='10001 11011 10101 10101 10001 10001 10001', S='01111 10000 10000 01110 00001 00001 11110', **{' ': '00 00 00 00 00 00 00'})
+
+
+def logo(text, name='logo'):
+    """The server's name in pixel letters: first word gold, the rest white. Returns its size in units."""
+    glyphs = [PIXELS[c].split() for c in text.upper()]; w, q = sum(len(g[0]) + 1 for g in glyphs), 4
+    im = Image.new('RGBA', (w * q, 8 * q)); d = ImageDraw.Draw(im)
+    for dx, shade in ((1, True), (0, False)):
+        x, word = 0, 0
+        for c, g in zip(text, glyphs):
+            word += c == ' '
+            for y, row in enumerate(g):
+                t = y / 6; top, low = ((255, 236, 150), (240, 164, 40)) if not word else ((255, 255, 255), (196, 208, 226))
+                fill = (18, 14, 8, 210) if shade else tuple(round(m + (n - m) * t) for m, n in zip(top, low)) + (255,)
+                for i, on in enumerate(row):
+                    if on == '1': X, Y = (x + i) * q + dx * 2, y * q + dx * 2; d.rectangle([X, Y, X + q - 1, Y + q - 1], fill=fill)
+            x += len(g[0]) + 1
+    save(im, name)
+    return w, 8
+
+
 def lines(text, align, colour=WHITE, bindings=None, scale=0.92):
     """All columns of a panel share size and spacing, so their lines stay level."""
     c = {'type': 'label', 'text': text, 'size': ['100%', 'default'], 'anchor_from': 'top_left', 'anchor_to': 'top_left', 'text_alignment': align, 'color': colour,
-         'shadow': True, 'localize': False, 'layer': 2, 'font_scale_factor': scale, 'line_padding': 0.95}
+         'shadow': True, 'localize': False, 'layer': 4, 'font_scale_factor': scale, 'line_padding': 0.95}
     if bindings: c['bindings'] = bindings
     return c
 
 
-def panel(side, width, head, columns, shown, foot=None):
-    inner = width - 8
-    gap = lambda n, h: {n: {'type': 'panel', 'size': [inner, h]}}
-    title = lambda n, t, scale: {n: {'type': 'panel', 'size': [inner, 9 if scale < 1 else 10], 'controls': [{'t': {'type': 'label', 'text': t, 'size': ['default', 'default'], 'anchor_from': 'center', 'anchor_to': 'center',
-        'text_alignment': 'center', 'shadow': True, 'localize': False, 'layer': 2, 'font_scale_factor': scale}}]}}
-    line = lambda n: {n: {'type': 'image', 'texture': f'{TEX}/line', 'size': [inner, 1], 'layer': 2}}
-    rows = [title('head', head, 1.0), gap('g1', 2), line('l1'), gap('g2', 3), {'body': {'type': 'panel', 'size': [inner, '100%c'], 'controls': columns}}]
-    if foot: rows += [gap('g3', 2), line('l2'), gap('g4', 2), title('foot', foot, 0.85)]
+def image(tex, x, y, w, h, layer=2, alpha=1, bindings=None):
+    c = {'type': 'image', 'texture': tex, 'size': [w, h], 'offset': [x, y], 'anchor_from': 'top_left', 'anchor_to': 'top_left', 'layer': layer, 'alpha': alpha, 'keep_ratio': False}
+    if bindings: c['bindings'] = bindings
+    return c
+
+
+HEADROOM, FOOTROOM = 16, 13
+
+
+def panel(side, width, head, rows, columns, shown, foot=None, aside=False):
+    """head: a control for the title; columns: controls of the body, one line each PITCH."""
+    inner, body = width - 8, round(rows * PITCH)
+    height = HEADROOM + body + (FOOTROOM if foot else 3)
+    text = lambda t, scale: {'type': 'label', 'text': t, 'size': ['default', 'default'], 'anchor_from': 'center', 'anchor_to': 'center', 'text_alignment': 'center', 'shadow': True, 'localize': False, 'layer': 4, 'font_scale_factor': scale}
+    controls = [{'band': image('textures/smp/board_black', 0, 0, width, 13, 1, 0.45)},
+                {'head': {'type': 'panel', 'size': [width, 13], 'offset': [0, 0], 'anchor_from': 'top_left', 'anchor_to': 'top_left', 'layer': 4, 'controls': [{'t': text(head, 1.0) if isinstance(head, str) else head}]}},
+                {'rule': image(f'{TEX}/line', 0, 13, width, 1)},
+                {'body': {'type': 'panel', 'size': [inner, body], 'offset': [4, HEADROOM], 'anchor_from': 'top_left', 'anchor_to': 'top_left', 'layer': 2, 'controls': columns}}]
+    if foot: controls += [{'rule2': image(f'{TEX}/line', 0, height - 12, width, 1, alpha=0.6)},
+                          {'foot': {'type': 'panel', 'size': [width, 11], 'offset': [0, height - 11], 'anchor_from': 'top_left', 'anchor_to': 'top_left', 'layer': 4, 'controls': [{'t': text(foot, 0.8)}]}}]
     return {'type': 'image', 'texture': 'textures/smp/board_black', 'alpha': 0.5, 'keep_ratio': False, 'anchor_from': f'{side}_middle', 'anchor_to': f'{side}_middle',
-            'offset': [-8 if side == 'right' else 8, 9], 'size': [width, '100%c + 6px'], 'layer': 40, 'bindings': shown,
-            'controls': [{'content': {'type': 'stack_panel', 'orientation': 'vertical', 'size': [inner, '100%c'], 'anchor_from': 'center', 'anchor_to': 'center', 'layer': 1, 'controls': rows}}]}
+            'offset': [(-112 if aside else -8) if side == 'right' else 8, -8 if aside else 9], 'size': [width, height], 'layer': 40, 'bindings': shown, 'controls': controls}
 
 
 # in the order of values() in board.js; the first line is the player's own name
-NAMES = ['', 'الدولة', 'الرتبة', 'الفلوس', 'الخزينة', 'القتل', 'الموت', 'K/D', 'وقت اللعب', 'المتصلين']
+NAMES = [('', ''), ('الدولة', 'items/name_tag'), ('الرتبة', 'items/nether_star'), ('الفلوس', 'items/emerald'), ('الخزينة', 'items/gold_ingot'), ('القتل', 'items/diamond_sword'),
+         ('الموت', 'items/bone'), ('K/D', 'items/bow_standby'), ('وقت اللعب', 'items/clock_item'), ('المتصلين', 'ui/FriendsIcon')]
+GROUPS = [1, 3, 5, 8]  # a faint line above these rows
 WIDTHS = dict(a=98, b=114, c=130, d=150)
-HEAD = 5  # nd~, the width, the switch of the left panel
-SUMS = HEAD + 8 * 11 - 1
+ASIDE = dict(zip('abcd', 'efgh'))  # the same panel, left of the touch buttons
+HEAD, SUM = 6, 11  # nd~, the width, the switch of the left panel, the player's nation in the ranking; one sum
+SUMS = HEAD + 8 * (SUM + 1) - 1
 
 
-def right_board(code):
-    return panel('right', WIDTHS[code], '§l§6✦ §eدول العالم §6✦', [
-        {'names': lines('§7' + '\n§7'.join(NAMES), 'right')},
-        {'values': lines('#text', 'left', bindings=[{'binding_name': S, 'binding_name_override': '#text', 'binding_type': 'global'}])}],
-        bind(T, has(T, 'nd~' + code), '#visible'), '§8/menu §7• §8/shop §7• §8/ah')
+def right_board(code, aside):
+    w = WIDTHS[code]; inner = w - 8
+    names = lines('§7' + '\n§7'.join(n for n, _ in NAMES), 'right'); names['size'] = ['100% - 10px', 'default']
+    lw, lh = logo(NAME)
+    cols = [{f's{g}': image(f'{TEX}/line', 0, round(g * PITCH - 0.6, 2), inner, 0.5, alpha=0.35)} for g in GROUPS]
+    cols += [{f'i{i}': image(f'textures/{t}', inner - 8, round(i * PITCH + 0.8, 2), 8, 8, 4)} for i, (_, t) in enumerate(NAMES) if t]
+    cols += [{'names': names}, {'values': lines('#text', 'left', bindings=[{'binding_name': S, 'binding_name_override': '#text', 'binding_type': 'global'}])}]
+    head = {'type': 'image', 'texture': f'{TEX}/logo', 'size': [lw, lh], 'anchor_from': 'center', 'anchor_to': 'center', 'layer': 4}
+    return panel('right', w, head, len(NAMES), cols, bind(T, has(T, 'nd~' + (ASIDE[code] if aside else code)), '#visible'), '§7/menu §8• §7/shop §8• §7/ah', aside)
 
 
 def left_board():
-    medals = ['§6#1', '§f#2', '§c#3'] + [f'§7#{i}' for i in range(4, 9)]
-    names = lines('#text', 'right', bindings=bind(T, f"({T} - ('%.{SUMS}s' * {T}))", '#text')); names['size'] = ['100% - 15px', 'default']
-    return panel('left', 112, '§l§6✦ §eثروة الدول §6✦', [
+    medals = ['§6#1', '§f#2', '§n#3'] + [f'§7#{i}' for i in range(4, 9)]
+    # flag, then name: from the left, so the flags stand in one straight column
+    names = lines('#text', 'left', bindings=bind(T, f"({T} - ('%.{SUMS}s' * {T}))", '#text')); names['size'] = [44, 'default']; names['offset'] = [58, 0]
+    mine = [{f'm{i}': image(f'{TEX}/mine', -4, round(i * PITCH - 0.4, 2), 120, 10, 1, bindings=bind(T, f"({cut(T, 5, 1)} = '{c}')", '#visible'))} for i, c in enumerate(CODES)]
+    return panel('left', 120, '§l§6✦ §eثروة الدول §6✦', 8, mine + [
         {'ranks': lines('\n'.join(medals), 'right')}, {'names': names},
         {'sums': lines('#text', 'left', [0.33, 1, 0.33], bind(T, text_cut(T, HEAD, SUMS - HEAD), '#text'))}],
         bind(T, f"({cut(T, 4, 1)} = 'y')", '#visible'))
@@ -178,7 +226,10 @@ def hud():
     line = Image.new('RGBA', (128, 1))
     for x in range(128): line.putpixel((x, 0), PALE + (round(255 * min(1, 1.6 * (1 - abs(x / 63.5 - 1)))),))
     save(line, 'line')
-    boards = {f'nations_right_{c}': right_board(c) for c in WIDTHS} | {'nations_left': left_board()}
+    mine = Image.new('RGBA', (128, 8))  # behind the player's own nation in the ranking
+    for x in range(128): ImageDraw.Draw(mine).line([x, 0, x, 7], fill=GOLD + (round(30 + 70 * x / 127),))
+    save(mine, 'mine')
+    boards = {f'nations_right_{ASIDE[c] if a else c}': right_board(c, a) for a in (False, True) for c in WIDTHS} | {'nations_left': left_board()}
     return {'namespace': 'hud',
             # titles with the mark are the dashboards' post, not something to read
             'hud_title_text': {'bindings': bind(T, lacks(T, 'nd~'), '#visible')},
@@ -321,7 +372,7 @@ def icons():
     band = Image.new('RGBA', (1600, 900)); d = ImageDraw.Draw(band)
     for y in range(300, 900): d.line([0, y, 1600, y], fill=DEEP + (min(235, round((y - 300) * .62)),))
     im.alpha_composite(band)
-    write(im, (800 / K, 545 / K), 'دول العالم', 200 / K, PALE, 'mm')
+    write(im, (800 / K, 545 / K), NAME, 128 / K, PALE, 'mm')
     d = ImageDraw.Draw(im); d.line([420, 672, 1180, 672], fill=GOLD, width=5)
     for i, n in enumerate(ORDER):
         p = Image.new('RGBA', (138, 94), GOLD + (255,)); p.paste(F.flag(n, 132, 88).convert('RGBA'), (3, 3)); im.alpha_composite(p, (128 + i * 172, 730))

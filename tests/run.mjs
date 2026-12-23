@@ -322,10 +322,10 @@ assert.deepEqual(stats.warnings, []); ok("no warnings logged");
 ok("no title was ever put across anybody's view", stats.titles === 0 || (console.log(stats.badTitle), false));
 { // dashboards: sent when something in them changes, and otherwise left alone
   const B = await import(S + "board.js"), last = () => op.titles.at(-1), sent = () => op.titles.length, row = (i) => last()[1].split("\n")[i];
-  store.rec(op).noLeft = store.rec(op).noRight = 0; store.meta.noBoard = false; store.rec(op).money = 4123456; store.nations.iraq.treasury = 5e6; store.nations.japan.treasury = 9e9; store.rec(op).time = 7200; await tick(100);
+  store.rec(op).noLeft = store.rec(op).noRight = store.rec(op).aside = 0; store.meta.noBoard = false; store.rec(op).money = 4123456; store.nations.iraq.treasury = 5e6; store.nations.japan.treasury = 9e9; store.rec(op).time = 7200; await tick(100);
   ok("the right dashboard shows every digit of the money", row(3) === "§a$4,123,456" && row(4) === "§6$5,000,000" && row(0) === "§8» §fAdmin" && row(1).includes("العراق") && row(2).includes("الرئيس") && row(8) === "§b2h 0m");
-  const sums = last()[0].slice(5, 92).split("\n").map((v) => v.trim()), names = last()[0].slice(92).split("\n");
-  ok("the left one ranks the nations by treasury and people's money", sums[0] === "9.00B" && names[0].includes("اليابان") && sums[1].startsWith("9,1") && names[1].startsWith("§e") && names[1].includes("العراق"));
+  const sums = last()[0].slice(6, 101).split("\n").map((v) => v.trim()), names = last()[0].slice(101).split("\n");
+  ok("the left one ranks the nations by treasury and people's money", last()[0][5] === "b" && sums[0] === "$9.00B" && names[0].includes("اليابان") && sums[1].startsWith("$9,1") && names[1].startsWith("§e") && names[1].includes("العراق"));
   B.forgetBoard(op.id); store.rec(op).time = 7201; await tick(25); let n0 = sent(); await tick(400); ok("nothing changed: nothing is sent", sent() === n0);
   P.money(op.id, 4e9); await tick(25); ok("billions are written out too, on a wider panel", row(3) === "§a$4,004,123,456" && last()[0][3] === "c"); P.money(op.id, -4e9); await tick(65);
   { // ground raised or lowered a little keeps its grass on top
@@ -336,6 +336,18 @@ ok("no title was ever put across anybody's view", stats.titles === 0 || (console
   { const pt = op.nameTag; ok("the money stands over the head", pt.endsWith("\n§a$4,123,456") && pt.includes("Admin") && pt.includes("العراق")); store.meta.noPurse = true; await tick(25); ok("unless an admin turns that off", !op.nameTag.includes("$")); store.meta.noPurse = false; await tick(25); ok("and back", op.nameTag === pt); }
   op.forms = ["لوحات الشاشة", "ثروة الدول"]; world.afterEvents.itemUse.fire({ source: op, itemStack: { typeId: "nations:passport" } }); await tick(10);
   ok("a player can hide the left one", last()[0][4] === "n" && last()[0][3] === "a");
+  op.forms = ["لوحات الشاشة", "مكان لوحتك"]; world.afterEvents.itemUse.fire({ source: op, itemStack: { typeId: "nations:passport" } }); await tick(10);
+  ok("the right one can stand beside the touch buttons", last()[0][3] === "e"); store.rec(op).aside = 0; await tick(25);
+  { // netherite and the wind charge
+    const worn = {}, pushes = [], W = await import(S + "wind.js"), it = (id, ench = []) => ({ typeId: `minecraft:${id}`, getComponent: () => ({ getEnchantments: () => ench.map(([e, level]) => ({ type: { id: e }, level })) }) });
+    const b = { id: "w", typeId: "minecraft:player", isValid: true, isOnGround: true, location: { x: 0, y: 70, z: 0 }, getRotation: () => ({ x: 0, y: 0 }), getVelocity: () => ({ x: 0, y: 0.2, z: 0 }), getComponent: () => ({ getEquipment: (s) => worn[s] }), applyImpulse: (v) => pushes.push(v) };
+    const dim = { getPlayers: () => [b] }, fire = (typeId = "minecraft:wind_charge_projectile") => world.afterEvents.projectileHitBlock.fire({ projectile: { isValid: false, typeId }, dimension: dim, location: { x: 0, y: 70, z: 0 }, source: b });
+    for (const [s, p] of [["Head", "helmet"], ["Chest", "chestplate"], ["Legs", "leggings"]]) worn[s] = it(`diamond_${p}`); fire(); ok("diamond is left alone", pushes.length === 0 && !W.heavy(b));
+    for (const [s, p] of [["Head", "helmet"], ["Chest", "chestplate"], ["Legs", "leggings"]]) worn[s] = it(`netherite_${p}`); fire(); ok("three pieces of netherite get the missing push", pushes.length === 1 && pushes[0].y === 0.49 && pushes[0].x === 0);
+    fire("minecraft:arrow"); worn.Legs = it("netherite_leggings", [["blast_protection", 1]]); fire(); worn.Legs = it("diamond_leggings"); fire(); ok("no push from arrows, with Blast Protection or with two pieces", pushes.length === 1);
+    worn.Legs = it("netherite_leggings"); store.meta.noWind = true; fire(); store.meta.noWind = false; ok("nor when an admin turns it off", pushes.length === 1);
+    worn.Mainhand = it("mace", [["wind_burst", 2]]); world.afterEvents.entityHurt.fire({ damageSource: { cause: "maceSmash", damagingEntity: b } }); await tick(4); ok("a mace with Wind Burst throws as high too", Math.abs(pushes[1].y - 1.43) < 1e-9);
+  }
   op.forms = ["لوحات الشاشة", "لوحتك"]; world.afterEvents.itemUse.fire({ source: op, itemStack: { typeId: "nations:passport" } }); await tick(30);
   ok("and the right one, then the money is back in the line below", last()[0][3] === "0" && op.bar.includes("4123456"));
   store.rec(op).noLeft = store.rec(op).noRight = 0; store.meta.noBoard = true; await tick(25); ok("an admin can turn the ranking off for all", last()[0][4] === "n"); store.meta.noBoard = false; await tick(65);

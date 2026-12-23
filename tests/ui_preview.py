@@ -37,7 +37,7 @@ def picture(tex):
     raise SystemExit(f'missing picture {tex}')
 
 
-COL = {'6': (255, 170, 0), '7': (170, 170, 170), 'a': (85, 255, 85), 'c': (255, 85, 85), 'e': (255, 255, 85), 'f': (255, 255, 255)}
+COL = {'n': (180, 104, 77), '6': (255, 170, 0), '7': (170, 170, 170), 'a': (85, 255, 85), 'c': (255, 85, 85), 'e': (255, 255, 85), 'f': (255, 255, 255)}
 def label(im, x, y, w, text, colour, align, shadow):
     d, c = ImageDraw.Draw(im), tuple(round(v * 255) for v in colour)
     for i, line in enumerate(text.split('\n')):
@@ -102,7 +102,7 @@ def text(im, x, y, w, t, base, align, scale=1.0, step=9.4):
             ar = any('\u0600' <= ch <= '\u06ff' for ch in p); f = ImageFont.truetype(font if ar else '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', round((6.6 if ar else 6.7) * K * scale))
             kw = {'direction': 'rtl', 'language': 'ar'} if ar else {}; return (f, kw), f.getlength(p, **kw) / K
         got = [(p, c, *piece(p)) for p, c in runs]; total = sum(g[3] for g in got)
-        if align == 'right' or any('\u0600' <= ch <= '\u06ff' for ch in line): got = got[::-1] if any('\ue300' <= ch <= '\ue3ff' for ch in line) else got
+        # a line that starts with a flag runs from the left, as the owner's screenshot shows
         px = x if align == 'left' else x + (w - total) / 2 if align == 'center' else x + w - total
         cy = y + i * step + 5
         for p, c, how, wide in got:
@@ -112,37 +112,62 @@ def text(im, x, y, w, t, base, align, scale=1.0, step=9.4):
             px += wide
 
 
-def dash(im, node, env, W, H, out):
+def place(node, X, Y, W, H, size):
+    """Top left corner of a control inside its parent."""
+    side = {'left': 0, 'middle': .5, 'right': 1, 'top': 0, 'bottom': 1, 'center': .5}
+    def point(name):
+        if name == 'center': return .5, .5
+        a, b = name.split('_'); return (side[b], side[a]) if a in ('top', 'bottom') else (side[a], .5)
+    (fx, fy), (tx, ty) = point(node.get('anchor_from', 'center')), point(node.get('anchor_to', 'center')); ox, oy = node.get('offset', [0, 0])
+    return X + W * fx - size[0] * tx + ox, Y + H * fy - size[1] * ty + oy
+
+
+def dash(im, node, env, X, Y, W, H, out, name='', alpha=1):
     env = live(node, env)
-    if not env.pop('visible'): return
-    w, h = node['size'][0], tall(node, env); ox, oy = node['offset']
-    x, y = (W + ox - w if ox < 0 else ox), (H - h) / 2 + oy
-    paste(im, Image.new('RGBA', (8, 8), (0, 0, 0, 128)), x, y, w, h)
-    y += 3; x += 4
-    for kid in node['controls'][0]['content']['controls']:
-        (name, k), = kid.items(); hh = tall(k, env)
-        if k['type'] == 'image': paste(im, picture(k['texture']), x, y, w - 8, 1)
-        for sub in k.get('controls', []):
-            (n, l), = sub.items(); t = live(l, env)['text']; out[n] = t; wide = w - 8 - (15 if n == 'names' and '15px' in str(l['size'][0]) else 0)
-            text(im, x, y, wide, t, l.get('color', [1, 1, 1]), l['text_alignment'], l.get('font_scale_factor', 1))
-        y += hh
+    if not env.pop('visible', True): return
+    w, h = node['size']
+    if isinstance(w, str): w = W if w == '100%' else W - float(re.fullmatch(r'100% - (\d+)px', w)[1]) if '%' in w else W
+    if node['type'] == 'label': h = {'top_left': len(env['text'].split('\n')) * PITCH, 'center': PITCH}[node['anchor_from']]
+    assert not isinstance(h, str), (name, h, 'heights are plain numbers: "100%c" adds up columns that stand side by side')
+    x, y = place(node, X, Y, W, H, (w, h))
+    if node['type'] == 'image':
+        p = picture(node['texture']).resize((max(1, round(w * K)), max(1, round(h * K))), Image.NEAREST if '/items/' in node['texture'] else Image.LANCZOS)
+        if node['texture'].endswith('board_black'): p = Image.new('RGBA', p.size, (0, 0, 0, 255))  # nine slices in the game: plain black with cut corners
+        p.putalpha(p.getchannel('A').point(lambda v: round(v * node.get('alpha', 1)))); layer = Image.new('RGBA', im.size); layer.paste(p, (round(x * K), round(y * K))); im.alpha_composite(layer)
+    if node['type'] == 'label':
+        out[name] = env['text']; text(im, x, y, w, env['text'], node.get('color', [1, 1, 1]), node['text_alignment'], node.get('font_scale_factor', 1), PITCH)
+    # nothing may stand outside its panel
+    if node['type'] != 'label' and name: assert x >= X - 4.1 and y >= Y - .5 and x + w <= X + W + 4.1 and y + h <= Y + H + 1.1, (name, x, y, w, h, X, Y, W, H)
+    for kid in sorted(node.get('controls', []), key=lambda k: next(iter(k.values())).get('layer', 0)):
+        (n, k), = kid.items(); dash(im, k, {a: v for a, v in env.items() if a != 'text'}, x, y, w, h, out, n)
 
 
+PITCH = 10.15
 hud, form = (json.load(open(f'{RP}/ui/{n}.json', encoding='utf8')) for n in ('hud_screen', 'server_form'))
 env = {'hud_title_text_string': T(data['title']), 'hud_subtitle_text_string': T(data['subtitle'])}
 assert ev(hud['hud_title_text']['bindings'][1]['source_property_name'], env) is False, 'the big title must stay hidden'
 assert ev(hud['hud_title_text']['bindings'][1]['source_property_name'], {'hud_title_text_string': T('hello')}) is True, 'other titles still show'
-W, H = 480, 270
-backs = [Image.open(f'{ROOT}/docs/hub.png').convert('RGBA')]
-b = backs[0]; k = max(W * K / b.width, H * K / b.height); b = b.resize((round(b.width * k) + 1, round(b.height * k) + 1), Image.LANCZOS); screen = b.crop((0, (b.height - H * K) // 2, W * K, (b.height - H * K) // 2 + H * K))
+W, H = 480, 216  # a phone, as on the owner's screenshots
 plain = lambda v: re.sub('§.', '', v)
-r, l = {}, {}
 boards = {k: v for k, v in hud.items() if k.startswith('nations_right_')}
-assert sum(live(v, env)['visible'] for v in boards.values()) == 1, 'one width at a time'
-for v in boards.values(): dash(screen, v, env, W, H, r)
-dash(screen, hud['nations_left'], env, W, H, l)
+
+
+def screen_of(env):
+    b = Image.open(f'{ROOT}/docs/hub.png').convert('RGBA'); k = max(W * K / b.width, H * K / b.height); b = b.resize((round(b.width * k) + 1, round(b.height * k) + 1), Image.LANCZOS)
+    im = b.crop((0, (b.height - H * K) // 2, W * K, (b.height - H * K) // 2 + H * K)); r, l = {}, {}
+    assert sum(live(v, env)['visible'] for v in boards.values()) == 1, 'one right panel at a time'
+    for v in boards.values(): dash(im, v, env, 0, 0, W, H, r)
+    dash(im, hud['nations_left'], env, 0, 0, W, H, l)
+    glass = Image.new('RGBA', im.size); pad = ImageDraw.Draw(glass)  # where the touch buttons are
+    for x, y in ((375, 87), (423, 65), (375, 131), (423, 110), (423, 153)): pad.rectangle([x * K, y * K, (x + 41) * K, (y + 41) * K], fill=(150, 150, 150, 70), outline=(30, 30, 30, 160), width=6)
+    im.alpha_composite(glass); return im, r, l
+
+
+screen, r, l = screen_of(env)
+beside, _, _ = screen_of({**env, 'hud_title_text_string': T(data['title'][:3] + 'abcdefgh'['abcd'.index(data['title'][3]) + 4] + data['title'][4:])})
 assert r['values'] == data['subtitle'] and r['values'].count('\n') == r['names'].count('\n'), r
-assert plain(l['sums']) == data['title'][5:92] and l['names'] == data['title'][92:] and [v.count('\n') for v in l.values() if '\n' in v] == [7, 7, 7], l
+assert plain(l['sums']) == data['title'][6:101] and l['names'] == data['title'][101:] and [v.count('\n') for v in l.values() if '\n' in v] == [7, 7, 7], l
+assert sum(live(next(iter(k.values())), env).get('visible', False) for k in hud['nations_left']['controls'][3]['body']['controls'][:8]) == 1, "the player's own nation is marked"
 
 
 def form_shot(f, kind):
@@ -170,6 +195,7 @@ def form_shot(f, kind):
 pas, out = form_shot(data['pass'], 'pass'); raw = data['pass']['raw']
 assert out[1:] == [raw[54:], raw[5:19].strip(), raw[19:33].strip(), raw[33:38].strip(), raw[48:54].strip(), raw[38:48].strip()], out
 men, _ = form_shot(data['menu'], 'menu')
-sheet = Image.new('RGBA', (screen.width, screen.height + pas.height + 60), (24, 28, 38, 255))
-sheet.paste(screen, (0, 0)); sheet.alpha_composite(pas, (20, screen.height + 30)); sheet.alpha_composite(men.resize((round(men.width * .72), round(men.height * .72))), (pas.width - 20 + 50, screen.height + 120))
+sheet = Image.new('RGBA', (screen.width, screen.height * 2 + pas.height + 90), (24, 28, 38, 255))
+sheet.paste(screen, (0, 0)); sheet.paste(beside, (0, screen.height + 20)); top = screen.height * 2 + 60
+sheet.alpha_composite(pas, (20, top)); sheet.alpha_composite(men.resize((round(men.width * .72), round(men.height * .72))), (pas.width + 30, top + 60))
 sheet.convert('RGB').save(dest); print('ui ok', dest)

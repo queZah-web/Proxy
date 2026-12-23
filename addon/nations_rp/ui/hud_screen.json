@@ -29,7 +29,7 @@
   ],
   "size": [
    98,
-   "100%c + 6px"
+   131
   ],
   "layer": 40,
   "bindings": [
@@ -45,193 +45,441 @@
   ],
   "controls": [
    {
-    "content": {
-     "type": "stack_panel",
-     "orientation": "vertical",
+    "band": {
+     "type": "image",
+     "texture": "textures/smp/board_black",
      "size": [
-      90,
-      "100%c"
+      98,
+      13
      ],
-     "anchor_from": "center",
-     "anchor_to": "center",
+     "offset": [
+      0,
+      0
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
      "layer": 1,
+     "alpha": 0.45,
+     "keep_ratio": false
+    }
+   },
+   {
+    "head": {
+     "type": "panel",
+     "size": [
+      98,
+      13
+     ],
+     "offset": [
+      0,
+      0
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
      "controls": [
       {
-       "head": {
-        "type": "panel",
+       "t": {
+        "type": "image",
+        "texture": "textures/nations/ui/logo",
         "size": [
-         90,
-         10
+         85,
+         8
         ],
-        "controls": [
-         {
-          "t": {
-           "type": "label",
-           "text": "§l§6✦ §eدول العالم §6✦",
-           "size": [
-            "default",
-            "default"
-           ],
-           "anchor_from": "center",
-           "anchor_to": "center",
-           "text_alignment": "center",
-           "shadow": true,
-           "localize": false,
-           "layer": 2,
-           "font_scale_factor": 1.0
-          }
-         }
-        ]
+        "anchor_from": "center",
+        "anchor_to": "center",
+        "layer": 4
        }
-      },
+      }
+     ]
+    }
+   },
+   {
+    "rule": {
+     "type": "image",
+     "texture": "textures/nations/ui/line",
+     "size": [
+      98,
+      1
+     ],
+     "offset": [
+      0,
+      13
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 2,
+     "alpha": 1,
+     "keep_ratio": false
+    }
+   },
+   {
+    "body": {
+     "type": "panel",
+     "size": [
+      90,
+      102
+     ],
+     "offset": [
+      4,
+      16
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 2,
+     "controls": [
       {
-       "g1": {
-        "type": "panel",
-        "size": [
-         90,
-         2
-        ]
-       }
-      },
-      {
-       "l1": {
+       "s1": {
         "type": "image",
         "texture": "textures/nations/ui/line",
         "size": [
          90,
-         1
+         0.5
         ],
-        "layer": 2
-       }
-      },
-      {
-       "g2": {
-        "type": "panel",
-        "size": [
-         90,
-         3
-        ]
-       }
-      },
-      {
-       "body": {
-        "type": "panel",
-        "size": [
-         90,
-         "100%c"
+        "offset": [
+         0,
+         9.55
         ],
-        "controls": [
-         {
-          "names": {
-           "type": "label",
-           "text": "§7\n§7الدولة\n§7الرتبة\n§7الفلوس\n§7الخزينة\n§7القتل\n§7الموت\n§7K/D\n§7وقت اللعب\n§7المتصلين",
-           "size": [
-            "100%",
-            "default"
-           ],
-           "anchor_from": "top_left",
-           "anchor_to": "top_left",
-           "text_alignment": "right",
-           "color": [
-            1,
-            1,
-            1
-           ],
-           "shadow": true,
-           "localize": false,
-           "layer": 2,
-           "font_scale_factor": 0.92,
-           "line_padding": 0.95
-          }
-         },
-         {
-          "values": {
-           "type": "label",
-           "text": "#text",
-           "size": [
-            "100%",
-            "default"
-           ],
-           "anchor_from": "top_left",
-           "anchor_to": "top_left",
-           "text_alignment": "left",
-           "color": [
-            1,
-            1,
-            1
-           ],
-           "shadow": true,
-           "localize": false,
-           "layer": 2,
-           "font_scale_factor": 0.92,
-           "line_padding": 0.95,
-           "bindings": [
-            {
-             "binding_name": "#hud_subtitle_text_string",
-             "binding_name_override": "#text",
-             "binding_type": "global"
-            }
-           ]
-          }
-         }
-        ]
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 0.35,
+        "keep_ratio": false
        }
       },
       {
-       "g3": {
-        "type": "panel",
-        "size": [
-         90,
-         2
-        ]
-       }
-      },
-      {
-       "l2": {
+       "s3": {
         "type": "image",
         "texture": "textures/nations/ui/line",
         "size": [
          90,
+         0.5
+        ],
+        "offset": [
+         0,
+         29.85
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 0.35,
+        "keep_ratio": false
+       }
+      },
+      {
+       "s5": {
+        "type": "image",
+        "texture": "textures/nations/ui/line",
+        "size": [
+         90,
+         0.5
+        ],
+        "offset": [
+         0,
+         50.15
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 0.35,
+        "keep_ratio": false
+       }
+      },
+      {
+       "s8": {
+        "type": "image",
+        "texture": "textures/nations/ui/line",
+        "size": [
+         90,
+         0.5
+        ],
+        "offset": [
+         0,
+         80.6
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 0.35,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i1": {
+        "type": "image",
+        "texture": "textures/items/name_tag",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         82,
+         10.95
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i2": {
+        "type": "image",
+        "texture": "textures/items/nether_star",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         82,
+         21.1
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i3": {
+        "type": "image",
+        "texture": "textures/items/emerald",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         82,
+         31.25
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i4": {
+        "type": "image",
+        "texture": "textures/items/gold_ingot",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         82,
+         41.4
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i5": {
+        "type": "image",
+        "texture": "textures/items/diamond_sword",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         82,
+         51.55
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i6": {
+        "type": "image",
+        "texture": "textures/items/bone",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         82,
+         61.7
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i7": {
+        "type": "image",
+        "texture": "textures/items/bow_standby",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         82,
+         71.85
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i8": {
+        "type": "image",
+        "texture": "textures/items/clock_item",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         82,
+         82.0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i9": {
+        "type": "image",
+        "texture": "textures/ui/FriendsIcon",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         82,
+         92.15
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "names": {
+        "type": "label",
+        "text": "§7\n§7الدولة\n§7الرتبة\n§7الفلوس\n§7الخزينة\n§7القتل\n§7الموت\n§7K/D\n§7وقت اللعب\n§7المتصلين",
+        "size": [
+         "100% - 10px",
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "right",
+        "color": [
+         1,
+         1,
          1
         ],
-        "layer": 2
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95
        }
       },
       {
-       "g4": {
-        "type": "panel",
+       "values": {
+        "type": "label",
+        "text": "#text",
         "size": [
-         90,
-         2
-        ]
-       }
-      },
-      {
-       "foot": {
-        "type": "panel",
-        "size": [
-         90,
-         9
+         "100%",
+         "default"
         ],
-        "controls": [
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
          {
-          "t": {
-           "type": "label",
-           "text": "§8/menu §7• §8/shop §7• §8/ah",
-           "size": [
-            "default",
-            "default"
-           ],
-           "anchor_from": "center",
-           "anchor_to": "center",
-           "text_alignment": "center",
-           "shadow": true,
-           "localize": false,
-           "layer": 2,
-           "font_scale_factor": 0.85
-          }
+          "binding_name": "#hud_subtitle_text_string",
+          "binding_name_override": "#text",
+          "binding_type": "global"
          }
         ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "rule2": {
+     "type": "image",
+     "texture": "textures/nations/ui/line",
+     "size": [
+      98,
+      1
+     ],
+     "offset": [
+      0,
+      119
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 2,
+     "alpha": 0.6,
+     "keep_ratio": false
+    }
+   },
+   {
+    "foot": {
+     "type": "panel",
+     "size": [
+      98,
+      11
+     ],
+     "offset": [
+      0,
+      120
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "controls": [
+      {
+       "t": {
+        "type": "label",
+        "text": "§7/menu §8• §7/shop §8• §7/ah",
+        "size": [
+         "default",
+         "default"
+        ],
+        "anchor_from": "center",
+        "anchor_to": "center",
+        "text_alignment": "center",
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.8
        }
       }
      ]
@@ -252,7 +500,7 @@
   ],
   "size": [
    114,
-   "100%c + 6px"
+   131
   ],
   "layer": 40,
   "bindings": [
@@ -268,193 +516,441 @@
   ],
   "controls": [
    {
-    "content": {
-     "type": "stack_panel",
-     "orientation": "vertical",
+    "band": {
+     "type": "image",
+     "texture": "textures/smp/board_black",
      "size": [
-      106,
-      "100%c"
+      114,
+      13
      ],
-     "anchor_from": "center",
-     "anchor_to": "center",
+     "offset": [
+      0,
+      0
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
      "layer": 1,
+     "alpha": 0.45,
+     "keep_ratio": false
+    }
+   },
+   {
+    "head": {
+     "type": "panel",
+     "size": [
+      114,
+      13
+     ],
+     "offset": [
+      0,
+      0
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
      "controls": [
       {
-       "head": {
-        "type": "panel",
+       "t": {
+        "type": "image",
+        "texture": "textures/nations/ui/logo",
         "size": [
-         106,
-         10
+         85,
+         8
         ],
-        "controls": [
-         {
-          "t": {
-           "type": "label",
-           "text": "§l§6✦ §eدول العالم §6✦",
-           "size": [
-            "default",
-            "default"
-           ],
-           "anchor_from": "center",
-           "anchor_to": "center",
-           "text_alignment": "center",
-           "shadow": true,
-           "localize": false,
-           "layer": 2,
-           "font_scale_factor": 1.0
-          }
-         }
-        ]
+        "anchor_from": "center",
+        "anchor_to": "center",
+        "layer": 4
        }
-      },
+      }
+     ]
+    }
+   },
+   {
+    "rule": {
+     "type": "image",
+     "texture": "textures/nations/ui/line",
+     "size": [
+      114,
+      1
+     ],
+     "offset": [
+      0,
+      13
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 2,
+     "alpha": 1,
+     "keep_ratio": false
+    }
+   },
+   {
+    "body": {
+     "type": "panel",
+     "size": [
+      106,
+      102
+     ],
+     "offset": [
+      4,
+      16
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 2,
+     "controls": [
       {
-       "g1": {
-        "type": "panel",
-        "size": [
-         106,
-         2
-        ]
-       }
-      },
-      {
-       "l1": {
+       "s1": {
         "type": "image",
         "texture": "textures/nations/ui/line",
         "size": [
          106,
-         1
+         0.5
         ],
-        "layer": 2
-       }
-      },
-      {
-       "g2": {
-        "type": "panel",
-        "size": [
-         106,
-         3
-        ]
-       }
-      },
-      {
-       "body": {
-        "type": "panel",
-        "size": [
-         106,
-         "100%c"
+        "offset": [
+         0,
+         9.55
         ],
-        "controls": [
-         {
-          "names": {
-           "type": "label",
-           "text": "§7\n§7الدولة\n§7الرتبة\n§7الفلوس\n§7الخزينة\n§7القتل\n§7الموت\n§7K/D\n§7وقت اللعب\n§7المتصلين",
-           "size": [
-            "100%",
-            "default"
-           ],
-           "anchor_from": "top_left",
-           "anchor_to": "top_left",
-           "text_alignment": "right",
-           "color": [
-            1,
-            1,
-            1
-           ],
-           "shadow": true,
-           "localize": false,
-           "layer": 2,
-           "font_scale_factor": 0.92,
-           "line_padding": 0.95
-          }
-         },
-         {
-          "values": {
-           "type": "label",
-           "text": "#text",
-           "size": [
-            "100%",
-            "default"
-           ],
-           "anchor_from": "top_left",
-           "anchor_to": "top_left",
-           "text_alignment": "left",
-           "color": [
-            1,
-            1,
-            1
-           ],
-           "shadow": true,
-           "localize": false,
-           "layer": 2,
-           "font_scale_factor": 0.92,
-           "line_padding": 0.95,
-           "bindings": [
-            {
-             "binding_name": "#hud_subtitle_text_string",
-             "binding_name_override": "#text",
-             "binding_type": "global"
-            }
-           ]
-          }
-         }
-        ]
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 0.35,
+        "keep_ratio": false
        }
       },
       {
-       "g3": {
-        "type": "panel",
-        "size": [
-         106,
-         2
-        ]
-       }
-      },
-      {
-       "l2": {
+       "s3": {
         "type": "image",
         "texture": "textures/nations/ui/line",
         "size": [
          106,
+         0.5
+        ],
+        "offset": [
+         0,
+         29.85
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 0.35,
+        "keep_ratio": false
+       }
+      },
+      {
+       "s5": {
+        "type": "image",
+        "texture": "textures/nations/ui/line",
+        "size": [
+         106,
+         0.5
+        ],
+        "offset": [
+         0,
+         50.15
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 0.35,
+        "keep_ratio": false
+       }
+      },
+      {
+       "s8": {
+        "type": "image",
+        "texture": "textures/nations/ui/line",
+        "size": [
+         106,
+         0.5
+        ],
+        "offset": [
+         0,
+         80.6
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 0.35,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i1": {
+        "type": "image",
+        "texture": "textures/items/name_tag",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         98,
+         10.95
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i2": {
+        "type": "image",
+        "texture": "textures/items/nether_star",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         98,
+         21.1
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i3": {
+        "type": "image",
+        "texture": "textures/items/emerald",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         98,
+         31.25
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i4": {
+        "type": "image",
+        "texture": "textures/items/gold_ingot",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         98,
+         41.4
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i5": {
+        "type": "image",
+        "texture": "textures/items/diamond_sword",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         98,
+         51.55
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i6": {
+        "type": "image",
+        "texture": "textures/items/bone",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         98,
+         61.7
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i7": {
+        "type": "image",
+        "texture": "textures/items/bow_standby",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         98,
+         71.85
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i8": {
+        "type": "image",
+        "texture": "textures/items/clock_item",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         98,
+         82.0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i9": {
+        "type": "image",
+        "texture": "textures/ui/FriendsIcon",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         98,
+         92.15
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "names": {
+        "type": "label",
+        "text": "§7\n§7الدولة\n§7الرتبة\n§7الفلوس\n§7الخزينة\n§7القتل\n§7الموت\n§7K/D\n§7وقت اللعب\n§7المتصلين",
+        "size": [
+         "100% - 10px",
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "right",
+        "color": [
+         1,
+         1,
          1
         ],
-        "layer": 2
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95
        }
       },
       {
-       "g4": {
-        "type": "panel",
+       "values": {
+        "type": "label",
+        "text": "#text",
         "size": [
-         106,
-         2
-        ]
-       }
-      },
-      {
-       "foot": {
-        "type": "panel",
-        "size": [
-         106,
-         9
+         "100%",
+         "default"
         ],
-        "controls": [
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
          {
-          "t": {
-           "type": "label",
-           "text": "§8/menu §7• §8/shop §7• §8/ah",
-           "size": [
-            "default",
-            "default"
-           ],
-           "anchor_from": "center",
-           "anchor_to": "center",
-           "text_alignment": "center",
-           "shadow": true,
-           "localize": false,
-           "layer": 2,
-           "font_scale_factor": 0.85
-          }
+          "binding_name": "#hud_subtitle_text_string",
+          "binding_name_override": "#text",
+          "binding_type": "global"
          }
         ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "rule2": {
+     "type": "image",
+     "texture": "textures/nations/ui/line",
+     "size": [
+      114,
+      1
+     ],
+     "offset": [
+      0,
+      119
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 2,
+     "alpha": 0.6,
+     "keep_ratio": false
+    }
+   },
+   {
+    "foot": {
+     "type": "panel",
+     "size": [
+      114,
+      11
+     ],
+     "offset": [
+      0,
+      120
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "controls": [
+      {
+       "t": {
+        "type": "label",
+        "text": "§7/menu §8• §7/shop §8• §7/ah",
+        "size": [
+         "default",
+         "default"
+        ],
+        "anchor_from": "center",
+        "anchor_to": "center",
+        "text_alignment": "center",
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.8
        }
       }
      ]
@@ -475,7 +971,7 @@
   ],
   "size": [
    130,
-   "100%c + 6px"
+   131
   ],
   "layer": 40,
   "bindings": [
@@ -491,193 +987,441 @@
   ],
   "controls": [
    {
-    "content": {
-     "type": "stack_panel",
-     "orientation": "vertical",
+    "band": {
+     "type": "image",
+     "texture": "textures/smp/board_black",
      "size": [
-      122,
-      "100%c"
+      130,
+      13
      ],
-     "anchor_from": "center",
-     "anchor_to": "center",
+     "offset": [
+      0,
+      0
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
      "layer": 1,
+     "alpha": 0.45,
+     "keep_ratio": false
+    }
+   },
+   {
+    "head": {
+     "type": "panel",
+     "size": [
+      130,
+      13
+     ],
+     "offset": [
+      0,
+      0
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
      "controls": [
       {
-       "head": {
-        "type": "panel",
+       "t": {
+        "type": "image",
+        "texture": "textures/nations/ui/logo",
         "size": [
-         122,
-         10
+         85,
+         8
         ],
-        "controls": [
-         {
-          "t": {
-           "type": "label",
-           "text": "§l§6✦ §eدول العالم §6✦",
-           "size": [
-            "default",
-            "default"
-           ],
-           "anchor_from": "center",
-           "anchor_to": "center",
-           "text_alignment": "center",
-           "shadow": true,
-           "localize": false,
-           "layer": 2,
-           "font_scale_factor": 1.0
-          }
-         }
-        ]
+        "anchor_from": "center",
+        "anchor_to": "center",
+        "layer": 4
        }
-      },
+      }
+     ]
+    }
+   },
+   {
+    "rule": {
+     "type": "image",
+     "texture": "textures/nations/ui/line",
+     "size": [
+      130,
+      1
+     ],
+     "offset": [
+      0,
+      13
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 2,
+     "alpha": 1,
+     "keep_ratio": false
+    }
+   },
+   {
+    "body": {
+     "type": "panel",
+     "size": [
+      122,
+      102
+     ],
+     "offset": [
+      4,
+      16
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 2,
+     "controls": [
       {
-       "g1": {
-        "type": "panel",
-        "size": [
-         122,
-         2
-        ]
-       }
-      },
-      {
-       "l1": {
+       "s1": {
         "type": "image",
         "texture": "textures/nations/ui/line",
         "size": [
          122,
-         1
+         0.5
         ],
-        "layer": 2
-       }
-      },
-      {
-       "g2": {
-        "type": "panel",
-        "size": [
-         122,
-         3
-        ]
-       }
-      },
-      {
-       "body": {
-        "type": "panel",
-        "size": [
-         122,
-         "100%c"
+        "offset": [
+         0,
+         9.55
         ],
-        "controls": [
-         {
-          "names": {
-           "type": "label",
-           "text": "§7\n§7الدولة\n§7الرتبة\n§7الفلوس\n§7الخزينة\n§7القتل\n§7الموت\n§7K/D\n§7وقت اللعب\n§7المتصلين",
-           "size": [
-            "100%",
-            "default"
-           ],
-           "anchor_from": "top_left",
-           "anchor_to": "top_left",
-           "text_alignment": "right",
-           "color": [
-            1,
-            1,
-            1
-           ],
-           "shadow": true,
-           "localize": false,
-           "layer": 2,
-           "font_scale_factor": 0.92,
-           "line_padding": 0.95
-          }
-         },
-         {
-          "values": {
-           "type": "label",
-           "text": "#text",
-           "size": [
-            "100%",
-            "default"
-           ],
-           "anchor_from": "top_left",
-           "anchor_to": "top_left",
-           "text_alignment": "left",
-           "color": [
-            1,
-            1,
-            1
-           ],
-           "shadow": true,
-           "localize": false,
-           "layer": 2,
-           "font_scale_factor": 0.92,
-           "line_padding": 0.95,
-           "bindings": [
-            {
-             "binding_name": "#hud_subtitle_text_string",
-             "binding_name_override": "#text",
-             "binding_type": "global"
-            }
-           ]
-          }
-         }
-        ]
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 0.35,
+        "keep_ratio": false
        }
       },
       {
-       "g3": {
-        "type": "panel",
-        "size": [
-         122,
-         2
-        ]
-       }
-      },
-      {
-       "l2": {
+       "s3": {
         "type": "image",
         "texture": "textures/nations/ui/line",
         "size": [
          122,
+         0.5
+        ],
+        "offset": [
+         0,
+         29.85
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 0.35,
+        "keep_ratio": false
+       }
+      },
+      {
+       "s5": {
+        "type": "image",
+        "texture": "textures/nations/ui/line",
+        "size": [
+         122,
+         0.5
+        ],
+        "offset": [
+         0,
+         50.15
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 0.35,
+        "keep_ratio": false
+       }
+      },
+      {
+       "s8": {
+        "type": "image",
+        "texture": "textures/nations/ui/line",
+        "size": [
+         122,
+         0.5
+        ],
+        "offset": [
+         0,
+         80.6
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 0.35,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i1": {
+        "type": "image",
+        "texture": "textures/items/name_tag",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         114,
+         10.95
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i2": {
+        "type": "image",
+        "texture": "textures/items/nether_star",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         114,
+         21.1
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i3": {
+        "type": "image",
+        "texture": "textures/items/emerald",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         114,
+         31.25
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i4": {
+        "type": "image",
+        "texture": "textures/items/gold_ingot",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         114,
+         41.4
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i5": {
+        "type": "image",
+        "texture": "textures/items/diamond_sword",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         114,
+         51.55
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i6": {
+        "type": "image",
+        "texture": "textures/items/bone",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         114,
+         61.7
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i7": {
+        "type": "image",
+        "texture": "textures/items/bow_standby",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         114,
+         71.85
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i8": {
+        "type": "image",
+        "texture": "textures/items/clock_item",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         114,
+         82.0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i9": {
+        "type": "image",
+        "texture": "textures/ui/FriendsIcon",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         114,
+         92.15
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "names": {
+        "type": "label",
+        "text": "§7\n§7الدولة\n§7الرتبة\n§7الفلوس\n§7الخزينة\n§7القتل\n§7الموت\n§7K/D\n§7وقت اللعب\n§7المتصلين",
+        "size": [
+         "100% - 10px",
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "right",
+        "color": [
+         1,
+         1,
          1
         ],
-        "layer": 2
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95
        }
       },
       {
-       "g4": {
-        "type": "panel",
+       "values": {
+        "type": "label",
+        "text": "#text",
         "size": [
-         122,
-         2
-        ]
-       }
-      },
-      {
-       "foot": {
-        "type": "panel",
-        "size": [
-         122,
-         9
+         "100%",
+         "default"
         ],
-        "controls": [
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
          {
-          "t": {
-           "type": "label",
-           "text": "§8/menu §7• §8/shop §7• §8/ah",
-           "size": [
-            "default",
-            "default"
-           ],
-           "anchor_from": "center",
-           "anchor_to": "center",
-           "text_alignment": "center",
-           "shadow": true,
-           "localize": false,
-           "layer": 2,
-           "font_scale_factor": 0.85
-          }
+          "binding_name": "#hud_subtitle_text_string",
+          "binding_name_override": "#text",
+          "binding_type": "global"
          }
         ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "rule2": {
+     "type": "image",
+     "texture": "textures/nations/ui/line",
+     "size": [
+      130,
+      1
+     ],
+     "offset": [
+      0,
+      119
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 2,
+     "alpha": 0.6,
+     "keep_ratio": false
+    }
+   },
+   {
+    "foot": {
+     "type": "panel",
+     "size": [
+      130,
+      11
+     ],
+     "offset": [
+      0,
+      120
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "controls": [
+      {
+       "t": {
+        "type": "label",
+        "text": "§7/menu §8• §7/shop §8• §7/ah",
+        "size": [
+         "default",
+         "default"
+        ],
+        "anchor_from": "center",
+        "anchor_to": "center",
+        "text_alignment": "center",
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.8
        }
       }
      ]
@@ -698,7 +1442,7 @@
   ],
   "size": [
    150,
-   "100%c + 6px"
+   131
   ],
   "layer": 40,
   "bindings": [
@@ -714,193 +1458,2325 @@
   ],
   "controls": [
    {
-    "content": {
-     "type": "stack_panel",
-     "orientation": "vertical",
+    "band": {
+     "type": "image",
+     "texture": "textures/smp/board_black",
      "size": [
-      142,
-      "100%c"
+      150,
+      13
      ],
-     "anchor_from": "center",
-     "anchor_to": "center",
+     "offset": [
+      0,
+      0
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
      "layer": 1,
+     "alpha": 0.45,
+     "keep_ratio": false
+    }
+   },
+   {
+    "head": {
+     "type": "panel",
+     "size": [
+      150,
+      13
+     ],
+     "offset": [
+      0,
+      0
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
      "controls": [
       {
-       "head": {
-        "type": "panel",
+       "t": {
+        "type": "image",
+        "texture": "textures/nations/ui/logo",
         "size": [
-         142,
-         10
+         85,
+         8
         ],
-        "controls": [
-         {
-          "t": {
-           "type": "label",
-           "text": "§l§6✦ §eدول العالم §6✦",
-           "size": [
-            "default",
-            "default"
-           ],
-           "anchor_from": "center",
-           "anchor_to": "center",
-           "text_alignment": "center",
-           "shadow": true,
-           "localize": false,
-           "layer": 2,
-           "font_scale_factor": 1.0
-          }
-         }
-        ]
+        "anchor_from": "center",
+        "anchor_to": "center",
+        "layer": 4
        }
-      },
+      }
+     ]
+    }
+   },
+   {
+    "rule": {
+     "type": "image",
+     "texture": "textures/nations/ui/line",
+     "size": [
+      150,
+      1
+     ],
+     "offset": [
+      0,
+      13
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 2,
+     "alpha": 1,
+     "keep_ratio": false
+    }
+   },
+   {
+    "body": {
+     "type": "panel",
+     "size": [
+      142,
+      102
+     ],
+     "offset": [
+      4,
+      16
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 2,
+     "controls": [
       {
-       "g1": {
-        "type": "panel",
-        "size": [
-         142,
-         2
-        ]
-       }
-      },
-      {
-       "l1": {
+       "s1": {
         "type": "image",
         "texture": "textures/nations/ui/line",
         "size": [
          142,
-         1
+         0.5
         ],
-        "layer": 2
-       }
-      },
-      {
-       "g2": {
-        "type": "panel",
-        "size": [
-         142,
-         3
-        ]
-       }
-      },
-      {
-       "body": {
-        "type": "panel",
-        "size": [
-         142,
-         "100%c"
+        "offset": [
+         0,
+         9.55
         ],
-        "controls": [
-         {
-          "names": {
-           "type": "label",
-           "text": "§7\n§7الدولة\n§7الرتبة\n§7الفلوس\n§7الخزينة\n§7القتل\n§7الموت\n§7K/D\n§7وقت اللعب\n§7المتصلين",
-           "size": [
-            "100%",
-            "default"
-           ],
-           "anchor_from": "top_left",
-           "anchor_to": "top_left",
-           "text_alignment": "right",
-           "color": [
-            1,
-            1,
-            1
-           ],
-           "shadow": true,
-           "localize": false,
-           "layer": 2,
-           "font_scale_factor": 0.92,
-           "line_padding": 0.95
-          }
-         },
-         {
-          "values": {
-           "type": "label",
-           "text": "#text",
-           "size": [
-            "100%",
-            "default"
-           ],
-           "anchor_from": "top_left",
-           "anchor_to": "top_left",
-           "text_alignment": "left",
-           "color": [
-            1,
-            1,
-            1
-           ],
-           "shadow": true,
-           "localize": false,
-           "layer": 2,
-           "font_scale_factor": 0.92,
-           "line_padding": 0.95,
-           "bindings": [
-            {
-             "binding_name": "#hud_subtitle_text_string",
-             "binding_name_override": "#text",
-             "binding_type": "global"
-            }
-           ]
-          }
-         }
-        ]
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 0.35,
+        "keep_ratio": false
        }
       },
       {
-       "g3": {
-        "type": "panel",
-        "size": [
-         142,
-         2
-        ]
-       }
-      },
-      {
-       "l2": {
+       "s3": {
         "type": "image",
         "texture": "textures/nations/ui/line",
         "size": [
          142,
+         0.5
+        ],
+        "offset": [
+         0,
+         29.85
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 0.35,
+        "keep_ratio": false
+       }
+      },
+      {
+       "s5": {
+        "type": "image",
+        "texture": "textures/nations/ui/line",
+        "size": [
+         142,
+         0.5
+        ],
+        "offset": [
+         0,
+         50.15
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 0.35,
+        "keep_ratio": false
+       }
+      },
+      {
+       "s8": {
+        "type": "image",
+        "texture": "textures/nations/ui/line",
+        "size": [
+         142,
+         0.5
+        ],
+        "offset": [
+         0,
+         80.6
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 0.35,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i1": {
+        "type": "image",
+        "texture": "textures/items/name_tag",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         134,
+         10.95
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i2": {
+        "type": "image",
+        "texture": "textures/items/nether_star",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         134,
+         21.1
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i3": {
+        "type": "image",
+        "texture": "textures/items/emerald",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         134,
+         31.25
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i4": {
+        "type": "image",
+        "texture": "textures/items/gold_ingot",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         134,
+         41.4
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i5": {
+        "type": "image",
+        "texture": "textures/items/diamond_sword",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         134,
+         51.55
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i6": {
+        "type": "image",
+        "texture": "textures/items/bone",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         134,
+         61.7
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i7": {
+        "type": "image",
+        "texture": "textures/items/bow_standby",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         134,
+         71.85
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i8": {
+        "type": "image",
+        "texture": "textures/items/clock_item",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         134,
+         82.0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i9": {
+        "type": "image",
+        "texture": "textures/ui/FriendsIcon",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         134,
+         92.15
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "names": {
+        "type": "label",
+        "text": "§7\n§7الدولة\n§7الرتبة\n§7الفلوس\n§7الخزينة\n§7القتل\n§7الموت\n§7K/D\n§7وقت اللعب\n§7المتصلين",
+        "size": [
+         "100% - 10px",
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "right",
+        "color": [
+         1,
+         1,
          1
         ],
-        "layer": 2
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95
        }
       },
       {
-       "g4": {
-        "type": "panel",
+       "values": {
+        "type": "label",
+        "text": "#text",
         "size": [
-         142,
-         2
-        ]
-       }
-      },
-      {
-       "foot": {
-        "type": "panel",
-        "size": [
-         142,
-         9
+         "100%",
+         "default"
         ],
-        "controls": [
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
          {
-          "t": {
-           "type": "label",
-           "text": "§8/menu §7• §8/shop §7• §8/ah",
-           "size": [
-            "default",
-            "default"
-           ],
-           "anchor_from": "center",
-           "anchor_to": "center",
-           "text_alignment": "center",
-           "shadow": true,
-           "localize": false,
-           "layer": 2,
-           "font_scale_factor": 0.85
-          }
+          "binding_name": "#hud_subtitle_text_string",
+          "binding_name_override": "#text",
+          "binding_type": "global"
          }
         ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "rule2": {
+     "type": "image",
+     "texture": "textures/nations/ui/line",
+     "size": [
+      150,
+      1
+     ],
+     "offset": [
+      0,
+      119
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 2,
+     "alpha": 0.6,
+     "keep_ratio": false
+    }
+   },
+   {
+    "foot": {
+     "type": "panel",
+     "size": [
+      150,
+      11
+     ],
+     "offset": [
+      0,
+      120
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "controls": [
+      {
+       "t": {
+        "type": "label",
+        "text": "§7/menu §8• §7/shop §8• §7/ah",
+        "size": [
+         "default",
+         "default"
+        ],
+        "anchor_from": "center",
+        "anchor_to": "center",
+        "text_alignment": "center",
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.8
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "nations_right_e": {
+  "type": "image",
+  "texture": "textures/smp/board_black",
+  "alpha": 0.5,
+  "keep_ratio": false,
+  "anchor_from": "right_middle",
+  "anchor_to": "right_middle",
+  "offset": [
+   -112,
+   -8
+  ],
+  "size": [
+   98,
+   131
+  ],
+  "layer": 40,
+  "bindings": [
+   {
+    "binding_name": "#hud_title_text_string",
+    "binding_type": "global"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "(not ((#hud_title_text_string - 'nd~e') = #hud_title_text_string))",
+    "target_property_name": "#visible"
+   }
+  ],
+  "controls": [
+   {
+    "band": {
+     "type": "image",
+     "texture": "textures/smp/board_black",
+     "size": [
+      98,
+      13
+     ],
+     "offset": [
+      0,
+      0
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 1,
+     "alpha": 0.45,
+     "keep_ratio": false
+    }
+   },
+   {
+    "head": {
+     "type": "panel",
+     "size": [
+      98,
+      13
+     ],
+     "offset": [
+      0,
+      0
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "controls": [
+      {
+       "t": {
+        "type": "image",
+        "texture": "textures/nations/ui/logo",
+        "size": [
+         85,
+         8
+        ],
+        "anchor_from": "center",
+        "anchor_to": "center",
+        "layer": 4
+       }
+      }
+     ]
+    }
+   },
+   {
+    "rule": {
+     "type": "image",
+     "texture": "textures/nations/ui/line",
+     "size": [
+      98,
+      1
+     ],
+     "offset": [
+      0,
+      13
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 2,
+     "alpha": 1,
+     "keep_ratio": false
+    }
+   },
+   {
+    "body": {
+     "type": "panel",
+     "size": [
+      90,
+      102
+     ],
+     "offset": [
+      4,
+      16
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 2,
+     "controls": [
+      {
+       "s1": {
+        "type": "image",
+        "texture": "textures/nations/ui/line",
+        "size": [
+         90,
+         0.5
+        ],
+        "offset": [
+         0,
+         9.55
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 0.35,
+        "keep_ratio": false
+       }
+      },
+      {
+       "s3": {
+        "type": "image",
+        "texture": "textures/nations/ui/line",
+        "size": [
+         90,
+         0.5
+        ],
+        "offset": [
+         0,
+         29.85
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 0.35,
+        "keep_ratio": false
+       }
+      },
+      {
+       "s5": {
+        "type": "image",
+        "texture": "textures/nations/ui/line",
+        "size": [
+         90,
+         0.5
+        ],
+        "offset": [
+         0,
+         50.15
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 0.35,
+        "keep_ratio": false
+       }
+      },
+      {
+       "s8": {
+        "type": "image",
+        "texture": "textures/nations/ui/line",
+        "size": [
+         90,
+         0.5
+        ],
+        "offset": [
+         0,
+         80.6
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 0.35,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i1": {
+        "type": "image",
+        "texture": "textures/items/name_tag",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         82,
+         10.95
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i2": {
+        "type": "image",
+        "texture": "textures/items/nether_star",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         82,
+         21.1
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i3": {
+        "type": "image",
+        "texture": "textures/items/emerald",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         82,
+         31.25
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i4": {
+        "type": "image",
+        "texture": "textures/items/gold_ingot",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         82,
+         41.4
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i5": {
+        "type": "image",
+        "texture": "textures/items/diamond_sword",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         82,
+         51.55
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i6": {
+        "type": "image",
+        "texture": "textures/items/bone",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         82,
+         61.7
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i7": {
+        "type": "image",
+        "texture": "textures/items/bow_standby",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         82,
+         71.85
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i8": {
+        "type": "image",
+        "texture": "textures/items/clock_item",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         82,
+         82.0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i9": {
+        "type": "image",
+        "texture": "textures/ui/FriendsIcon",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         82,
+         92.15
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "names": {
+        "type": "label",
+        "text": "§7\n§7الدولة\n§7الرتبة\n§7الفلوس\n§7الخزينة\n§7القتل\n§7الموت\n§7K/D\n§7وقت اللعب\n§7المتصلين",
+        "size": [
+         "100% - 10px",
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "right",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95
+       }
+      },
+      {
+       "values": {
+        "type": "label",
+        "text": "#text",
+        "size": [
+         "100%",
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_subtitle_text_string",
+          "binding_name_override": "#text",
+          "binding_type": "global"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "rule2": {
+     "type": "image",
+     "texture": "textures/nations/ui/line",
+     "size": [
+      98,
+      1
+     ],
+     "offset": [
+      0,
+      119
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 2,
+     "alpha": 0.6,
+     "keep_ratio": false
+    }
+   },
+   {
+    "foot": {
+     "type": "panel",
+     "size": [
+      98,
+      11
+     ],
+     "offset": [
+      0,
+      120
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "controls": [
+      {
+       "t": {
+        "type": "label",
+        "text": "§7/menu §8• §7/shop §8• §7/ah",
+        "size": [
+         "default",
+         "default"
+        ],
+        "anchor_from": "center",
+        "anchor_to": "center",
+        "text_alignment": "center",
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.8
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "nations_right_f": {
+  "type": "image",
+  "texture": "textures/smp/board_black",
+  "alpha": 0.5,
+  "keep_ratio": false,
+  "anchor_from": "right_middle",
+  "anchor_to": "right_middle",
+  "offset": [
+   -112,
+   -8
+  ],
+  "size": [
+   114,
+   131
+  ],
+  "layer": 40,
+  "bindings": [
+   {
+    "binding_name": "#hud_title_text_string",
+    "binding_type": "global"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "(not ((#hud_title_text_string - 'nd~f') = #hud_title_text_string))",
+    "target_property_name": "#visible"
+   }
+  ],
+  "controls": [
+   {
+    "band": {
+     "type": "image",
+     "texture": "textures/smp/board_black",
+     "size": [
+      114,
+      13
+     ],
+     "offset": [
+      0,
+      0
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 1,
+     "alpha": 0.45,
+     "keep_ratio": false
+    }
+   },
+   {
+    "head": {
+     "type": "panel",
+     "size": [
+      114,
+      13
+     ],
+     "offset": [
+      0,
+      0
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "controls": [
+      {
+       "t": {
+        "type": "image",
+        "texture": "textures/nations/ui/logo",
+        "size": [
+         85,
+         8
+        ],
+        "anchor_from": "center",
+        "anchor_to": "center",
+        "layer": 4
+       }
+      }
+     ]
+    }
+   },
+   {
+    "rule": {
+     "type": "image",
+     "texture": "textures/nations/ui/line",
+     "size": [
+      114,
+      1
+     ],
+     "offset": [
+      0,
+      13
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 2,
+     "alpha": 1,
+     "keep_ratio": false
+    }
+   },
+   {
+    "body": {
+     "type": "panel",
+     "size": [
+      106,
+      102
+     ],
+     "offset": [
+      4,
+      16
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 2,
+     "controls": [
+      {
+       "s1": {
+        "type": "image",
+        "texture": "textures/nations/ui/line",
+        "size": [
+         106,
+         0.5
+        ],
+        "offset": [
+         0,
+         9.55
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 0.35,
+        "keep_ratio": false
+       }
+      },
+      {
+       "s3": {
+        "type": "image",
+        "texture": "textures/nations/ui/line",
+        "size": [
+         106,
+         0.5
+        ],
+        "offset": [
+         0,
+         29.85
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 0.35,
+        "keep_ratio": false
+       }
+      },
+      {
+       "s5": {
+        "type": "image",
+        "texture": "textures/nations/ui/line",
+        "size": [
+         106,
+         0.5
+        ],
+        "offset": [
+         0,
+         50.15
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 0.35,
+        "keep_ratio": false
+       }
+      },
+      {
+       "s8": {
+        "type": "image",
+        "texture": "textures/nations/ui/line",
+        "size": [
+         106,
+         0.5
+        ],
+        "offset": [
+         0,
+         80.6
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 0.35,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i1": {
+        "type": "image",
+        "texture": "textures/items/name_tag",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         98,
+         10.95
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i2": {
+        "type": "image",
+        "texture": "textures/items/nether_star",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         98,
+         21.1
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i3": {
+        "type": "image",
+        "texture": "textures/items/emerald",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         98,
+         31.25
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i4": {
+        "type": "image",
+        "texture": "textures/items/gold_ingot",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         98,
+         41.4
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i5": {
+        "type": "image",
+        "texture": "textures/items/diamond_sword",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         98,
+         51.55
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i6": {
+        "type": "image",
+        "texture": "textures/items/bone",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         98,
+         61.7
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i7": {
+        "type": "image",
+        "texture": "textures/items/bow_standby",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         98,
+         71.85
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i8": {
+        "type": "image",
+        "texture": "textures/items/clock_item",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         98,
+         82.0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i9": {
+        "type": "image",
+        "texture": "textures/ui/FriendsIcon",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         98,
+         92.15
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "names": {
+        "type": "label",
+        "text": "§7\n§7الدولة\n§7الرتبة\n§7الفلوس\n§7الخزينة\n§7القتل\n§7الموت\n§7K/D\n§7وقت اللعب\n§7المتصلين",
+        "size": [
+         "100% - 10px",
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "right",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95
+       }
+      },
+      {
+       "values": {
+        "type": "label",
+        "text": "#text",
+        "size": [
+         "100%",
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_subtitle_text_string",
+          "binding_name_override": "#text",
+          "binding_type": "global"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "rule2": {
+     "type": "image",
+     "texture": "textures/nations/ui/line",
+     "size": [
+      114,
+      1
+     ],
+     "offset": [
+      0,
+      119
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 2,
+     "alpha": 0.6,
+     "keep_ratio": false
+    }
+   },
+   {
+    "foot": {
+     "type": "panel",
+     "size": [
+      114,
+      11
+     ],
+     "offset": [
+      0,
+      120
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "controls": [
+      {
+       "t": {
+        "type": "label",
+        "text": "§7/menu §8• §7/shop §8• §7/ah",
+        "size": [
+         "default",
+         "default"
+        ],
+        "anchor_from": "center",
+        "anchor_to": "center",
+        "text_alignment": "center",
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.8
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "nations_right_g": {
+  "type": "image",
+  "texture": "textures/smp/board_black",
+  "alpha": 0.5,
+  "keep_ratio": false,
+  "anchor_from": "right_middle",
+  "anchor_to": "right_middle",
+  "offset": [
+   -112,
+   -8
+  ],
+  "size": [
+   130,
+   131
+  ],
+  "layer": 40,
+  "bindings": [
+   {
+    "binding_name": "#hud_title_text_string",
+    "binding_type": "global"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "(not ((#hud_title_text_string - 'nd~g') = #hud_title_text_string))",
+    "target_property_name": "#visible"
+   }
+  ],
+  "controls": [
+   {
+    "band": {
+     "type": "image",
+     "texture": "textures/smp/board_black",
+     "size": [
+      130,
+      13
+     ],
+     "offset": [
+      0,
+      0
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 1,
+     "alpha": 0.45,
+     "keep_ratio": false
+    }
+   },
+   {
+    "head": {
+     "type": "panel",
+     "size": [
+      130,
+      13
+     ],
+     "offset": [
+      0,
+      0
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "controls": [
+      {
+       "t": {
+        "type": "image",
+        "texture": "textures/nations/ui/logo",
+        "size": [
+         85,
+         8
+        ],
+        "anchor_from": "center",
+        "anchor_to": "center",
+        "layer": 4
+       }
+      }
+     ]
+    }
+   },
+   {
+    "rule": {
+     "type": "image",
+     "texture": "textures/nations/ui/line",
+     "size": [
+      130,
+      1
+     ],
+     "offset": [
+      0,
+      13
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 2,
+     "alpha": 1,
+     "keep_ratio": false
+    }
+   },
+   {
+    "body": {
+     "type": "panel",
+     "size": [
+      122,
+      102
+     ],
+     "offset": [
+      4,
+      16
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 2,
+     "controls": [
+      {
+       "s1": {
+        "type": "image",
+        "texture": "textures/nations/ui/line",
+        "size": [
+         122,
+         0.5
+        ],
+        "offset": [
+         0,
+         9.55
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 0.35,
+        "keep_ratio": false
+       }
+      },
+      {
+       "s3": {
+        "type": "image",
+        "texture": "textures/nations/ui/line",
+        "size": [
+         122,
+         0.5
+        ],
+        "offset": [
+         0,
+         29.85
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 0.35,
+        "keep_ratio": false
+       }
+      },
+      {
+       "s5": {
+        "type": "image",
+        "texture": "textures/nations/ui/line",
+        "size": [
+         122,
+         0.5
+        ],
+        "offset": [
+         0,
+         50.15
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 0.35,
+        "keep_ratio": false
+       }
+      },
+      {
+       "s8": {
+        "type": "image",
+        "texture": "textures/nations/ui/line",
+        "size": [
+         122,
+         0.5
+        ],
+        "offset": [
+         0,
+         80.6
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 0.35,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i1": {
+        "type": "image",
+        "texture": "textures/items/name_tag",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         114,
+         10.95
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i2": {
+        "type": "image",
+        "texture": "textures/items/nether_star",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         114,
+         21.1
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i3": {
+        "type": "image",
+        "texture": "textures/items/emerald",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         114,
+         31.25
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i4": {
+        "type": "image",
+        "texture": "textures/items/gold_ingot",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         114,
+         41.4
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i5": {
+        "type": "image",
+        "texture": "textures/items/diamond_sword",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         114,
+         51.55
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i6": {
+        "type": "image",
+        "texture": "textures/items/bone",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         114,
+         61.7
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i7": {
+        "type": "image",
+        "texture": "textures/items/bow_standby",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         114,
+         71.85
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i8": {
+        "type": "image",
+        "texture": "textures/items/clock_item",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         114,
+         82.0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i9": {
+        "type": "image",
+        "texture": "textures/ui/FriendsIcon",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         114,
+         92.15
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "names": {
+        "type": "label",
+        "text": "§7\n§7الدولة\n§7الرتبة\n§7الفلوس\n§7الخزينة\n§7القتل\n§7الموت\n§7K/D\n§7وقت اللعب\n§7المتصلين",
+        "size": [
+         "100% - 10px",
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "right",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95
+       }
+      },
+      {
+       "values": {
+        "type": "label",
+        "text": "#text",
+        "size": [
+         "100%",
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_subtitle_text_string",
+          "binding_name_override": "#text",
+          "binding_type": "global"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "rule2": {
+     "type": "image",
+     "texture": "textures/nations/ui/line",
+     "size": [
+      130,
+      1
+     ],
+     "offset": [
+      0,
+      119
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 2,
+     "alpha": 0.6,
+     "keep_ratio": false
+    }
+   },
+   {
+    "foot": {
+     "type": "panel",
+     "size": [
+      130,
+      11
+     ],
+     "offset": [
+      0,
+      120
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "controls": [
+      {
+       "t": {
+        "type": "label",
+        "text": "§7/menu §8• §7/shop §8• §7/ah",
+        "size": [
+         "default",
+         "default"
+        ],
+        "anchor_from": "center",
+        "anchor_to": "center",
+        "text_alignment": "center",
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.8
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "nations_right_h": {
+  "type": "image",
+  "texture": "textures/smp/board_black",
+  "alpha": 0.5,
+  "keep_ratio": false,
+  "anchor_from": "right_middle",
+  "anchor_to": "right_middle",
+  "offset": [
+   -112,
+   -8
+  ],
+  "size": [
+   150,
+   131
+  ],
+  "layer": 40,
+  "bindings": [
+   {
+    "binding_name": "#hud_title_text_string",
+    "binding_type": "global"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "(not ((#hud_title_text_string - 'nd~h') = #hud_title_text_string))",
+    "target_property_name": "#visible"
+   }
+  ],
+  "controls": [
+   {
+    "band": {
+     "type": "image",
+     "texture": "textures/smp/board_black",
+     "size": [
+      150,
+      13
+     ],
+     "offset": [
+      0,
+      0
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 1,
+     "alpha": 0.45,
+     "keep_ratio": false
+    }
+   },
+   {
+    "head": {
+     "type": "panel",
+     "size": [
+      150,
+      13
+     ],
+     "offset": [
+      0,
+      0
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "controls": [
+      {
+       "t": {
+        "type": "image",
+        "texture": "textures/nations/ui/logo",
+        "size": [
+         85,
+         8
+        ],
+        "anchor_from": "center",
+        "anchor_to": "center",
+        "layer": 4
+       }
+      }
+     ]
+    }
+   },
+   {
+    "rule": {
+     "type": "image",
+     "texture": "textures/nations/ui/line",
+     "size": [
+      150,
+      1
+     ],
+     "offset": [
+      0,
+      13
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 2,
+     "alpha": 1,
+     "keep_ratio": false
+    }
+   },
+   {
+    "body": {
+     "type": "panel",
+     "size": [
+      142,
+      102
+     ],
+     "offset": [
+      4,
+      16
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 2,
+     "controls": [
+      {
+       "s1": {
+        "type": "image",
+        "texture": "textures/nations/ui/line",
+        "size": [
+         142,
+         0.5
+        ],
+        "offset": [
+         0,
+         9.55
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 0.35,
+        "keep_ratio": false
+       }
+      },
+      {
+       "s3": {
+        "type": "image",
+        "texture": "textures/nations/ui/line",
+        "size": [
+         142,
+         0.5
+        ],
+        "offset": [
+         0,
+         29.85
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 0.35,
+        "keep_ratio": false
+       }
+      },
+      {
+       "s5": {
+        "type": "image",
+        "texture": "textures/nations/ui/line",
+        "size": [
+         142,
+         0.5
+        ],
+        "offset": [
+         0,
+         50.15
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 0.35,
+        "keep_ratio": false
+       }
+      },
+      {
+       "s8": {
+        "type": "image",
+        "texture": "textures/nations/ui/line",
+        "size": [
+         142,
+         0.5
+        ],
+        "offset": [
+         0,
+         80.6
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 0.35,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i1": {
+        "type": "image",
+        "texture": "textures/items/name_tag",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         134,
+         10.95
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i2": {
+        "type": "image",
+        "texture": "textures/items/nether_star",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         134,
+         21.1
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i3": {
+        "type": "image",
+        "texture": "textures/items/emerald",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         134,
+         31.25
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i4": {
+        "type": "image",
+        "texture": "textures/items/gold_ingot",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         134,
+         41.4
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i5": {
+        "type": "image",
+        "texture": "textures/items/diamond_sword",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         134,
+         51.55
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i6": {
+        "type": "image",
+        "texture": "textures/items/bone",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         134,
+         61.7
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i7": {
+        "type": "image",
+        "texture": "textures/items/bow_standby",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         134,
+         71.85
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i8": {
+        "type": "image",
+        "texture": "textures/items/clock_item",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         134,
+         82.0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "i9": {
+        "type": "image",
+        "texture": "textures/ui/FriendsIcon",
+        "size": [
+         8,
+         8
+        ],
+        "offset": [
+         134,
+         92.15
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 4,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "names": {
+        "type": "label",
+        "text": "§7\n§7الدولة\n§7الرتبة\n§7الفلوس\n§7الخزينة\n§7القتل\n§7الموت\n§7K/D\n§7وقت اللعب\n§7المتصلين",
+        "size": [
+         "100% - 10px",
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "right",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95
+       }
+      },
+      {
+       "values": {
+        "type": "label",
+        "text": "#text",
+        "size": [
+         "100%",
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_subtitle_text_string",
+          "binding_name_override": "#text",
+          "binding_type": "global"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "rule2": {
+     "type": "image",
+     "texture": "textures/nations/ui/line",
+     "size": [
+      150,
+      1
+     ],
+     "offset": [
+      0,
+      119
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 2,
+     "alpha": 0.6,
+     "keep_ratio": false
+    }
+   },
+   {
+    "foot": {
+     "type": "panel",
+     "size": [
+      150,
+      11
+     ],
+     "offset": [
+      0,
+      120
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "controls": [
+      {
+       "t": {
+        "type": "label",
+        "text": "§7/menu §8• §7/shop §8• §7/ah",
+        "size": [
+         "default",
+         "default"
+        ],
+        "anchor_from": "center",
+        "anchor_to": "center",
+        "text_alignment": "center",
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.8
        }
       }
      ]
@@ -920,8 +3796,8 @@
    9
   ],
   "size": [
-   112,
-   "100%c + 6px"
+   120,
+   100
   ],
   "layer": 40,
   "bindings": [
@@ -937,172 +3813,424 @@
   ],
   "controls": [
    {
-    "content": {
-     "type": "stack_panel",
-     "orientation": "vertical",
+    "band": {
+     "type": "image",
+     "texture": "textures/smp/board_black",
      "size": [
-      104,
-      "100%c"
+      120,
+      13
      ],
-     "anchor_from": "center",
-     "anchor_to": "center",
+     "offset": [
+      0,
+      0
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
      "layer": 1,
+     "alpha": 0.45,
+     "keep_ratio": false
+    }
+   },
+   {
+    "head": {
+     "type": "panel",
+     "size": [
+      120,
+      13
+     ],
+     "offset": [
+      0,
+      0
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
      "controls": [
       {
-       "head": {
-        "type": "panel",
+       "t": {
+        "type": "label",
+        "text": "§l§6✦ §eثروة الدول §6✦",
         "size": [
-         104,
+         "default",
+         "default"
+        ],
+        "anchor_from": "center",
+        "anchor_to": "center",
+        "text_alignment": "center",
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 1.0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "rule": {
+     "type": "image",
+     "texture": "textures/nations/ui/line",
+     "size": [
+      120,
+      1
+     ],
+     "offset": [
+      0,
+      13
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 2,
+     "alpha": 1,
+     "keep_ratio": false
+    }
+   },
+   {
+    "body": {
+     "type": "panel",
+     "size": [
+      112,
+      81
+     ],
+     "offset": [
+      4,
+      16
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 2,
+     "controls": [
+      {
+       "m0": {
+        "type": "image",
+        "texture": "textures/nations/ui/mine",
+        "size": [
+         120,
          10
         ],
-        "controls": [
+        "offset": [
+         -4,
+         -0.4
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 1,
+        "alpha": 1,
+        "keep_ratio": false,
+        "bindings": [
          {
-          "t": {
-           "type": "label",
-           "text": "§l§6✦ §eثروة الدول §6✦",
-           "size": [
-            "default",
-            "default"
-           ],
-           "anchor_from": "center",
-           "anchor_to": "center",
-           "text_alignment": "center",
-           "shadow": true,
-           "localize": false,
-           "layer": 2,
-           "font_scale_factor": 1.0
-          }
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.6s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) = 'a')",
+          "target_property_name": "#visible"
          }
         ]
        }
       },
       {
-       "g1": {
-        "type": "panel",
+       "m1": {
+        "type": "image",
+        "texture": "textures/nations/ui/mine",
         "size": [
-         104,
-         2
+         120,
+         10
+        ],
+        "offset": [
+         -4,
+         9.75
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 1,
+        "alpha": 1,
+        "keep_ratio": false,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.6s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) = 'b')",
+          "target_property_name": "#visible"
+         }
         ]
        }
       },
       {
-       "l1": {
+       "m2": {
         "type": "image",
-        "texture": "textures/nations/ui/line",
+        "texture": "textures/nations/ui/mine",
         "size": [
-         104,
+         120,
+         10
+        ],
+        "offset": [
+         -4,
+         19.9
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 1,
+        "alpha": 1,
+        "keep_ratio": false,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.6s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) = 'c')",
+          "target_property_name": "#visible"
+         }
+        ]
+       }
+      },
+      {
+       "m3": {
+        "type": "image",
+        "texture": "textures/nations/ui/mine",
+        "size": [
+         120,
+         10
+        ],
+        "offset": [
+         -4,
+         30.05
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 1,
+        "alpha": 1,
+        "keep_ratio": false,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.6s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) = 'd')",
+          "target_property_name": "#visible"
+         }
+        ]
+       }
+      },
+      {
+       "m4": {
+        "type": "image",
+        "texture": "textures/nations/ui/mine",
+        "size": [
+         120,
+         10
+        ],
+        "offset": [
+         -4,
+         40.2
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 1,
+        "alpha": 1,
+        "keep_ratio": false,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.6s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) = 'e')",
+          "target_property_name": "#visible"
+         }
+        ]
+       }
+      },
+      {
+       "m5": {
+        "type": "image",
+        "texture": "textures/nations/ui/mine",
+        "size": [
+         120,
+         10
+        ],
+        "offset": [
+         -4,
+         50.35
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 1,
+        "alpha": 1,
+        "keep_ratio": false,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.6s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) = 'f')",
+          "target_property_name": "#visible"
+         }
+        ]
+       }
+      },
+      {
+       "m6": {
+        "type": "image",
+        "texture": "textures/nations/ui/mine",
+        "size": [
+         120,
+         10
+        ],
+        "offset": [
+         -4,
+         60.5
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 1,
+        "alpha": 1,
+        "keep_ratio": false,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.6s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) = 'g')",
+          "target_property_name": "#visible"
+         }
+        ]
+       }
+      },
+      {
+       "m7": {
+        "type": "image",
+        "texture": "textures/nations/ui/mine",
+        "size": [
+         120,
+         10
+        ],
+        "offset": [
+         -4,
+         70.65
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 1,
+        "alpha": 1,
+        "keep_ratio": false,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.6s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) = 'h')",
+          "target_property_name": "#visible"
+         }
+        ]
+       }
+      },
+      {
+       "ranks": {
+        "type": "label",
+        "text": "§6#1\n§f#2\n§n#3\n§7#4\n§7#5\n§7#6\n§7#7\n§7#8",
+        "size": [
+         "100%",
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "right",
+        "color": [
+         1,
+         1,
          1
         ],
-        "layer": 2
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95
        }
       },
       {
-       "g2": {
-        "type": "panel",
+       "names": {
+        "type": "label",
+        "text": "#text",
         "size": [
-         104,
-         3
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "(#hud_title_text_string - ('%.101s' * #hud_title_text_string))",
+          "target_property_name": "#text"
+         }
+        ],
+        "offset": [
+         58,
+         0
         ]
        }
       },
       {
-       "body": {
-        "type": "panel",
+       "sums": {
+        "type": "label",
+        "text": "#text",
         "size": [
-         104,
-         "100%c"
+         "100%",
+         "default"
         ],
-        "controls": [
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         0.33,
+         1,
+         0.33
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
          {
-          "ranks": {
-           "type": "label",
-           "text": "§6#1\n§f#2\n§c#3\n§7#4\n§7#5\n§7#6\n§7#7\n§7#8",
-           "size": [
-            "100%",
-            "default"
-           ],
-           "anchor_from": "top_left",
-           "anchor_to": "top_left",
-           "text_alignment": "right",
-           "color": [
-            1,
-            1,
-            1
-           ],
-           "shadow": true,
-           "localize": false,
-           "layer": 2,
-           "font_scale_factor": 0.92,
-           "line_padding": 0.95
-          }
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
          },
          {
-          "names": {
-           "type": "label",
-           "text": "#text",
-           "size": [
-            "100% - 15px",
-            "default"
-           ],
-           "anchor_from": "top_left",
-           "anchor_to": "top_left",
-           "text_alignment": "right",
-           "color": [
-            1,
-            1,
-            1
-           ],
-           "shadow": true,
-           "localize": false,
-           "layer": 2,
-           "font_scale_factor": 0.92,
-           "line_padding": 0.95,
-           "bindings": [
-            {
-             "binding_name": "#hud_title_text_string",
-             "binding_type": "global"
-            },
-            {
-             "binding_type": "view",
-             "source_property_name": "(#hud_title_text_string - ('%.92s' * #hud_title_text_string))",
-             "target_property_name": "#text"
-            }
-           ]
-          }
-         },
-         {
-          "sums": {
-           "type": "label",
-           "text": "#text",
-           "size": [
-            "100%",
-            "default"
-           ],
-           "anchor_from": "top_left",
-           "anchor_to": "top_left",
-           "text_alignment": "left",
-           "color": [
-            0.33,
-            1,
-            0.33
-           ],
-           "shadow": true,
-           "localize": false,
-           "layer": 2,
-           "font_scale_factor": 0.92,
-           "line_padding": 0.95,
-           "bindings": [
-            {
-             "binding_name": "#hud_title_text_string",
-             "binding_type": "global"
-            },
-            {
-             "binding_type": "view",
-             "source_property_name": "(('§z' + ('%.92s' * #hud_title_text_string)) - ('%.5s' * #hud_title_text_string))",
-             "target_property_name": "#text"
-            }
-           ]
-          }
+          "binding_type": "view",
+          "source_property_name": "(('§z' + ('%.101s' * #hud_title_text_string)) - ('%.6s' * #hud_title_text_string))",
+          "target_property_name": "#text"
          }
         ]
        }
@@ -1129,6 +4257,18 @@
      },
      {
       "nations_right_d@hud.nations_right_d": {}
+     },
+     {
+      "nations_right_e@hud.nations_right_e": {}
+     },
+     {
+      "nations_right_f@hud.nations_right_f": {}
+     },
+     {
+      "nations_right_g@hud.nations_right_g": {}
+     },
+     {
+      "nations_right_h@hud.nations_right_h": {}
      },
      {
       "nations_left@hud.nations_left": {}
