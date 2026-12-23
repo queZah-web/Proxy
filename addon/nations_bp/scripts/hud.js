@@ -1,5 +1,6 @@
-// What players see all the time: action bar, zone titles, glowing borders
-// and the ranking on the side of the screen.
+// What players see all the time: the status line above the hotbar and glowing
+// borders. The ranking at the side covers the touch controls, so it is off
+// unless an admin turns it on.
 import { world, MolangVariableMap, DisplaySlotId, ObjectiveSortOrder } from "@minecraft/server";
 import { NATIONS, SHOW_BORDERS, ICON } from "./config.js";
 import { zoneAt, wallsNear, byId, OVERWORLD } from "./geo.js";
@@ -10,9 +11,10 @@ import { plots } from "./store.js";
 import { plotAt, ownerName, marking, showing } from "./plots.js";
 import { building, SITES, siteReady } from "./sites.js";
 
-const lastZone = new Map();
+const lastZone = new Map(), hints = new Map();
 export const forgetHud = (id) => {
   lastZone.delete(id);
+  hints.delete(id);
   marking.delete(id);
   showing.delete(id);
 };
@@ -33,16 +35,22 @@ const clock = (ms) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
 
+function hintFor(zone, owner, nat) {
+  if (zone.kind === "arena") return zone.arena.soft ? "§aما تخسر أغراضك إذا متت" : "§cإذا متت تطيح أغراضك";
+  if (zone.kind === "hub") return "§aمنطقة محمية";
+  if (zone.kind === "open") return "§cبدون حماية: القتال والتكسير مسموح";
+  if (zone.kind === "capital") return "§7السبون محمي، ابنِ حوله";
+  if (!owner) return "§7تكدر تبني وتقاتل";
+  return owner === nat ? "§aأرض دولتك" : "§7البناء لمواطنيها بس";
+}
+
 export function hud(player) {
   const { x, z } = player.location, zone = zoneAt(Math.floor(x), Math.floor(z), player.dimension.id);
   const p = rec(player), owner = ownerAt(zone), key = `${zone.kind === "sector" ? (owner ?? "free") : zone.key}`;
   const before = lastZone.get(player.id);
   if (before !== key) {
     lastZone.set(player.id, key);
-    if (before !== undefined && zone.kind !== "void") {
-      const sub = zone.kind === "arena" ? (zone.arena.soft ? "§aكيب انفنتوري: ما تخسر أغراضك" : "§cبدون كيب: تموت = تطيح أغراضك") : zone.kind === "hub" ? "§aمنطقة محمية: بدون قتال وبدون تكسير" : zone.kind === "open" ? "§cبدون حماية: القتال والتكسير مسموح" : zone.kind === "capital" ? "§7منطقة محمية" : owner ? (owner === p.nat ? "§aأرضك" : "§7دولة محمية: البناء لمواطنيها بس") : "§7تكدر تبني وتقاتل";
-      player.onScreenDisplay.setTitle(zoneName(zone), { fadeInDuration: 5, stayDuration: 30, fadeOutDuration: 10, subtitle: sub });
-    }
+    if (before !== undefined && zone.kind !== "void") hints.set(player.id, { text: hintFor(zone, owner, p.nat), until: Date.now() + 4000 });
   }
   if (isQuiet(player.id)) return;
   const w = p.nat && warOf(p.nat), plot = zone.kind === "nation" && plotAt(zone.nation.id, Math.floor(x), Math.floor(z));
@@ -51,6 +59,10 @@ export function hud(player) {
   if (w) line += `  §8|  ${ICON.sword} ${byId[w.a].glyph}§c${w.sa}§7-§c${w.sb}${byId[w.b].glyph} §f${clock(w.ends - Date.now())}`;
   else if (building) line += `  §8|  §7بناء العالم ${SITES.filter(siteReady).length}/${SITES.length}`;
   else if (!p.nat) line += "  §8|  §6اختار دولتك من الجواز";
+  // on entering a place, one small line over the status says what counts there
+  const hint = hints.get(player.id);
+  if (hint && hint.until > Date.now()) line = `${hint.text}§r\n${line}`;
+  else if (hint) hints.delete(player.id);
   player.onScreenDisplay.setActionBar(line);
 }
 
@@ -116,9 +128,13 @@ export function plotGlow(player) {
 }
 
 export function ranking() {
-  const id = "nations_power";
-  const o = world.scoreboard.getObjective(id) ?? world.scoreboard.addObjective(id, `${ICON.crown} §6§lأقوى الدول`);
+  const id = "nations_power", board = world.scoreboard;
+  if (!meta.ranking) {
+    // worlds from before this was a choice still have it on screen
+    if (board.getObjectiveAtDisplaySlot(DisplaySlotId.Sidebar)?.objective.id === id) board.clearObjectiveAtDisplaySlot(DisplaySlotId.Sidebar);
+    return;
+  }
+  const o = board.getObjective(id) ?? board.addObjective(id, `${ICON.crown} §6أقوى الدول`);
   for (const n of NATIONS) o.setScore(`${n.glyph} ${n.c}${n.name}`, power(n.id));
-  world.scoreboard.setObjectiveAtDisplaySlot(DisplaySlotId.Sidebar, { objective: o, sortOrder: ObjectiveSortOrder.Descending });
+  board.setObjectiveAtDisplaySlot(DisplaySlotId.Sidebar, { objective: o, sortOrder: ObjectiveSortOrder.Descending });
 }
-

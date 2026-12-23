@@ -1,7 +1,7 @@
 import { world, system, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, ItemStack, ItemLockMode } from "@minecraft/server";
 import { ICON, NATIONS, PAY_EVERY_MIN } from "./config.js";
 import { byId, backInside } from "./geo.js";
-import { load, flushAll, rec, savePlayer, players, ready } from "./store.js";
+import { load, flushAll, rec, savePlayer, players, ready, notice } from "./store.js";
 import { dropStaleAreas } from "./blocks.js";
 import { buildSites, SITES, siteReady } from "./sites.js";
 import { installProtection, forget, inCombat, MENU_ITEM } from "./protect.js";
@@ -117,7 +117,7 @@ function perSecond(player) {
       player.addEffect("slow_falling", top ? 60 : 300, { showParticles: false });
     }
     player.teleport(back);
-    player.onScreenDisplay.setTitle("§cنهاية العالم", { fadeInDuration: 0, stayDuration: 30, fadeOutDuration: 10, subtitle: "§7ماكو شي بعد هاي النقطة" });
+    notice(player, "§cنهاية العالم §8| §7ماكو شي بعد هاي النقطة", 2.5);
     return;
   }
   for (const [name, fn] of STEPS) safely(name, () => fn(player));
@@ -147,6 +147,7 @@ world.afterEvents.worldLoad.subscribe(() => {
     }
   }, 1);
   system.runInterval(() => safely("war", P.warTick), 20);
+  safely("ranking", ranking);
   system.runInterval(() => safely("ranking", ranking), 600);
   system.runInterval(() => safely("pay", P.payDay), PAY_EVERY_MIN * 1200);
   buildSites((id, n) => {

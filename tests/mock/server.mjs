@@ -12,7 +12,7 @@ const STATES = JSON.parse(readFileSync(new URL("./states.json", import.meta.url)
 let restricted = 0;
 const free = (what) => { if (restricted) throw new Error(`restricted-execution: ${what}`); };
 const check = (id) => { if (!VALID.has(id)) throw new Error(`unknown id ${id}`); return id; };
-export const stats = { fills: 0, volume: 0, tickVolume: 0, maxTickVolume: 0, props: 0, signs: [], warnings: [] };
+export const stats = { fills: 0, volume: 0, tickVolume: 0, maxTickVolume: 0, props: 0, titles: 0, signs: [], warnings: [] };
 
 class Signal {
   subs = [];
@@ -162,7 +162,7 @@ export class Player {
   typeId = "minecraft:player"; isValid = true; isSneaking = false; tags = new Set(); log = []; bar = ""; titles = []; particles = 0; forms = []; hp = 20; yaw = 180;
   constructor(name, at = { x: 0.5, y: 80, z: 0.5 }) {
     this.name = name; this.nameTag_ = name; this.id = `-${4294967296 * seq++}`; this.location = at; this.dimension = dims["minecraft:overworld"]; this.inv = new Container();
-    this.onScreenDisplay = { setActionBar: (t) => { free("bar"); this.bar = t; }, setTitle: (t, o) => { free("title"); if (o && !("fadeInDuration" in o && "stayDuration" in o && "fadeOutDuration" in o)) throw new Error("title opts"); this.titles.push(t); } };
+    this.onScreenDisplay = { setActionBar: (t) => { free("bar"); this.bar = t; }, setTitle: (t, o) => { free("title"); stats.titles++; if (o && !("fadeInDuration" in o && "stayDuration" in o && "fadeOutDuration" in o)) throw new Error("title opts"); this.titles.push(t); } };
   }
   set nameTag(v) { free("nameTag"); this.nameTag_ = v; } get nameTag() { return this.nameTag_; }
   sendMessage(m) { if (typeof m !== "string" || /undefined|NaN|null/.test(m)) throw new Error(`bad message ${m}`); this.log.push(m); }
@@ -185,7 +185,7 @@ export const world = {
   sendMessage: (m) => players.forEach((p) => p.sendMessage(m)), setDefaultSpawnLocation: (l) => { world.spawn = l; },
   getDynamicProperty: (k) => props.get(k), getDynamicPropertyIds: () => [...props.keys()],
   setDynamicProperty(k, v) { free("prop"); if (typeof v === "string" && Buffer.byteLength(v) > 32767) throw new Error(`property ${k} too long`); stats.props++; v === undefined ? props.delete(k) : props.set(k, v); },
-  scoreboard: { getObjective: (i) => objectives.get(i), addObjective: (i) => { const o = { scores: {}, setScore: (n, v) => { if (!Number.isInteger(v)) throw new Error("score"); o.scores[n] = v; } }; objectives.set(i, o); return o; }, setObjectiveAtDisplaySlot() {} },
+  scoreboard: { getObjective: (i) => objectives.get(i), addObjective: (i) => { const o = { id: i, scores: {}, setScore: (n, v) => { if (!Number.isInteger(v)) throw new Error("score"); o.scores[n] = v; } }; objectives.set(i, o); return o; }, slot: undefined, setObjectiveAtDisplaySlot(s, o) { this.slot = o; }, getObjectiveAtDisplaySlot() { return this.slot; }, clearObjectiveAtDisplaySlot() { this.slot = undefined; } },
 };
 export class MolangVariableMap { setColorRGB(n, c) { if (![c.red, c.green, c.blue].every(Number.isFinite)) throw new Error("rgb"); } }
 export const DisplaySlotId = { Sidebar: "Sidebar" }, ObjectiveSortOrder = { Descending: 1 }, ItemLockMode = { inventory: "inventory" };

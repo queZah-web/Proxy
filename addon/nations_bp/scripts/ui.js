@@ -472,6 +472,12 @@ async function admin(player) {
       saveMeta();
       return again();
     }],
+    [meta.ranking ? "§4إخفاء ترتيب الدول من الشاشة" : "§1إظهار ترتيب الدول بجانب الشاشة", undefined, () => {
+      meta.ranking = !meta.ranking;
+      saveMeta();
+      ranking();
+      return again();
+    }],
     ["§1إعادة بناء موقع", undefined, () =>
       menu(player, "إعادة بناء", "§cيمسح كل شي داخل المنطقة ويبنيها من جديد.", SITES.map((id) => [`§0${id === "hub" ? "اللوبي" : byId[id].name}`, id === "hub" ? "textures/nations/globe" : flagIcon(id), async () => {
         if (building) return oops(player, "أكو بناء شغال، انتظر.");

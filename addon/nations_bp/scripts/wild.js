@@ -5,7 +5,7 @@ import { ICON, NATION_EDGE, WILD_COOLDOWN_SEC } from "./config.js";
 import { OVERWORLD, bounds, zoneAt } from "./geo.js";
 import { openArea } from "./blocks.js";
 import { groundAt } from "./terrain.js";
-import { claims, meta } from "./store.js";
+import { claims, meta, notice } from "./store.js";
 import { inCombat } from "./protect.js";
 import { siteReady } from "./sites.js";
 
@@ -51,7 +51,7 @@ export async function randomTrip(player) {
   if (rest > 0) return player.sendMessage(`§eانتظر ${rest} ثانية وتكدر تنتقل مرة ثانية.`);
   busy.add(id);
   const here = () => player.isValid && busy.has(id) && zoneAt(Math.floor(player.location.x), Math.floor(player.location.z), player.dimension.id).kind === "hub";
-  player.onScreenDisplay.setTitle("§bالانتقال العشوائي", { fadeInDuration: 5, stayDuration: 60, fadeOutDuration: 10, subtitle: "§7ندورلك مكان زين..." });
+  notice(player, "§bالانتقال العشوائي §8| §7ندورلك مكان زين...", 2.5);
   player.playSound("block.beacon.activate", { volume: 0.6 });
   try {
     while (searching >= MAX_SEARCH && here()) await system.waitTicks(10);
@@ -69,7 +69,7 @@ export async function randomTrip(player) {
           player.addEffect("resistance", 200, { amplifier: 4, showParticles: false });
           last.set(id, Date.now());
           player.playSound("mob.endermen.portal");
-          player.onScreenDisplay.setTitle("§aأرض حرة", { fadeInDuration: 5, stayDuration: 60, fadeOutDuration: 10, subtitle: `§f${Math.floor(to.x)}, ${Math.floor(to.z)} §7- اجمع مواردك` });
+          notice(player, `§aوصلت §8| §7اجمع مواردك §8| §f${Math.floor(to.x)}, ${Math.floor(to.z)}`, 3);
           player.sendMessage(`${ICON.globe} §7انت بالأراضي الحرة، وهنا ماكو حماية. ترجع للوبي بـ §f/hub§7 أو من الجواز، وبعدها اختار دولتك.`);
           await system.waitTicks(40); // the player's own chunks take over
           return;

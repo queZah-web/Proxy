@@ -12,7 +12,7 @@ import flags as F
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BP, RP = f'{ROOT}/addon/nations_bp', f'{ROOT}/addon/nations_rp'
-VERSION = [3, 1, 0]
+VERSION = [3, 2, 0]
 ENGINE = [1, 26, 70]
 ID = dict(bp='6a0f6b0e-53c0-4f0c-9a55-0f3d1b7a4c11', bp_data='c1d3a6de-0a6e-4a43-8f3c-6f1a7e2b9d22',
           bp_script='f2b8f5b4-7c1d-4a6e-b0d9-2e5c8a914f33', rp='0d9e2c47-1b8a-4d35-a6f2-7c4e5b3f8a44', rp_res='8e7c1f52-3a9b-4c60-9d1e-5a2f6b8c7d55')
@@ -70,14 +70,16 @@ def passport(d, s):
 def art(font):
     F.load_takbir(font)
     T = f'{RP}/textures'
-    page = Image.new('RGBA', (512, 512), (0, 0, 0, 0))
+    # one texel of this page is one unit on screen and a line of text is 10 units
+    # high, so the art stays 9-10 high in the middle of its 16 x 16 cell
+    page = Image.new('RGBA', (256, 256), (0, 0, 0, 0))
     for i, n in enumerate(F.ORDER):
         big = F.flag(n, 480, 320)
         icon = Image.new('RGBA', (96, 96), (0, 0, 0, 0))
         ImageDraw.Draw(icon).rectangle([0, 15, 95, 80], fill=(25, 25, 30, 255))
         icon.paste(big.resize((92, 61), Image.LANCZOS), (2, 17))
         out(f'{T}/nations/flags/{n}.png', icon)
-        page.paste(big.resize((30, 20), Image.LANCZOS), (i * 32 + 1, 6))
+        page.paste(big.resize((13, 9), Image.LANCZOS), (i * 16 + 1, 4))
         # flag block sheet: front, back, pole
         sheet = Image.new('RGBA', (128, 128), (0, 0, 0, 0))
         cloth = big.resize((96, 60), Image.LANCZOS)
@@ -98,7 +100,7 @@ def art(font):
         d.rectangle([100, 0, 127, 11], fill='#ffcf33')
         out(f'{T}/nations/blocks/flag_{n}.png', sheet)
     for i, fn in enumerate([coin, crown, starred, sword, shield, globe]):
-        page.paste(ss(26, fn), (i * 32 + 2, 32 + 3))
+        page.paste(ss(10, fn, 32), (i * 16 + 2, 16 + 3))
     out(f'{RP}/font/glyph_E3.png', page)
     out(f'{T}/nations/passport.png', ss(32, passport))
     out(f'{T}/nations/globe.png', ss(64, globe))

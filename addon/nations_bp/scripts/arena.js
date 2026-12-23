@@ -3,7 +3,7 @@
 import { world, system } from "@minecraft/server";
 import { ARENAS, ICON } from "./config.js";
 import { zoneAt } from "./geo.js";
-import { meta } from "./store.js";
+import { meta, notice } from "./store.js";
 
 export const arenaAt = (e) => {
   const { x, y, z } = e.location, zone = zoneAt(Math.floor(x), Math.floor(z), e.dimension.id);
@@ -26,7 +26,7 @@ function knockOut(loser, a, killer) {
   loser.extinguishFire(false);
   loser.teleport(exitOf(a), { rotation: { x: 0, y: 180 } });
   loser.playSound("random.totem", { volume: 0.5 });
-  loser.onScreenDisplay.setTitle("§eخسرت الجولة", { fadeInDuration: 0, stayDuration: 40, fadeOutDuration: 10, subtitle: "§aأغراضك كلها وياك" });
+  notice(loser, "§eخسرت الجولة §8| §aأغراضك كلها وياك", 3);
   if (killer?.isValid) {
     killer.getComponent("minecraft:health")?.resetToMaxValue();
     near(a, `${ICON.sword} §a${killer.name} §7غلب §f${loser.name}`);
@@ -69,7 +69,7 @@ export function holdFighters(player, fighting) {
   if (!last) return;
   if (fighting && zoneAt(Math.floor(player.location.x), Math.floor(player.location.z), player.dimension.id).kind === "hub") {
     player.teleport(last);
-    player.onScreenDisplay.setTitle("§cما تكدر تهرب!", { fadeInDuration: 0, stayDuration: 25, fadeOutDuration: 5, subtitle: "§7كمّل القتال أو انتظر 15 ثانية بدون ضرب" });
+    notice(player, "§cما تكدر تهرب! §7كمّل القتال أو انتظر 15 ثانية", 2);
   } else inside.delete(player.id);
 }
 export function forgetArena(id) {

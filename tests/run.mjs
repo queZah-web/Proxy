@@ -100,6 +100,9 @@ put(ali, 200, 407); put(hans, 200, 420); ok("no hitting across a nation's fence,
 ali.particles = 0; put(ali, 40, 110, 80); await tick(40); ok("glow at the lobby's limit", ali.particles > 0); ali.particles = 0; put(ali, 40, 40, 80); await tick(40); ok("and none in the middle", ali.particles === 0);
 { const y = store.meta.sites.hub.y; ok("a bright line in the ground all round", [...Array(228).keys()].every((i) => [[i - 114, 114], [i - 114, -114], [114, i - 114], [-114, i - 114]].every(([x, z]) => /concrete$|sea_lantern$/.test(ow.id_(x, y, z))))); }
 
+/* messages: only above the hotbar */
+put(ali, 0, 300); await tick(40); ok("the place and what counts there are in the action bar", ali.bar.includes("أرض مفتوحة") && ali.bar.includes("بدون حماية") && ali.bar.split("\n").length === 2); await tick(100); ok("the hint goes away, one line stays", !ali.bar.includes("\n") && ali.bar.includes("أرض مفتوحة"));
+
 /* private plots */
 { const X = iq.x + 100, Z = iq.z + 100;
   put(ali, X, Z); button(ali, "حماية بنائي", "مربع حولي", [10]); await tick(5);
@@ -253,5 +256,7 @@ ok(`${visited} menu paths open without errors`);
 /* restart mid-build resumes */
 store.meta.sites.iraq.done = 0; await sites.buildSites; const pr2 = sites.buildSites(); await tick(2500); await pr2; ok("interrupted site is rebuilt", sites.siteReady("iraq"));
 assert.deepEqual(stats.warnings, []); ok("no warnings logged");
+ok("no title was ever put across anybody's view", stats.titles === 0);
+{ await tick(5); store.meta.ranking = false; const hudm = await import(S + "hud.js"); hudm.ranking(); ok("the ranking stays off the screen unless an admin wants it", world.scoreboard.slot === undefined); store.meta.ranking = true; hudm.ranking(); ok("and can be shown", world.scoreboard.slot?.objective.id === "nations_power"); store.meta.ranking = false; hudm.ranking(); ok("and hidden again", world.scoreboard.slot === undefined); }
 console.log(`\n${n} checks passed`);
 process.exit(0);

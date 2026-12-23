@@ -10,8 +10,8 @@ export const players = new Map();
 export const nations = {};
 /** sector key -> nation id @type {Record<string,string>} */
 export const claims = {};
-/** @type {{wars:any[], history:Record<string,number>, sites:Record<string,any>, borders:boolean, extras:number}} */
-export const meta = { wars: [], history: {}, sites: {}, borders: true, extras: 0 };
+/** @type {{wars:any[], history:Record<string,number>, sites:Record<string,any>, borders:boolean, extras:number, ranking:boolean}} */
+export const meta = { wars: [], history: {}, sites: {}, borders: true, extras: 0, ranking: false };
 /** nation id -> private plots, see plots.js @type {Record<string, any[]>} */
 export const plots = {};
 export let ready = false;
@@ -85,11 +85,12 @@ export function rec(player) {
   return p;
 }
 
-/* Short messages on the action bar keep the normal status line away for a moment. */
+/* Everything a player is told on screen goes to the action bar, just above the
+ * hotbar: never a title across the view. A message holds the status line back. */
 const quiet = new Map();
 export const isQuiet = (id) => (quiet.get(id) ?? 0) > Date.now();
-export function notice(player, text) {
-  quiet.set(player.id, Date.now() + 1600);
+export function notice(player, text, sec = 1.6) {
+  quiet.set(player.id, Date.now() + sec * 1000);
   player.onScreenDisplay.setActionBar(text);
 }
 export const forgetNotice = (id) => quiet.delete(id);
