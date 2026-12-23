@@ -1,6 +1,6 @@
 // Homes, visits to other players and the way back to where you died.
 import { world } from "@minecraft/server";
-import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
+import { ModalFormData } from "@minecraft/server-ui";
 import { MAX_HOMES, ASK_SEC } from "./config.js";
 import { zoneAt } from "./geo.js";
 import { rec, savePlayer } from "./store.js";
@@ -8,6 +8,7 @@ import { ownerAt } from "./protect.js";
 import { warOf } from "./politics.js";
 import { countdown } from "./travel.js";
 import { showLatest } from "./chest.js";
+import { List } from "./look.js";
 
 const spotOf = (player) => ({ x: Math.floor(player.location.x), y: Math.floor(player.location.y), z: Math.floor(player.location.z), d: player.dimension.id });
 /** Your own nation and land nobody owns; never the lobby, an arena or somebody else's nation. */
@@ -35,7 +36,7 @@ export function setHomeHere(player, name) {
 export async function openHomes(player, name) {
   const p = rec(player), homes = (p.homes ??= {}), names = Object.keys(homes);
   if (name && Object.hasOwn(homes, name)) return go(player, homes[name], "");
-  const f = new ActionFormData().title("بيوتي").body(`§7عندك ${names.length}/${MAX_HOMES}`);
+  const f = new List().title("بيوتي").body(`§7عندك ${names.length}/${MAX_HOMES}`);
   for (const n of names) f.button(`§1${n}\n§8${homes[n].x}, ${homes[n].y}, ${homes[n].z}`, "textures/items/bed_red");
   f.button("§2حفظ مكاني الحالي كبيت", "textures/items/map_filled");
   if (names.length) f.button("§4حذف بيت", "textures/ui/cancel");
@@ -47,7 +48,7 @@ export async function openHomes(player, name) {
     if (t && !t.canceled) setHomeHere(player, t.formValues?.[0]);
     return;
   }
-  const d = new ActionFormData().title("حذف بيت").body("");
+  const d = new List().title("حذف بيت").body("");
   for (const n of names) d.button(`§4${n}`);
   const t = await showLatest(player, d);
   if (!t || t.selection === undefined) return;

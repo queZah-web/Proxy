@@ -1,0 +1,3017 @@
+{
+ "namespace": "hud",
+ "hud_title_text": {
+  "bindings": [
+   {
+    "binding_name": "#hud_title_text_string",
+    "binding_type": "global"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "((#hud_title_text_string - 'nd~') = #hud_title_text_string)",
+    "target_property_name": "#visible"
+   }
+  ]
+ },
+ "hud_actionbar_text": {
+  "texture": "textures/nations/ui/pill"
+ },
+ "nations_right": {
+  "type": "panel",
+  "size": [
+   96,
+   105
+  ],
+  "anchor_from": "top_right",
+  "anchor_to": "top_right",
+  "offset": [
+   -3,
+   3
+  ],
+  "layer": 20,
+  "bindings": [
+   {
+    "binding_name": "#hud_title_text_string",
+    "binding_type": "global"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "(not ((#hud_title_text_string - 'nd~1') = #hud_title_text_string))",
+    "target_property_name": "#visible"
+   }
+  ],
+  "controls": [
+   {
+    "back": {
+     "type": "image",
+     "texture": "textures/nations/ui/board_right",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      0,
+      0
+     ],
+     "size": [
+      96,
+      105
+     ],
+     "layer": 1
+    }
+   },
+   {
+    "name": {
+     "type": "label",
+     "text": "#text",
+     "localize": false,
+     "shadow": true,
+     "text_alignment": "center",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "('§z' + (#hud_title_text_string - ('%.48s' * #hud_title_text_string)))",
+       "target_property_name": "#text"
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      3,
+      18
+     ],
+     "size": [
+      90,
+      10
+     ],
+     "layer": 5
+    }
+   },
+   {
+    "nation_0": {
+     "type": "image",
+     "texture": "textures/nations/ui/nation_a",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      3,
+      30
+     ],
+     "size": [
+      90,
+      15
+     ],
+     "layer": 2,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.5s' * #hud_title_text_string) - ('%.4s' * #hud_title_text_string)) = 'a')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "nation_1": {
+     "type": "image",
+     "texture": "textures/nations/ui/nation_b",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      3,
+      30
+     ],
+     "size": [
+      90,
+      15
+     ],
+     "layer": 2,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.5s' * #hud_title_text_string) - ('%.4s' * #hud_title_text_string)) = 'b')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "nation_2": {
+     "type": "image",
+     "texture": "textures/nations/ui/nation_c",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      3,
+      30
+     ],
+     "size": [
+      90,
+      15
+     ],
+     "layer": 2,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.5s' * #hud_title_text_string) - ('%.4s' * #hud_title_text_string)) = 'c')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "nation_3": {
+     "type": "image",
+     "texture": "textures/nations/ui/nation_d",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      3,
+      30
+     ],
+     "size": [
+      90,
+      15
+     ],
+     "layer": 2,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.5s' * #hud_title_text_string) - ('%.4s' * #hud_title_text_string)) = 'd')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "nation_4": {
+     "type": "image",
+     "texture": "textures/nations/ui/nation_e",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      3,
+      30
+     ],
+     "size": [
+      90,
+      15
+     ],
+     "layer": 2,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.5s' * #hud_title_text_string) - ('%.4s' * #hud_title_text_string)) = 'e')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "nation_5": {
+     "type": "image",
+     "texture": "textures/nations/ui/nation_f",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      3,
+      30
+     ],
+     "size": [
+      90,
+      15
+     ],
+     "layer": 2,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.5s' * #hud_title_text_string) - ('%.4s' * #hud_title_text_string)) = 'f')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "nation_6": {
+     "type": "image",
+     "texture": "textures/nations/ui/nation_g",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      3,
+      30
+     ],
+     "size": [
+      90,
+      15
+     ],
+     "layer": 2,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.5s' * #hud_title_text_string) - ('%.4s' * #hud_title_text_string)) = 'g')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "nation_7": {
+     "type": "image",
+     "texture": "textures/nations/ui/nation_h",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      3,
+      30
+     ],
+     "size": [
+      90,
+      15
+     ],
+     "layer": 2,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.5s' * #hud_title_text_string) - ('%.4s' * #hud_title_text_string)) = 'h')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "nation_8": {
+     "type": "image",
+     "texture": "textures/nations/ui/nation_none",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      3,
+      30
+     ],
+     "size": [
+      90,
+      15
+     ],
+     "layer": 2,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.5s' * #hud_title_text_string) - ('%.4s' * #hud_title_text_string)) = '-')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "role_0": {
+     "type": "image",
+     "texture": "textures/nations/ui/role_0",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      4,
+      30
+     ],
+     "size": [
+      30,
+      15
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.6s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) = '0')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "role_1": {
+     "type": "image",
+     "texture": "textures/nations/ui/role_1",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      4,
+      30
+     ],
+     "size": [
+      30,
+      15
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.6s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) = '1')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "role_2": {
+     "type": "image",
+     "texture": "textures/nations/ui/role_2",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      4,
+      30
+     ],
+     "size": [
+      30,
+      15
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.6s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) = '2')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "v_0": {
+     "type": "label",
+     "text": "#text",
+     "localize": false,
+     "shadow": true,
+     "text_alignment": "left",
+     "color": [
+      1,
+      0.87,
+      0.4
+     ],
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "('§z' + (('%.16s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)))",
+       "target_property_name": "#text"
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      6,
+      48
+     ],
+     "size": [
+      56,
+      10
+     ],
+     "layer": 5
+    }
+   },
+   {
+    "v_1": {
+     "type": "label",
+     "text": "#text",
+     "localize": false,
+     "shadow": true,
+     "text_alignment": "left",
+     "color": [
+      1,
+      0.93,
+      0.75
+     ],
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "('§z' + (('%.26s' * #hud_title_text_string) - ('%.16s' * #hud_title_text_string)))",
+       "target_property_name": "#text"
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      6,
+      59
+     ],
+     "size": [
+      56,
+      10
+     ],
+     "layer": 5
+    }
+   },
+   {
+    "v_2": {
+     "type": "label",
+     "text": "#text",
+     "localize": false,
+     "shadow": true,
+     "text_alignment": "left",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "('§z' + (('%.31s' * #hud_title_text_string) - ('%.26s' * #hud_title_text_string)))",
+       "target_property_name": "#text"
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      6,
+      70
+     ],
+     "size": [
+      56,
+      10
+     ],
+     "layer": 5
+    }
+   },
+   {
+    "v_3": {
+     "type": "label",
+     "text": "#text",
+     "localize": false,
+     "shadow": true,
+     "text_alignment": "left",
+     "color": [
+      1,
+      0.62,
+      0.55
+     ],
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "('§z' + (('%.41s' * #hud_title_text_string) - ('%.31s' * #hud_title_text_string)))",
+       "target_property_name": "#text"
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      6,
+      81
+     ],
+     "size": [
+      56,
+      10
+     ],
+     "layer": 5
+    }
+   },
+   {
+    "v_4": {
+     "type": "label",
+     "text": "#text",
+     "localize": false,
+     "shadow": true,
+     "text_alignment": "left",
+     "color": [
+      0.55,
+      1,
+      0.65
+     ],
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "('§z' + (('%.48s' * #hud_title_text_string) - ('%.41s' * #hud_title_text_string)))",
+       "target_property_name": "#text"
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      6,
+      92
+     ],
+     "size": [
+      56,
+      10
+     ],
+     "layer": 5
+    }
+   }
+  ]
+ },
+ "nations_left": {
+  "type": "panel",
+  "size": [
+   82,
+   98
+  ],
+  "anchor_from": "left_middle",
+  "anchor_to": "left_middle",
+  "offset": [
+   3,
+   -14
+  ],
+  "layer": 19,
+  "bindings": [
+   {
+    "binding_name": "#hud_subtitle_text_string",
+    "binding_type": "global"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "(not ((#hud_subtitle_text_string - 'ns~1') = #hud_subtitle_text_string))",
+    "target_property_name": "#visible"
+   }
+  ],
+  "controls": [
+   {
+    "back": {
+     "type": "image",
+     "texture": "textures/nations/ui/board_left",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      0,
+      0
+     ],
+     "size": [
+      82,
+      98
+     ],
+     "layer": 1
+    }
+   },
+   {
+    "mine_0": {
+     "type": "image",
+     "texture": "textures/nations/ui/mine",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      2,
+      16
+     ],
+     "size": [
+      78,
+      10
+     ],
+     "layer": 2,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.5s' * #hud_subtitle_text_string) - ('%.4s' * #hud_subtitle_text_string)) = (('%.5s' * #hud_title_text_string) - ('%.4s' * #hud_title_text_string)))",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_0a": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_a",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      16
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.5s' * #hud_subtitle_text_string) - ('%.4s' * #hud_subtitle_text_string)) = 'a')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_0b": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_b",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      16
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.5s' * #hud_subtitle_text_string) - ('%.4s' * #hud_subtitle_text_string)) = 'b')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_0c": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_c",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      16
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.5s' * #hud_subtitle_text_string) - ('%.4s' * #hud_subtitle_text_string)) = 'c')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_0d": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_d",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      16
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.5s' * #hud_subtitle_text_string) - ('%.4s' * #hud_subtitle_text_string)) = 'd')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_0e": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_e",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      16
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.5s' * #hud_subtitle_text_string) - ('%.4s' * #hud_subtitle_text_string)) = 'e')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_0f": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_f",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      16
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.5s' * #hud_subtitle_text_string) - ('%.4s' * #hud_subtitle_text_string)) = 'f')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_0g": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_g",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      16
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.5s' * #hud_subtitle_text_string) - ('%.4s' * #hud_subtitle_text_string)) = 'g')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_0h": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_h",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      16
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.5s' * #hud_subtitle_text_string) - ('%.4s' * #hud_subtitle_text_string)) = 'h')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "v_0": {
+     "type": "label",
+     "text": "#text",
+     "localize": false,
+     "shadow": true,
+     "text_alignment": "left",
+     "color": [
+      1,
+      0.87,
+      0.4
+     ],
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "('§z' + (('%.12s' * #hud_subtitle_text_string) - ('%.5s' * #hud_subtitle_text_string)))",
+       "target_property_name": "#text"
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      4,
+      17
+     ],
+     "size": [
+      34,
+      10
+     ],
+     "layer": 5
+    }
+   },
+   {
+    "mine_1": {
+     "type": "image",
+     "texture": "textures/nations/ui/mine",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      2,
+      26
+     ],
+     "size": [
+      78,
+      10
+     ],
+     "layer": 2,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.13s' * #hud_subtitle_text_string) - ('%.12s' * #hud_subtitle_text_string)) = (('%.5s' * #hud_title_text_string) - ('%.4s' * #hud_title_text_string)))",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_1a": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_a",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      26
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.13s' * #hud_subtitle_text_string) - ('%.12s' * #hud_subtitle_text_string)) = 'a')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_1b": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_b",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      26
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.13s' * #hud_subtitle_text_string) - ('%.12s' * #hud_subtitle_text_string)) = 'b')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_1c": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_c",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      26
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.13s' * #hud_subtitle_text_string) - ('%.12s' * #hud_subtitle_text_string)) = 'c')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_1d": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_d",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      26
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.13s' * #hud_subtitle_text_string) - ('%.12s' * #hud_subtitle_text_string)) = 'd')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_1e": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_e",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      26
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.13s' * #hud_subtitle_text_string) - ('%.12s' * #hud_subtitle_text_string)) = 'e')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_1f": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_f",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      26
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.13s' * #hud_subtitle_text_string) - ('%.12s' * #hud_subtitle_text_string)) = 'f')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_1g": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_g",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      26
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.13s' * #hud_subtitle_text_string) - ('%.12s' * #hud_subtitle_text_string)) = 'g')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_1h": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_h",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      26
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.13s' * #hud_subtitle_text_string) - ('%.12s' * #hud_subtitle_text_string)) = 'h')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "v_1": {
+     "type": "label",
+     "text": "#text",
+     "localize": false,
+     "shadow": true,
+     "text_alignment": "left",
+     "color": [
+      1,
+      0.87,
+      0.4
+     ],
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "('§z' + (('%.20s' * #hud_subtitle_text_string) - ('%.13s' * #hud_subtitle_text_string)))",
+       "target_property_name": "#text"
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      4,
+      27
+     ],
+     "size": [
+      34,
+      10
+     ],
+     "layer": 5
+    }
+   },
+   {
+    "mine_2": {
+     "type": "image",
+     "texture": "textures/nations/ui/mine",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      2,
+      36
+     ],
+     "size": [
+      78,
+      10
+     ],
+     "layer": 2,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.21s' * #hud_subtitle_text_string) - ('%.20s' * #hud_subtitle_text_string)) = (('%.5s' * #hud_title_text_string) - ('%.4s' * #hud_title_text_string)))",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_2a": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_a",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      36
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.21s' * #hud_subtitle_text_string) - ('%.20s' * #hud_subtitle_text_string)) = 'a')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_2b": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_b",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      36
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.21s' * #hud_subtitle_text_string) - ('%.20s' * #hud_subtitle_text_string)) = 'b')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_2c": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_c",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      36
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.21s' * #hud_subtitle_text_string) - ('%.20s' * #hud_subtitle_text_string)) = 'c')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_2d": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_d",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      36
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.21s' * #hud_subtitle_text_string) - ('%.20s' * #hud_subtitle_text_string)) = 'd')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_2e": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_e",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      36
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.21s' * #hud_subtitle_text_string) - ('%.20s' * #hud_subtitle_text_string)) = 'e')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_2f": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_f",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      36
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.21s' * #hud_subtitle_text_string) - ('%.20s' * #hud_subtitle_text_string)) = 'f')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_2g": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_g",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      36
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.21s' * #hud_subtitle_text_string) - ('%.20s' * #hud_subtitle_text_string)) = 'g')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_2h": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_h",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      36
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.21s' * #hud_subtitle_text_string) - ('%.20s' * #hud_subtitle_text_string)) = 'h')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "v_2": {
+     "type": "label",
+     "text": "#text",
+     "localize": false,
+     "shadow": true,
+     "text_alignment": "left",
+     "color": [
+      1,
+      0.87,
+      0.4
+     ],
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "('§z' + (('%.28s' * #hud_subtitle_text_string) - ('%.21s' * #hud_subtitle_text_string)))",
+       "target_property_name": "#text"
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      4,
+      37
+     ],
+     "size": [
+      34,
+      10
+     ],
+     "layer": 5
+    }
+   },
+   {
+    "mine_3": {
+     "type": "image",
+     "texture": "textures/nations/ui/mine",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      2,
+      46
+     ],
+     "size": [
+      78,
+      10
+     ],
+     "layer": 2,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.29s' * #hud_subtitle_text_string) - ('%.28s' * #hud_subtitle_text_string)) = (('%.5s' * #hud_title_text_string) - ('%.4s' * #hud_title_text_string)))",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_3a": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_a",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      46
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.29s' * #hud_subtitle_text_string) - ('%.28s' * #hud_subtitle_text_string)) = 'a')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_3b": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_b",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      46
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.29s' * #hud_subtitle_text_string) - ('%.28s' * #hud_subtitle_text_string)) = 'b')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_3c": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_c",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      46
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.29s' * #hud_subtitle_text_string) - ('%.28s' * #hud_subtitle_text_string)) = 'c')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_3d": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_d",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      46
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.29s' * #hud_subtitle_text_string) - ('%.28s' * #hud_subtitle_text_string)) = 'd')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_3e": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_e",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      46
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.29s' * #hud_subtitle_text_string) - ('%.28s' * #hud_subtitle_text_string)) = 'e')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_3f": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_f",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      46
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.29s' * #hud_subtitle_text_string) - ('%.28s' * #hud_subtitle_text_string)) = 'f')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_3g": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_g",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      46
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.29s' * #hud_subtitle_text_string) - ('%.28s' * #hud_subtitle_text_string)) = 'g')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_3h": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_h",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      46
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.29s' * #hud_subtitle_text_string) - ('%.28s' * #hud_subtitle_text_string)) = 'h')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "v_3": {
+     "type": "label",
+     "text": "#text",
+     "localize": false,
+     "shadow": true,
+     "text_alignment": "left",
+     "color": [
+      1,
+      0.87,
+      0.4
+     ],
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "('§z' + (('%.36s' * #hud_subtitle_text_string) - ('%.29s' * #hud_subtitle_text_string)))",
+       "target_property_name": "#text"
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      4,
+      47
+     ],
+     "size": [
+      34,
+      10
+     ],
+     "layer": 5
+    }
+   },
+   {
+    "mine_4": {
+     "type": "image",
+     "texture": "textures/nations/ui/mine",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      2,
+      56
+     ],
+     "size": [
+      78,
+      10
+     ],
+     "layer": 2,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.37s' * #hud_subtitle_text_string) - ('%.36s' * #hud_subtitle_text_string)) = (('%.5s' * #hud_title_text_string) - ('%.4s' * #hud_title_text_string)))",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_4a": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_a",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      56
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.37s' * #hud_subtitle_text_string) - ('%.36s' * #hud_subtitle_text_string)) = 'a')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_4b": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_b",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      56
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.37s' * #hud_subtitle_text_string) - ('%.36s' * #hud_subtitle_text_string)) = 'b')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_4c": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_c",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      56
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.37s' * #hud_subtitle_text_string) - ('%.36s' * #hud_subtitle_text_string)) = 'c')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_4d": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_d",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      56
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.37s' * #hud_subtitle_text_string) - ('%.36s' * #hud_subtitle_text_string)) = 'd')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_4e": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_e",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      56
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.37s' * #hud_subtitle_text_string) - ('%.36s' * #hud_subtitle_text_string)) = 'e')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_4f": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_f",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      56
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.37s' * #hud_subtitle_text_string) - ('%.36s' * #hud_subtitle_text_string)) = 'f')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_4g": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_g",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      56
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.37s' * #hud_subtitle_text_string) - ('%.36s' * #hud_subtitle_text_string)) = 'g')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_4h": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_h",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      56
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.37s' * #hud_subtitle_text_string) - ('%.36s' * #hud_subtitle_text_string)) = 'h')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "v_4": {
+     "type": "label",
+     "text": "#text",
+     "localize": false,
+     "shadow": true,
+     "text_alignment": "left",
+     "color": [
+      1,
+      0.87,
+      0.4
+     ],
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "('§z' + (('%.44s' * #hud_subtitle_text_string) - ('%.37s' * #hud_subtitle_text_string)))",
+       "target_property_name": "#text"
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      4,
+      57
+     ],
+     "size": [
+      34,
+      10
+     ],
+     "layer": 5
+    }
+   },
+   {
+    "mine_5": {
+     "type": "image",
+     "texture": "textures/nations/ui/mine",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      2,
+      66
+     ],
+     "size": [
+      78,
+      10
+     ],
+     "layer": 2,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.45s' * #hud_subtitle_text_string) - ('%.44s' * #hud_subtitle_text_string)) = (('%.5s' * #hud_title_text_string) - ('%.4s' * #hud_title_text_string)))",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_5a": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_a",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      66
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.45s' * #hud_subtitle_text_string) - ('%.44s' * #hud_subtitle_text_string)) = 'a')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_5b": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_b",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      66
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.45s' * #hud_subtitle_text_string) - ('%.44s' * #hud_subtitle_text_string)) = 'b')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_5c": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_c",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      66
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.45s' * #hud_subtitle_text_string) - ('%.44s' * #hud_subtitle_text_string)) = 'c')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_5d": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_d",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      66
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.45s' * #hud_subtitle_text_string) - ('%.44s' * #hud_subtitle_text_string)) = 'd')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_5e": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_e",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      66
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.45s' * #hud_subtitle_text_string) - ('%.44s' * #hud_subtitle_text_string)) = 'e')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_5f": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_f",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      66
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.45s' * #hud_subtitle_text_string) - ('%.44s' * #hud_subtitle_text_string)) = 'f')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_5g": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_g",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      66
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.45s' * #hud_subtitle_text_string) - ('%.44s' * #hud_subtitle_text_string)) = 'g')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_5h": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_h",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      66
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.45s' * #hud_subtitle_text_string) - ('%.44s' * #hud_subtitle_text_string)) = 'h')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "v_5": {
+     "type": "label",
+     "text": "#text",
+     "localize": false,
+     "shadow": true,
+     "text_alignment": "left",
+     "color": [
+      1,
+      0.87,
+      0.4
+     ],
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "('§z' + (('%.52s' * #hud_subtitle_text_string) - ('%.45s' * #hud_subtitle_text_string)))",
+       "target_property_name": "#text"
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      4,
+      67
+     ],
+     "size": [
+      34,
+      10
+     ],
+     "layer": 5
+    }
+   },
+   {
+    "mine_6": {
+     "type": "image",
+     "texture": "textures/nations/ui/mine",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      2,
+      76
+     ],
+     "size": [
+      78,
+      10
+     ],
+     "layer": 2,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.53s' * #hud_subtitle_text_string) - ('%.52s' * #hud_subtitle_text_string)) = (('%.5s' * #hud_title_text_string) - ('%.4s' * #hud_title_text_string)))",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_6a": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_a",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      76
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.53s' * #hud_subtitle_text_string) - ('%.52s' * #hud_subtitle_text_string)) = 'a')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_6b": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_b",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      76
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.53s' * #hud_subtitle_text_string) - ('%.52s' * #hud_subtitle_text_string)) = 'b')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_6c": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_c",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      76
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.53s' * #hud_subtitle_text_string) - ('%.52s' * #hud_subtitle_text_string)) = 'c')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_6d": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_d",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      76
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.53s' * #hud_subtitle_text_string) - ('%.52s' * #hud_subtitle_text_string)) = 'd')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_6e": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_e",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      76
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.53s' * #hud_subtitle_text_string) - ('%.52s' * #hud_subtitle_text_string)) = 'e')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_6f": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_f",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      76
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.53s' * #hud_subtitle_text_string) - ('%.52s' * #hud_subtitle_text_string)) = 'f')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_6g": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_g",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      76
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.53s' * #hud_subtitle_text_string) - ('%.52s' * #hud_subtitle_text_string)) = 'g')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_6h": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_h",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      76
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.53s' * #hud_subtitle_text_string) - ('%.52s' * #hud_subtitle_text_string)) = 'h')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "v_6": {
+     "type": "label",
+     "text": "#text",
+     "localize": false,
+     "shadow": true,
+     "text_alignment": "left",
+     "color": [
+      1,
+      0.87,
+      0.4
+     ],
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "('§z' + (('%.60s' * #hud_subtitle_text_string) - ('%.53s' * #hud_subtitle_text_string)))",
+       "target_property_name": "#text"
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      4,
+      77
+     ],
+     "size": [
+      34,
+      10
+     ],
+     "layer": 5
+    }
+   },
+   {
+    "mine_7": {
+     "type": "image",
+     "texture": "textures/nations/ui/mine",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      2,
+      86
+     ],
+     "size": [
+      78,
+      10
+     ],
+     "layer": 2,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.61s' * #hud_subtitle_text_string) - ('%.60s' * #hud_subtitle_text_string)) = (('%.5s' * #hud_title_text_string) - ('%.4s' * #hud_title_text_string)))",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_7a": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_a",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      86
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.61s' * #hud_subtitle_text_string) - ('%.60s' * #hud_subtitle_text_string)) = 'a')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_7b": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_b",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      86
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.61s' * #hud_subtitle_text_string) - ('%.60s' * #hud_subtitle_text_string)) = 'b')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_7c": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_c",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      86
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.61s' * #hud_subtitle_text_string) - ('%.60s' * #hud_subtitle_text_string)) = 'c')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_7d": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_d",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      86
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.61s' * #hud_subtitle_text_string) - ('%.60s' * #hud_subtitle_text_string)) = 'd')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_7e": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_e",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      86
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.61s' * #hud_subtitle_text_string) - ('%.60s' * #hud_subtitle_text_string)) = 'e')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_7f": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_f",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      86
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.61s' * #hud_subtitle_text_string) - ('%.60s' * #hud_subtitle_text_string)) = 'f')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_7g": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_g",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      86
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.61s' * #hud_subtitle_text_string) - ('%.60s' * #hud_subtitle_text_string)) = 'g')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "row_7h": {
+     "type": "image",
+     "texture": "textures/nations/ui/row_h",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      26,
+      86
+     ],
+     "size": [
+      42,
+      10
+     ],
+     "layer": 3,
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.61s' * #hud_subtitle_text_string) - ('%.60s' * #hud_subtitle_text_string)) = 'h')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "v_7": {
+     "type": "label",
+     "text": "#text",
+     "localize": false,
+     "shadow": true,
+     "text_alignment": "left",
+     "color": [
+      1,
+      0.87,
+      0.4
+     ],
+     "bindings": [
+      {
+       "binding_name": "#hud_subtitle_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "('§z' + (('%.68s' * #hud_subtitle_text_string) - ('%.61s' * #hud_subtitle_text_string)))",
+       "target_property_name": "#text"
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      4,
+      87
+     ],
+     "size": [
+      34,
+      10
+     ],
+     "layer": 5
+    }
+   }
+  ]
+ },
+ "root_panel/mob_effects_renderer": {
+  "offset": [
+   -100,
+   24
+  ]
+ },
+ "root_panel": {
+  "modifications": [
+   {
+    "array_name": "controls",
+    "operation": "insert_back",
+    "value": [
+     {
+      "nations_right@hud.nations_right": {}
+     },
+     {
+      "nations_left@hud.nations_left": {}
+     }
+    ]
+   }
+  ]
+ }
+}

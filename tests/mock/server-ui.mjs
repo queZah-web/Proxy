@@ -3,7 +3,7 @@ const text = (t) => { if (typeof t !== "string" || /undefined|NaN|\[object/.test
 export const FormCancelationReason = { UserBusy: "UserBusy", UserClosed: "UserClosed" };
 class Form {
   buttons = []; fields = []; t = ""; b = "";
-  title(t) { this.t = text(t).replace("§c§h§e§s§t", ""); this.chest = t !== this.t; return this; } body(t) { this.b = text(t); return this; }
+  title(t) { this.raw = text(t); this.chest = t.startsWith("§c§h§e§s§t"); this.t = t.replace(/^(§c§h§e§s§t|n[lp]~)/, ""); return this; } body(t) { this.b = text(t); return this; }
   button(t, icon) { text(t); if (icon !== undefined) text(icon); this.buttons.push({ t, icon }); return this; }
   button1(t) { return this.button(t); } button2(t) { return this.button(t); }
   textField(l, p, o) { text(l); this.fields.push(o?.defaultValue ?? ""); return this; }
@@ -13,6 +13,7 @@ class Form {
   async show(player) {
     seen.push(this); player.lastForm = this;
     if (this.chest) { if (this.buttons.length !== 99) throw new Error("chest size"); for (const b of this.buttons) if (!/^[cgdhx][ \d]{3}(#$|~\D)/.test(b.t) || b.t.slice(5).includes("~")) throw new Error(`chest button ${b.t}`); }
+    if (this.raw?.startsWith("np~") && (this.buttons.length !== 12 || !/^np~[a-h][012][\d,.MBT ]{10}[\d,.MBT ]{10}\d\/8  [\d/ ]{10}\d+\/10 *\S/.test(this.raw))) throw new Error(`passport ${this.raw}`);
     if (!player.forms.length) return { canceled: true, cancelationReason: "UserClosed" };
     const a = player.forms.shift(), v = typeof a === "function" ? a(this) : a;
     if (typeof v === "string") {

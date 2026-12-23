@@ -2,7 +2,7 @@
 // They only run for a player who has one switched on, and every extra block
 // goes through the same protection rules as a block broken by hand.
 import { world, GameMode } from "@minecraft/server";
-import { ActionFormData } from "@minecraft/server-ui";
+import { List } from "./look.js";
 import { rec, players, savePlayer, notice } from "./store.js";
 import { denyBuild } from "./protect.js";
 import { showLatest } from "./chest.js";
@@ -107,7 +107,7 @@ export function installTools() {
 
 export async function openTools(player) {
   const p = rec(player), d = (p.dig ??= {}), left = Math.max(0, (d.hammer ?? 0) - Date.now()), mins = Math.ceil(left / 60000);
-  const f = new ActionFormData().title("العُدد").body("§7أوگف منحني (Sneak) واكسر جذع بالفأس: §fتطيح الشجرة كلها§7.\nمنحني واكسر خام بالمعول: §fينكسر العرق كله§7.\nالمطرقة تحفر §f3×3§7 بالمعول أو المجرفة، بدون انحناء.");
+  const f = new List().title("العُدد").body("§7أوگف منحني (Sneak) واكسر جذع بالفأس: §fتطيح الشجرة كلها§7.\nمنحني واكسر خام بالمعول: §fينكسر العرق كله§7.\nالمطرقة تحفر §f3×3§7 بالمعول أو المجرفة، بدون انحناء.");
   f.button(d.noTree ? "§4الشجرة كاملة: مطفية" : "§2الشجرة كاملة: شغالة", "textures/items/diamond_axe");
   f.button(d.noVein ? "§4العرق كامل: مطفي" : "§2العرق كامل: شغال", "textures/items/diamond_pickaxe");
   if (left) f.button(`${d.rest ? "§4المطرقة: مطفية" : "§2المطرقة: شغالة"}\n§8الباقي ${mins >= 60 ? `${Math.floor(mins / 60)} ساعة` : `${mins} دقيقة`}`, "textures/items/netherite_pickaxe");

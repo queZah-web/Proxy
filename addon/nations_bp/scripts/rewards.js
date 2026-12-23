@@ -1,7 +1,7 @@
 // Daily reward, free kits, crates and bounties. All of it is worked out from
 // saved times when somebody asks: there is no clock running for anybody.
 import { world } from "@minecraft/server";
-import { ActionFormData } from "@minecraft/server-ui";
+import { List } from "./look.js";
 import { BOUNTY_MIN } from "./config.js";
 import { rec, players, savePlayer } from "./store.js";
 import * as P from "./politics.js";
@@ -142,7 +142,7 @@ export function unlock(player, k, luck = Math.random()) {
 
 export async function openBounty(player) {
   const list = [...players].filter(([, p]) => p.bounty > 0).sort(([, a], [, b]) => b.bounty - a.bounty).slice(0, 15);
-  const f = new ActionFormData().title("المطلوبين").body(["§7اللي يقتل المطلوب ياخذ المكافأة. ما تنحسب بالأرينا ولا بين أهل الدولة وحلفائها.", "", ...(list.length ? list.map(([, p]) => `§c${p.name} §8- ${coins(p.bounty)}`) : ["§8ماكو مطلوبين حالياً."])].join("\n"));
+  const f = new List().title("المطلوبين").body(["§7اللي يقتل المطلوب ياخذ المكافأة. ما تنحسب بالأرينا ولا بين أهل الدولة وحلفائها.", "", ...(list.length ? list.map(([, p]) => `§c${p.name} §8- ${coins(p.bounty)}`) : ["§8ماكو مطلوبين حالياً."])].join("\n"));
   const others = world.getAllPlayers().filter((o) => o.id !== player.id);
   for (const o of others) f.button(`§0${o.name}\n§8ضع مكافأة على راسه`);
   if (!others.length) f.button("§8إغلاق");

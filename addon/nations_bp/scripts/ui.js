@@ -16,7 +16,8 @@ import { openDaily, openKits, openCrates, openBounty, dailyReady } from "./rewar
 import { openTools } from "./tools.js";
 import { flagSpot, flagSpotClear, buildFlag, building, SITES, siteReady, buildSites } from "./sites.js";
 import { denyBuild, BYPASS } from "./protect.js";
-import { ranking } from "./hud.js";
+import { List, PASS, pad, exact } from "./look.js";
+import { board, columns, order, wealth, count } from "./board.js";
 
 const { ICON } = C;
 const flagIcon = (id) => `textures/nations/flags/${id}`;
@@ -43,7 +44,7 @@ async function show(form, player) {
 async function menu(player, titleText, body, buttons, back) {
   const list = buttons.filter(Boolean);
   if (back) list.push(["§8رجوع", undefined, back]);
-  const f = new ActionFormData().title(titleText).body(body);
+  const f = new List().title(titleText).body(body);
   for (const [t, icon] of list) f.button(t, icon);
   const r = await show(f, player);
   if (r.canceled || r.selection === undefined || !player.isValid) return;
@@ -79,24 +80,46 @@ export function openMenu(player) {
 async function main(player) {
   const p = rec(player), n = byId[p.nat];
   if (!n) return pickNation(player);
-  const back = () => main(player), w = P.warOf(n.id);
-  await menu(
-    player,
-    `${n.glyph} ${n.name}`,
-    `§7الرتبة: §e${P.RANKS[p.role]}\n§7فلوسك: §e${p.money} ${ICON.coin}\n§7الخزينة: §e${nations[n.id].treasury} ${ICON.coin}\n§7القتلى/الوفيات: §f${p.kills}/${p.deaths}${nations[n.id].note ? `\n\n§6إعلان الدولة: §f${nations[n.id].note}` : ""}`,
-    [
-      ["§1الانتقال", "textures/items/ender_pearl", () => travelMenu(player, back)],
-      ["§1دولتي", flagIcon(n.id), () => nationMenu(player, back)],
-      ["§1حماية بنائي", "textures/nations/shield", () => plotMenu(player, back)],
-      ["§1المتجر", "textures/items/emerald", () => openShop(player)],
-      ["§1المزاد", "textures/items/gold_ingot", () => openAuction(player)],
-      [dailyReady(player) ? "§1الخدمات والجوائز\n§2جائزة اليوم تنتظرك!" : "§1الخدمات والجوائز", "textures/items/nether_star", () => services(player, back)],
-      ["§1الأعلام", "textures/nations/passport", () => flags(player, back)],
-      [w ? "§4الحرب الحالية" : "§1الحرب والدبلوماسية", "textures/items/diamond_sword", () => diplomacy(player, back)],
-      ["§1كل الدول", "textures/items/map_filled", () => allNations(player, back)],
-      ["§1تحويل فلوس للاعب", "textures/items/gold_ingot", () => transfer(player)],
-    ],
-  );
+  const back = () => main(player), w = P.warOf(n.id), note = nations[n.id].note;
+  // the pack draws this one as an open passport: the page of the holder, and
+  // three tiles a row, so each row is written from right to left
+  /** @type {[string, string, () => any][]} */
+  const rows = [
+    ["§fالانتقال", "textures/items/ender_pearl", () => travelMenu(player, back)],
+    ["§fدولتي", flagIcon(n.id), () => nationMenu(player, back)],
+    ["§fحماية بنائي", "textures/nations/shield", () => plotMenu(player, back)],
+    ["§fالمتجر", "textures/items/emerald", () => openShop(player)],
+    ["§fبيع أغراضي", "textures/items/gold_ingot", () => openSell(player)],
+    ["§fالمزاد", "textures/items/name_tag", () => openAuction(player)],
+    [dailyReady(player) ? "§fالخدمات\n§aجائزتك جاهزة" : "§fالخدمات", "textures/items/nether_star", () => services(player, back)],
+    ["§fالأعلام", "textures/nations/passport", () => flags(player, back)],
+    [w ? "§cالحرب الحالية" : "§fالحرب والحلف", "textures/items/diamond_sword", () => diplomacy(player, back)],
+    ["§fكل الدول", "textures/nations/globe", () => allNations(player, back)],
+    ["§fتحويل فلوس", "textures/items/paper", () => transfer(player)],
+    ["§fلوحات الشاشة", "textures/items/map_filled", () => boards(player, back)],
+  ];
+  const list = [0, 3, 6, 9].flatMap((i) => rows.slice(i, i + 3).reverse());
+  const f = new ActionFormData().title(PASS + columns(p) + pad(`${P.members(n.id).length}/${C.MAX_MEMBERS}`, 6) + p.name)
+    .body(note ? `§6إعلان الدولة: §f${[...note].slice(0, 70).join("")}` : "§7اضغط على اللي تريده");
+  for (const [t, icon] of list) f.button(t, icon);
+  const r = await show(f, player);
+  if (r.canceled || r.selection === undefined || !player.isValid) return;
+  await list[r.selection][2]();
+}
+
+/** Which dashboards a player wants on screen. */
+async function boards(player, back) {
+  const p = rec(player), again = () => boards(player, back);
+  const flip = (k) => () => {
+    p[k] = p[k] ? 0 : 1;
+    savePlayer(player.id);
+    board(player);
+    return again();
+  };
+  await menu(player, "لوحات الشاشة", "§7إذا وحدة تغطي على أزرارك أو تريد شاشة فاضية، طفيها من هنا. الاختيار إلك وحدك.", [
+    [p.noRight ? "§4لوحتك اليمين: مطفية" : "§2لوحتك اليمين: شغالة", "textures/nations/passport", flip("noRight")],
+    [p.noLeft ? "§4ثروة الدول اليسار: مطفية" : "§2ثروة الدول اليسار: شغالة", "textures/items/gold_ingot", flip("noLeft")],
+  ], back);
 }
 
 export async function services(player, back) {
@@ -145,7 +168,7 @@ export async function pickNation(player) {
           give(player, "minecraft:stone_axe", 1);
           give(player, "minecraft:stone_sword", 1);
         }
-        ranking();
+        count();
         if (!arrive(player, n.id)) player.sendMessage("§eسبون دولتك قيد البناء، راح تكدر تنتقل إلها من الجواز بعد شوية.");
       }];
     })],
@@ -413,10 +436,11 @@ async function relation(player, id, other, back) {
 }
 
 async function allNations(player, back) {
-  const list = [...C.NATIONS].sort((a, b) => P.power(b.id) - P.power(a.id));
-  await menu(player, "كل الدول", "§7مرتبة حسب القوة", list.map((n, i) => [`§0${i + 1}. ${n.name}\n§8قوة ${P.power(n.id)} - ${P.members(n.id).length} مواطن`, flagIcon(n.id), () => {
+  const list = order.map((id) => byId[id]), worth = (id) => exact(wealth.get(id) ?? 0);
+  await menu(player, "كل الدول", "§7مرتبة حسب الثروة: الخزينة وفلوس كل مواطنيها.", list.map((n, i) => [`§0${i + 1}. ${n.name}\n§6${worth(n.id)} §8- ${P.members(n.id).length} مواطن`, flagIcon(n.id), () => {
     const s = nations[n.id];
     return menu(player, `${n.glyph} ${n.name}`, [
+      `§7الثروة: §e${worth(n.id)}   §7القوة: §e${P.power(n.id)}`,
       `§7الرئيس: §f${players.get(s.president)?.name ?? "-"}`,
       `§7المواطنين: §f${P.members(n.id).length}   §7متصل: §a${P.online(n.id).length}`,
       `§7القطاعات: §f${P.sectorsOf(n.id).length}   §7الانتصارات: §a${s.wins}§7/§c${s.losses}`,
@@ -446,10 +470,9 @@ async function admin(player) {
       saveMeta();
       return again();
     }],
-    [meta.ranking ? "§4إخفاء ترتيب الدول من الشاشة" : "§1إظهار ترتيب الدول بجانب الشاشة", undefined, () => {
-      meta.ranking = !meta.ranking;
+    [meta.noBoard ? "§1إظهار لوحة ثروة الدول للكل" : "§4إخفاء لوحة ثروة الدول عن الكل", undefined, () => {
+      meta.noBoard = !meta.noBoard;
       saveMeta();
-      ranking();
       return again();
     }],
     ["§1عروض المزاد", undefined, () => menu(player, "عروض المزاد", "§7اضغط عرض حتى تنهيه، والغرض يرجع لصاحبه.", openListings().slice(0, 100).map((l) => [`§0${l.text}`, l.icon, () => {

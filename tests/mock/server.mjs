@@ -13,7 +13,7 @@ const STATES = JSON.parse(readFileSync(new URL("./states.json", import.meta.url)
 let restricted = 0;
 const free = (what) => { if (restricted) throw new Error(`restricted-execution: ${what}`); };
 const check = (id) => { if (!VALID.has(id)) throw new Error(`unknown id ${id}`); return id; };
-export const stats = { fills: 0, volume: 0, tickVolume: 0, maxTickVolume: 0, props: 0, titles: 0, signs: [], warnings: [] };
+export const stats = { fills: 0, volume: 0, tickVolume: 0, maxTickVolume: 0, props: 0, titles: 0, boards: 0, signs: [], warnings: [] };
 
 class Signal {
   subs = [];
@@ -195,7 +195,7 @@ export class Player {
   typeId = "minecraft:player"; isValid = true; isSneaking = false; tags = new Set(); log = []; bar = ""; titles = []; particles = 0; forms = []; hp = 20; yaw = 180;
   constructor(name, at = { x: 0.5, y: 80, z: 0.5 }) {
     this.name = name; this.nameTag_ = name; this.id = `-${4294967296 * seq++}`; this.location = at; this.dimension = dims["minecraft:overworld"]; this.inv = new Container(); this.inv.changed = (itemStack) => queueMicrotask(() => world.afterEvents.playerInventoryItemChange.fire({ player: this, itemStack: itemStack.clone() }));
-    this.onScreenDisplay = { setActionBar: (t) => { free("bar"); this.bar = t; }, setTitle: (t, o) => { free("title"); stats.titles++; if (o && !("fadeInDuration" in o && "stayDuration" in o && "fadeOutDuration" in o)) throw new Error("title opts"); this.titles.push(t); } };
+    this.onScreenDisplay = { setActionBar: (t) => { free("bar"); this.bar = t; }, setTitle: (t, o) => { free("title"); if (/^nd~(0$|1[a-h-][012-][\d,.MBT -]{10}[\d,.MBT -]{10}[\d/ -]{5}[\d/ ]{10}\d+ +\S)/.test(t) && /^ns~(0$|1([a-h][\d.KMBT ]{7}){8}$)/.test(o?.subtitle)) stats.boards++; else { stats.titles++; stats.badTitle = [t, o?.subtitle]; } if (o && !("fadeInDuration" in o && "stayDuration" in o && "fadeOutDuration" in o)) throw new Error("title opts"); this.titles.push([t, o?.subtitle]); } };
   }
   set nameTag(v) { free("nameTag"); this.nameTag_ = v; } get nameTag() { return this.nameTag_; }
   sendMessage(m) { if (typeof m !== "string" || /undefined|NaN|null/.test(m)) throw new Error(`bad message ${m}`); this.log.push(m); }

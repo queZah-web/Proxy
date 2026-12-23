@@ -11,6 +11,7 @@ out = root / "dist/Nations.mcworld"
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
     for f in ("level.dat", "levelname.txt"):
         z.write(world / f, f)
+    z.write(root / "tools/world/world_icon.jpeg", "world_icon.jpeg")
     for f in sorted((world / "db").iterdir()):
         if f.name not in ("LOCK", "LOG", "LOG.old"):
             z.write(f, f"db/{f.name}")

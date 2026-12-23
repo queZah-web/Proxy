@@ -1,11 +1,10 @@
-// What players see all the time: the status line above the hotbar and glowing
-// borders. The ranking at the side covers the touch controls, so it is off
-// unless an admin turns it on.
-import { world, MolangVariableMap, DisplaySlotId, ObjectiveSortOrder } from "@minecraft/server";
-import { NATIONS, SHOW_BORDERS, ICON } from "./config.js";
+// The status line above the hotbar (where you are, what counts there) and the
+// glowing borders. The numbers are on the dashboards: board.js.
+import { world, MolangVariableMap, DisplaySlotId } from "@minecraft/server";
+import { SHOW_BORDERS, ICON } from "./config.js";
 import { zoneAt, wallsNear, byId, OVERWORLD } from "./geo.js";
 import { rec, meta, isQuiet } from "./store.js";
-import { title, warOf, power } from "./politics.js";
+import { title, warOf } from "./politics.js";
 import { ownerAt } from "./protect.js";
 import { plots } from "./store.js";
 import { plotAt, ownerName, marking, showing } from "./plots.js";
@@ -54,7 +53,8 @@ export function hud(player) {
   }
   if (isQuiet(player.id)) return;
   const w = p.nat && warOf(p.nat), plot = zone.kind === "nation" && plotAt(zone.nation.id, Math.floor(x), Math.floor(z));
-  let line = `${zoneName(zone)}§r  §8|  ${ICON.coin} §e${p.money}`;
+  let line = `${zoneName(zone)}§r`;
+  if (p.noRight) line += `  §8|  ${ICON.coin} §e${p.money}`; // else it is on the dashboard
   if (plot) line += `  §8|  ${ICON.shield} ${plot.on ? "§a" : "§7"}${ownerName(plot)}`;
   if (w) line += `  §8|  ${ICON.sword} ${byId[w.a].glyph}§c${w.sa}§7-§c${w.sb}${byId[w.b].glyph} §f${clock(w.ends - Date.now())}`;
   else if (building) line += `  §8|  §7بناء العالم ${SITES.filter(siteReady).length}/${SITES.length}`;
@@ -127,14 +127,7 @@ export function plotGlow(player) {
   for (const p of plots[nat]) outline(player, p, p.o === player.id ? [0.2, 1, 0.4] : p.on ? [1, 0.25, 0.2] : GREY);
 }
 
-export function ranking() {
-  const id = "nations_power", board = world.scoreboard;
-  if (!meta.ranking) {
-    // worlds from before this was a choice still have it on screen
-    if (board.getObjectiveAtDisplaySlot(DisplaySlotId.Sidebar)?.objective.id === id) board.clearObjectiveAtDisplaySlot(DisplaySlotId.Sidebar);
-    return;
-  }
-  const o = board.getObjective(id) ?? board.addObjective(id, `${ICON.crown} §6أقوى الدول`);
-  for (const n of NATIONS) o.setScore(`${n.glyph} ${n.c}${n.name}`, power(n.id));
-  board.setObjectiveAtDisplaySlot(DisplaySlotId.Sidebar, { objective: o, sortOrder: ObjectiveSortOrder.Descending });
+/** The old scoreboard at the side is replaced by the dashboards (board.js). */
+export function dropOldRanking() {
+  if (world.scoreboard.getObjectiveAtDisplaySlot(DisplaySlotId.Sidebar)?.objective.id === "nations_power") world.scoreboard.clearObjectiveAtDisplaySlot(DisplaySlotId.Sidebar);
 }

@@ -7,7 +7,8 @@ import { buildSites, SITES, siteReady } from "./sites.js";
 import { installProtection, forget, inCombat, MENU_ITEM } from "./protect.js";
 import { holdFighters } from "./arena.js";
 import { installWild, forgetTrip } from "./wild.js";
-import { hud, borderGlow, plotGlow, ranking, forgetHud } from "./hud.js";
+import { hud, borderGlow, plotGlow, dropOldRanking, forgetHud } from "./hud.js";
+import { board, count, forgetBoard } from "./board.js";
 import { openMenu, openAdmin, pickNation, transfer, pay, richest } from "./ui.js";
 import { openShop, openSell, sellAll, sellHand, openAuto, syncAuto, forgetAuto } from "./shop.js";
 import { openAuction, listHand, forgetAuction } from "./auction.js";
@@ -117,6 +118,7 @@ function welcome(player) {
 
 world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
   if (!ready) return; // main loop below welcomes them once data is loaded
+  forgetBoard(player.id); // a new life or world has a fresh screen
   if (initialSpawn) greeted.add(player.id);
   if (initialSpawn) welcome(player);
   else passport(player);
@@ -125,6 +127,7 @@ world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   forget(playerId);
   forgetTrip(playerId);
   forgetHud(playerId);
+  forgetBoard(playerId);
   forgetAuto(playerId);
   forgetAuction(playerId);
   forgetAsks(playerId);
@@ -141,7 +144,7 @@ const greeted = new Set();
 
 /* ---------- main loop ---------- */
 
-const STEPS = /** @type {[string, (p: any) => void][]} */ ([["hud", hud], ["arena", (p) => holdFighters(p, inCombat(p.id) > 0)], ["glow", borderGlow], ["plots", plotGlow]]);
+const STEPS = /** @type {[string, (p: any) => void][]} */ ([["hud", hud], ["board", board], ["arena", (p) => holdFighters(p, inCombat(p.id) > 0)], ["glow", borderGlow], ["plots", plotGlow]]);
 /** Each player is handled once a second, but never all in the same tick. */
 function perSecond(player) {
   if (!greeted.has(player.id)) {
@@ -188,8 +191,9 @@ world.afterEvents.worldLoad.subscribe(() => {
     }
   }, 1);
   system.runInterval(() => safely("war", P.warTick), 20);
-  safely("ranking", ranking);
-  system.runInterval(() => safely("ranking", ranking), 600);
+  safely("ranking", dropOldRanking);
+  safely("count", count);
+  system.runInterval(() => safely("count", count), 60);
   system.runInterval(() => safely("pay", P.payDay), PAY_EVERY_MIN * 1200);
   buildSites((id, n) => {
     const name = id === "hub" ? "اللوبي" : P.title(id);
