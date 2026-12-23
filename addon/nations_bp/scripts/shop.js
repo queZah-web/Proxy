@@ -13,6 +13,7 @@ import { invOf, isPlain, count, take, room, give, coins, num, enchantsOf, pretty
 import { magicSlots } from "./magic.js";
 import { fits, preset, fullCost, openForge } from "./gear.js";
 import { openAuction } from "./auction.js";
+import { closed } from "./settings.js";
 
 export const purse = (player) => ({ icon: "textures/items/gold_nugget", name: "§6فلوسك", lore: [coins(rec(player).money)] });
 
@@ -70,6 +71,7 @@ const bagTrade = (chest, player) => chest.bag(
 );
 
 export function openShop(player) {
+  if (closed(player, "shop")) return;
   if (shut(player)) return;
   const again = () => openShop(player), c = new Chest("§0§lالمتجر");
   c.set(4, purse(player));
@@ -139,6 +141,8 @@ function trade(player, w, up) {
 }
 
 export function buy(player, w, n) {
+  if (closed(player, "shop")) return;
+  if (w.off) return no(player, "هذا الغرض موقوف من الإدارة.");
   if (shut(player)) return;
   if (room(player, w.id) < n) return no(player, "حقيبتك ما تكفي لهالكمية.");
   if (!charge(player, w.buy * n)) return;
@@ -146,6 +150,8 @@ export function buy(player, w, n) {
   cash(player, -w.buy * n, `شراء §f${w.ar || w.name} x${n}`);
 }
 export function sell(player, w, n) {
+  if (closed(player, "sell")) return;
+  if (w.off) return no(player, "هذا الغرض موقوف من الإدارة.");
   if (shut(player)) return;
   if (n < 1 || count(player, w.id) < n) return no(player, "ما عندك هالكمية.");
   const got = earn(player, take(player, w.id, n) * w.sell);
@@ -171,6 +177,7 @@ const worth = (list) => list.reduce((s, f) => s + f.n * f.w.sell, 0);
 
 /** /sell all: everything plain, but never the hotbar. */
 export function sellAll(player) {
+  if (closed(player, "sell")) return;
   if (shut(player)) return;
   const list = sellable(player, 9);
   if (!list.length) return no(player, "ماكو شي ينباع بحقيبتك (الشريط السفلي ما نبيعه).");
@@ -195,6 +202,7 @@ export function gearWorth(item) {
 }
 
 export function sellSlot(player, slot, item, up = () => {}) {
+  if (closed(player, "sell")) return;
   if (shut(player)) return;
   if (!item) return no(player, "الغرض تغيّر مكانه."), up();
   const w = wares.get(item.typeId);
@@ -224,6 +232,7 @@ export function sellSlot(player, slot, item, up = () => {}) {
 export const sellHand = (player) => sellSlot(player, player.selectedSlotIndex, invOf(player).getItem(player.selectedSlotIndex));
 
 export function openSell(player) {
+  if (closed(player, "sell")) return;
   if (shut(player)) return;
   const again = () => openSell(player), list = sellable(player), bagOnly = sellable(player, 9), tax = taxOf(player), c = new Chest("§0§lبيع الأغراض");
   list.slice(0, 45).forEach(({ w, n }, i) =>
@@ -287,6 +296,7 @@ function listen() {
 }
 
 export function openAuto(player) {
+  if (closed(player, "sell")) return;
   const p = rec(player), a = (p.auto ??= { on: false, ids: [] }), again = () => openAuto(player);
   const save = () => (savePlayer(player.id), syncAuto(player), again());
   const c = new Chest("§0§lالبيع التلقائي");

@@ -266,7 +266,7 @@ export function pagoda(p, half, tiers, S, spire = "gold_block") {
     const top = y + h, o = a + 3;
     p.box(-a, top, -a, a, top, a, S.floor);
     const next = eaves(p, -o, -o, o, o, top, S.T, S.ridge ?? S.T, i === tiers - 1 ? o + 1 : 3);
-    for (const s of [-o, o]) for (const t of [-o, o]) p.set(s, top - 1, t, S.lamp ?? "lantern~");
+    for (const s of [-o, o]) for (const t of [-o, o]) p.set(s, top, t, S.post).set(s, top - 1, t, S.lamp ?? "lantern~"); // lanterns fall off slabs
     if (i < tiers - 1) {
       // the storey above stands on the roof, behind a little balcony
       p.box(-a - 1, top + 1, -a - 1, a + 1, next, a + 1, S.floor).walls(-a - 1, next + 1, -a - 1, a + 1, next + 1, a + 1, S.rail);
@@ -431,7 +431,7 @@ export function house(p, S, a, b, { floors = 1, h = 4, roof = "gable", wide = a 
   p.box(-w, 1, b, w, 3, b, "air").box(-w - 1, 1, b, -w - 1, 3, b, post).box(w + 1, 1, b, w + 1, 3, b, post);
   if (wide) p.set(-1, 3, b, `${S.T.st}@w^`).set(1, 3, b, `${S.T.st}@e^`);
   p.box(-w - 2, 4, b + 1, w + 2, 4, b + 1, S.T.sl).box(-w - 1, 0, b + 1, w + 1, 0, b + 2, S.base);
-  p.set(-w - 2, 3, b + 1, S.light).set(w + 2, 3, b + 1, S.light);
+  for (const x of [-w - 2, w + 2]) p.set(x, 4, b + 1, S.beam).set(x, 3, b + 1, S.light);
   // inside
   p.set(0, H, 0, "iron_chain").set(0, H - 1, 0, "lantern~").box(-1, 1, -1, 1, 1, b - 1, S.carpet);
   const goods = [["bookshelf", "lectern@s", "bookshelf"], ["barrel", "crafting_table", "barrel"], ["cartography_table", "loom", "bookshelf"]][kind % 3];

@@ -5,13 +5,17 @@ import { load, flushAll, rec, savePlayer, players, ready } from "./store.js";
 import { notice, say, no } from "./notice.js";
 import { coins } from "./items.js";
 import { dropStaleAreas } from "./blocks.js";
-import { buildSites, SITES, siteReady } from "./sites.js";
+import { buildSites, SITES, siteReady, siteName } from "./sites.js";
 import { installProtection, forget, inCombat, MENU_ITEM } from "./protect.js";
 import { holdFighters } from "./arena.js";
 import { installWild, forgetTrip } from "./wild.js";
 import { hud, borderGlow, plotGlow, dropOldRanking, forgetHud } from "./hud.js";
 import { board, count, forgetBoard } from "./board.js";
-import { openMenu, openAdmin, pickNation, transfer, pay, richest } from "./ui.js";
+import { openOpr } from "./opr.js";
+import { applySettings } from "./settings.js";
+import { installTrial, strayGuest } from "./trial.js";
+import { installHolograms } from "./holo.js";
+import { openMenu, pickNation, transfer, pay, richest } from "./ui.js";
 import { openShop, openSell, sellAll, sellHand, openAuto, syncAuto, forgetAuto } from "./shop.js";
 import { openAuction, listHand, forgetAuction } from "./auction.js";
 import { openHomes, setHomeHere, askVisit, answer, openVisits, openBack, byName, forgetAsks, installVisits } from "./visits.js";
@@ -68,11 +72,15 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: reg }) => {
   add("tools", "عُدد التعدين: شجرة، عرق، مطرقة، صهر، بيع الصندوق", Any, openTools);
   add("gear", "العُدد والدروع المطورة", Any, (p) => openGear(p));
   add("upgrade", "تطوير اللي بإيدك", Any, (p) => openHand(p));
-  add("nadmin", "إدارة مود الدول", CommandPermissionLevel.Admin, openAdmin);
+  add("tower", "الذهاب للبرج: مكانك وترتيب الدول", Any, (p) => travel(p, "towers"));
+  add("opr", "لوحة تحكم المود: تشغيل وإطفاء وتعديل كل شي", CommandPermissionLevel.Admin, openOpr);
+  add("nadmin", "إدارة مود الدول", CommandPermissionLevel.Admin, openOpr);
 });
 
 installProtection(openMenu);
 installWild();
+installTrial();
+installHolograms();
 installVisits();
 installWind();
 installRewards();
@@ -107,6 +115,7 @@ function welcome(player) {
   passport(player);
   syncAuto(player);
   readMail(player);
+  strayGuest(player);
   if (r.met && dailyReady(player)) player.sendMessage("§6جائزة اليوم تنتظرك! §f/daily");
   // whoever is out gathering before choosing a nation stays where they were
   if (r.nat || r.met) return;
@@ -184,6 +193,7 @@ function safely(name, fn) {
 
 world.afterEvents.worldLoad.subscribe(() => {
   load();
+  applySettings();
   dropStaleAreas();
   let list = [], i = 0, tick = 0;
   system.runInterval(() => {
@@ -201,9 +211,14 @@ world.afterEvents.worldLoad.subscribe(() => {
   safely("ranking", dropOldRanking);
   safely("count", count);
   system.runInterval(() => safely("count", count), 60);
-  system.runInterval(() => safely("pay", P.payDay), PAY_EVERY_MIN * 1200);
+  let minutes = 0;
+  system.runInterval(() => {
+    if (++minutes < PAY_EVERY_MIN) return;
+    minutes = 0;
+    safely("pay", P.payDay);
+  }, 1200);
   buildSites((id, n) => {
-    const name = id === "hub" ? "اللوبي" : P.title(id);
+    const name = siteName(id);
     world.sendMessage(`§8[${ICON.globe}§8] §7اكتمل بناء §f${name} §8(${n}/${SITES.length})`);
     console.info(`[nations] built ${id} (${n}/${SITES.length})`);
     for (const p of world.getAllPlayers()) {

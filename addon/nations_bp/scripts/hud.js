@@ -10,6 +10,7 @@ import { title, warOf } from "./politics.js";
 import { ownerAt } from "./protect.js";
 import { plots } from "./store.js";
 import { plotAt, ownerName, marking, showing } from "./plots.js";
+import { status } from "./trial.js";
 import { building, SITES, siteReady } from "./sites.js";
 
 const lastZone = new Map();
@@ -20,7 +21,8 @@ export const forgetHud = (id) => {
 };
 
 export function zoneName(zone) {
-  if (zone.kind === "hub") return `${ICON.globe} §bاللوبي`;
+  if (zone.tower) return `${ICON.star} ${zone.tower.c}${zone.tower.name}`;
+  if (zone.kind === "hub") return zone.key === "court" ? `${ICON.star} §6ساحة الأبراج` : `${ICON.globe} §bاللوبي`;
   if (zone.kind === "open") return "§6أرض مفتوحة";
   if (zone.kind === "arena") return `${ICON.sword} ${zone.arena.soft ? "§a" : "§c"}${zone.arena.name}`;
   if (zone.kind === "void") return "§8الفراغ";
@@ -56,9 +58,11 @@ export function hud(player) {
   }
   // the status line is only there while there is something to follow
   const w = p.nat && warOf(p.nat), line = [];
-  if (p.noRight) line.push(`§a$${commas(p.money)}`); // else it is on the dashboard
-  if (w) line.push(`${ICON.sword} ${byId[w.a].glyph}§c${w.sa}§7-§c${w.sb}${byId[w.b].glyph} §f${clock(w.ends - Date.now())}`);
-  else if (building) line.push(`§7بناء العالم ${SITES.filter(siteReady).length}/${SITES.length}`);
+  const trial = status(player.id);
+  if (trial) line.push(trial);
+  else if (p.noRight || meta.noRight) line.push(`§a$${commas(p.money)}`); // else it is on the dashboard
+  if (w && !trial) line.push(`${ICON.sword} ${byId[w.a].glyph}§c${w.sa}§7-§c${w.sb}${byId[w.b].glyph} §f${clock(w.ends - Date.now())}`);
+  else if (building && !trial) line.push(`§7بناء العالم ${SITES.filter(siteReady).length}/${SITES.length}`);
   if (line.length) player.onScreenDisplay.setActionBar(line.join("  §8|  "));
 }
 

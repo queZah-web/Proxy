@@ -6,6 +6,8 @@ import * as A from "./arch.js";
 const { TILE, TREE, noise, torii } = A;
 const both = (fn) => { for (const s of [-1, 1]) fn(s); };
 
+/** Stand of the board with wealth and waves; its text floats over it, see holo.js. */
+export const BOARD = { x: 5, z: -1 };
 /** Where people arrive, looking at the landmark. */
 export const ARRIVE = { x: 0, z: 3 };
 
@@ -78,6 +80,12 @@ const MARK = {
   },
 };
 
+export function drawBoard(p, id) {
+  const S = STYLE[id], { x, z } = BOARD, [c, d] = byId[id].color;
+  p.box(x - 1, 0, z - 1, x + 1, 0, z + 1, S.ring).box(x, 1, z, x, 1, z, S.post).set(x, 2, z, c).set(x, 3, z, S.slab);
+  for (const [a, b, t] of /** @type {[number, number, string][]} */ ([[0, 1, "s"], [0, -1, "n"], [1, 0, "e"], [-1, 0, "w"]])) p.set(x + a, 0, z + b, d).set(x + a, 1, z + b, `dark_oak_trapdoor@${t}!`);
+}
+
 export function drawNation(p, id) {
   const S = STYLE[id], n = byId[id];
   p.box(-R, 0, -R, R, 0, R, S.edge);
@@ -89,6 +97,7 @@ export function drawNation(p, id) {
   for (const x of [-R, R]) for (const z of [-R, R]) p.box(x, 1, z, x, 3, z, S.wall).set(x, 1, z, S.post).set(x, 4, z, S.post).set(x, 5, z, "lantern");
   p.box(-R, 1, -3, -R, 7, -3, S.post).set(-R, 8, -3, "gold_block");
   for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) p.at(-R, 0, -3, 1).set(-6 + c, 7 - r, 0, `nations:panel_${id}@s#${c},${r}`);
+  drawBoard(p, id);
   p.set(R, 1, -1, "crafting_table").set(R, 1, 1, "ender_chest").set(R, 1, 0, S.slab);
 }
 

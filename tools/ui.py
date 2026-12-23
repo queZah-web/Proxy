@@ -193,8 +193,7 @@ NAMES = [('', ''), ('الدولة', 'items/name_tag'), ('الرتبة', 'items/n
 GROUPS = [1, 3, 5, 8]  # a faint line above these rows
 WIDTHS = dict(a=98, b=114, c=130, d=150)
 ASIDE = dict(zip('abcd', 'efgh'))  # the same panel, left of the touch buttons
-HEAD, SUM = 15, 11  # nd~, the width, the switch of the left panel, the player's place, the 8 nations, the fade; one sum
-SUMS = HEAD + 8 * (SUM + 1) - 1
+HEAD = 5  # nd~, the width, how far the notification has faded
 
 
 def right_board(code, aside):
@@ -208,21 +207,6 @@ def right_board(code, aside):
     return panel('right', w, head, len(NAMES), cols, bind(T, has(T, 'nd~' + (ASIDE[code] if aside else code)), '#visible'), '§7/menu §8• §7/shop §8• §7/ah', aside)
 
 
-def left_board():
-    medals = ['§6#1', '§f#2', '§n#3'] + [f'§7#{i}' for i in range(4, 9)]
-    # a label for every nation in every row, one of them shown; flag first, so the flags stand in one straight column
-    names = []
-    for i in range(8):
-        for j, c in enumerate(CODES):
-            t = lines(f'§f{chr(0xE300 + j)} {AR[ORDER[j]]}', 'left', bindings=bind(T, f"({cut(T, 6 + i, 1)} = '{c}')", '#visible')); t['size'] = [44, 'default']; t['offset'] = [58, round(i * PITCH, 2)]
-            names.append({f'n{i}{c}': t})
-    mine = [{f'm{i}': image(f'{TEX}/mine', -4, round(i * PITCH - 0.4, 2), 120, 10, 1, bindings=bind(T, f"({cut(T, 5, 1)} = '{c}')", '#visible'))} for i, c in enumerate(CODES)]
-    return panel('left', 120, '§l§6✦ §eثروة الدول §6✦', 8, mine + names + [
-        {'ranks': lines('\n'.join(medals), 'right')},
-        {'sums': lines('#text', 'left', [0.33, 1, 0.33], bind(T, text_cut(T, HEAD, SUMS - HEAD), '#text'))}],
-        bind(T, f"({cut(T, 4, 1)} = 'y')", '#visible'))
-
-
 STEPS = 'abcdefghi'  # as in notice.js: fully there, then eight frames of fading
 
 
@@ -231,7 +215,7 @@ def note():
     rows = []
     for i, s in enumerate(STEPS):
         rows.append({f'n_{s}': {'type': 'label', 'text': '#text', 'color': WHITE, 'shadow': True, 'localize': False, 'text_alignment': 'center', 'size': ['100%', 'default'], 'anchor_from': 'bottom_middle', 'anchor_to': 'bottom_middle',
-            'alpha': round(1 - i / 9, 3), 'layer': 2, 'bindings': bind(T, f"({T} - ('%.{SUMS}s' * {T}))", '#text') + [{'binding_type': 'view', 'source_property_name': f"({cut(T, HEAD - 1, 1)} = '{s}')", 'target_property_name': '#visible'}]}})
+            'alpha': round(1 - i / 9, 3), 'layer': 2, 'bindings': bind(T, f"({T} - ('%.{HEAD}s' * {T}))", '#text') + [{'binding_type': 'view', 'source_property_name': f"({cut(T, HEAD - 1, 1)} = '{s}')", 'target_property_name': '#visible'}]}})
     return {'type': 'panel', 'size': [236, 12], 'anchor_from': 'bottom_middle', 'anchor_to': 'bottom_middle', 'offset': [0, -62], 'layer': 45, 'controls': rows}
 
 
@@ -240,10 +224,7 @@ def hud():
     line = Image.new('RGBA', (128, 1))
     for x in range(128): line.putpixel((x, 0), PALE + (round(255 * min(1, 1.6 * (1 - abs(x / 63.5 - 1)))),))
     save(line, 'line')
-    mine = Image.new('RGBA', (128, 8))  # behind the player's own nation in the ranking
-    for x in range(128): ImageDraw.Draw(mine).line([x, 0, x, 7], fill=GOLD + (round(30 + 70 * x / 127),))
-    save(mine, 'mine')
-    boards = {f'nations_right_{ASIDE[c] if a else c}': right_board(c, a) for a in (False, True) for c in WIDTHS} | {'nations_left': left_board(), 'nations_note': note()}
+    boards = {f'nations_right_{ASIDE[c] if a else c}': right_board(c, a) for a in (False, True) for c in WIDTHS} | {'nations_note': note()}
     return {'namespace': 'hud',
             # titles with the mark are the dashboards' post, not something to read
             'hud_title_text': {'bindings': bind(T, lacks(T, 'nd~'), '#visible')},

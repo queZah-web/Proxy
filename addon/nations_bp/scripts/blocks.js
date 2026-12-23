@@ -15,11 +15,11 @@ function placeable(t) {
 }
 
 export class Plan {
-  constructor(ox, oy, oz, turn = 0) {
+  constructor(ox, oy, oz, turn = 0, ops = []) {
     this.o = [ox, oy, oz];
     this.turn = turn;
     /** @type {{a:number[], b:number[], t:ReturnType<typeof spec>, only?:string[], text?:string}[]} */
-    this.ops = [];
+    this.ops = ops;
     /** Petals and the like, placed at the end where there is soil. @type {[number, number, number, number | string][]} */
     this.late = [];
   }
@@ -201,8 +201,48 @@ export async function execute(plan, onProgress = (_) => {}) {
       r[2] = Math.max(r[2], Math.min(X + T - 1, b[0])); r[3] = Math.max(r[3], Math.min(Z + T - 1, b[2]));
     }
   }
-  const tiles = [...byTile.values()];
-  // loading is slow and building is quick: keep the next few tiles loading
+  const tiles = [...byTile.values()].map((t) => ({ ...t, seen: /** @type {[any, string][]} */ ([]) }));
+  await eachTile(dim, tiles, async (t, i) => {
+    const spots = samples(t), was = spots.map((l) => dim.getBlock(l)?.typeId);
+    let err;
+    await job(runTile(dim, t.ops, t.box, (e) => (err = e)));
+    if (err) throw err;
+    // what really changed is what can be looked for later
+    spots.forEach((l, k) => { const now = dim.getBlock(l)?.typeId; if (now && now !== was[k] && !PASSING.test(now)) t.seen.push([l, now]); });
+    onProgress((i + 1) / tiles.length);
+  });
+  // Seldom a chunk comes back from disk as it was before the work: look once more, and build such a tile again.
+  let left = tiles.filter((t) => t.seen.length);
+  for (let round = 0; round < 3 && left.length; round++) {
+    await system.waitTicks(20);
+    const again = [];
+    await eachTile(dim, left, async (t) => {
+      if (t.seen.every(([l, id]) => dim.getBlock(l)?.typeId === id)) return;
+      again.push(t);
+      await job(runTile(dim, t.ops, t.box, (e) => { throw e; }));
+    });
+    left = again;
+  }
+}
+
+/** Things that grow, fall or get trodden on prove nothing. */
+const PASSING = /air|water|lava|grass|leaves|vine|petals|sapling|flower|tulip|bamboo|fire|snow|sand|gravel|copper|lightning|button|door|dirt/;
+/** Up to a dozen places of every chunk this tile works on. */
+function samples({ ops, box: [x0, z0, x1, z1] }) {
+  const per = new Map(), out = [];
+  for (let i = ops.length - 1; i >= 0; i--) {
+    const { a, b } = ops[i];
+    if (b[0] - a[0] > 24 || b[2] - a[2] > 24) continue;
+    const x = Math.min(Math.max(a[0], x0), x1), z = Math.min(Math.max(a[2], z0), z1), k = `${x >> 4},${z >> 4}`, n = per.get(k) ?? 0;
+    if (n >= 12 || x > b[0] || z > b[2]) continue;
+    per.set(k, n + 1);
+    out.push({ x, y: a[1], z });
+  }
+  return out;
+}
+
+/** Loading is slow and building is quick: keep the next few tiles loading. */
+async function eachTile(dim, tiles, work) {
   const AHEAD = 6;
   /** @type {Promise<() => void>[]} */
   const loads = [];
@@ -218,14 +258,11 @@ export async function execute(plan, onProgress = (_) => {}) {
     for (; i < tiles.length; i++) {
       want(i + AHEAD);
       const close = await loads[i];
-      let err;
       try {
-        await job(runTile(dim, tiles[i].ops, tiles[i].box, (e) => (err = e)));
+        await work(tiles[i], i);
       } finally {
         close();
       }
-      if (err) throw err;
-      onProgress((i + 1) / tiles.length);
     }
   } finally {
     for (const p of loads.slice(i + 1)) p.then((close) => close(), () => {});

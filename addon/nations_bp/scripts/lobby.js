@@ -2,8 +2,10 @@
 // four streets. Middle: the arrival square. North: the castle on its rock.
 // East: the lake with pagoda and great torii. West: zen garden and tea house.
 // South: bamboo walk along the water. Corners: village, shrine, two arenas.
-import { NATIONS, ARENAS, HUB_RADIUS, LOBBY_HALF } from "./config.js";
+import { NATIONS, ARENAS, HUB_RADIUS, LOBBY_HALF, COURT } from "./config.js";
 import * as A from "./arch.js";
+import * as D from "./decor.js";
+import { drawPortals } from "./court.js";
 const { TILE, TREE, noise, toro, bench, bed, pond, grove, torii, pagoda, bridge, eaves, irimoya, stairRing, house, blob, petals, meadow } = A;
 
 export const HUB = HUB_RADIUS;
@@ -85,6 +87,8 @@ function plaza(p) {
     cloth(f, 1, 5, 0, n.id);
   });
   both((s) => { bench(p, s * 11, -23, "n", TILE.dark); bench(p, s * 11, 23, "s", TILE.dark); toro(p, s * 7, -27); toro(p, s * 7, 27); toro(p, s * 15, -27); toro(p, s * 15, 27); });
+  both((s) => both((t) => { D.planter(p, s * 16, t * 23, s * t > 0 ? 1 : 5); D.planter(p, s * 23, t * 16, s * t > 0 ? 0 : 3); }));
+  both((s) => D.trough(p, s * 11 - 2, s * 11 + 2, 25));
 }
 function willow(p) {
   p.box(0, 1, 0, 0, 7, 0, "oak_wood").set(1, 1, 0, "oak_wood").set(0, 1, 1, "oak_wood").set(-1, 1, 0, "oak_wood").box(1, 7, 0, 2, 7, 0, "oak_wood").box(-2, 6, 1, -1, 6, 1, "oak_wood");
@@ -156,6 +160,15 @@ function castle(p) {
   });
   k.box(-1, 1, 7, 1, 3, 8, "air").box(-2, 1, 8, -2, 4, 8, "stripped_dark_oak_log").box(2, 1, 8, 2, 4, 8, "stripped_dark_oak_log").box(-2, 4, 8, 2, 4, 8, "stripped_dark_oak_log%x");
   k.box(-1, 1, -5, 1, 1, 6, "red_carpet").box(-5, 1, -5, -5, 1, -3, "bookshelf").box(5, 1, -5, 5, 1, -3, "barrel").set(0, 1, -5, "lectern@s");
+  // the lord's hall: hearth and seats left, the long table right
+  D.hearth(k.at(-7, 0, 0, 3), 0, 0, 4);
+  D.rug(k, -5, -1, -3, 3, "red", "white");
+  D.sofa(k, -5, 4, 3, "dark_oak", "");
+  D.rug(k, 3, -1, 6, 4, "black", "red");
+  for (const z of [0, 1, 2, 3]) k.set(5, 1, z, "dark_oak_fence").set(5, 2, z, z % 2 ? "white_carpet" : "red_carpet");
+  for (const [x, z, i] of [[-6, -5, 3], [6, 5, 5]]) D.planter(k, x, z, i);
+  D.books(k, 2, 4, -6, 3);
+  D.books(k, -4, -2, -6, 3);
   k.set(-4, 1, 9, "lantern").set(4, 1, 9, "lantern");
   // red pagoda on stilts to the left, white turrets to the right
   const RED = { base: "spruce_planks", wall: "smooth_quartz", post: "stripped_mangrove_log", floor: "spruce_planks", rail: "mangrove_fence", glass: "yellow_stained_glass", T: TILE.slate };
@@ -217,6 +230,7 @@ function lake(p) {
   paving(p, -9, -2, 9, 2);
   p.box(-1, 0, -6, 1, 0, -2, "stone_bricks");
   pagoda(p.at(0, 0, -13), 5, 5, { base: "stone_bricks", wall: "calcite", post: "stripped_dark_oak_log", floor: "spruce_planks", rail: "spruce_fence", glass: "orange_stained_glass", T: TILE.slate, ridge: TILE.slate });
+  D.furnish(p.at(0, 0, -13), 4, 4, "shrine");
   for (const [k, end] of [[1, 30], [3, 30]]) bridge(p.at(0, 0, 0, k), 9, end, 3, 2);
   // the great torii over the eastern bridge
   const t = p.at(19, 0, 0, 1);
@@ -257,6 +271,7 @@ function garden(p) {
   for (const [x, z, k, d] of [[-18, 12, 0, 1], [-12, 17, 1, 1], [-16, 19, 0, -1], [-9, 12, 1, -1]]) koi(p, x, z, k, d);
   for (const [x, z] of [[-26, 6], [-3, 6], [-3, 25], [-26, 25], [26, 25]]) toro(p, x, z);
   pagoda(p.at(-17, 0, -17), 5, 4, { base: "stone_bricks", wall: "smooth_quartz", post: "dark_oak_log", floor: "dark_oak_planks", rail: "dark_oak_fence", glass: "light_gray_stained_glass", T: TILE.stone, ridge: TILE.andesite }, "waxed_exposed_copper");
+  D.furnish(p.at(-17, 0, -17), 4, 4, "shrine", "dark_oak");
   // tea house: open veranda, paper walls, tatami
   const h = p.at(12, 0, -17);
   h.box(-13, 0, -9, 13, 0, 9, "stone_bricks").box(-12, 1, -8, 12, 1, 8, "spruce_planks").box(-9, 1, -5, 9, 1, 3, "bamboo_mosaic").box(-12, 1, 5, 12, 1, 8, "stripped_spruce_log%x");
@@ -269,6 +284,18 @@ function garden(p) {
   h.box(-1, 1, 9, 1, 1, 9, "stone_brick_stairs@n");
   h.box(-1, 2, -1, 1, 2, 0, "spruce_slab").set(0, 2, -4, "flower_pot").box(-8, 2, -5, -7, 3, -5, "bookshelf").box(7, 2, -5, 8, 2, -5, "barrel").set(-5, 5, 0, "lantern~").set(5, 5, 0, "lantern~").set(-6, 5, 6, "lantern~").set(6, 5, 6, "lantern~");
   h.box(-1, 2, 1, 1, 2, 1, "red_carpet").box(-1, 2, -2, 1, 2, -2, "red_carpet");
+  // two more places to sit, plants, and berries under the beams
+  const tea = h.at(0, 1, 0);
+  both((s) => {
+    D.rug(tea, Math.min(s * 4, s * 7), -2, Math.max(s * 4, s * 7), 2, "green", "white");
+    tea.box(Math.min(s * 5, s * 6), 1, 0, Math.max(s * 5, s * 6), 1, 0, "spruce_slab");
+    D.planter(tea, s * 8, 2, s > 0 ? 1 : 0);
+    D.berries(tea, s * 9, 4, 0, 1);
+    D.berries(tea, s * 3, 4, -4, 2);
+  });
+  tea.set(-3, 1, -4, "decorated_pot").set(3, 1, -4, "candle").set(-1, 1, -4, "azalea_leaves").set(1, 1, -4, "azalea_leaves_flowered");
+  // blossom over the way from the moon gate
+  for (const x of [-26, -12, 2, 16]) D.pergola(p.at(x, 0, 0, 1), 3, 5, 0, 5, "stripped_cherry_log", "cherry", "cherry_leaves");
   irimoya(h, -14, -10, 14, 10, 7, TILE.slate, TILE.andesite, "smooth_quartz", 4);
   terraceFountain(p.at(28, 0, 14));
   for (const [x, z] of [[-29, -28], [28, -28], [-30, 20], [22, 27]]) TREE.cherry(p, x, z);
@@ -322,6 +349,8 @@ function bambooWalk(p) {
   }
   grove(p, 9, z0 + 1, 29, z1 - 1, 0.34, (x, z) => Math.hypot(x - 20, z - 68) > 7);
   grove(p, -29, z0 + 1, -9, z1 - 1, 0.34, (x, z) => Math.hypot(x + 20, z - 68) > 7);
+  // green arches over the walk
+  for (const z of [42, 58, 74, 90]) D.pergola(p.at(0, 0, z), 7, 7, 0, 5, "stripped_bamboo_block", "bamboo");
   // clearings with a small shrine each
   both((s) => {
     const x = s * 20;
@@ -343,6 +372,7 @@ function village(p) {
   // great hall at the back, lower houses at the sides
   const g = p.at(0, 0, -19);
   house(g, HALL, 9, 7, { floors: 2, h: 5, roof: "asian", jetty: 1, kind: 0 });
+  D.furnish(g, 8, 6, "hall");
   const roof = g.at(0, 15, 0);
   roof.box(-4, 0, -3, 4, 4, 3, "calcite").box(-3, 0, -2, 3, 4, 2, "air");
   for (const x of [-4, 4]) for (const z of [-3, 3]) roof.box(x, 0, z, x, 4, z, "stripped_spruce_log");
@@ -352,6 +382,9 @@ function village(p) {
   house(p.at(-22, 0, 2, 3), HALL, 5, 4, { h: 4, roof: "asian", kind: 1 });
   house(p.at(-22, 0, 19, 3), HALL, 5, 4, { h: 4, roof: "asian", kind: 2 });
   house(p.at(22, 0, -8, 1), HALL, 5, 4, { h: 4, roof: "asian", kind: 2 });
+  D.furnish(p.at(-22, 0, 2, 3), 4, 3, "kitchen");
+  D.furnish(p.at(-22, 0, 19, 3), 4, 3, "bedroom");
+  D.furnish(p.at(22, 0, -8, 1), 4, 3, "bedroom", "dark_oak");
   // market of eight stalls round a well
   const well = p.at(4, 0, 12);
   well.cyl(0, 0, 3.4, 1, 1, "stone_bricks", 2.2).cyl(0, 0, 2.2, -1, -1, "stone_bricks").cyl(0, 0, 2.2, 0, 0, "water").cyl(0, 0, 3.4, 0, 0, "stone_bricks", 2.2);
@@ -400,8 +433,14 @@ function shrine(p) {
     [[-3, -3, 0, 1], [2, 0, 1, 1], [-4, 4, 1, 1], [4, -6, 0, -1]].forEach(([a, b, c, d]) => koi(p, x + a, b, c, d));
     toro(p, k * 10, 9);
     toro(p, k * 10, -11);
-    for (const [a, b] of [[27, -27], [16, -24], [28, 12], [19, 21], [29, -14], [28, 26]]) TREE.cherry(p, k * a, b);
+    for (const [a, b] of [[27, -27], [16, -24], [28, 12], [19, 21], [29, -14], [28, 26]]) if (k < 0 || b < 0) TREE.cherry(p, k * a, b);
   });
+  // glass garden on the right, a green walk with swings on the left
+  D.conservatory(p.at(21, 0, 21, 1), 7, 8);
+  p.box(10, 0, 20, 12, 0, 22, "stone_bricks");
+  const green = p.at(-21, 0, 21);
+  D.pergola(green, 4, 5, -3, 3);
+  both((s) => D.swing(green, s * 2, 5, 0, "cherry"));
 }
 
 /* ---------- south-west and south-east: the arenas ---------- */
@@ -443,7 +482,7 @@ function arena(p, soft) {
 }
 
 /* ---------- the wall and its eight gates ---------- */
-function wallAndGates(p) {
+export function wallAndGates(p) {
   const W = A.WALL.tiled(TILE.prism, "calcite", "stripped_dark_oak_log", "stone_bricks");
   const sides = { s: 0, w: 1, n: 2, e: 3 };
   for (const [side, k] of Object.entries(sides)) {
@@ -456,6 +495,7 @@ function wallAndGates(p) {
     W.corner(q, HUB);
     for (const { n, m } of gates) gate(q.at(m, 0, HUB), n);
   }
+  drawPortals(p);
 }
 function gate(q, n) {
   const [c, d] = n.color;
@@ -496,6 +536,17 @@ export function drawLimit(p) {
       else if (v === 1 || v === 5) q.set(m, 0, L, "white_concrete");
     }
   }
+  // on the north side it goes round the towers instead (court.js)
+  p.box(COURT.x0 + 1, 0, -L, COURT.x1 - 1, 0, -L, "stone_bricks");
+}
+/** The two boards of the square: wealth of the nations, and their waves. Text: holo.js. */
+export const BOARDS = [[-9, -11], [9, -11]];
+export function drawBoards(p) {
+  BOARDS.forEach(([x, z], i) => {
+    const q = p.at(x, 0, z), [a, b] = i ? ["polished_blackstone_bricks", "red_concrete"] : ["smooth_quartz", "gold_block"];
+    q.box(-3, 1, -2, 3, 8, 2, "air").box(-3, 0, -1, 3, 0, 1, a).box(-2, 0, 0, 2, 0, 0, "sea_lantern").box(-2, 1, 0, 2, 1, 0, a).box(-1, 2, 0, 1, 2, 0, b);
+    both((s) => q.box(s * 3, 1, 0, s * 3, 2, 0, a).set(s * 3, 3, 0, "lantern").set(s * 2, 2, 0, `${i ? "polished_blackstone" : "quartz"}_stairs@${s > 0 ? "w" : "e"}`));
+  });
 }
 
 export function drawHub(p) {
@@ -509,7 +560,11 @@ export function drawHub(p) {
   for (const a of ARENAS) arena(p.at(a.x, 0, a.z), a.soft);
   streets(p);
   wallAndGates(p);
+  // walls and bridges went through a few plants
+  for (const x of [-26, -14]) p.box(x, 1, 100, x, 16, 100, "air", ["minecraft:bamboo"]);
+  for (const [x, z] of [[86, -11], [89, -9], [91, 10]]) p.box(x, 1, z, x, 1, z, "air", ["minecraft:waterlily"]);
   drawButton(p);
+  drawBoards(p);
   drawLimit(p);
   meadow(p, -HUB + 2, -HUB + 2, HUB - 2, HUB - 2, 0.1);
 }

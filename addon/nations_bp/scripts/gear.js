@@ -3,14 +3,14 @@
 // The same page works on the item in your hand and then charges the difference.
 // The five stars are real Efficiency VI-X, as in the owner's SMP add-on.
 import { world, ItemStack, EnchantmentTypes } from "@minecraft/server";
-import { STAR_COST } from "./config.js";
 import { rec } from "./store.js";
 import { Chest, back, close } from "./chest.js";
 import { wares, iconOf } from "./prices.js";
 import { invOf, pack, pretty, roman, coins, enchantsOf } from "./items.js";
 import { purse, shut, charge } from "./shop.js";
 import { no, cash } from "./notice.js";
-import { all, AR, enchantPrice } from "./magic.js";
+import { all, AR, enchantPrice, starPrice } from "./magic.js";
+import { closed } from "./settings.js";
 
 const PANE = "textures/smp/pane_", STAR = "textures/items/nether_star";
 /** Only these can carry stars: the pack has their structures. */
@@ -70,7 +70,7 @@ export function preset(id, part, have = {}) {
   return sel;
 }
 /** Enchantments up to their own top, then the stars on Efficiency V. */
-export const levelCost = (name, level) => enchantPrice(name, Math.min(level, name === "efficiency" ? 5 : level)) + (name === "efficiency" ? STAR_COST.slice(0, Math.max(0, level - 5)).reduce((s, v) => s + v, 0) : 0);
+export const levelCost = (name, level) => enchantPrice(name, Math.min(level, name === "efficiency" ? 5 : level)) + (name === "efficiency" ? [1, 2, 3, 4, 5].slice(0, Math.max(0, level - 5)).reduce((s, k) => s + starPrice(k), 0) : 0);
 export const costOf = (sel, have = {}) => Object.entries(sel).reduce((s, [k, l]) => s + levelCost(k, l) - (have[k] ? levelCost(k, have[k]) : 0), 0);
 export const fullCost = (id) => wares.get(id).buy + costOf(preset(id, 1));
 
@@ -135,11 +135,13 @@ const lines = (sel) => Object.entries(sel).map(([k, l]) => `§d${pretty(k)} ${ro
 
 /** A new item from the shop. */
 export function openForge(player, id, up, sel = preset(id, 1)) {
+  if (closed(player, "gear")) return;
   if (shut(player)) return;
   return page(player, { id, item: new ItemStack(id, 1), have: {}, price: wares.get(id).buy, up }, sel);
 }
 /** The item in the player's hand. */
 export function openHand(player, up = () => {}) {
+  if (closed(player, "gear")) return;
   if (shut(player)) return;
   const slot = player.selectedSlotIndex, item = invOf(player).getItem(slot);
   if (!item || item.maxAmount !== 1 || !fits(item.typeId).length) return no(player, "امسك سلاح أو عدة أو درع بإيدك أول."), up();
@@ -183,7 +185,7 @@ function page(player, w, sel) {
     const base = Math.max(0, (w.have.efficiency ?? 0) - 5), now = Math.max(base, (sel.efficiency ?? 0) - 5);
     for (let k = 1; k <= 5; k++) c.set(37 + k, {
       icon: k <= now ? STAR : `${PANE}gray`, green: k > base && k <= now, name: `§6§l${"★".repeat(k)}§8${"★".repeat(5 - k)}`,
-      lore: [`سرعة الحفر: §bEfficiency ${roman(5 + k)}`, k <= base ? "§aموجودة" : `السعر: ${coins(STAR_COST[k - 1])}`, ...(k > base ? [k === now ? "§cاضغط للإزالة" : "§eاضغط للاختيار"] : [])],
+      lore: [`سرعة الحفر: §bEfficiency ${roman(5 + k)}`, k <= base ? "§aموجودة" : `السعر: ${coins(starPrice(k))}`, ...(k > base ? [k === now ? "§cاضغط للإزالة" : "§eاضغط للاختيار"] : [])],
       run: () => {
         if (k <= base) return again(sel);
         const s = { ...sel };
@@ -229,6 +231,7 @@ const ARMOUR = ["helmet", "chestplate", "leggings", "boots"], ARMS = ["sword", "
 const KINDS = [["iron", "§fحديد"], ["diamond", "§bألماس"], ["netherite", "§8نذرايت"]];
 
 export function openGear(player, up, kind = "diamond") {
+  if (closed(player, "gear")) return;
   if (shut(player)) return;
   const again = (k = kind) => openGear(player, up, k), c = new Chest("§0§lالعُدد والدروع المطورة"), word = KINDS.find(([k]) => k === kind)?.[1] ?? "";
   KINDS.forEach(([k, name], i) => c.set(3 + i, { icon: iconOf(`minecraft:${k}_chestplate`), name: `§l${name}`, green: k === kind, lore: [k === kind ? "§aمختار" : "§eاضغط للعرض"], run: () => again(k) }));
@@ -254,6 +257,7 @@ function sure(player, parts, total, word, up) {
     .set(33, { icon: `${PANE}red`, name: "§c§lإلغاء", run: up }).glass().show(player);
 }
 export function buySet(player, parts, total, word) {
+  if (closed(player, "gear")) return;
   if (shut(player)) return;
   if (invOf(player).emptySlotsCount < parts.length) return no(player, `تحتاج ${parts.length} أماكن فارغة.`);
   const made = parts.map((id) => forge(player, new ItemStack(id, 1), preset(id, 1)));

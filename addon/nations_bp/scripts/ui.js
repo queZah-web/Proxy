@@ -16,10 +16,12 @@ import { openHomes, openVisits, openBack } from "./visits.js";
 import { openDaily, openKits, openCrates, openBounty, dailyReady } from "./rewards.js";
 import { openTools } from "./tools.js";
 import { openGear, openHand } from "./gear.js";
-import { flagSpot, flagSpotClear, buildFlag, building, SITES, siteReady, buildSites } from "./sites.js";
-import { denyBuild, BYPASS } from "./protect.js";
+import { flagSpot, flagSpotClear, buildFlag, building, SITES, siteName, buildSites } from "./sites.js";
+import { denyBuild } from "./protect.js";
 import { List, PASS, pad, exact } from "./look.js";
 import { draw, columns, order, wealth, count } from "./board.js";
+import { closed } from "./settings.js";
+import { progress, anyTrial } from "./trial.js";
 
 const { ICON } = C;
 const flagIcon = (id) => `textures/nations/flags/${id}`;
@@ -121,7 +123,6 @@ async function boards(player, back) {
   await menu(player, "لوحات الشاشة", "§7إذا وحدة تغطي على أزرارك أو تريد شاشة فاضية، طفيها من هنا. الاختيار إلك وحدك.", [
     [p.noRight ? "§4لوحتك اليمين: مطفية" : "§2لوحتك اليمين: شغالة", "textures/nations/passport", flip("noRight")],
     [p.aside ? "§1مكان لوحتك اليمين: يم أزرار الموبايل" : "§1مكان لوحتك اليمين: على الحافة", "textures/items/compass_item", flip("aside")],
-    [p.noLeft ? "§4ثروة الدول اليسار: مطفية" : "§2ثروة الدول اليسار: شغالة", "textures/items/gold_ingot", flip("noLeft")],
   ], back);
 }
 
@@ -131,6 +132,7 @@ export async function services(player, back) {
     ["§1البيع التلقائي  §8/autosell", "textures/items/hopper", () => openAuto(player)],
     ["§1العُدد والدروع المطورة  §8/gear", "textures/items/netherite_chestplate", () => openGear(player)],
     ["§1طوّر اللي بإيدي  §8/upgrade", "textures/items/nether_star", () => openHand(player)],
+    ["§1الأبراج: 100 موجة وجوائز  §8/tower", "textures/items/diamond_sword", () => travel(player, "towers")],
     ["§1الجائزة اليومية  §8/daily", "textures/items/gold_nugget", () => openDaily(player)],
     ["§1الأطقم المجانية  §8/kit", "textures/items/iron_sword", () => openKits(player)],
     ["§1صناديق الحظ  §8/crates", "textures/smp/blocks/purple_shulker_box", () => openCrates(player)],
@@ -344,6 +346,7 @@ async function finance(player, id, back) {
 /* ---------- money ---------- */
 
 export async function transfer(player) {
+  if (closed(player, "pay")) return;
   const others = world.getAllPlayers().filter((o) => o.id !== player.id);
   if (!others.length) return oops(player, "ماكو لاعبين غيرك متصلين.");
   await menu(player, "تحويل", "§7اختار اللاعب", others.map((o) => [`§0${o.name}`, undefined, async () => {
@@ -352,6 +355,7 @@ export async function transfer(player) {
   }]));
 }
 export function pay(player, to, sum) {
+  if (closed(player, "pay")) return;
   if (!to?.isValid || to.id === player.id) return oops(player, "ما لگيت هذا اللاعب متصل.");
   if (!(sum > 0) || !P.money(player.id, -sum)) return oops(player, "فلوسك ما تكفي.");
   P.money(to.id, sum);
@@ -371,6 +375,7 @@ async function flags(player, back) {
       else no(player, "فلوسك ما تكفي.");
     }],
     [`§1بناء علم عملاق ($${num(C.BIG_FLAG_COST)})`, "textures/nations/globe", async () => {
+      if (closed(player, "flags")) return;
       const s = flagSpot(player), dim = player.dimension;
       const corners = [[s.from.x, s.from.z], [s.to.x, s.to.z], [s.from.x, s.to.z], [s.to.x, s.from.z]];
       if (dim.id !== "minecraft:overworld") return oops(player, "العلم ينبني بالعالم العادي فقط.");
@@ -458,78 +463,48 @@ async function allNations(player, back) {
 
 /* ---------- administration ---------- */
 
-export function openAdmin(player) {
-  admin(player).catch((e) => console.warn(`[nations] admin: ${e}`));
+/* The pages of /opr that work with forms; the rest of it: opr.js. */
+export const adminAuction = (player, up) =>
+  menu(player, "عروض المزاد", "§7اضغط عرض حتى تنهيه، والغرض يرجع لصاحبه.", openListings().slice(0, 100).map((l) => [`§0${l.text}`, l.icon, () => {
+    endListing(l.id);
+    return adminAuction(player, up);
+  }]), up);
+export function endWars() {
+  for (const w of [...meta.wars]) P.endWar(w, null, "§7(قرار الإدارة)");
 }
-
-async function admin(player) {
-  const again = () => admin(player), by = player.hasTag(BYPASS);
-  const online = world.getAllPlayers();
-  await menu(player, "لوحة الإدارة", `§7المباني: §f${SITES.filter(siteReady).length}/${SITES.length}${building ? ` §e(${building})` : ""}`, [
-    [by ? "§4إيقاف تجاوز الحماية" : "§1تجاوز الحماية (إلي)", undefined, () => {
-      if (by) player.removeTag(BYPASS);
-      else player.addTag(BYPASS);
-      return again();
-    }],
-    [meta.borders ? "§4إخفاء توهج الحدود" : "§1إظهار توهج الحدود", undefined, () => {
-      meta.borders = !meta.borders;
-      saveMeta();
-      return again();
-    }],
-    [meta.noWind ? "§1تشغيل: النذرايت يطير مثل الدايموند بالويند چارج" : "§4إطفاء: النذرايت يطير مثل الدايموند بالويند چارج", undefined, () => {
-      meta.noWind = !meta.noWind;
-      saveMeta();
-      return again();
-    }],
-    [meta.noPurse ? "§1إظهار الفلوس فوگ رؤوس اللاعبين" : "§4إخفاء الفلوس من فوگ الرؤوس", undefined, () => {
-      meta.noPurse = !meta.noPurse;
-      saveMeta();
-      return again();
-    }],
-    [meta.noBoard ? "§1إظهار لوحة ثروة الدول للكل" : "§4إخفاء لوحة ثروة الدول عن الكل", undefined, () => {
-      meta.noBoard = !meta.noBoard;
-      saveMeta();
-      return again();
-    }],
-    ["§1عروض المزاد", undefined, () => menu(player, "عروض المزاد", "§7اضغط عرض حتى تنهيه، والغرض يرجع لصاحبه.", openListings().slice(0, 100).map((l) => [`§0${l.text}`, l.icon, () => {
-      endListing(l.id);
-      return again();
-    }]), again)],
-    ["§1إعادة بناء موقع", undefined, () =>
-      menu(player, "إعادة بناء", "§cيمسح كل شي داخل المنطقة ويبنيها من جديد.", SITES.map((id) => [`§0${id === "hub" ? "اللوبي" : byId[id].name}`, id === "hub" ? "textures/nations/globe" : flagIcon(id), async () => {
-        if (building) return oops(player, "أكو بناء شغال، انتظر.");
-        if (!(await confirm(player, "تأكيد", "§cمتأكد؟")) || !meta.sites[id]) return;
-        meta.sites[id].done = 0;
-        saveMeta();
-        await buildSites();
-        say(player, "§aتم.");
-      }]), again)],
-    ["§1لاعب: نقل دولة / رئاسة / فلوس", undefined, () =>
-      menu(player, "اللاعبين", "", online.map((o) => [`§0${o.name}\n§8${byId[rec(o).nat]?.name ?? "بلا دولة"}`, undefined, async () => {
-        const names = ["بلا دولة", ...C.NATIONS.map((n) => n.name)], cur = C.NATIONS.findIndex((n) => n.id === rec(o).nat) + 1;
-        const r = await show(new ModalFormData().title(o.name).dropdown("الدولة", names, { defaultValueIndex: cur }).toggle("رئيس الدولة", { defaultValue: rec(o).role === 2 }).textField("الفلوس", "0", { defaultValue: String(rec(o).money) }).submitButton("حفظ"), player);
-        if (r.canceled || !o.isValid) return;
-        const [ni, boss, cash] = r.formValues ?? [], want = C.NATIONS[Number(ni) - 1]?.id ?? "";
-        const p = rec(o);
-        if (p.nat !== want && want && P.isFull(want)) return oops(player, "الدولة ممتلئة.");
-        if (p.nat !== want) {
-          if (p.nat) P.leave(o.id, true);
-          p.left = 0;
-          if (want) {
-            p.nat = want;
-            p.role = 0;
-            if (!players.has(nations[want].president)) P.setRole(want, o.id, 2);
-          }
-        }
-        if (want && boss && p.role !== 2) P.setRole(want, o.id, 2);
-        if (/^\d{1,12}$/.test(String(cash))) p.money = Number(cash);
-        savePlayer(o.id);
-        P.tag(o);
-        P.setHome(o);
-        say(player, "§aتم الحفظ.");
-      }]), again)],
-    meta.wars.length > 0 && ["§4إنهاء كل الحروب", undefined, () => {
-      for (const w of [...meta.wars]) P.endWar(w, null, "§7(قرار الإدارة)");
-    }],
-  ]);
-}
+export const adminSites = (player, up) =>
+  menu(player, "إعادة بناء", "§cيمسح كل شي داخل المنطقة ويبنيها من جديد.", SITES.map((id) => [`§0${siteName(id)}`, byId[id] ? flagIcon(id) : "textures/nations/globe", async () => {
+    if (building) return oops(player, "أكو بناء شغال، انتظر.");
+    if (id === "towers" && anyTrial()) return oops(player, "أكو لاعبين جوّا البرج هسه.");
+    if (!(await confirm(player, "تأكيد", "§cمتأكد؟")) || !meta.sites[id]) return;
+    meta.sites[id].done = 0;
+    saveMeta();
+    await buildSites();
+    if (player.isValid) say(player, "§aتم.");
+  }]), up);
+export const adminPlayers = (player, up) =>
+  menu(player, "اللاعبين", "", world.getAllPlayers().map((o) => [`§0${o.name}\n§8${byId[rec(o).nat]?.name ?? "بلا دولة"}`, undefined, async () => {
+    const names = ["بلا دولة", ...C.NATIONS.map((n) => n.name)], cur = C.NATIONS.findIndex((n) => n.id === rec(o).nat) + 1, t = rec(o).tower;
+    const r = await show(new ModalFormData().title(o.name).dropdown("الدولة", names, { defaultValueIndex: cur }).toggle("رئيس الدولة", { defaultValue: rec(o).role === 2 }).textField("الفلوس", "0", { defaultValue: String(rec(o).money) })
+      .textField(`موجة ${C.TOWERS[0].name}`, "0", { defaultValue: String(t?.light ?? 0) }).textField(`موجة ${C.TOWERS[1].name}`, "0", { defaultValue: String(t?.dark ?? 0) }).submitButton("حفظ"), player);
+    if (r.canceled || !o.isValid) return;
+    const [ni, boss, cash, light, dark] = r.formValues ?? [], want = C.NATIONS[Number(ni) - 1]?.id ?? "";
+    const p = rec(o);
+    if (p.nat !== want && want && P.isFull(want)) return oops(player, "الدولة ممتلئة.");
+    if (p.nat !== want) {
+      if (p.nat) P.leave(o.id, true);
+      p.left = 0;
+      if (want) {
+        p.nat = want;
+        p.role = 0;
+        if (!players.has(nations[want].president)) P.setRole(want, o.id, 2);
+      }
+    }
+    if (want && boss && p.role !== 2) P.setRole(want, o.id, 2);
+    if (/^\d{1,12}$/.test(String(cash))) p.money = Number(cash);
+    for (const [k, v] of [["light", light], ["dark", dark]]) if (/^\d{1,3}$/.test(String(v)) && Number(v) <= C.WAVES) progress(p)[k] = Number(v);
+    savePlayer(o.id);
+    P.tag(o);
+    P.setHome(o);
+    say(player, "§aتم الحفظ.");
+  }]), up);

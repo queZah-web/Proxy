@@ -134,9 +134,19 @@ export class Dimension {
   setBlockType(l, t) { free("setBlockType"); check(t); this.each({ from: l, to: l }, (c, i) => { c[i] = num(t); }); }
   items = []; spawnItem(i, l) { free("spawnItem"); if (![l.x, l.y, l.z].every(Number.isFinite)) throw new Error("spawnItem"); this.items.push(i); }
   entities = [];
-  spawnEntity(typeId, l) { free("spawnEntity"); if (typeId !== "nations:hologram" || !this.isChunkLoaded(l)) throw new Error(`spawn ${typeId}`); const e = { typeId, location: { ...l }, nameTag: "", isValid: true, teleport(t) { this.location = { ...t }; }, remove: () => { this.entities = this.entities.filter((v) => v !== e); } }; this.entities.push(e); return e; }
-  getEntities({ type }) { return this.entities.filter((e) => e.typeId === type); }
+  spawnEntity(typeId, l) {
+    free("spawnEntity"); const holo = typeId === "nations:hologram", kind = typeId.replace("minecraft:", "");
+    if ((!holo && !MOBS.has(kind)) || !this.isChunkLoaded(l)) throw new Error(`spawn ${typeId}`);
+    const tags = new Set(), e = { id: `e${++born}`, typeId, dimension: this, location: { ...l }, nameTag: "", isValid: true, hp: 20, effects: [], teleport(t) { this.location = { ...t }; }, addTag: (t) => tags.add(t), hasTag: (t) => tags.has(t), getTags: () => [...tags], matches: () => !holo, addEffect: (n) => e.effects.push(n),
+      getComponent: (c) => (c.endsWith("health") ? { currentValue: e.hp, effectiveMax: 20 } : undefined), remove: () => { this.entities = this.entities.filter((v) => v !== e); e.isValid = false; } };
+    this.entities.push(e);
+    queueMicrotask(() => e.isValid && world.afterEvents.entitySpawn.fire({ entity: e }));
+    return e;
+  }
+  getEntities({ type, tags = [], location: o, maxDistance = Infinity } = {}) { return this.entities.filter((e) => (!type || e.typeId === type) && tags.every((t) => e.hasTag(t)) && (!o || Math.hypot(e.location.x - o.x, e.location.y - o.y, e.location.z - o.z) <= maxDistance)); }
 }
+let born = 0;
+const MOBS = new Set("zombie husk zombie_villager_v2 skeleton stray bogged parched creeper vindicator pillager witch wither_skeleton blaze ravager".split(" "));
 const dims = { "minecraft:overworld": new Dimension("minecraft:overworld", MIN, MAX), "minecraft:nether": new Dimension("minecraft:nether", 0, 128), "minecraft:the_end": new Dimension("minecraft:the_end", 0, 256) };
 
 /* ---------- ticking areas ---------- */
@@ -161,10 +171,10 @@ const structureManager = { place(id, dim, at) {
   const it = new ItemStack(`minecraft:${item}`), s = [it]; it.ench = [{ type: EnchantmentTypes.get("efficiency"), level: 5 + Number(star) }];
   dim.setBlockType(at, "minecraft:chest"); boxes.set(`${at.x},${at.y},${at.z}`, { container: { size: 27, getItem: (i) => s[i]?.clone(), setItem: (i, v) => { s[i] = v; } } });
 } };
-const LEVELS = { smite: 5, silk_touch: 1, protection: 4, sharpness: 5, unbreaking: 3, mending: 1, efficiency: 5, fortune: 3, looting: 3, fire_aspect: 2, respiration: 3, aqua_affinity: 1, swift_sneak: 3, feather_falling: 4, depth_strider: 3 };
+const LEVELS = { smite: 5, power: 5, silk_touch: 1, protection: 4, sharpness: 5, unbreaking: 3, mending: 1, efficiency: 5, fortune: 3, looting: 3, fire_aspect: 2, respiration: 3, aqua_affinity: 1, swift_sneak: 3, feather_falling: 4, depth_strider: 3 };
 export class EnchantmentType { constructor(id) { this.id = id; this.maxLevel = LEVELS[id]; } }
 export const EnchantmentTypes = { get: (id) => (LEVELS[id.replace("minecraft:", "")] ? new EnchantmentType(id.replace("minecraft:", "")) : undefined) };
-const FITS = (item, e) => item === "minecraft:enchanted_book" || (/unbreaking|mending/.test(e) ? GEAR.test(item) : /protection/.test(e) ? /helmet|chestplate|leggings|boots/.test(item) : /respiration|aqua/.test(e) ? /helmet/.test(item) : /feather|depth/.test(e) ? /boots/.test(item) : /swift/.test(e) ? /leggings/.test(item) : /efficiency|fortune|silk/.test(e) ? /pickaxe|_axe|shovel|hoe/.test(item) : /sword/.test(item));
+const FITS = (item, e) => item === "minecraft:enchanted_book" || (/unbreaking|mending/.test(e) ? (GEAR.test(item) || /bow$|elytra/.test(item)) : /protection/.test(e) ? /helmet|chestplate|leggings|boots/.test(item) : /respiration|aqua/.test(e) ? /helmet/.test(item) : /feather|depth/.test(e) ? /boots/.test(item) : /power/.test(e) ? /bow$/.test(item) : /swift/.test(e) ? /leggings/.test(item) : /efficiency|fortune|silk/.test(e) ? /pickaxe|_axe|shovel|hoe/.test(item) : /sword/.test(item));
 export class ItemStack {
   lockMode = "none"; keepOnDeath = false; nameTag = undefined; lore = []; ench = []; wear = 0;
   constructor(t, n = 1) { this.typeId = check(t); this.maxAmount = GEAR.test(t) || SINGLE.test(t) ? 1 : /pearl|:egg$|snowball|_sign$|:bucket$|armor_stand|honey_bottle/.test(t) ? 16 : 64; if (n > this.maxAmount || n < 1 || !Number.isInteger(n)) throw new Error(`stack ${t} x${n}`); this.amount = n; }
@@ -203,14 +213,14 @@ export class Player {
   typeId = "minecraft:player"; isValid = true; isSneaking = false; tags = new Set(); log = []; bar = ""; titles = []; particles = 0; forms = []; hp = 20; yaw = 180;
   constructor(name, at = { x: 0.5, y: 80, z: 0.5 }) {
     this.name = name; this.nameTag_ = name; this.id = `-${4294967296 * seq++}`; this.location = at; this.dimension = dims["minecraft:overworld"]; this.inv = new Container(); this.inv.changed = (itemStack) => queueMicrotask(() => world.afterEvents.playerInventoryItemChange.fire({ player: this, itemStack: itemStack.clone() }));
-    this.onScreenDisplay = { setActionBar: (t) => { free("bar"); this.bar = t; }, setTitle: (t, o) => { free("title"); if (/^nd~[0a-h][yn][a-h-][a-h]{8}[a-i-](\$[\d,.BT ]{10}\n){7}\$[\d,.BT ]{10}§r[^\n]*$/.test(t.replace(/M/g, "B")) && (t[3] === "0" ? o?.subtitle === " " : o?.subtitle.split("\n").length === 10 && !/undefined|NaN/.test(o.subtitle))) stats.boards++; else { stats.titles++; stats.badTitle = [t, o?.subtitle]; } if (o && !("fadeInDuration" in o && "stayDuration" in o && "fadeOutDuration" in o)) throw new Error("title opts"); this.titles.push([t, o?.subtitle]); if (t[14] === "a" && t.slice(112) !== this.note) { this.note = t.slice(112); if (/undefined|NaN|null/.test(this.note)) throw new Error(`bad notice ${this.note}`); this.log.push(this.note); } else if (t[14] === "-") this.note = ""; } };
+    this.onScreenDisplay = { setActionBar: (t) => { free("bar"); this.bar = t; }, setTitle: (t, o) => { free("title"); if (/^nd~[0a-h][a-i-]§r[^\n]*$/.test(t.replace(/M/g, "B")) && (t[3] === "0" ? o?.subtitle === " " : o?.subtitle.split("\n").length === 10 && !/undefined|NaN/.test(o.subtitle))) stats.boards++; else { stats.titles++; stats.badTitle = [t, o?.subtitle]; } if (o && !("fadeInDuration" in o && "stayDuration" in o && "fadeOutDuration" in o)) throw new Error("title opts"); this.titles.push([t, o?.subtitle]); if (t[4] === "a" && t.slice(7) !== this.note) { this.note = t.slice(7); if (/undefined|NaN|null/.test(this.note)) throw new Error(`bad notice ${this.note}`); this.log.push(this.note); } else if (t[4] === "-") this.note = ""; } };
   }
   set nameTag(v) { free("nameTag"); this.nameTag_ = v; } get nameTag() { return this.nameTag_; }
   sendMessage(m) { if (typeof m !== "string" || /undefined|NaN|null/.test(m)) throw new Error(`bad message ${m}`); this.log.push(m); }
   teleport(l, o) { free("teleport"); this.location = { x: l.x, y: l.y, z: l.z }; if (o?.dimension) this.dimension = o.dimension; }
   getComponent(c) { return c.endsWith("inventory") ? { container: this.inv } : c.endsWith("health") ? { currentValue: this.hp, resetToMaxValue: () => { free("heal"); this.hp = 20; } } : undefined; }
   selectedSlotIndex = 0; xp = 0; view = { x: 0, y: 0, z: 1 }; getGameMode() { return "Survival"; } getViewDirection() { return this.view; } addExperience(n) { free("xp"); if (!Number.isInteger(n) || n < 1) throw new Error("xp"); this.xp += n; }
-  hasTag(t) { return this.tags.has(t); } addEffect() { free("effect"); } addTag(t) { this.tags.add(t); } removeTag(t) { this.tags.delete(t); }
+  hasTag(t) { return this.tags.has(t); } addEffect() { free("effect"); } removeEffect() { free("effect"); } addTag(t) { this.tags.add(t); } removeTag(t) { this.tags.delete(t); }
   setSpawnPoint(s) { free("spawn"); this.spawn = s; } playSound() {} extinguishFire() { free("fire"); return true; } getRotation() { return { x: 0, y: this.yaw }; }
   spawnParticle(id, l, m) { if (!/^nations:border_[xz]$/.test(id)) throw new Error(id); if (!this.dimension.isChunkLoaded(l)) throw new Error("LocationInUnloadedChunkError"); this.particles++; }
 }

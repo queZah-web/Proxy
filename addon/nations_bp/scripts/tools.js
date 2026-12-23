@@ -10,6 +10,7 @@ import { Chest, back, close } from "./chest.js";
 import { wares, iconOf } from "./prices.js";
 import { coins, isPlain, num } from "./items.js";
 import { charge, shut, purse, earn } from "./shop.js";
+import { closed } from "./settings.js";
 
 /** Hours, and how many hourly prices they cost. */
 const HOURS = [[1, 1], [3, 2.75], [6, 5], [12, 9]];
@@ -180,6 +181,7 @@ const leftOf = (d, key) => {
 
 /** As in the owner's add-on: the tool, and right under it a pane that says and switches its state. */
 export function openTools(player) {
+  if (closed(player, "tools")) return;
   const p = rec(player), d = (p.dig ??= {}), again = () => openTools(player), c = new Chest("§0§lعُدد التعدين");
   const flip = (key, name) => () => {
     if (d[key]) delete d[key];

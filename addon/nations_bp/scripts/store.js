@@ -10,8 +10,8 @@ export const players = new Map();
 export const nations = {};
 /** sector key -> nation id @type {Record<string,string>} */
 export const claims = {};
-/** @type {{wars:any[], history:Record<string,number>, sites:Record<string,any>, borders:boolean, extras:number, noBoard:boolean, noPurse:boolean, noWind:boolean}} */
-export const meta = { wars: [], history: {}, sites: {}, borders: true, extras: 0, noBoard: false, noPurse: false, noWind: false };
+/** @type {{wars:any[], history:Record<string,number>, sites:Record<string,any>, borders:boolean, extras:number, noPurse:boolean, noWind:boolean, noRight:boolean, off:Record<string,number>, tune:Record<string,number>, goods:Record<string,{b?:number,s?:number,off?:number}>}} */
+export const meta = { wars: [], history: {}, sites: {}, borders: true, extras: 0, noPurse: false, noWind: false, noRight: false, off: {}, tune: {}, goods: {} };
 /** nation id -> private plots, see plots.js @type {Record<string, any[]>} */
 export const plots = {};
 /** auction listings, see auction.js @type {Map<string, any>} */

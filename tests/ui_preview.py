@@ -157,23 +157,20 @@ def screen_of(env):
     im = b.crop((0, (b.height - H * K) // 2, W * K, (b.height - H * K) // 2 + H * K)); r, l = {}, {}
     assert sum(live(v, env)['visible'] for v in boards.values()) == 1, 'one right panel at a time'
     for v in boards.values(): dash(im, v, env, 0, 0, W, H, r)
-    dash(im, hud['nations_left'], env, 0, 0, W, H, l)
     dash(im, hud['nations_note'], env, 0, 0, W, H, told := {}); env['told'] = told
     glass = Image.new('RGBA', im.size); pad = ImageDraw.Draw(glass)  # where the touch buttons are
     for x, y in ((375, 87), (423, 65), (375, 131), (423, 110), (423, 153)): pad.rectangle([x * K, y * K, (x + 41) * K, (y + 41) * K], fill=(150, 150, 150, 70), outline=(30, 30, 30, 160), width=6)
     im.alpha_composite(glass); return im, r, l
 
 
-def full(title): return data['title'][:14] + title[14] + data['title'][15:112] + title[112:]  # this dashboard with that notification
+def full(title): return data['title'][:4] + title[4:]  # this dashboard with that notification
 sold, refused = data['shots']
 screen, r, l = screen_of(env := {**env, 'hud_title_text_string': T(full(sold))})
-assert list(env['told']) == ['n_a'] and env['told']['n_a'].endswith(sold[112:]), env['told']
-faded = {}; dash(Image.new('RGBA', (W * K, H * K)), hud['nations_note'], {**env, 'hud_title_text_string': T(data['title'][:14] + 'e' + data['title'][15:])}, 0, 0, W, H, faded); assert list(faded) == ['n_e']
-none = {}; dash(Image.new('RGBA', (W * K, H * K)), hud['nations_note'], {**env, 'hud_title_text_string': T(data['title'][:14] + '-' + data['title'][15:])}, 0, 0, W, H, none); assert not none
+assert list(env['told']) == ['n_a'] and env['told']['n_a'].endswith(sold[7:]), env['told']
+faded = {}; dash(Image.new('RGBA', (W * K, H * K)), hud['nations_note'], {**env, 'hud_title_text_string': T(data['title'][:4] + 'e' + data['title'][5:])}, 0, 0, W, H, faded); assert list(faded) == ['n_e']
+none = {}; dash(Image.new('RGBA', (W * K, H * K)), hud['nations_note'], {**env, 'hud_title_text_string': T(data['title'][:4] + '-' + data['title'][5:])}, 0, 0, W, H, none); assert not none
 t = full(refused); beside, _, _ = screen_of({**env, 'hud_title_text_string': T(t[:3] + 'abcdefgh'['abcd'.index(t[3]) + 4] + t[4:])})
 assert r['values'] == data['subtitle'] and r['values'].count('\n') == r['names'].count('\n'), r
-assert plain(l['sums']) == data['title'][15:110] and ''.join(k[2] for k in l if len(k) == 3 and k[0] == 'n') == data['title'][6:14] and [v.count('\n') for v in l.values() if '\n' in v] == [7, 7], l
-assert sum(live(next(iter(k.values())), env).get('visible', False) for k in hud['nations_left']['controls'][3]['body']['controls'][:8]) == 1, "the player's own nation is marked"
 
 
 def form_shot(f, kind):

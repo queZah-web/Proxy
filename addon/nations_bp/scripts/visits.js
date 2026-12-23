@@ -10,6 +10,8 @@ import { warOf } from "./politics.js";
 import { countdown } from "./travel.js";
 import { showLatest } from "./chest.js";
 import { List } from "./look.js";
+import { closed } from "./settings.js";
+import { hallAt } from "./trial.js";
 
 const spotOf = (player) => ({ x: Math.floor(player.location.x), y: Math.floor(player.location.y), z: Math.floor(player.location.z), d: player.dimension.id });
 /** Your own nation and land nobody owns; never the lobby, an arena or somebody else's nation. */
@@ -27,6 +29,7 @@ const go = (player, s, what) => countdown(player, () => {
 /* ---------- homes ---------- */
 
 export function setHomeHere(player, name) {
+  if (closed(player, "homes")) return;
   const p = rec(player), n = String(name ?? "").trim().slice(0, 16) || "بيتي", homes = (p.homes ??= {});
   if (!mayStay(player, spotOf(player))) return no(player, "البيت لازم يكون بأرض دولتك أو بأرض مفتوحة.");
   if (!Object.hasOwn(homes, n) && Object.keys(homes).length >= MAX_HOMES) return no(player, `الحد ${MAX_HOMES} بيوت. احذف واحد من /home.`);
@@ -35,6 +38,7 @@ export function setHomeHere(player, name) {
   say(player, `§aانحفظ البيت §f${n}§a. ارجعله بـ §f/home`);
 }
 export async function openHomes(player, name) {
+  if (closed(player, "homes")) return;
   const p = rec(player), homes = (p.homes ??= {}), names = Object.keys(homes);
   if (name && Object.hasOwn(homes, name)) return go(player, homes[name], "");
   const f = new List().title("بيوتي").body(`§7عندك ${names.length}/${MAX_HOMES}`);
@@ -71,6 +75,7 @@ export function byName(name) {
 }
 
 export function askVisit(player, target, here = false) {
+  if (closed(player, "visits")) return;
   if (!target || target.id === player.id) return no(player, "ما لگيت هذا اللاعب متصل.");
   const old = asks.get(target.id);
   if (old && old.until > Date.now() && old.from !== player.id) return say(player, "§eعنده طلب ثاني هسه، حاول بعد شوية.");
@@ -81,6 +86,7 @@ export function askVisit(player, target, here = false) {
   target.playSound("random.orb");
 }
 export function answer(player, yes) {
+  if (closed(player, "visits")) return;
   const a = asks.get(player.id), from = a && online(a.from);
   asks.delete(player.id);
   if (!a || a.until < Date.now() || !from) return no(player, "ماكو طلب ينتظر.");
@@ -90,12 +96,13 @@ export function answer(player, yes) {
   countdown(mover, () => {
     if (!goal.isValid) return "§cاللاعب طلع من السيرفر.";
     const l = goal.location, kind = zoneAt(Math.floor(l.x), Math.floor(l.z), goal.dimension.id).kind;
-    if (kind === "arena" || kind === "void") return "§cاللاعب بمكان ما ينتقلون إله.";
+    if (kind === "arena" || kind === "void" || hallAt(l)) return "§cاللاعب بمكان ما ينتقلون إله.";
     mover.teleport(l, { dimension: goal.dimension });
     return "";
   });
 }
 export async function openVisits(player) {
+  if (closed(player, "visits")) return;
   const others = world.getAllPlayers().filter((p) => p.id !== player.id);
   if (!others.length) return no(player, "ماكو لاعبين غيرك متصلين.");
   const f = new ModalFormData().title("زيارة لاعب").dropdown("اللاعب", others.map((p) => p.name)).toggle("هو يجي يمي (بدل ما أروح يمه)", { defaultValue: false }).submitButton("إرسال الطلب");
@@ -108,6 +115,7 @@ export async function openVisits(player) {
 /* ---------- back to where you died ---------- */
 
 export function openBack(player) {
+  if (closed(player, "back")) return;
   const p = rec(player), s = p.back;
   if (!s) return no(player, "ماكو مكان موت محفوظ.");
   if (p.nat && warOf(p.nat)?.phase === "on") return no(player, "ما يشتغل وقت الحرب.");

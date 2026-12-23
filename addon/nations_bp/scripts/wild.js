@@ -1,5 +1,5 @@
 // The button in the middle of the lobby: a trip to a random place in the free
-// lands, to gather things before choosing a nation. With its floating text.
+// lands, to gather things before choosing a nation. Its floating text: holo.js.
 import { world, system } from "@minecraft/server";
 import { ICON, NATION_EDGE, WILD_COOLDOWN_SEC } from "./config.js";
 import { OVERWORLD, bounds, zoneAt } from "./geo.js";
@@ -8,10 +8,7 @@ import { groundAt } from "./terrain.js";
 import { claims, meta } from "./store.js";
 import { notice, say, no } from "./notice.js";
 import { inCombat } from "./protect.js";
-import { siteReady } from "./sites.js";
-
-const HOLO = "nations:hologram";
-const TEXT = `${ICON.globe} §b§lالانتقال العشوائي§r ${ICON.globe}\n§fاضغط الزر وتنتقل لمكان عشوائي بالعالم\n§eاجمع موارد قبل ما تختار دولتك\n§7الرجوع: الجواز أو §f/hub`;
+import { closed } from "./settings.js";
 
 const FIRM = /^minecraft:(grass_block|dirt|coarse_dirt|podzol|mycelium|sand|red_sand|gravel|stone|snow|mud|moss_block|.*terracotta|sandstone|red_sandstone|andesite|diorite|granite|calcite|tuff|deepslate)$/;
 const FREE = /:(air|short_grass|tall_grass|fern|large_fern|snow_layer|dandelion|poppy|cornflower|azure_bluet|oxeye_daisy|allium|.*tulip|sunflower|lilac|peony|rose_bush|short_dry_grass|tall_dry_grass|leaf_litter|wildflowers|bush|firefly_bush)$/;
@@ -45,6 +42,7 @@ let searching = 0;
 const MAX_SEARCH = 3;
 
 export async function randomTrip(player) {
+  if (closed(player, "wild")) return;
   const id = player.id;
   if (busy.has(id)) return;
   const fight = inCombat(id), rest = Math.ceil(((last.get(id) ?? 0) + WILD_COOLDOWN_SEC * 1000 - Date.now()) / 1000);
@@ -87,19 +85,6 @@ export async function randomTrip(player) {
   }
 }
 
-/** Keeps exactly one floating text over the button, whatever happens to it. */
-function hologram() {
-  const y = meta.sites.hub?.y;
-  if (!meta.extras || !siteReady("hub") || y === undefined) return;
-  const dim = world.getDimension(OVERWORLD), at = { x: 0.5, y: y + 4.6, z: 0.5 };
-  if (!dim.isChunkLoaded(at)) return;
-  const [one = dim.spawnEntity(HOLO, at), ...more] = dim.getEntities({ type: HOLO });
-  for (const e of more) e.remove();
-  if (one.nameTag !== TEXT) one.nameTag = TEXT;
-  const l = one.location;
-  if (Math.hypot(l.x - at.x, l.y - at.y, l.z - at.z) > 0.1) one.teleport(at);
-}
-
 export function installWild() {
   world.afterEvents.buttonPush.subscribe(({ block, source, dimension }) => {
     const y = meta.sites.hub?.y;
@@ -107,11 +92,4 @@ export function installWild() {
     if (Math.abs(block.x) + Math.abs(block.z) !== 1 || block.y !== y + 2) return;
     randomTrip(/** @type {any} */ (source)).catch((e) => console.warn(`[nations] trip: ${e}\n${e?.stack ?? ""}`));
   });
-  system.runInterval(() => {
-    try {
-      hologram();
-    } catch (e) {
-      console.warn(`[nations] hologram: ${e}`);
-    }
-  }, 100);
 }

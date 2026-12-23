@@ -1,5 +1,5 @@
 // Territory maths. Pure functions: called for every block a player touches.
-import { WORLD_CHUNKS, LOBBY_HALF, NATION_HALF, NATION_STEP, NATION_EDGE, SPAWN_HALF, SECTOR, ARENAS, NATIONS } from "./config.js";
+import { WORLD_CHUNKS, LOBBY_HALF, NATION_HALF, NATION_STEP, NATION_EDGE, SPAWN_HALF, SECTOR, ARENAS, NATIONS, TOWERS, TOWER_HALF, COURT } from "./config.js";
 
 export const OVERWORLD = "minecraft:overworld";
 export const NETHER = "minecraft:nether";
@@ -38,6 +38,9 @@ export function backInside(player) {
 
 export const sectorKey = (x, z) => `${Math.floor(x / SECTOR)},${Math.floor(z / SECTOR)}`;
 
+/** The ground of the two towers, `more` blocks wider. */
+export const inCourt = (x, z, more = 0) => x >= COURT.x0 - more && x <= COURT.x1 + more && z >= COURT.z0 - more && z <= COURT.z1 + more;
+
 /** The nation whose square holds this column, if any. */
 export function nationAt(x, z) {
   const gx = Math.round(x / NATION_STEP), gz = Math.round(z / NATION_STEP);
@@ -64,6 +67,10 @@ export function zoneAt(x, z, dim = OVERWORLD) {
     for (const a of ARENAS) if ((x - a.x) ** 2 + (z - a.z) ** 2 <= (a.r + 0.5) ** 2) return { kind: "arena", arena: a, key: a.id };
     const far = Math.max(Math.abs(x), Math.abs(z));
     if (far <= LOBBY_HALF) return { kind: "hub", key: "hub" };
+    if (inCourt(x, z)) {
+      const t = TOWERS.find((v) => Math.abs(x - v.x) <= TOWER_HALF && Math.abs(z - v.z) <= TOWER_HALF);
+      return { kind: "hub", key: t ? t.id : "court", tower: t };
+    }
     // the gates stick out of the fence a little
     if (far >= NATION_HALF && far <= NATION_HALF + 60) for (const v of NATIONS) if (Math.max(Math.abs(x - v.door.x), Math.abs(z - v.door.z)) <= 6) return { kind: "fence", nation: v, key: v.id };
     return { kind: "open", key: "open" };
@@ -80,8 +87,8 @@ export function zoneAt(x, z, dim = OVERWORLD) {
 export function wallsNear(x, z, range) {
   const out = [];
   if (Math.max(Math.abs(x), Math.abs(z)) < NATION_EDGE) {
-    if (Math.max(Math.abs(x), Math.abs(z)) > LOBBY_HALF + range) return out;
-    for (const axis of ["x", "z"]) for (const at of [-LOBBY_HALF, LOBBY_HALF + 1]) {
+    if (Math.max(Math.abs(x), Math.abs(z)) > LOBBY_HALF + range && !inCourt(x, z, range)) return out;
+    for (const axis of ["x", "z"]) for (const at of [-LOBBY_HALF, LOBBY_HALF + 1, ...(axis === "x" ? [COURT.x0, COURT.x1 + 1] : [COURT.z0])]) {
       const dist = Math.abs((axis === "x" ? x : z) - at);
       if (dist <= range) out.push({ axis, at, dist });
     }

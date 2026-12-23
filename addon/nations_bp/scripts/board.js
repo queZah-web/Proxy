@@ -1,13 +1,12 @@
-// The two dashboards, in the manner of the owner's SMP add-on: a dark panel at the
-// middle of each side. Right, the player's own numbers; left, the nations by
-// wealth. The client draws them (ui/hud_screen.json); the server sends two short
+// The dashboard, in the manner of the owner's SMP add-on: a dark panel at the
+// middle of the right side with the player's own numbers. The wealth of the nations
+// stands in the lobby and in their spawns (holo.js). The client draws them (ui/hud_screen.json); the server sends two short
 // texts, and only when something in them has changed.
 //
 // They travel as a title, which the resource pack keeps off the middle of the
 // screen: it hides every title that starts with "nd~".
 //   title:    nd~ <right panel: a..d by width, e..h the same beside the touch buttons, 0 off>
-//             <y/n: left panel> <a..h: place of the player's nation, or -> <8 nations, a letter each, by wealth>
-//             <a..i: how far the notification has faded, - none> <8 sums, 11 wide> <the notification>
+//             <a..i: how far the notification has faded, - none> <the notification>
 //   subtitle: the values of the right panel, a line each, shown as they are.
 // JSON UI reads a cut piece like "4,123,456" as the number 4, so money is either
 // not cut at all (subtitle) or cut with a colour code already in front (ui.py).
@@ -27,14 +26,13 @@ export const codeOf = (nat) => CODE[nat] ?? "-";
 export const wealth = new Map(NATIONS.map((n) => [n.id, 0]));
 /** @type {string[]} richest first */
 export let order = NATIONS.map((n) => n.id);
-let sums = "", people = 0;
+let people = 0;
 
 /** Once every few seconds, one time for everybody. */
 export function count() {
   for (const n of NATIONS) wealth.set(n.id, nations[n.id].treasury);
   for (const p of players.values()) if (p.nat && wealth.has(p.nat)) wealth.set(p.nat, (wealth.get(p.nat) ?? 0) + p.money);
   order = NATIONS.map((n) => n.id).sort((a, b) => (wealth.get(b) ?? 0) - (wealth.get(a) ?? 0));
-  sums = order.map((id) => pad(`$${exact(wealth.get(id) ?? 0, 1e8)}`, 11)).join("\n");
   people = world.getAllPlayers().length;
 }
 export const rankOf = (nat) => (nat ? `${order.indexOf(nat) + 1}/${NATIONS.length}` : "-");
@@ -76,9 +74,9 @@ export function board(player) {
   draw(player, p);
 }
 export function draw(player, p = rec(player)) {
-  const note = noteOf(player.id);
-  const title = `nd~${p.noRight ? "0" : widthOf(p)}${p.noLeft || meta.noBoard ? "n" : "y"}${p.nat ? "abcdefgh"[order.indexOf(p.nat)] : "-"}${order.map(codeOf).join("")}${note.step}${sums}§r${note.text}`;
-  const subtitle = p.noRight ? " " : values(p).join("\n");
+  const note = noteOf(player.id), off = p.noRight || meta.noRight;
+  const title = `nd~${off ? "0" : widthOf(p)}${note.step}§r${note.text}`;
+  const subtitle = off ? " " : values(p).join("\n");
   const text = title + subtitle, last = sent.get(player.id), now = Date.now();
   if (last && last.text === text && now - last.at < AGAIN) return;
   sent.set(player.id, { text, at: now });
@@ -86,4 +84,4 @@ export function draw(player, p = rec(player)) {
   player.onScreenDisplay.setTitle(title, { subtitle, fadeInDuration: 0, stayDuration: 1200, fadeOutDuration: 0 });
 }
 
-onNotice((player) => sums && draw(player));
+onNotice((player) => draw(player));

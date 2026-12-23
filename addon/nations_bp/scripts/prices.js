@@ -4,7 +4,7 @@ import { CATALOG, FIGHT } from "./catalog.js";
 import { GENERATORS } from "./spawnerdata.js";
 import { pretty } from "./items.js";
 
-/** @typedef {{id: string, name: string, ar: string, buy: number, sell: number, icon: string, cat: string, max: number}} Ware */
+/** @typedef {{id: string, name: string, ar: string, buy: number, sell: number, icon: string, cat: string, max: number, off?: boolean}} Ware */
 /** @type {Map<string, Ware>} */
 export const wares = new Map();
 /** @type {{id: string, name: string, icon: string, list: Ware[]}[]} */

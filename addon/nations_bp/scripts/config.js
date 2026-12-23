@@ -26,45 +26,66 @@ export const ARENAS = [
   { id: "hard", soft: false, name: "أرينا الأقوياء", x: 68, z: 68, r: 18 },
 ];
 
+/**
+ * The two towers of a hundred waves behind the castle, north of the lobby's wall.
+ * soft = nobody loses items. half: the protected square round the middle.
+ */
+export const TOWERS = [
+  { id: "light", soft: true, name: "برج النور", c: "§b", x: -33, z: -158 },
+  { id: "dark", soft: false, name: "برج الظلام", c: "§c", x: 33, z: -158 },
+];
+export const TOWER_HALF = 28;
+/** Flat, protected ground of the towers, joined to the north side of the lobby: inclusive bounds. */
+export const COURT = { x0: -63, x1: 63, z0: -189, z1: -116 };
+export const WAVES = 100;
+export let TOWER_HARD_PCT = 100;
+export let TOWER_LOOT_PCT = 100;
+export let TOWER_TEAM = 5;
+export let TOWER_WAVE_MIN = 12;
+/** Percent of the listed prices: shop, what the shop pays, enchantments. */
+export let BUY_PCT = 100;
+export let SELL_PCT = 100;
+export let UPGRADE_PCT = 100;
+
 /** Citizens of one nation: nine and their president. */
-export const MAX_MEMBERS = 10;
+export let MAX_MEMBERS = 10;
 /** Private plots of one citizen, and the longest side of a plot. */
-export const MAX_PLOTS = 3;
-export const PLOT_SIDE = 64;
+export let MAX_PLOTS = 3;
+export let PLOT_SIDE = 64;
 /** Wait between two random trips. */
-export const WILD_COOLDOWN_SEC = 60;
+export let WILD_COOLDOWN_SEC = 60;
 /** Nobody pours lava or lights fires this close to land where they may not build. */
 export const DANGER_RANGE = 8;
 
 /** Auction house: listings of one player at a time, and how long one stays. */
-export const MAX_LISTINGS = 10;
-export const LISTING_HOURS = 48;
-export const MAX_HOMES = 3;
+export let MAX_LISTINGS = 10;
+export let LISTING_HOURS = 48;
+export let MAX_HOMES = 3;
 /** Seconds to answer /tpa. */
-export const ASK_SEC = 60;
-export const BOUNTY_MIN = 1000;
+export let ASK_SEC = 60;
+export let BOUNTY_MIN = 1000;
 /** The five stars of a tool: Efficiency VI to X, each on top of the one before. */
-export const STAR_COST = [75000, 150000, 250000, 450000, 750000];
+export const STAR_COST = [500, 700, 900, 1200, 1700];
 /** Spawners: how many fit in one block, hours it works without its owner, blocks each player may place. */
 export const GEN_STACK = 16;
-export const GEN_HOURS = 12;
-export const GEN_EACH = 6;
+export let GEN_HOURS = 12;
+export let GEN_EACH = 6;
 
-export const START_MONEY = 500;
-export const PAY_EVERY_MIN = 10; // online salary period
-export const PAY_CITIZEN = 150;
-export const PAY_SECTOR = 400; // to the treasury, per sector, per period (needs a member online)
-export const MAX_TAX = 30;
+export let START_MONEY = 500;
+export let PAY_EVERY_MIN = 10; // online salary period
+export let PAY_CITIZEN = 150;
+export let PAY_SECTOR = 400; // to the treasury, per sector, per period (needs a member online)
+export let MAX_TAX = 30;
 
-export const SECTOR_COST = 5000;
-export const SECTOR_BASE = 3; // max sectors = SECTOR_BASE + active members
+export let SECTOR_COST = 5000;
+export let SECTOR_BASE = 3; // max sectors = SECTOR_BASE + active members
 
-export const WAR_COST = 10000;
-export const WAR_PREP_MIN = 5;
-export const WAR_MIN = 30;
-export const WAR_COOLDOWN_MIN = 60; // between the same two nations
+export let WAR_COST = 10000;
+export let WAR_PREP_MIN = 5;
+export let WAR_MIN = 30;
+export let WAR_COOLDOWN_MIN = 60; // between the same two nations
 export const WAR_LOOT = 0.2; // share of the loser's treasury
-export const WAR_LOOT_MAX = 50000;
+export let WAR_LOOT_MAX = 50000;
 export const SCORE_KILL = 1;
 export const SCORE_SECTOR = 5;
 export const SCORE_CORE = 25;
@@ -72,11 +93,11 @@ export const SECTOR_CAPTURE_SEC = 60;
 export const CORE_CAPTURE_SEC = 60;
 export const CORE_COOLDOWN_MIN = 5;
 
-export const SWITCH_HOURS = 24; // wait after leaving a nation
-export const INACTIVE_DAYS = 7; // an absent president can be replaced
-export const TELEPORT_SEC = 5;
-export const COMBAT_SEC = 15;
-export const BIG_FLAG_COST = 2500;
+export let SWITCH_HOURS = 24; // wait after leaving a nation
+export let INACTIVE_DAYS = 7; // an absent president can be replaced
+export let TELEPORT_SEC = 5;
+export let COMBAT_SEC = 15;
+export let BIG_FLAG_COST = 2500;
 
 export const SHOW_BORDERS = true; // soft glow at the world's edge, the lobby's limit and round claimed sectors
 
@@ -96,3 +117,46 @@ export const NATIONS = [
 ];
 
 export const ICON = { coin: "\uE310", crown: "\uE311", star: "\uE312", sword: "\uE313", shield: "\uE314", globe: "\uE315" };
+
+/**
+ * Admins may change these while the server runs (settings.js, /opr). Whoever
+ * imports one of them sees the new value at once.
+ */
+const TUNE = {
+  BUY_PCT: (v) => (BUY_PCT = v),
+  SELL_PCT: (v) => (SELL_PCT = v),
+  UPGRADE_PCT: (v) => (UPGRADE_PCT = v),
+  START_MONEY: (v) => (START_MONEY = v),
+  PAY_CITIZEN: (v) => (PAY_CITIZEN = v),
+  PAY_EVERY_MIN: (v) => (PAY_EVERY_MIN = v),
+  PAY_SECTOR: (v) => (PAY_SECTOR = v),
+  BOUNTY_MIN: (v) => (BOUNTY_MIN = v),
+  MAX_TAX: (v) => (MAX_TAX = v),
+  MAX_MEMBERS: (v) => (MAX_MEMBERS = v),
+  SWITCH_HOURS: (v) => (SWITCH_HOURS = v),
+  INACTIVE_DAYS: (v) => (INACTIVE_DAYS = v),
+  SECTOR_COST: (v) => (SECTOR_COST = v),
+  SECTOR_BASE: (v) => (SECTOR_BASE = v),
+  WAR_COST: (v) => (WAR_COST = v),
+  WAR_PREP_MIN: (v) => (WAR_PREP_MIN = v),
+  WAR_MIN: (v) => (WAR_MIN = v),
+  WAR_COOLDOWN_MIN: (v) => (WAR_COOLDOWN_MIN = v),
+  WAR_LOOT_MAX: (v) => (WAR_LOOT_MAX = v),
+  BIG_FLAG_COST: (v) => (BIG_FLAG_COST = v),
+  TELEPORT_SEC: (v) => (TELEPORT_SEC = v),
+  COMBAT_SEC: (v) => (COMBAT_SEC = v),
+  WILD_COOLDOWN_SEC: (v) => (WILD_COOLDOWN_SEC = v),
+  MAX_HOMES: (v) => (MAX_HOMES = v),
+  MAX_PLOTS: (v) => (MAX_PLOTS = v),
+  PLOT_SIDE: (v) => (PLOT_SIDE = v),
+  MAX_LISTINGS: (v) => (MAX_LISTINGS = v),
+  LISTING_HOURS: (v) => (LISTING_HOURS = v),
+  ASK_SEC: (v) => (ASK_SEC = v),
+  GEN_EACH: (v) => (GEN_EACH = v),
+  GEN_HOURS: (v) => (GEN_HOURS = v),
+  TOWER_HARD_PCT: (v) => (TOWER_HARD_PCT = v),
+  TOWER_LOOT_PCT: (v) => (TOWER_LOOT_PCT = v),
+  TOWER_TEAM: (v) => (TOWER_TEAM = v),
+  TOWER_WAVE_MIN: (v) => (TOWER_WAVE_MIN = v),
+};
+export const tune = (key, value) => TUNE[key]?.(value);

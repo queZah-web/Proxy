@@ -86,8 +86,9 @@ export const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 export function* ring(cx, cz, r0, r1) {
   for (let x = cx - r1; x <= cx + r1; x++) for (let z = cz - r1; z <= cz + r1; z++) if (Math.max(Math.abs(x - cx), Math.abs(z - cz)) > r0) yield /** @type {[number, number]} */ ([x, z]);
 }
-export function ease(p, map, cx, cz, r0, r1, y) {
+export function ease(p, map, cx, cz, r0, r1, y, only = (_x, _z) => true) {
   for (const [x, z] of ring(cx, cz, r0, r1)) {
+    if (!only(x, z)) continue;
     // rounded corners
     const dx = Math.max(0, Math.abs(x - cx) - r0), dz = Math.max(0, Math.abs(z - cz) - r0), d = Math.hypot(dx, dz) / (r1 - r0);
     if (d >= 1) continue;

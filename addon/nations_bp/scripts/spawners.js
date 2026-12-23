@@ -12,6 +12,7 @@ import { wares, iconOf } from "./prices.js";
 import { invOf, count, take, room, give, coins, num, pretty } from "./items.js";
 import { shut, earn } from "./shop.js";
 import { say, no, cash } from "./notice.js";
+import { isOff } from "./settings.js";
 
 const kinds = new Map(GENERATORS.map(([id, name, , rate, xp, icon, loot]) => [id, { id, name, rate, xp, icon, loot }]));
 export const isGen = (id) => !!id && id.startsWith("nations:") && kinds.has(id);
@@ -124,6 +125,7 @@ const STEP = { Up: [0, 0], Down: [0, 0], North: [0, -1], South: [0, 1], West: [-
 const mineOf = (id) => [...gens.values()].filter((g) => g.o === id).length;
 /** "" or why one can not stand here. */
 export function denyGen(player, x, z) {
+  if (isOff("gens")) return "السبونرات طافية من الإدارة.";
   const zone = zoneAt(x, z, player.dimension.id);
   if (zone.kind !== "nation" || zone.nation.id !== rec(player).nat) return "السبونرات توضع بأرض دولتك بس.";
   return mineOf(player.id) >= GEN_EACH ? `الحد ${GEN_EACH} بكل العالم. ضيفه لواحد موجود.` : "";

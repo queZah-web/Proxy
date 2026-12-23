@@ -182,6 +182,7 @@ export const fighting = (a, b) => atWar(a, b) && warOf(a).phase === "on";
 const pair = (a, b) => [a, b].sort().join("|");
 
 export function declareWar(a, b) {
+  if (meta.off?.wars) return "إعلان الحروب طافي من الإدارة.";
   if (a === b) return "ما ينفع تحارب دولتك.";
   if (allied(a, b)) return "هاي دولة حليفة، أنهِ الحلف أول.";
   if (warOf(a)) return "انتو أصلاً بحرب.";
@@ -255,6 +256,7 @@ export function endWar(w, winner, why = "") {
 
 export const maxSectors = (id) => C.SECTOR_BASE + active(id).length;
 export function claimHere(player) {
+  if (meta.off?.claims) return "ضم القطاعات طافي من الإدارة.";
   const id = rec(player).nat, l = player.location;
   const z = zoneAt(Math.floor(l.x), Math.floor(l.z), player.dimension.id);
   if (z.kind !== "sector") return "لازم توگف بالأراضي الحرة، وهي ورا حدود الدول.";

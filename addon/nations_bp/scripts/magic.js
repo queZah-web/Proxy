@@ -1,5 +1,6 @@
 // The magic shelves of the shop: enchantment prices, books and potions.
 import { EnchantmentTypes, Potions } from "@minecraft/server";
+import { STAR_COST, UPGRADE_PCT } from "./config.js";
 import { Chest, back, close } from "./chest.js";
 import { iconOf } from "./prices.js";
 import { invOf, make, pretty, roman, coins } from "./items.js";
@@ -7,15 +8,19 @@ import { purse, shut, charge } from "./shop.js";
 import { no, cash } from "./notice.js";
 import { openGear, openHand } from "./gear.js";
 
-/** Everything on these shelves costs three times its listed base. */
+/** Potions cost this many times their listed base. */
 const TIMES = 3;
-/** Base of level I; higher levels cost level^1.5 times that. */
-const BASE = {
-  protection: 2500, fire_protection: 1100, blast_protection: 1250, projectile_protection: 1100, thorns: 2300, respiration: 1750, aqua_affinity: 4000,
-  feather_falling: 1250, depth_strider: 1900, frost_walker: 2850, soul_speed: 2300, swift_sneak: 2900,
-  sharpness: 1950, smite: 1050, bane_of_arthropods: 700, knockback: 1750, fire_aspect: 3550, looting: 3850, density: 1350, breach: 2250, wind_burst: 3850, lunge: 1900,
-  efficiency: 1800, fortune: 4250, silk_touch: 15000, power: 1800, punch: 2100, flame: 10000, infinity: 15000, multishot: 10000, piercing: 1250, quick_charge: 1900,
-  impaling: 1350, riptide: 2300, loyalty: 1900, channeling: 15000, luck_of_the_sea: 2300, lure: 1900, unbreaking: 2900, mending: 20000,
+/**
+ * Price of the highest level; the ones below are cheaper. Together with the plain
+ * piece a fully upgraded one costs 18-25 thousand in diamond and 30-40 in
+ * netherite, the stars of the tools included (tests/run.mjs checks every piece).
+ */
+const TOP = {
+  protection: 4000, fire_protection: 2000, blast_protection: 2000, projectile_protection: 2000, thorns: 1500, respiration: 1000, aqua_affinity: 1000,
+  feather_falling: 1200, depth_strider: 1200, frost_walker: 1200, soul_speed: 1200, swift_sneak: 1500,
+  sharpness: 3500, smite: 2500, bane_of_arthropods: 1500, knockback: 800, fire_aspect: 1500, looting: 2500, density: 3000, breach: 3000, wind_burst: 2500, lunge: 1500,
+  efficiency: 3000, fortune: 3000, silk_touch: 2500, power: 3500, punch: 1000, flame: 1500, infinity: 3000, multishot: 1500, piercing: 1200, quick_charge: 1500,
+  impaling: 2500, riptide: 1500, loyalty: 1500, channeling: 2000, luck_of_the_sea: 1200, lure: 1000, unbreaking: 2000, mending: 3000,
 };
 export const AR = {
   protection: "حماية", fire_protection: "حماية من النار", blast_protection: "حماية من الانفجار", projectile_protection: "حماية من السهام", thorns: "أشواك", respiration: "تنفس", aqua_affinity: "تآلف مائي",
@@ -24,13 +29,22 @@ export const AR = {
   efficiency: "كفاءة", fortune: "حظ", silk_touch: "لمسة حرير", power: "قوة", punch: "لكمة", flame: "سهم ناري", infinity: "لانهاية", multishot: "ثلاث سهام", piercing: "اختراق", quick_charge: "شحن سريع",
   impaling: "طعن", riptide: "تيار", loyalty: "وفاء", channeling: "صاعقة", luck_of_the_sea: "حظ البحر", lure: "طُعم", unbreaking: "متانة", mending: "إصلاح",
 };
+const tops = new Map();
+const topLevel = (id) => {
+  if (!tops.has(id)) tops.set(id, EnchantmentTypes.get(id)?.maxLevel ?? 1);
+  return tops.get(id);
+};
+/** At this share of the list price (/opr), to the next fifty. */
+const share = (v) => Math.max(50, Math.round((v * UPGRADE_PCT) / 5000) * 50);
 export function enchantPrice(id, level) {
-  const v = (BASE[id.replace("minecraft:", "")] ?? 0) * level ** 1.5 * TIMES, step = v < 10000 ? 500 : 1000;
-  return Math.round(v / step) * step;
+  const name = id.replace("minecraft:", "");
+  return share((TOP[name] ?? 0) * (level / topLevel(name)) ** 1.25);
 }
+/** Star k (1-5) of a tool, on top of the one before. */
+export const starPrice = (k) => share(STAR_COST[k - 1]);
 /** What this version of the game has. @type {{id: string, type: any}[] | undefined} */
 let known;
-export const all = () => (known ??= Object.keys(BASE).map((id) => ({ id, type: EnchantmentTypes.get(id) })).filter((e) => e.type));
+export const all = () => (known ??= Object.keys(TOP).map((id) => ({ id, type: EnchantmentTypes.get(id) })).filter((e) => e.type));
 
 export function magicSlots(player, up) {
   return /** @type {[number, any][]} */ ([

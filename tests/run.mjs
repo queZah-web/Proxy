@@ -84,7 +84,7 @@ ok("free lands are open", !brk(hans, 4400, 4400));
 let left; world.beforeEvents.explosion.fire({ dimension: ow, getImpactedBlocks: () => [{ x: iq.x, z: iq.z }, { x: 4400, z: 4400 }, { x: 0, z: 0 }, { x: 0, z: 300 }], setImpactedBlocks: (b) => (left = b) });
 ok("explosions only hurt open land", left.length === 2 && left[0].x === 4400);
 
-let gone = 0; const mob = (x, z) => world.afterEvents.entitySpawn.fire({ entity: { isValid: true, typeId: "minecraft:zombie", location: { x, y: 70, z }, dimension: ow, matches: () => true, remove: () => gone++ } });
+let gone = 0; const mob = (x, z) => world.afterEvents.entitySpawn.fire({ entity: { isValid: true, typeId: "minecraft:zombie", location: { x, y: 70, z }, dimension: ow, matches: () => true, hasTag: () => false, remove: () => gone++ } });
 mob(10, 10); mob(iq.x, iq.z); mob(4400, 4400); ok("monsters are kept out of the cities only", gone === 2);
 
 /* fighting */
@@ -98,10 +98,10 @@ put(ali, 200, 407); put(hans, 200, 420); ok("no hitting across a nation's fence,
 
 /* the lobby's limit is visible */
 ali.particles = 0; put(ali, 40, 110, 80); await tick(40); ok("glow at the lobby's limit", ali.particles > 0); ali.particles = 0; put(ali, 40, 40, 80); await tick(40); ok("and none in the middle", ali.particles === 0);
-{ const y = store.meta.sites.hub.y; ok("a bright line in the ground all round", [...Array(228).keys()].every((i) => [[i - 114, 114], [i - 114, -114], [114, i - 114], [-114, i - 114]].every(([x, z]) => /concrete$|sea_lantern$/.test(ow.id_(x, y, z))))); }
+{ const y = store.meta.sites.hub.y; ok("a bright line in the ground all round", [...Array(228).keys()].every((i) => [[i - 114, 114], [i - 114, -114], [114, i - 114], [-114, i - 114], [Math.max(-63, Math.min(63, i - 114)), -189], [i % 2 ? 63 : -63, -189 + (i % 74)]].every(([x, z]) => (z === -114 && Math.abs(x) < 63) || /concrete$|sea_lantern$/.test(ow.id_(x, y, z))))); }
 
 /* messages: only above the hotbar */
-put(ali, 0, 300); await tick(40); ok("entering a place is told once, above the hearts", ali.log.at(-1).includes("أرض مفتوحة") && ali.log.at(-1).includes("بدون حماية")); ali.bar = ""; const told0 = ali.log.length; await tick(100); ok("then the screen is empty again", ali.bar === "" && ali.log.length === told0);
+await tick(60); put(ali, 0, 300); await tick(40); ok("entering a place is told once, above the hearts", ali.log.at(-1).includes("أرض مفتوحة") && ali.log.at(-1).includes("بدون حماية")); ali.bar = ""; const told0 = ali.log.length; await tick(100); ok("then the screen is empty again", ali.bar === "" && ali.log.length === told0);
 
 /* private plots */
 { const X = iq.x + 100, Z = iq.z + 100;
@@ -122,9 +122,10 @@ put(ali, 0, 300); await tick(40); ok("entering a place is told once, above the h
 
 /* the button in the middle */
 { const y = store.meta.sites.hub.y, press = (p, x = 0, z = 1) => world.afterEvents.buttonPush.fire({ block: { x, y: y + 2, z }, source: p, dimension: ow });
-  const zoe = connect("Zoe"); await tick(130);
-  ok("one floating text over the button", ow.entities.length === 1 && ow.entities[0].nameTag.includes("الانتقال العشوائي"));
-  ow.entities[0].remove(); await tick(101); ow.spawnEntity("nations:hologram", { x: 0, y: y + 3, z: 0 }); await tick(101); ok("it comes back, and never twice", ow.entities.length === 1);
+  const zoe = connect("Zoe"), wild = () => ow.entities.filter((e) => e.hasTag("h_wild") || !e.getTags().length); await tick(300);
+  ok("one floating text over the button", wild().length === 1 && wild()[0].nameTag.includes("الانتقال العشوائي"));
+  wild()[0].remove(); await tick(200); ow.spawnEntity("nations:hologram", { x: 0, y: y + 3, z: 0 }); await tick(200); ok("it comes back, and never twice", wild().length === 1);
+  { const say = (t) => ow.entities.find((e) => e.hasTag(t))?.nameTag ?? ""; ok("two boards beside it: wealth and waves of all nations", C.NATIONS.every((v) => say("h_rich").includes(v.name) && say("h_wave").includes(v.name)) && say("h_rich").includes("$")); }
   ok("all four sides have a button", [[0, 1], [0, -1], [1, 0], [-1, 0]].every(([x, z]) => ow.id_(x, y + 2, z) === "minecraft:cherry_button"));
   press(zoe); await tick(200); const l = { ...zoe.location }, k = geo.zoneAt(Math.floor(l.x), Math.floor(l.z));
   ok(`the button leads to free land (${Math.round(l.x)}, ${Math.round(l.z)})`, k.kind === "sector" && ow.id_(Math.floor(l.x), l.y - 1, Math.floor(l.z)) === "minecraft:grass_block" && ow.id_(Math.floor(l.x), l.y, Math.floor(l.z)) === "minecraft:air");
@@ -213,7 +214,7 @@ button(ali, "تحويل", "Hans", ["100"]); await tick(5); ok("player transfer",
   rewards.placeBounty(ali, hans.id, 5000); m = pr.money; const die = (a, b) => world.afterEvents.entityDie.fire({ deadEntity: b, damageSource: { damagingEntity: a } }); put(hans, 4400, 4400); put(ali, 4401, 4400); const h1 = hr.deaths, k1 = pr.kills; die(omar, omar); die(ali, hans); await tick(2); ok("the bounty is paid once", pr.money >= m + 5000 && !hr.bounty); hr.deaths = h1; pr.kills = k1; store.players.get(omar.id).deaths = 0;
   /* homes and visits */
   put(ali, 4410, 4400, 100); cmd(ali, "sethome", "مزرعة"); await tick(2); put(ali, 0, 0, 80); cmd(ali, "sethome", "لوبي"); await tick(2); put(ali, de.x + 60, de.z); cmd(ali, "sethome", "عدو"); await tick(2); ok("homes only at home or in open land", Object.keys(pr.homes).join() === "مزرعة"); put(ali, 0, 300); skipTime(16000); cmd(ali, "home", "مزرعة"); await tick(130); ok("home", Math.floor(ali.location.x) === 4410);
-  put(omar, 100, 1100, 121); cmd(ali, "tpa", "oma"); await tick(2); cmd(omar, "tpaccept"); await tick(130); ok("visit", ali.location.x === 100); cmd(ali, "tpa", "Omar"); await tick(2); cmd(omar, "tpdeny"); await tick(130); ok("or not", ali.log.at(-1).includes("رفض"));
+  put(omar, 100, 1100, 121); cmd(ali, "tpa", "oma"); await tick(2); cmd(omar, "tpaccept"); await tick(130); ok("visit", ali.location.x === 100); cmd(ali, "tpa", "Omar"); await tick(2); cmd(omar, "tpdeny"); await tick(130); ok("or not", ali.log.slice(-3).some((t) => t.includes("رفض")));
   put(ali, 4000, 4000, 90); world.afterEvents.entityDie.fire({ deadEntity: ali, damageSource: {} }); put(ali, 0, 0); cmd(ali, "back"); await tick(130); ok("back to where you died", Math.floor(ali.location.x) === 4000); pr.deaths = 0;
   /* digging */
   { put(ali, 4400, 4400, 100); const X = 4400, Z = 4400; for (let i = 0; i < 6; i++) ow.setBlockType({ x: X, y: 100 + i, z: Z }, "minecraft:oak_log"); ow.setBlockType({ x: X, y: 106, z: Z }, "minecraft:oak_leaves");
@@ -310,6 +311,41 @@ for (const p of crowd) disconnect(p);
 for (const p of crowd) P.leave(p.id, true);
 await tick(40);
 
+{ // the two towers
+  const { Plan } = await import(S + "blocks.js");
+  const T = await import(S + "trial.js"), W = await import(S + "tower.js"), Z = await import(S + "prizes.js"), set = await import(S + "settings.js"), [light, dark] = C.TOWERS, y = store.meta.sites.hub.y;
+  ok("their ground belongs to the lobby", geo.zoneAt(light.x, light.z).kind === "hub" && geo.zoneAt(dark.x, dark.z).tower === dark && geo.zoneAt(0, -180).key === "court" && geo.zoneAt(0, -195).kind === "open");
+  ok("a hundred waves, each stronger, each with its prize", [light, dark].every((t) => { let last = 0; for (let w = 1; w <= C.WAVES; w++) { const s = T.strength(w), z = Z.prizeOf(t, w); assert.ok(s.hp * s.hit * s.count > last && z.money > 0 && z.items.length); last = s.hp * s.hit * s.count; for (const [id, k, e] of z.items) items.make(`minecraft:${id}`, e ? k : 1, e); } return true; }));
+  const a = connect("Tara"), b = connect("Badr"), c = connect("Carl"); await tick(65); button(a, "العراق", "نعم"); await tick(5); button(b, "العراق", "نعم"); await tick(5); button(c, "ألمانيا", "نعم"); await tick(5);
+  const push = (p, x, yy, z) => world.afterEvents.buttonPush.fire({ block: ow.getBlock({ x, y: yy, z }), source: p, dimension: ow });
+  const stand = (p, t) => { put(p, t.x, t.z + 36, y + 1); push(p, t.x + W.STAND.x, y + 2, t.z + W.STAND.z + 1); };
+  const inner = (what) => { const [x, h, z] = W.SPOT[what], h0 = T.hallAt(a.location), k = new Plan(h0.T.x, y + W.FLOORS[h0.level], h0.T.z, h0.k), [X, Zz] = k.xz(x, z); return [X, k.o[1] + h, Zz]; };
+  const chest = (p, at) => { const e = { player: p, block: ow.getBlock({ x: at[0], y: at[1], z: at[2] }), isFirstEvent: true, cancel: false }; world.beforeEvents.playerInteractWithBlock.fire(e); return e.cancel; };
+  const foes = () => ow.entities.filter((e) => e.hasTag("nations_trial")), wipe = async () => { for (let i = 0; i < 40 && T.status(a.id) && !T.status(a.id).includes("خلصت"); i++) { for (const e of foes()) e.remove(); await tick(20); } };
+  a.forms = ["ابدأ الموجة"]; stand(a, light); await tick(5); ok("the button in front leads in", T.hallAt(a.location)?.T === light && T.hallAt(a.location).level === 0);
+  await tick(100); ok("the first wave is there", foes().length >= 3 && T.status(a.id).includes("1/100") && T.status(a.id).includes("باقي"));
+  a.inv.s = Array(36); push(a, ...inner("next")); await tick(2); ok("no way on before the floor is cleared", T.status(a.id).includes("1/100") && T.status(a.id).includes("باقي"));
+  const nb = seen.length; ok("and the chest stays shut", chest(a, inner("chest")) && (await tick(3), seen.length === nb) && !a.inv.s.some(Boolean));
+  b.forms = ["انضم لفريق", "الموجة 1"]; stand(b, light); await tick(8); ok("countrymen can join", T.hallAt(b.location)?.k === T.hallAt(a.location).k); const nn = seen.length; c.forms = ["انضم"]; stand(c, light); await tick(8); ok("others can not", !T.hallAt(c.location) && seen.length > nn);
+  { const e = foes()[0], h = (who, dmg, by) => { const ev = { hurtEntity: who, damage: dmg, damageSource: { damagingEntity: by, cause: "entityAttack" }, cancel: false }; world.beforeEvents.entityHurt.fire(ev); return ev; };
+    ok("monsters take less and hit by the wave", h(e, 10, a).damage < 10 && h(a, 1, e).damage < 1 && h(e, 10, c).cancel); a.hp = 1; a.inv.setItem(3, new mc.ItemStack("minecraft:diamond", 5)); a.hp = -4; ok("the deadly blow is caught in the tower of light", h(a, 5, e).cancel); await tick(3); ok("back at the gate with everything", !T.hallAt(a.location) && a.hp === 20 && a.inv.s[3].amount === 5 && T.waveOf(store.rec(a), "light") === 0); a.inv.s = Array(36); }
+  T.leave(b); await tick(30); ok("an empty hall is cleaned", foes().length === 0 && !T.anyTrial());
+  a.forms = ["ابدأ الموجة"]; stand(a, light); await tick(100); await wipe(); ok("cleared: the wave counts", T.waveOf(store.rec(a), "light") === 1 && store.rec(a).tower.due.length === 1);
+  const m = store.rec(a).money; a.forms = ["استلم الكل"]; chest(a, inner("chest")); await tick(5); ok("the prize once", store.rec(a).money === m + Z.prizeOf(light, 1).money && items.count(a, "minecraft:bread") === 8); a.forms = ["استلم الكل"]; chest(a, inner("chest")); await tick(5); ok("and never again", items.count(a, "minecraft:bread") === 8);
+  push(a, ...inner("next")); await tick(3); ok("then on to the next", T.status(a.id).includes("2/100")); a.isValid && T.leave(a); await tick(25);
+  store.rec(a).tower.light = 9; a.forms = ["ابدأ الموجة"]; stand(a, light); await tick(100); ok("every tenth has a chief", T.status(a.id).includes("الزعيم")); await wipe(); push(a, ...inner("next")); await tick(3); ok("the prize is not forgotten on the way up, and the hall is another", store.rec(a).tower.due.length === 0 && T.hallAt(a.location).level === 1 && a.inv.s.some((i) => i?.typeId === "minecraft:iron_sword")); T.leave(a); await tick(25);
+  a.forms = ["ابدأ الموجة", "ادخل"]; stand(a, dark); await tick(100); ok("the dark one asks first, then opens", T.hallAt(a.location)?.T === dark); T.leave(a); await tick(3); ok("no leaving a fight there", !!T.hallAt(a.location)); cmd(a, "hub"); await tick(5); ok("not by command either", !!T.hallAt(a.location) && a.log.length >= 0);
+  { const e = foes()[0], ev = { hurtEntity: a, damage: 50, damageSource: { damagingEntity: e, cause: "entityAttack" }, cancel: false }; world.beforeEvents.entityHurt.fire(ev); ok("death is real", !ev.cancel); world.afterEvents.entityDie.fire({ deadEntity: a, damageSource: { damagingEntity: e } }); put(a, 0, 8, y + 1); await tick(30); ok("and ends the attempt", !T.anyTrial() && foes().length === 0); }
+  a.forms = ["ابدأ الموجة"]; stand(a, light); await tick(60); disconnect(a); await tick(30); ok("nothing runs on when somebody leaves the game", !T.anyTrial() && foes().length === 0); mc.rejoin(a); a.isValid = true; await tick(5); ok("who comes back in a hall is put at the gate", !T.hallAt(a.location));
+  store.rec(b).tower = { light: 40, dark: 3, due: [] }; ok("a nation counts by its best", T.nationBest("iraq", "light").best === 40 && T.ranking(light)[0].n.id === "iraq");
+  set.flip("light"); const sn = seen.length; stand(a, light); await tick(5); ok("an admin can shut a tower", seen.length === sn); set.flip("light");
+  const w0 = prices.wares.get("minecraft:diamond"); set.setNumber("BUY_PCT", 200); ok("prices follow /opr at once", w0.buy === 2 * set.listPrice("minecraft:diamond")[0]); set.setNumber("BUY_PCT", 100); set.setGoods("minecraft:diamond", { b: 77 }); ok("and single goods", w0.buy === 77); set.setGoods("minecraft:diamond", undefined); set.setNumber("MAX_HOMES", 9); ok("and every number", C.MAX_HOMES === 9 && store.meta.tune.MAX_HOMES === 9); set.setNumber("MAX_HOMES", set.defaultOf("MAX_HOMES")); ok("unchanged ones are not stored", !("MAX_HOMES" in store.meta.tune));
+  { const G = await import(S + "gear.js"), kinds = { armour: ["helmet", "chestplate", "leggings", "boots"], tools: ["sword", "pickaxe", "axe", "shovel", "hoe", "spear"] }; const out = [];
+    for (const [mat, lo_, hi_] of [["diamond", 18000, 25000], ["netherite", 30000, 40000]]) for (const [g, l] of Object.entries(kinds)) for (const k of l) { let v = G.fullCost(`minecraft:${mat}_${k}`); if (/pickaxe|axe|shovel|hoe/.test(k)) v += [1, 2, 3, 4, 5].reduce((q, i) => q + magic.starPrice(i), 0); out.push(`${mat}_${k}=${v}`); if (process.env.SHOW) continue; assert.ok(v <= hi_ && (g === "tools" || v >= lo_), `${mat} ${k} ${v}`); }
+    if (process.env.SHOW) console.log(out.join("\n")); ok("fully upgraded pieces cost 18-25 thousand, netherite 30-40"); }
+  for (const p of [a, b, c]) { P.leave(p.id, true); disconnect(p); store.players.delete(p.id); } await tick(5);
+}
+
 /* menus: walk every button once */
 const op = connect("Admin"); await tick(65); button(op, "العراق", "نعم"); await tick(5);
 P.setRole("iraq", op.id, 2); P.money(op.id, 1e6); P.treasury("iraq", 1e6); put(op, 4300, 4300, 100);
@@ -322,7 +358,8 @@ const walk = async (start, path, depth) => {
   for (let i = 0; i < f.buttons.length; i++) { const t = f.buttons[i].t; if (/رجوع|الانتقال|ترك|طرد|نقل|إعادة|إنهاء|استسلام|إعلان الحرب/.test(t)) continue; visited++; await walk(start, [...path, i], depth - 1); }
 };
 await walk(() => world.afterEvents.itemUse.fire({ source: op, itemStack: { typeId: "nations:passport" } }), [], 2);
-await walk(() => cmd(op, "nadmin"), [], 2);
+await walk(() => cmd(op, "opr"), [], 2);
+const set = await import(S + "settings.js"); set.resetAll(); store.meta.borders = true; store.meta.noRight = store.meta.noPurse = store.meta.noWind = false;
 const RP = "addon/nations_rp/", vanilla = process.env.SAMPLES;
 for (const i of icons) assert.ok(existsSync(`${RP}${i}.png`) || (vanilla ? existsSync(`${vanilla}/resource_pack/${i}.png`) || existsSync(`${vanilla}/resource_pack/${i}.tga`) : !i.includes("nations")), i);
 ok(`${visited} menu paths open without errors`);
@@ -338,14 +375,13 @@ assert.deepEqual(stats.warnings, []); ok("no warnings logged");
 ok("no title was ever put across anybody's view", stats.titles === 0 || (console.log(stats.badTitle), false));
 { // dashboards: sent when something in them changes, and otherwise left alone
   const B = await import(S + "board.js"), last = () => op.titles.at(-1), sent = () => op.titles.length, row = (i) => last()[1].split("\n")[i];
-  store.rec(op).noLeft = store.rec(op).noRight = store.rec(op).aside = 0; store.meta.noBoard = false; store.rec(op).money = 4123456; store.nations.iraq.treasury = 5e6; store.nations.japan.treasury = 9e9; store.rec(op).time = 7200; await tick(100);
+  store.rec(op).noRight = store.rec(op).aside = 0; store.rec(op).money = 4123456; store.nations.iraq.treasury = 5e6; store.nations.japan.treasury = 9e9; store.rec(op).time = 7200; await tick(100);
   ok("the right dashboard shows every digit of the money", row(3) === "§a$4,123,456" && row(4) === "§6$5,000,000" && row(0) === "§8» §fAdmin" && row(1).includes("العراق") && row(2).includes("الرئيس") && row(8) === "§b2h 0m");
-  const sums = last()[0].slice(15, 110).split("\n").map((v) => v.trim()), names = last()[0].slice(6, 14);
-  ok("the left one ranks the nations by treasury and people's money", last()[0][5] === "b" && sums[0] === "$9.00B" && names[0] === "h" && sums[1].startsWith("$9,1") && names[1] === "g");
+  ok("the ranking counts treasury and people's money", B.order[0] === "japan" && B.wealth.get("iraq") >= 9e6);
   B.forgetBoard(op.id); store.rec(op).time = 7201; await tick(25); let n0 = sent(); await tick(400); ok("nothing changed: nothing is sent", sent() === n0);
   P.money(op.id, 4e9); await tick(25); ok("billions are written out too, on a wider panel", row(3) === "§a$4,004,123,456" && last()[0][3] === "c");
-  { const N = await import(S + "notice.js"), tail = () => last()[0].slice(112); N.cash(op, 1200, "بيع"); N.cash(op, 300, "بيع §fحديد x4"); ok("sales close together add up", tail() === "§a+$1,500 §7بيع §fحديد x4" && last()[0][14] === "a"); N.cash(op, -50, "شراء"); ok("but not with what is spent", tail() === "§c-$50 §7شراء");
-    n0 = sent(); await tick(48); const still = sent() - n0; await tick(12); ok("it stays, then fades step by step", still <= 1 && "bcdefghi".includes(last()[0][14])); await tick(12); ok("and is gone", last()[0][14] === "-" && tail() === ""); if (process.env.DUMP) { N.cash(op, 12500, "بيع §fألماس x29"); (globalThis.shots ??= []).push(last()[0]); N.no(op, "فلوسك ما تكفي، تحتاج $1,200,000"); globalThis.shots.push(last()[0]); await tick(80); } }
+  { const N = await import(S + "notice.js"), tail = () => last()[0].slice(7); N.cash(op, 1200, "بيع"); N.cash(op, 300, "بيع §fحديد x4"); ok("sales close together add up", tail() === "§a+$1,500 §7بيع §fحديد x4" && last()[0][4] === "a"); N.cash(op, -50, "شراء"); ok("but not with what is spent", tail() === "§c-$50 §7شراء");
+    n0 = sent(); await tick(48); const still = sent() - n0; await tick(12); ok("it stays, then fades step by step", still <= 1 && "bcdefghi".includes(last()[0][4])); await tick(12); ok("and is gone", last()[0][4] === "-" && tail() === ""); if (process.env.DUMP) { N.cash(op, 12500, "بيع §fألماس x29"); (globalThis.shots ??= []).push(last()[0]); N.no(op, "فلوسك ما تكفي، تحتاج $1,200,000"); globalThis.shots.push(last()[0]); await tick(80); } }
   P.money(op.id, -4e9); await tick(65);
   { // ground raised or lowered a little keeps its grass on top
     const T = await import(S + "terrain.js"), { Plan } = await import(S + "blocks.js"), p = new Plan(0, 0, 0), map = new Map(), top = new Map(); for (let z = 0; z < 12; z++) map.set(T.key(0, z), [70 + (z % 4), 80, "grass_block"]);
@@ -353,8 +389,6 @@ ok("no title was ever put across anybody's view", stats.titles === 0 || (console
     ok("easing the ground never leaves bare soil", Array.from({ length: 12 }, (_, z) => z).every((z) => top.get(`${z},71`) === "minecraft:grass_block" && top.get(`${z},70`) === "minecraft:dirt"));
   }
   { const pt = op.nameTag; ok("the money stands over the head", pt.endsWith("\n§a$4,123,456") && pt.includes("Admin") && pt.includes("العراق")); store.meta.noPurse = true; await tick(25); ok("unless an admin turns that off", !op.nameTag.includes("$")); store.meta.noPurse = false; await tick(25); ok("and back", op.nameTag === pt); }
-  op.forms = ["لوحات الشاشة", "ثروة الدول"]; world.afterEvents.itemUse.fire({ source: op, itemStack: { typeId: "nations:passport" } }); await tick(10);
-  ok("a player can hide the left one", last()[0][4] === "n" && last()[0][3] === "a");
   op.forms = ["لوحات الشاشة", "مكان لوحتك"]; world.afterEvents.itemUse.fire({ source: op, itemStack: { typeId: "nations:passport" } }); await tick(10);
   ok("the right one can stand beside the touch buttons", last()[0][3] === "e"); store.rec(op).aside = 0; await tick(25);
   { // netherite and the wind charge
@@ -369,7 +403,7 @@ ok("no title was ever put across anybody's view", stats.titles === 0 || (console
   }
   op.forms = ["لوحات الشاشة", "لوحتك"]; world.afterEvents.itemUse.fire({ source: op, itemStack: { typeId: "nations:passport" } }); await tick(30);
   ok("and the right one, then the money is back in the line below", last()[0][3] === "0" && op.bar.includes("$4,123,456"));
-  store.rec(op).noLeft = store.rec(op).noRight = 0; store.meta.noBoard = true; await tick(25); ok("an admin can turn the ranking off for all", last()[0][4] === "n"); store.meta.noBoard = false; await tick(65);
+  store.rec(op).noRight = 0; store.meta.noRight = true; await tick(25); ok("an admin can turn it off for all", last()[0][3] === "0"); store.meta.noRight = false; await tick(65);
   world.scoreboard.slot = { objective: { id: "nations_power" } }; (await import(S + "hud.js")).dropOldRanking(); ok("the old sidebar goes away", world.scoreboard.slot === undefined);
   if (process.env.DUMP) { store.nations.iraq.note = "اجتماع الليلة الساعة 9 يم بوابة عشتار"; const g = async (path) => { op.forms = path; op.lastForm = undefined; world.afterEvents.itemUse.fire({ source: op, itemStack: { typeId: "nations:passport" } }); await tick(10); const f = op.lastForm; return { raw: f.raw, b: f.b, buttons: f.buttons }; };
     writeFileSync(`${process.env.DUMP}/ui.json`, JSON.stringify({ shots: globalThis.shots, title: last()[0], subtitle: last()[1], pass: await g([]), menu: await g(["الخدمات"]) })); }

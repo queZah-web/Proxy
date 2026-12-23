@@ -2,11 +2,12 @@
 // only do arithmetic and map lookups.
 import { world, system } from "@minecraft/server";
 import { COMBAT_SEC, SCORE_KILL, DANGER_RANGE, LOBBY_HALF } from "./config.js";
-import { zoneAt, inWorld, nationAt, OVERWORLD } from "./geo.js";
+import { zoneAt, inWorld, nationAt, inCourt, OVERWORLD } from "./geo.js";
 import { players, claims, plots, savePlayer, ready } from "./store.js";
 import { tell, forgetNotice } from "./notice.js";
 import { friends, fighting, title, score } from "./politics.js";
 import { lockedFor, ownerName } from "./plots.js";
+import { trialHurt, trialChest, isTrialMob, forgetTrial } from "./trial.js";
 import { softSave, arenaAt, hardKill, forgetArena } from "./arena.js";
 
 export const BYPASS = "nations_bypass";
@@ -53,7 +54,7 @@ const DANGER = /lava|water_bucket|cod_bucket|salmon_bucket|pufferfish_bucket|tro
 export function tooClose(player, x, z) {
   if (player.dimension.id !== OVERWORLD || player.hasTag(BYPASS)) return false;
   const R = DANGER_RANGE, nat = players.get(player.id)?.nat, far = Math.max(Math.abs(x), Math.abs(z));
-  if (far <= LOBBY_HALF + R) return true;
+  if (far <= LOBBY_HALF + R || inCourt(x, z, R)) return true;
   for (const dx of [-R, 0, R]) for (const dz of [-R, 0, R]) {
     const n = nationAt(x + dx, z + dz);
     if (n && n.id !== nat) return true;
@@ -71,11 +72,14 @@ function warn(player, msg) {
 
 const combat = new Map();
 export const inCombat = (id) => Math.max(0, Math.ceil(((combat.get(id) ?? 0) - Date.now()) / 1000));
+/** Counts as fighting for a few seconds more: no way out by command. */
+export const engage = (id, sec = 3) => combat.set(id, Math.max(combat.get(id) ?? 0, Date.now() + sec * 1000));
 export function forget(id) {
   lastWarn.delete(id);
   combat.delete(id);
   forgetNotice(id);
   forgetArena(id);
+  forgetTrial(id);
 }
 
 /** May a hurt b here? */
@@ -113,6 +117,7 @@ export function installProtection(openMenu) {
       ev.cancel = true;
       return;
     }
+    if (trialChest(ev)) return;
     let why = denyUse(player, block, !!itemStack);
     if (!why && itemStack) {
       // the block would be placed on the clicked side: check that column too
@@ -157,7 +162,7 @@ export function installProtection(openMenu) {
 
   world.beforeEvents.entityHurt.subscribe((ev) => {
     const a = ev.damageSource.damagingEntity, b = ev.hurtEntity;
-    if (!ready) return;
+    if (!ready || trialHurt(ev)) return;
     if (a?.typeId !== "minecraft:player" || a.id === b.id) {
       if (softSave(ev)) ev.cancel = true; // falls and fire count too
       return;
@@ -191,7 +196,7 @@ export function installProtection(openMenu) {
   world.afterEvents.entitySpawn.subscribe(({ entity }) => {
     if (!entity.isValid || entity.typeId === "minecraft:player" || entity.typeId === "minecraft:item") return;
     const { x, z } = entity.location, kind = zoneAt(Math.floor(x), Math.floor(z), entity.dimension.id).kind;
-    if ((kind === "hub" || kind === "arena" || kind === "capital") && entity.matches({ families: ["monster"] })) entity.remove();
+    if ((kind === "hub" || kind === "arena" || kind === "capital") && entity.matches({ families: ["monster"] }) && !isTrialMob(entity)) entity.remove();
   });
 
   world.afterEvents.entityDie.subscribe(

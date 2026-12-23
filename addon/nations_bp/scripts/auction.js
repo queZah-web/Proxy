@@ -12,6 +12,7 @@ import { invOf, pack, unpack, cannotPack, coins, num, pretty, roman } from "./it
 import { purse, shut, charge, ask, openShop } from "./shop.js";
 import { say, no, cash } from "./notice.js";
 import { mail } from "./mail.js";
+import { closed } from "./settings.js";
 
 /** @typedef {{s: string, p: number, t: number, e: number, i: any}} Listing s seller, p price, t listed, e ends, i item */
 const over = (l) => l.e <= Date.now();
@@ -57,6 +58,7 @@ const PER = 36;
 
 /** @param {{page?: number, tab?: number, sort?: number, q?: string}} [o] */
 export function openAuction(player, o = {}) {
+  if (closed(player, "auction")) return;
   if (shut(player)) return;
   const { tab = 0, sort = 0, q = "" } = o, go = (v = {}) => openAuction(player, { page: 0, tab, sort, q, ...v });
   const list = [...listings].filter(([, l]) => !over(l) && TABS[tab][2](l) && (!q || `${pretty(l.i.i)} ${l.i.t ?? ""} ${wares.get(l.i.i)?.ar ?? ""} ${(l.i.e ?? []).map((e) => e[0]).join(" ")}`.toLowerCase().includes(q)));
@@ -93,6 +95,7 @@ function confirm(player, id, up) {
 
 /** The listing goes first, then the item is handed over: it can never be bought twice. */
 export function take(player, id, price) {
+  if (closed(player, "auction")) return;
   const l = listings.get(id);
   if (!l || over(l) || l.p !== price) return no(player, "سبقك واحد، العرض راح.");
   if (l.s === player.id) return no(player, "هذا عرضك.");
@@ -134,6 +137,7 @@ function offer(player, slot, item, up) {
 
 const told = new Map();
 export function list(player, slot, item, price) {
+  if (closed(player, "auction")) return;
   if (shut(player)) return;
   if (mineOf(player.id).length >= MAX_LISTINGS) return no(player, `الحد ${MAX_LISTINGS} عروض. رجّع واحد من «عروضي».`);
   const why = cannotPack(item);

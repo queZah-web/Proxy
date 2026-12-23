@@ -12,6 +12,7 @@ import { invOf, giveStack, make, coins, num, pretty, roman } from "./items.js";
 import { purse, shut, charge, ask } from "./shop.js";
 import { say, no, cash } from "./notice.js";
 import { mail } from "./mail.js";
+import { closed } from "./settings.js";
 
 const HOUR = 3600000, DAY = 24 * HOUR;
 /** Days change at midnight in Baghdad. */
@@ -27,6 +28,7 @@ function streak(p) {
 }
 export const dailyReady = (player) => !streak(rec(player)).done;
 export function openDaily(player) {
+  if (closed(player, "daily")) return;
   const s = streak(rec(player)), c = new Chest("§0§lالجائزة اليومية"), pay = (i) => Math.floor(DAYS[i] * (1 + s.bonus / 100));
   DAYS.forEach((_, i) => {
     const got = i < s.turn || (i === s.turn && s.done), now = i === s.turn && !s.done;
@@ -60,6 +62,7 @@ const kitWait = (p, [id, , , hours]) => {
   return !at ? 0 : hours ? Math.max(0, at + hours * HOUR - Date.now()) : Infinity;
 };
 export function openKits(player) {
+  if (closed(player, "kits")) return;
   const c = new Chest("§0§lالأطقم المجانية"), p = rec(player);
   KITS.forEach((k, i) => {
     const w = kitWait(p, k), [id, name, icon, , items] = k;
@@ -105,6 +108,7 @@ export function addKey(pid, id, n) {
 }
 
 export function openCrates(player) {
+  if (closed(player, "crates")) return;
   const p = rec(player), c = new Chest("§0§lصناديق الحظ");
   CRATES.forEach((k, i) => c.set([19, 21, 23, 25][i], { icon: iconOf(`minecraft:${k.box}_shulker_box`), name: `${k.c}§lصندوق ${k.name}`, amount: keys(p, k.id), lore: [`مفاتيحك: §f${keys(p, k.id)}`, `سعر المفتاح: ${coins(k.price)}`, "§eاضغط للفتح والجوائز"], run: () => openCrate(player, k) }));
   return c.set(49, purse(player)).set(53, close).show(player);
@@ -124,6 +128,7 @@ function openCrate(player, k) {
 }
 /** @param {any} k @param {number} [luck] 0-1, for tests */
 export function unlock(player, k, luck = Math.random()) {
+  if (closed(player, "crates")) return;
   if (shut(player)) return;
   if (!keys(rec(player), k.id)) return no(player, "ما عندك مفتاح لهذا الصندوق.");
   if (!invOf(player).emptySlotsCount) return no(player, "حقيبتك ممتلئة.");
@@ -142,6 +147,7 @@ export function unlock(player, k, luck = Math.random()) {
 /* ---------- bounties ---------- */
 
 export async function openBounty(player) {
+  if (closed(player, "bounty")) return;
   const list = [...players].filter(([, p]) => p.bounty > 0).sort(([, a], [, b]) => b.bounty - a.bounty).slice(0, 15);
   const f = new List().title("المطلوبين").body(["§7اللي يقتل المطلوب ياخذ المكافأة. ما تنحسب بالأرينا ولا بين أهل الدولة وحلفائها.", "", ...(list.length ? list.map(([, p]) => `§c${p.name} §8- ${coins(p.bounty)}`) : ["§8ماكو مطلوبين حالياً."])].join("\n"));
   const others = world.getAllPlayers().filter((o) => o.id !== player.id);
@@ -153,6 +159,7 @@ export async function openBounty(player) {
   if (v) placeBounty(player, t.id, v);
 }
 export function placeBounty(player, pid, sum) {
+  if (closed(player, "bounty")) return;
   const p = players.get(pid);
   if (!p || pid === player.id) return;
   if (sum < BOUNTY_MIN) return no(player, `أقل مكافأة ${num(BOUNTY_MIN)}.`);

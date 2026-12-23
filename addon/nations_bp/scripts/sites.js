@@ -1,14 +1,16 @@
 // Puts the lobby, the eight nation spawns, their fences and roads into the
 // world, and draws the giant flags players can buy.
 import { world, system, BlockVolume } from "@minecraft/server";
-import { NATIONS, LOBBY_HALF } from "./config.js";
-import { byId, OVERWORLD } from "./geo.js";
+import { NATIONS, LOBBY_HALF, TOWERS, COURT } from "./config.js";
+import { byId, inCourt, OVERWORLD } from "./geo.js";
 import { Plan, execute, withArea } from "./blocks.js";
 import { FLAGS, FLAG_BLOCKS } from "./flags.js";
-import { ARRIVE, drawNation, plantRound } from "./nations.js";
-import { HUB_ARRIVE, drawHub, drawButton, drawLimit } from "./lobby.js";
+import { drawTower } from "./tower.js";
+import { drawCourt } from "./court.js";
+import { ARRIVE, drawNation, plantRound, drawBoard } from "./nations.js";
+import { HUB_ARRIVE, drawHub, wallAndGates, drawLimit } from "./lobby.js";
 import { route, band, drawWay, drawFence, fenceColumns } from "./roads.js";
-import { survey, groundY, ease, ring, key, SOFT } from "./terrain.js";
+import { survey, groundY, ease, ring, key, regrade, smooth, SOFT } from "./terrain.js";
 import { TREE, noise } from "./arch.js";
 import { meta, saveMeta } from "./store.js";
 
@@ -56,6 +58,13 @@ function flat(p, r) {
 /** The buildings alone, on flat ground. */
 export function planFor(id, y) {
   const n = byId[id], p = new Plan(n?.x ?? 0, y, n?.z ?? 0, n?.turn ?? 0);
+  if (id === "towers") {
+    const { x0, x1, z0, z1 } = COURT;
+    p.box(x0, 1, z0, x1, 244, z1, "air").box(x0, -24, z0, x1, -4, z1, "stone", SOFT).box(x0, -3, z0, x1, -1, z1, "dirt").box(x0, 0, z0, x1, 0, z1, "grass_block");
+    drawCourt(p);
+    for (const T of TOWERS) drawTower(p.at(T.x, 0, T.z), T);
+    return p;
+  }
   flat(p, n ? SPOT : PAD);
   if (n) drawNation(p, id);
   else drawHub(p);
@@ -63,8 +72,9 @@ export function planFor(id, y) {
 }
 
 async function buildHub(y) {
-  const map = await survey(ring(0, 0, PAD, EASE)), p = new Plan(0, 0, 0);
-  ease(p, map, 0, 0, PAD, EASE, y);
+  // the towers have their own ground and slope
+  const cols = [...ring(0, 0, PAD, EASE)].filter(([x, z]) => !inCourt(x, z, COURT_EASE)), map = await survey(cols), p = new Plan(0, 0, 0);
+  ease(p, map, 0, 0, PAD, EASE, y, (x, z) => !inCourt(x, z, COURT_EASE));
   // a loose belt of trees round the wall, clear of the gates
   const q = p.at(0, 0, 0);
   for (let x = -EASE + 8; x < EASE - 6; x += 9) for (let z = -EASE + 8; z < EASE - 6; z += 9) {
@@ -78,6 +88,25 @@ async function buildHub(y) {
   }
   await execute(p);
   await execute(planFor("hub", y));
+}
+
+const COURT_EASE = 26;
+/** The two towers: flat ground behind the lobby, sloping into the land; the northern roads go on from there. */
+async function buildTowers(y) {
+  const { x0, x1, z0, z1 } = COURT, E = COURT_EASE, cols = [], road = new Map();
+  for (const n of NATIONS) if (n.gz < 0) for (const [k, v] of band(route(n).line.slice(0, 140), 6)) road.set(k, v);
+  for (let x = x0 - E; x <= x1 + E; x++) for (let z = z0 - E; z <= z1; z++) if (!inCourt(x, z)) cols.push(/** @type {[number, number]} */ ([x, z]));
+  const map = await survey(cols), p = new Plan(0, 0, 0), line = new Map();
+  // a lamp or a kerb beside a road is not the ground: take the middle of the road there
+  for (const [x, z, d, i] of road.values()) if (d < 1) line.set(i, map.get(key(x, z))?.[0]);
+  for (const [x, z] of cols) {
+    const dx = Math.max(x0 - x, x - x1, 0), dz = Math.max(z0 - z, 0), t = Math.hypot(dx, dz) / E, r = road.get(key(x, z)), side = r && Math.abs(x) > 40;
+    if (t >= 1 || side) continue; // the roads at the sides pass by and keep their height
+    const g = (r && line.get(r[3])) ?? map.get(key(x, z))?.[0] ?? y, v = noise(x, 97, z);
+    regrade(p, map, x, z, Math.round(y + (g - y) * smooth(t)), r && r[2] <= 3.4 ? (v < 0.2 ? "andesite" : v < 0.4 ? "mossy_stone_bricks" : "stone_bricks") : "", 6);
+  }
+  await execute(p);
+  await execute(planFor("towers", y));
 }
 
 async function buildNation(n, y0, y) {
@@ -99,7 +128,8 @@ async function buildNation(n, y0, y) {
   await execute(planFor(n.id, y));
 }
 
-export const SITES = ["hub", ...NATIONS.map((n) => n.id)];
+export const SITES = ["hub", ...NATIONS.map((n) => n.id), "towers"];
+export const siteName = (id) => (id === "hub" ? "اللوبي" : id === "towers" ? "البرجين" : byId[id].name);
 const centre = (id) => (id === "hub" ? { x: 0, z: 0 } : byId[id]);
 export const siteReady = (id) => !!meta.sites[id]?.done;
 
@@ -107,7 +137,7 @@ export const siteReady = (id) => !!meta.sites[id]?.done;
 export function siteSpawn(id) {
   const s = meta.sites[id];
   if (!s?.done) return undefined;
-  const n = byId[id], turn = n?.turn ?? 0, at = n ? ARRIVE : HUB_ARRIVE;
+  const n = byId[id], turn = n?.turn ?? 0, at = n ? ARRIVE : id === "towers" ? { x: 0, z: -118 } : HUB_ARRIVE;
   const [x, z] = new Plan(n?.x ?? 0, 0, n?.z ?? 0, turn).xz(at.x, at.z);
   return { x: x + 0.5, y: s.y + 1, z: z + 0.5, yaw: [180, -90, 0, 90][turn] };
 }
@@ -127,6 +157,7 @@ export let building = "";
 /** Build whatever is missing, one site at a time. Safe to stop and resume. */
 export async function buildSites(report = (_id, _f) => {}) {
   if (building) return;
+  let fresh = false;
   try {
     for (const id of SITES) {
       if (siteReady(id)) continue;
@@ -135,18 +166,19 @@ export async function buildSites(report = (_id, _f) => {}) {
         try {
           let s = meta.sites[id];
           if (!s) {
-            const y = await pickHeight(id);
+            const y = id === "towers" ? meta.sites.hub.y : await pickHeight(id);
             s = meta.sites[id] = { y, done: 0 };
             saveMeta();
           }
           if (id === "hub") {
-            meta.extras = 0;
             await buildHub(s.y);
           }
+          else if (id === "towers") await buildTowers(s.y);
           else await buildNation(byId[id], meta.sites.hub.y, s.y);
           s.done = 1;
           saveMeta();
           if (id === "hub") world.setDefaultSpawnLocation({ x: HUB_ARRIVE.x, y: s.y + 1, z: HUB_ARRIVE.z });
+          if (id === "hub") fresh = true;
           report(id, SITES.filter(siteReady).length);
         } catch (e) {
           console.warn(`[nations] ${id}: ${e}\n${e?.stack ?? ""}`);
@@ -154,14 +186,15 @@ export async function buildSites(report = (_id, _f) => {}) {
         }
       }
     }
-    if (!meta.extras && siteReady("hub")) {
-      // also reaches worlds that were built before the button existed
+    if ((meta.extras ?? 0) < 2 && SITES.every(siteReady)) {
+      // also reaches worlds that were built before the button and the boards existed
       building = "hub";
       const p = new Plan(0, meta.sites.hub.y, 0);
-      drawButton(p);
-      drawLimit(p);
+      if (fresh) { wallAndGates(p); drawLimit(p); } // the roads were cut through both
+      else drawHub(p); // no clearing: people may stand there
+      for (const n of NATIONS) drawBoard(new Plan(n.x, meta.sites[n.id].y, n.z, n.turn, p.ops), n.id);
       await execute(p);
-      meta.extras = 1;
+      meta.extras = 2;
       saveMeta();
     }
   } catch (e) {

@@ -1,6 +1,6 @@
 // Roads from the lobby to the nations and on to their spawns, and the fence
 // round every nation. Everything follows the ground.
-import { NATION_HALF, HUB_RADIUS } from "./config.js";
+import { NATION_HALF, HUB_RADIUS, COURT } from "./config.js";
 import { Plan } from "./blocks.js";
 import { nationAt } from "./geo.js";
 import { STYLE } from "./nations.js";
@@ -56,7 +56,10 @@ export function route(n) {
   };
   // the door is a fixed point: round both parts on their own
   const a = even(round(pts.slice(0, door + 1))), b = even(round(pts.slice(door)));
-  return { line: [...a, ...b.slice(1)], door: a.length - 1 };
+  const line = [...a, ...b.slice(1)];
+  // the way north runs straight between the two towers and swings out behind them
+  if (n.gz < 0 && !n.gx) for (const p of line) if (p[1] > COURT.z0 - 24) p[0] *= smooth(Math.max(0, (COURT.z0 - 1 - p[1]) / 23));
+  return { line, door: a.length - 1 };
 }
 
 /** Smooth heights along a line, never steeper than `slope`, fixed at the ends (when given). */
