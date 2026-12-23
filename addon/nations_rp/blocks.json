@@ -51,5 +51,86 @@
   },
   "nations:panel_japan": {
     "sound": "cloth"
+  },
+  "nations:sp_chicken": {
+    "sound": "metal"
+  },
+  "nations:sp_pig": {
+    "sound": "metal"
+  },
+  "nations:sp_squid": {
+    "sound": "metal"
+  },
+  "nations:sp_sheep": {
+    "sound": "metal"
+  },
+  "nations:sp_zombie": {
+    "sound": "metal"
+  },
+  "nations:sp_skeleton": {
+    "sound": "metal"
+  },
+  "nations:sp_spider": {
+    "sound": "metal"
+  },
+  "nations:sp_husk": {
+    "sound": "metal"
+  },
+  "nations:sp_cow": {
+    "sound": "metal"
+  },
+  "nations:sp_cave_spider": {
+    "sound": "metal"
+  },
+  "nations:sp_drowned": {
+    "sound": "metal"
+  },
+  "nations:sp_stray": {
+    "sound": "metal"
+  },
+  "nations:sp_slime": {
+    "sound": "metal"
+  },
+  "nations:sp_zombie_pigman": {
+    "sound": "metal"
+  },
+  "nations:sp_creeper": {
+    "sound": "metal"
+  },
+  "nations:sp_glow_squid": {
+    "sound": "metal"
+  },
+  "nations:sp_magma_cube": {
+    "sound": "metal"
+  },
+  "nations:sp_witch": {
+    "sound": "metal"
+  },
+  "nations:sp_enderman": {
+    "sound": "metal"
+  },
+  "nations:sp_guardian": {
+    "sound": "metal"
+  },
+  "nations:sp_blaze": {
+    "sound": "metal"
+  },
+  "nations:sp_ghast": {
+    "sound": "metal"
+  },
+  "nations:sp_wither_skeleton": {
+    "sound": "metal"
+  },
+  "nations:sp_iron_golem": {
+    "sound": "metal"
+  },
+  "nations:fm_sugarcane": {
+    "sound": "metal"
+  },
+  "nations:fm_cobblestone": {
+    "sound": "metal"
+  },
+  "nations:fm_gold": {
+    "sound": "metal"
   }
 }

@@ -8,7 +8,7 @@ const S = "../addon/nations_bp/scripts/";
 await import(S + "main.js");
 const geo = await import(S + "geo.js"), P = await import(S + "politics.js"), store = await import(S + "store.js");
 const sites = await import(S + "sites.js"), C = await import(S + "config.js"), roads = await import(S + "roads.js"), { gateOf } = await import(S + "lobby.js");
-const { SELL, BUY } = await import(S + "market.js");
+const [shop, ah, items, prices, rewards, spawners, magic, visits] = await Promise.all(["shop", "auction", "items", "prices", "rewards", "spawners", "magic", "visits"].map((f) => import(`${S}${f}.js`)));
 const ow = world.getDimension("minecraft:overworld");
 let n = 0;
 const ok = (name, v = true) => { assert.ok(v, name); n++; console.log("ok -", name); };
@@ -17,7 +17,7 @@ const put = (p, x, z, y = 90) => { p.location = { x, y, z }; };
 
 /* commands */
 const cmds = {};
-system.beforeEvents.startup.fire({ customCommandRegistry: { registerCommand: (c, f) => (cmds[c.name] = f) } });
+system.beforeEvents.startup.fire({ customCommandRegistry: { registerEnum() {}, registerCommand: (c, f) => (cmds[c.name] = f) } });
 const cmd = (p, name, ...a) => cmds[`nations:${name}`]({ sourceEntity: p }, ...a);
 
 /* geometry */
@@ -130,7 +130,7 @@ put(ali, 0, 300); await tick(40); ok("the place and what counts there are in the
   ok(`the button leads to free land (${Math.round(l.x)}, ${Math.round(l.z)})`, k.kind === "sector" && ow.id_(Math.floor(l.x), l.y - 1, Math.floor(l.z)) === "minecraft:grass_block" && ow.id_(Math.floor(l.x), l.y, Math.floor(l.z)) === "minecraft:air");
   ok("she can gather there without a nation", !brk(zoe, Math.floor(l.x), Math.floor(l.z)));
   disconnect(zoe); const z2 = connect("Zoe", { ...l }); z2.id = zoe.id; await tick(5);
-  put(z2, 0, 2, y + 1); press(z2); await tick(60); ok("a minute between two trips", z2.location.z === 2 && z2.log.at(-1).includes("انتظر")); skipTime(61000); press(z2); await tick(3); put(z2, 0, 300); await tick(100); ok("walking away cancels it", z2.location.z === 300);
+  put(z2, 0, 2, y + 1); press(z2); await tick(60); ok("a minute between two trips", z2.location.z === 2 && z2.log.some((t) => t.includes("انتظر"))); skipTime(61000); press(z2); await tick(3); put(z2, 0, 300); await tick(100); ok("walking away cancels it", z2.location.z === 300);
   button(z2, "الرجوع للوبي"); await tick(130); ok("back to the lobby from the passport", geo.zoneAt(Math.floor(z2.location.x), Math.floor(z2.location.z)).kind === "hub");
   const many = Array.from({ length: 30 }, (_, i) => connect(`W${i}`)); await tick(70); many.forEach((p, i) => { put(p, 0, 3, y + 1); press(p, ...[[0, 1], [0, -1], [1, 0], [-1, 0]][i % 4]); }); let peak = 0; for (let i = 0; i < 90; i++) { await tick(20); peak = Math.max(peak, world.tickingAreaManager.chunkCount); }
   ok(`30 at once all get a place of their own, ${peak} chunks loading at most`, peak <= 3 && many.every((p) => geo.zoneAt(Math.floor(p.location.x), Math.floor(p.location.z)).kind === "sector") && new Set(many.map((p) => p.location.x + "," + p.location.z)).size === 30);
@@ -152,21 +152,83 @@ hans.hp = ali.hp = omar.hp = 20; put(ali, 4400, 4400); put(hans, 4401, 4400); hi
 cmd(ali, "hub"); await tick(3); ok("no teleport in combat", ali.log.at(-1).includes("بقتال"));
 
 /* money */
-const pr = store.players.get(ali.id); P.money(ali.id, 10000);
-ali.inv.s[20] = new mc.ItemStack("minecraft:diamond", 10); const m0 = pr.money;
-button(ali, "السوق", "بيع", "ألماس x10"); await tick(5);
-ok("selling pays price minus tax", pr.money === m0 + 1200 - 60 && store.nations.iraq.treasury === 60 && !ali.inv.s[20]);
-const m1 = pr.money; button(ali, "السوق", "شراء", "ستيك"); await tick(5); ok("buying", pr.money === m1 - 80);
+skipTime(16000); put(ali, 4400, 4400); const pr = store.players.get(ali.id); P.money(ali.id, 10000);
+const W = (id) => prices.wares.get(`minecraft:${id}`), dia = W("diamond");
+ali.inv.s = Array(36); ali.inv.s[20] = new mc.ItemStack("minecraft:diamond", 10); const m0 = pr.money;
+cmd(ali, "sell"); ali.forms = ["~§fDiamond\n", "بيع الكل"]; await tick(5);
+{ const all = dia.sell * 10, tax = Math.floor(all * 0.05); ok("selling pays price minus tax", pr.money === m0 + all - tax && store.nations.iraq.treasury === tax && !ali.inv.s[20]); P.treasury("iraq", 60 - tax); }
+P.money(ali.id, 20000 - pr.money); const m1 = pr.money; button(ali, "المتجر", "§bالمعادن", "~§fDiamond\n", "شراء x1"); await tick(5); ok("buying", pr.money === m1 - dia.buy && items.count(ali, "minecraft:diamond") === 1);
 button(ali, "دولتي", "تبرع", ["٨٠٠٠"]); await tick(5); ok("donation with Arabic digits", store.nations.iraq.treasury === 8060);
 button(ali, "دولتي", "تبرع", ["99999999"]); await tick(5); ok("cannot donate more than you have", store.nations.iraq.treasury === 8060);
 button(ali, "تحويل", "Hans", ["100"]); await tick(5); ok("player transfer", store.players.get(hans.id).money === C.START_MONEY + 100);
-for (const [t, , a, price] of BUY) { const s = SELL.find((v) => v[0] === t); assert.ok(!s || s[2] * a < price, t); new mc.ItemStack(`minecraft:${t}`); }
-for (const [t] of SELL) new mc.ItemStack(`minecraft:${t}`);
-ok("no buy-and-resell loop, all goods exist");
+{ // everything on the list exists; nothing sells for what it costs, not after crafting either
+  for (const w of prices.wares.values()) { new mc.ItemStack(w.id); assert.ok(w.sell < w.buy, w.id); assert.ok(existsSync(`addon/nations_rp/${w.icon}.png`) || !process.env.SAMPLES || ["png", "tga"].some((e) => existsSync(`${process.env.SAMPLES}/resource_pack/${w.icon}.${e}`)), `${w.id} ${w.icon}`); }
+  ok(`${prices.wares.size} goods exist, have a picture and never sell for their price`);
+  if (process.env.SAMPLES) { const { loops } = await import("./loops.mjs"); assert.deepEqual(loops(prices.wares), []); ok("no money from buying, crafting and selling"); }
+  for (const c of rewards.CRATES) { let ev = 0; const sum = c.prizes.reduce((s, z) => s + z[0], 0); for (const z of c.prizes) { let v = typeof z[1] === "number" ? z[1] : z[1].startsWith("key:") ? rewards.CRATES.find((k) => k.id === z[1].slice(4)).price : 0; if (!v) { const it = items.make(`minecraft:${z[1]}`, z[2], z[3], z[4]); v = shop.gearWorth(it) || (W(z[1])?.sell ?? 0) * z[2]; } ev += (v * z[0]) / sum; } assert.ok(ev < c.price, `${c.id} ${ev}`); console.log(`   crate ${c.id}: gives back ${Math.round((ev / c.price) * 100)}%`); }
+  ok("crates pay back less than they cost");
+  for (const [, name, price, rate, , , loot] of (await import(S + "spawnerdata.js")).GENERATORS) { const hour = rate * loot.reduce((s, [id, a, b, ch]) => s + ch * ((a + b) / 2) * (prices.wares.get(id)?.sell ?? 0), 0); assert.ok(price / hour > 100, name); }
+  ok("a spawner needs days to earn its price");
+  const inv = ali.inv, hand = (it) => { ali.selectedSlotIndex = 0; inv.setItem(0, it); };
+  /* what may not be sold by accident */
+  inv.s = Array(36); hand(new mc.ItemStack("minecraft:cobblestone", 64)); inv.setItem(9, new mc.ItemStack("minecraft:cobblestone", 64)); const named = new mc.ItemStack("minecraft:cobblestone", 5); named.nameTag = "تذكار"; inv.setItem(10, named);
+  const sw = items.make("minecraft:diamond_sword", 1, { sharpness: 5 }); inv.setItem(11, sw); let m = pr.money; cmd(ali, "sell", "all"); await tick(2);
+  ok("sell all leaves the hotbar, named and enchanted things", inv.s[0] && !inv.s[9] && inv.s[10] && inv.s[11] && pr.money > m);
+  const worn = sw.clone(); worn.wear = 900; ok("wear and enchantments count", shop.gearWorth(sw) > W("diamond_sword").sell && shop.gearWorth(worn) < shop.gearWorth(sw) / 5);
+  m = pr.money; hand(sw); ali.forms = ["لا"]; cmd(ali, "sell", "hand"); await tick(3); const kept = !!inv.s[0]; ali.forms = [() => { inv.setItem(0, new mc.ItemStack("minecraft:netherite_sword")); return 29; }]; cmd(ali, "sell", "hand"); await tick(3); ok("gear asks first, and a swapped item is not sold", kept && inv.s[0]?.typeId === "minecraft:netherite_sword" && pr.money === m);
+  hand(sw); ali.forms = ["نعم"]; cmd(ali, "sell", "hand"); await tick(3); ok("then it is sold", !inv.s[0] && pr.money > m);
+  inv.s = Array(36); inv.setItem(9, new mc.ItemStack("minecraft:dirt", 64)); m = pr.money; ali.forms = [() => { inv.setItem(9, new mc.ItemStack("minecraft:diamond", 64)); return 63; }]; cmd(ali, "sell"); await tick(3); ok("a slot that changed under the menu is not sold", inv.s[9].typeId === "minecraft:diamond" && pr.money === m);
+  inv.s = Array(36).fill(0).map(() => new mc.ItemStack("minecraft:dirt", 64)); P.money(ali.id, 1e6); m = pr.money; shop.buy(ali, W("diamond"), 1); ok("a full bag costs nothing", pr.money === m); inv.s = Array(36);
+  shop.buy(ali, W("ender_pearl"), 64); ok("goods come in proper stacks", items.count(ali, "minecraft:ender_pearl") === 64 && inv.s.filter(Boolean).every((i) => i.amount <= 16)); inv.s = Array(36);
+  ok("search knows both languages", shop.find("الماس").some((w) => w.id === "minecraft:diamond") && shop.find("diamond sword").length > 0 && !shop.find("zzzz").length);
+  /* auto sell listens only while somebody uses it */
+  const sig = world.afterEvents.playerInventoryItemChange; ok("nobody uses auto sell: nobody listens", sig.subs.length === 0);
+  inv.setItem(9, new mc.ItemStack("minecraft:cobblestone", 1)); ali.forms = [63]; cmd(ali, "autosell"); await tick(3); ok("auto sell is on", pr.auto.on && sig.subs.length === 1);
+  m = pr.money; stats.props = 0; for (let i = 0; i < 20; i++) inv.addItem(new mc.ItemStack("minecraft:cobblestone", 8)); await tick(30); ok("twenty pick-ups are one sale", !items.count(ali, "minecraft:cobblestone") && pr.money > m && ali.log.length > 0);
+  ali.forms = [40]; cmd(ali, "autosell"); await tick(3); ok("switched off, nothing listens", !pr.auto.on && sig.subs.length === 0);
+  /* auction house */
+  inv.s = Array(36); hand(sw); cmd(ali, "ah", "sell", 5000); await tick(3); const [id] = [...store.listings.keys()], hr = store.players.get(hans.id);
+  ok("listed, one record of its own", store.listings.size === 1 && !inv.s[0]); await tick(20); ok("and saved", JSON.parse(props.get(`a:${id}`)).p === 5000);
+  ah.take(hans, id, 5000); ok("too poor", store.listings.has(id) && !hans.inv.s.some((i) => i?.typeId === "minecraft:diamond_sword")); P.money(hans.id, 9900); hans.inv.s = Array(36).fill(0).map(() => new mc.ItemStack("minecraft:dirt", 64)); const h0 = hr.money; ah.take(hans, id, 5000); ok("a full bag buys nothing", store.listings.has(id) && hr.money === h0); hans.inv.s = Array(36);
+  m = pr.money; disconnect(ali); hans.forms = [9, "شراء"]; cmd(hans, "ah"); await tick(4); ah.take(hans, id, 5000);
+  ok("bought once, the seller is paid while away", hr.money === h0 - 5000 && pr.money === m + 5000 && store.listings.size === 0 && hans.inv.s.filter((i) => i?.typeId === "minecraft:diamond_sword" && i.ench[0].level === 5).length === 1);
+  const ali2 = connect("Ali", ali.location); ok("(new session)", true); disconnect(ali2); store.players.delete(ali2.id); ali.isValid = true; mc.rejoin(ali); await tick(5); ok("and hears of it on the next visit", ali.log.some((t) => t.includes("[المزاد]") && t.includes("Hans")) && !pr.mail); P.money(hans.id, C.START_MONEY + 100 - hr.money); hans.inv.s = Array(36);
+  await tick(20); ok("its record is gone", !props.has(`a:${id}`));
+  for (const [t, f] of [["minecraft:potion"], ["nations:passport"], ["minecraft:shield", (i) => (i.lockMode = "slot")], ["minecraft:white_shulker_box", (i) => (i.full = true)], ["minecraft:filled_map"]]) { const it = new mc.ItemStack(t); f?.(it); assert.ok(items.cannotPack(it), t); } ok("things that would lose their contents are refused");
+  for (let i = 0; i < 12; i++) { hand(new mc.ItemStack("minecraft:dirt", 1)); cmd(ali, "ah", "sell", 10); await tick(2); } ok("ten listings each", store.listings.size === C.MAX_LISTINGS && inv.s[0]);
+  skipTime((C.LISTING_HOURS + 1) * 3600000); inv.s = Array(36); ah.take(hans, [...store.listings.keys()][0], 10); ok("over after two days", store.listings.size === 10); for (let i = 0; i < 10; i++) { ali.forms = [45, 0]; cmd(ali, "ah"); await tick(4); } ok("unsold things come back", store.listings.size === 0 && items.count(ali, "minecraft:dirt") === 10);
+  /* magic */
+  inv.s = Array(36); hand(new mc.ItemStack("minecraft:diamond_pickaxe")); m = pr.money; ali.forms = ["سحر اللي بإيدي", "Efficiency I", "Efficiency II"]; cmd(ali, "shop"); await tick(5); ok("enchanting step by step costs the same as at once", inv.s[0].ench[0].level === 2 && pr.money === m - magic.enchantPrice("efficiency", 2));
+  P.money(ali.id, 1e7); ali.forms = ["أطقم الدروع", "ألماس"]; cmd(ali, "shop"); await tick(4); ok("a full armour set", inv.s.filter((i) => /diamond_(helmet|chest|legg|boots)/.test(i?.typeId ?? "") && i.ench.length >= 3).length === 4);
+  /* daily, kits, crates, bounty */
+  inv.s = Array(36); m = pr.money; ali.forms = [19]; cmd(ali, "daily"); await tick(3); ali.forms = [19]; cmd(ali, "daily"); await tick(3); ok("one reward a day", pr.money === m + 1000); skipTime(86400000); ali.forms = [20]; cmd(ali, "daily"); await tick(3); ok("the second day pays more", pr.money === m + 2500); skipTime(3 * 86400000); ali.forms = [19]; cmd(ali, "daily"); await tick(3); ok("a missed day starts over", pr.money === m + 3500 && pr.daily.run === 1);
+  ali.forms = [20]; cmd(ali, "kit"); await tick(3); const got = inv.s.filter(Boolean).length; ali.forms = [20]; cmd(ali, "kit"); await tick(3); ok("the starter kit comes once", got === 8 && inv.s.filter(Boolean).length === 8);
+  inv.s = Array(36); m = pr.money; ali.forms = [19, "شراء مفتاح", "افتح الصندوق"]; cmd(ali, "crates"); await tick(6); ok("a key opens one crate", pr.keys.common === 0); for (const c of rewards.CRATES) { let at = 0; const sum = c.prizes.reduce((s, z) => s + z[0], 0); for (const z of c.prizes) { inv.s = Array(36); rewards.addKey(ali.id, c.id, 1); rewards.unlock(ali, c, (at + z[0] / 2) / sum); at += z[0]; assert.ok(typeof z[1] === "number" || z[1].startsWith("key:") || inv.s[0].typeId === `minecraft:${z[1]}`, z[1]); } } ok("every prize can be won");
+  rewards.placeBounty(ali, hans.id, 5000); m = pr.money; const die = (a, b) => world.afterEvents.entityDie.fire({ deadEntity: b, damageSource: { damagingEntity: a } }); put(hans, 4400, 4400); put(ali, 4401, 4400); const h1 = hr.deaths, k1 = pr.kills; die(omar, omar); die(ali, hans); await tick(2); ok("the bounty is paid once", pr.money >= m + 5000 && !hr.bounty); hr.deaths = h1; pr.kills = k1; store.players.get(omar.id).deaths = 0;
+  /* homes and visits */
+  put(ali, 4410, 4400, 100); cmd(ali, "sethome", "مزرعة"); await tick(2); put(ali, 0, 0, 80); cmd(ali, "sethome", "لوبي"); await tick(2); put(ali, de.x + 60, de.z); cmd(ali, "sethome", "عدو"); await tick(2); ok("homes only at home or in open land", Object.keys(pr.homes).join() === "مزرعة"); put(ali, 0, 300); skipTime(16000); cmd(ali, "home", "مزرعة"); await tick(130); ok("home", Math.floor(ali.location.x) === 4410);
+  put(omar, 100, 1100, 121); cmd(ali, "tpa", "oma"); await tick(2); cmd(omar, "tpaccept"); await tick(130); ok("visit", ali.location.x === 100); cmd(ali, "tpa", "Omar"); await tick(2); cmd(omar, "tpdeny"); await tick(130); ok("or not", ali.log.at(-1).includes("رفض"));
+  put(ali, 4000, 4000, 90); world.afterEvents.entityDie.fire({ deadEntity: ali, damageSource: {} }); put(ali, 0, 0); cmd(ali, "back"); await tick(130); ok("back to where you died", Math.floor(ali.location.x) === 4000); pr.deaths = 0;
+  /* digging */
+  { put(ali, 4400, 4400, 100); const X = 4400, Z = 4400; for (let i = 0; i < 6; i++) ow.setBlockType({ x: X, y: 100 + i, z: Z }, "minecraft:oak_log"); ow.setBlockType({ x: X, y: 106, z: Z }, "minecraft:oak_leaves");
+    const dig = (x, y, z, id, tool) => { hand(tool); ow.setBlockType({ x, y, z }, "minecraft:air"); world.afterEvents.playerBreakBlock.fire({ player: ali, block: ow.getBlock({ x, y, z }), dimension: ow, brokenBlockPermutation: { type: { id }, getTags: () => ["minecraft:is_pickaxe_item_destructible"] }, itemStackBeforeBreak: tool }); };
+    dig(X, 100, Z, "minecraft:oak_log", new mc.ItemStack("minecraft:diamond_axe")); ok("standing: one log", ow.id_(X, 101, Z) === "minecraft:oak_log"); ali.isSneaking = true; ow.items = []; dig(X, 100, Z, "minecraft:oak_log", new mc.ItemStack("minecraft:diamond_axe")); ok("sneaking: the whole tree, in one pile, with wear", ow.id_(X, 105, Z) === "minecraft:air" && ow.items.length === 1 && ow.items[0].amount === 5 && inv.s[0].wear === 5);
+    for (let i = 0; i < 4; i++) ow.setBlockType({ x: X + i, y: 100, z: Z }, "minecraft:diamond_ore"); dig(X, 100, Z, "minecraft:diamond_ore", new mc.ItemStack("minecraft:stone_pickaxe")); ok("a weak tool gets no vein", ow.id_(X + 1, 100, Z) === "minecraft:diamond_ore"); dig(X, 100, Z, "minecraft:diamond_ore", new mc.ItemStack("minecraft:diamond_pickaxe")); ok("a good one does", ow.id_(X + 3, 100, Z) === "minecraft:air"); ali.isSneaking = false;
+    const F = iq.x - 399, wall = (x) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) ow.setBlockType({ x: x + a, y: 120 + b, z: iq.z + 30 }, "minecraft:stone"); }; put(ali, F + 4, iq.z + 30, 120); await tick(2); pr.dig = { hammer: Date.now() + 1e6 }; wall(F + 4); dig(F + 4, 120, iq.z + 30, "minecraft:stone", new mc.ItemStack("minecraft:diamond_pickaxe")); const nine = ow.id_(F + 5, 121, iq.z + 30) === "minecraft:air"; wall(F + 2); dig(F + 2, 120, iq.z + 30, "minecraft:stone", new mc.ItemStack("minecraft:diamond_pickaxe")); ok("the hammer digs nine, but never into the fence", nine && [0, 1, 2, 3].filter((d) => ow.id_(F + d, 121, iq.z + 30) === "minecraft:stone").every((_, i, l) => l.length > 0)); wall(F + 4); skipTime(2e6); dig(F + 4, 120, iq.z + 30, "minecraft:stone", new mc.ItemStack("minecraft:diamond_pickaxe")); ok("until the rent is over", ow.id_(F + 5, 121, iq.z + 30) === "minecraft:stone"); }
+  /* spawners */
+  { inv.s = Array(36); const G = "nations:sp_zombie", X = iq.x + 60, Z = iq.z + 60, key = `overworld,${X},100,${Z}`; put(ali, X, Z, 100); await tick(1); inv.addItem(new mc.ItemStack(G, 5));
+    const place = (p, x, z) => { ow.setBlockType({ x, y: 100, z }, G); world.afterEvents.playerPlaceBlock.fire({ player: p, block: ow.getBlock({ x, y: 100, z }), dimension: ow }); };
+    ok("only at home", use(ali, 0, 300, "stone", G) && !use(ali, X, Z, "stone", G)); place(ali, X, Z); await tick(2); const g = store.gens.get(key); ok("placed", g?.n === 1);
+    skipTime(3600000); await tick(1); ali.forms = [51]; spawners.openGen(ali, key, ow.getBlock({ x: X, y: 100, z: Z })); await tick(3); ok("an hour's loot, worked out when opened", g.u > 0 && Object.values(g.s).some((v) => v > 0)); ok("more of them stack in one block", g.n === 6 && !items.count(ali, G));
+    const omarSees = seen.length; spawners.openGen(omar, key, ow.getBlock({ x: X, y: 100, z: Z })); ok("nobody else opens it", seen.length === omarSees); skipTime(100 * 3600000); spawners.settle(g); const full = JSON.stringify(g.s); skipTime(100 * 3600000); spawners.settle(g); ok("the store has an end", JSON.stringify(g.s) === full);
+    m = pr.money; ali.forms = ["بيع الكل", 49]; spawners.openGen(ali, key, ow.getBlock({ x: X, y: 100, z: Z })); await tick(4); ok("sold and emptied", pr.money > m && !Object.keys(g.s).length && ali.xp > 0 && g.u === 0); await tick(20); ok("saved", JSON.parse(props.get(`g:${key}`)).n === 6);
+    const e = world.beforeEvents.playerBreakBlock.fire({ player: ali, block: ow.getBlock({ x: X, y: 100, z: Z }), cancel: false }); await tick(3); ok("breaking gives all of them back", e.cancel && items.count(ali, G) === 6 && !store.gens.has(key) && ow.id_(X, 100, Z) === "minecraft:air"); inv.s = Array(36);
+    const xs = []; for (let i = 0; i < 9; i++) place(ali, X + i - 4, Z + 1), xs.push(X + i - 4); await tick(2); ok("six each", store.gens.size === C.GEN_EACH && items.count(ali, G) === 3); for (const k of [...store.gens.keys()]) store.gens.delete(k); for (const x of xs) ow.setBlockType({ x, y: 100, z: Z + 1 }, "minecraft:air"); inv.s = Array(36); }
+  put(ali, 4400, 4400); put(hans, 100, 1100); put(omar, 4000, 100); P.money(ali.id, 20000 - pr.money); P.treasury("iraq", 8060 - store.nations.iraq.treasury); P.money(hans.id, C.START_MONEY + 100 - hr.money); skipTime(16000); }
 
 /* sectors */
 put(ali, 4400, 4400); button(ali, "دولتي", "ضم القطاع"); await tick(5);
-ok("sector claimed", store.claims["17,17"] === "iraq" && store.nations.iraq.treasury === 6560 && brk(hans, 4400, 4400) && !brk(omar, 4400, 4400));
+ok("sector claimed", store.claims["17,17"] === "iraq" && store.nations.iraq.treasury === 8060 - C.SECTOR_COST && brk(hans, 4400, 4400) && !brk(omar, 4400, 4400));
 
 /* giant flag */
 put(ali, 100, 1100, 121); ali.yaw = 180; const m2 = pr.money;
@@ -175,6 +237,7 @@ ok("giant flag is built", pr.money === m2 - C.BIG_FLAG_COST && ow.id_(100, 121 +
 button(ali, "الأعلام", "علم عملاق"); await tick(5); ok("refuses an occupied place", pr.money === m2 - C.BIG_FLAG_COST);
 
 /* war */
+P.treasury("iraq", 14560 - store.nations.iraq.treasury);
 button(ali, "الحرب", "ألمانيا", "إعلان الحرب", "نعم"); await tick(5);
 ok("war declared", P.warOf("iraq")?.phase === "prep" && store.nations.iraq.treasury === 4560);
 put(hans, iq.x + 90, iq.z); put(ali, iq.x + 91, iq.z); ok("no fighting while preparing", !hit(ali, hans));
@@ -250,7 +313,7 @@ const walk = async (start, path, depth) => {
 await walk(() => world.afterEvents.itemUse.fire({ source: op, itemStack: { typeId: "nations:passport" } }), [], 2);
 await walk(() => cmd(op, "nadmin"), [], 2);
 const RP = "addon/nations_rp/", vanilla = process.env.SAMPLES;
-for (const i of icons) assert.ok(existsSync(`${RP}${i}.png`) || (vanilla ? existsSync(`${vanilla}/resource_pack/${i}.png`) : !i.includes("nations")), i);
+for (const i of icons) assert.ok(existsSync(`${RP}${i}.png`) || (vanilla ? existsSync(`${vanilla}/resource_pack/${i}.png`) || existsSync(`${vanilla}/resource_pack/${i}.tga`) : !i.includes("nations")), i);
 ok(`${visited} menu paths open without errors`);
 
 /* restart mid-build resumes */
@@ -258,5 +321,7 @@ store.meta.sites.iraq.done = 0; await sites.buildSites; const pr2 = sites.buildS
 assert.deepEqual(stats.warnings, []); ok("no warnings logged");
 ok("no title was ever put across anybody's view", stats.titles === 0);
 { await tick(5); store.meta.ranking = false; const hudm = await import(S + "hud.js"); hudm.ranking(); ok("the ranking stays off the screen unless an admin wants it", world.scoreboard.slot === undefined); store.meta.ranking = true; hudm.ranking(); ok("and can be shown", world.scoreboard.slot?.objective.id === "nations_power"); store.meta.ranking = false; hudm.ranking(); ok("and hidden again", world.scoreboard.slot === undefined); }
+{ store.listings.set("t1", { s: op.id, p: 5, t: 1, e: Date.now() + 1e6, i: { i: "minecraft:dirt", n: 3 } }); store.saveListing("t1"); store.gens.set("overworld,1,2,3", { k: "nations:sp_zombie", o: op.id, n: 2, t: Date.now(), f: 0, u: 0, x: 0, s: {} }); store.saveGen("overworld,1,2,3"); await tick(20); store.listings.clear(); store.gens.clear(); store.load(); ok("listings and spawners survive a restart", store.listings.get("t1").i.n === 3 && store.gens.get("overworld,1,2,3").n === 2); }
+if (process.env.DUMP) { for (const [k, f] of [["shop", () => shop.openShop(op)], ["ah", () => ah.openAuction(op)], ["daily", () => rewards.openDaily(op)], ["crates", () => rewards.openCrates(op)]]) { op.lastForm = undefined; op.inv.s = Array(36); op.inv.setItem(9, new mc.ItemStack("minecraft:diamond", 12)); await tick(400); f(); await tick(2); writeFileSync(`${process.env.DUMP}/${k}.json`, JSON.stringify(op.lastForm)); } }
 console.log(`\n${n} checks passed`);
 process.exit(0);

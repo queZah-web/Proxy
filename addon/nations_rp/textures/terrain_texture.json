@@ -51,6 +51,123 @@
     },
     "nations_panel_japan": {
       "textures": "textures/nations/blocks/panel_japan"
+    },
+    "smp_spawner_cage": {
+      "textures": "textures/blocks/mob_spawner"
+    },
+    "smp_mob_chicken": {
+      "textures": "textures/smp/mobs/chicken"
+    },
+    "smp_mob_pig": {
+      "textures": "textures/smp/mobs/pig"
+    },
+    "smp_mob_squid": {
+      "textures": "textures/smp/mobs/squid"
+    },
+    "smp_mob_sheep": {
+      "textures": "textures/smp/mobs/sheep"
+    },
+    "smp_mob_zombie": {
+      "textures": "textures/smp/mobs/zombie"
+    },
+    "smp_mob_skeleton": {
+      "textures": "textures/smp/mobs/skeleton"
+    },
+    "smp_mob_spider": {
+      "textures": "textures/smp/mobs/spider"
+    },
+    "smp_mob_husk": {
+      "textures": "textures/smp/mobs/husk"
+    },
+    "smp_mob_cow": {
+      "textures": "textures/smp/mobs/cow"
+    },
+    "smp_mob_cave_spider": {
+      "textures": "textures/smp/mobs/cave_spider"
+    },
+    "smp_mob_drowned": {
+      "textures": "textures/smp/mobs/drowned"
+    },
+    "smp_mob_stray": {
+      "textures": "textures/smp/mobs/stray"
+    },
+    "smp_mob_slime": {
+      "textures": "textures/smp/mobs/slime"
+    },
+    "smp_mob_zombie_pigman": {
+      "textures": "textures/smp/mobs/zombie_pigman"
+    },
+    "smp_mob_creeper": {
+      "textures": "textures/smp/mobs/creeper"
+    },
+    "smp_mob_glow_squid": {
+      "textures": "textures/smp/mobs/glow_squid"
+    },
+    "smp_mob_magma_cube": {
+      "textures": "textures/smp/mobs/magma_cube"
+    },
+    "smp_mob_witch": {
+      "textures": "textures/smp/mobs/witch"
+    },
+    "smp_mob_enderman": {
+      "textures": "textures/smp/mobs/enderman"
+    },
+    "smp_mob_guardian": {
+      "textures": "textures/smp/mobs/guardian"
+    },
+    "smp_mob_blaze": {
+      "textures": "textures/smp/mobs/blaze"
+    },
+    "smp_mob_ghast": {
+      "textures": "textures/smp/mobs/ghast"
+    },
+    "smp_mob_wither_skeleton": {
+      "textures": "textures/smp/mobs/wither_skeleton"
+    },
+    "smp_mob_iron_golem": {
+      "textures": "textures/smp/mobs/iron_golem"
+    },
+    "smp_farm_bone_side": {
+      "textures": "textures/smp/farm/bone_side"
+    },
+    "smp_farm_bone_top": {
+      "textures": "textures/smp/farm/bone_top"
+    },
+    "smp_farm_cane": {
+      "textures": "textures/smp/farm/cane"
+    },
+    "smp_farm_sand": {
+      "textures": "textures/smp/farm/sand"
+    },
+    "smp_farm_water": {
+      "textures": "textures/smp/farm/water"
+    },
+    "smp_farm_cobble": {
+      "textures": "textures/smp/farm/cobble"
+    },
+    "smp_farm_lava": {
+      "textures": "textures/smp/farm/lava"
+    },
+    "smp_farm_smooth": {
+      "textures": "textures/smp/farm/smooth"
+    },
+    "smp_farm_stonebrick": {
+      "textures": "textures/smp/farm/stonebrick"
+    },
+    "smp_farm_gold": {
+      "textures": "textures/smp/farm/gold"
+    },
+    "smp_farm_magma": {
+      "textures": "textures/smp/farm/magma"
+    },
+    "smp_farm_netherbrick": {
+      "textures": "textures/smp/farm/netherbrick"
+    },
+    "smp_farm_obsidian": {
+      "textures": "textures/smp/farm/obsidian"
+    },
+    "smp_farm_portal": {
+      "textures": "textures/smp/farm/portal"
     }
   }
 }

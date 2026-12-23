@@ -2,10 +2,11 @@
 // events to run the add-on for hours of game time in seconds. It is strict on
 // purpose: unknown block ids, oversized fills, unloaded chunks and world edits
 // inside before-events throw, as they do in the game.
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 const VALID = new Set(JSON.parse(readFileSync(new URL("./ids.json", import.meta.url), "utf8")));
 for (const n of ["france", "germany", "russia", "mongolia", "italy", "china", "turkey", "japan", "algeria", "egypt", "iraq", "uae"]) { VALID.add(`nations:flag_${n}`); VALID.add(`nations:panel_${n}`); }
 VALID.add("nations:passport");
+for (const f of readdirSync(new URL("../../addon/nations_bp/blocks", import.meta.url))) if (/^(sp|fm)_/.test(f)) VALID.add(`nations:${f.slice(0, -5)}`);
 
 const STATES = JSON.parse(readFileSync(new URL("./states.json", import.meta.url), "utf8"));
 
@@ -17,7 +18,7 @@ export const stats = { fills: 0, volume: 0, tickVolume: 0, maxTickVolume: 0, pro
 class Signal {
   subs = [];
   constructor(before = false) { this.before = before; }
-  subscribe(cb, opt) { this.subs.push([cb, opt]); return cb; }
+  subscribe(cb, opt) { this.subs.push([cb, opt]); return cb; } unsubscribe(cb) { this.subs = this.subs.filter(([c]) => c !== cb); }
   fire(ev, before = this.before) {
     if (before) restricted++;
     try { for (const [cb] of this.subs) cb(ev); } finally { if (before) restricted--; }
@@ -100,7 +101,7 @@ export class Dimension {
     [x, y, z] = [x, y, z].map(Math.floor);
     if (y < this.heightRange.min || y >= this.heightRange.max || !this.isChunkLoaded({ x, z })) return undefined;
     const d = this;
-    return { x, y, z, location: { x, y, z }, dimension: d, get typeId() { return d.id_(x, y, z); }, get isAir() { return d.raw(x, y, z) === 0; }, below: () => d.getBlock({ x, y: y - 1, z }), above: () => d.getBlock({ x, y: y + 1, z }), getComponent: (c) => (c === "minecraft:sign" && d.id_(x, y, z).endsWith("wall_sign") ? { setText: (t) => stats.signs.push(t) } : undefined), setType: (t) => d.setBlockType({ x, y, z }, t) };
+    return { x, y, z, location: { x, y, z }, dimension: d, get typeId() { return d.id_(x, y, z); }, isValid: true, isLiquid: false, getTags: () => (/stone|_ore|deepslate/.test(d.id_(x, y, z)) ? ["minecraft:is_pickaxe_item_destructible"] : /grass|dirt/.test(d.id_(x, y, z)) ? ["minecraft:is_shovel_item_destructible"] : []), get isAir() { return d.raw(x, y, z) === 0; }, below: () => d.getBlock({ x, y: y - 1, z }), above: () => d.getBlock({ x, y: y + 1, z }), getComponent: (c) => (c === "minecraft:sign" && d.id_(x, y, z).endsWith("wall_sign") ? { setText: (t) => stats.signs.push(t) } : undefined), setType: (t) => d.setBlockType({ x, y, z }, t) };
   }
   getTopmostBlock({ x, z }) {
     if (!this.isChunkLoaded({ x, z })) throw new Error("LocationInUnloadedChunkError");
@@ -131,7 +132,7 @@ export class Dimension {
   }
   containsBlock(v, f) { const no = f.excludeTypes.map((i) => ids.get(i)); let hit = false; this.each(v, (c, i) => { if (!no.includes(c[i])) { hit = true; return false; } }); return hit; }
   setBlockType(l, t) { free("setBlockType"); check(t); this.each({ from: l, to: l }, (c, i) => { c[i] = num(t); }); }
-  spawnItem() { free("spawnItem"); }
+  items = []; spawnItem(i, l) { free("spawnItem"); if (![l.x, l.y, l.z].every(Number.isFinite)) throw new Error("spawnItem"); this.items.push(i); }
   entities = [];
   spawnEntity(typeId, l) { free("spawnEntity"); if (typeId !== "nations:hologram" || !this.isChunkLoaded(l)) throw new Error(`spawn ${typeId}`); const e = { typeId, location: { ...l }, nameTag: "", isValid: true, teleport(t) { this.location = { ...t }; }, remove: () => { this.entities = this.entities.filter((v) => v !== e); } }; this.entities.push(e); return e; }
   getEntities({ type }) { return this.entities.filter((e) => e.typeId === type); }
@@ -151,29 +152,63 @@ const tickingAreaManager = {
 };
 
 /* ---------- items and players ---------- */
-export class ItemStack { constructor(t, n = 1) { this.typeId = check(t); this.amount = n; this.maxAmount = /pickaxe|_axe|sword|passport|elytra|totem|shulker/.test(t) ? 1 : /pearl/.test(t) ? 16 : 64; if (n > this.maxAmount) throw new Error(`stack ${t} x${n}`); } }
+const GEAR = /_(pickaxe|axe|shovel|hoe|sword|helmet|chestplate|leggings|boots)$|:(bow|crossbow|shield|elytra|trident|mace|fishing_rod|shears)$/, SINGLE = /passport|totem|shulker|_bucket$|enchanted_book|potion|saddle|minecart|music_disc|_bed$|boat|banner_pattern|horse_armor|spyglass|flint_and_steel|brush|cake|goat_horn/;
+const LEVELS = { protection: 4, sharpness: 5, unbreaking: 3, mending: 1, efficiency: 5, fortune: 3, looting: 3, fire_aspect: 2, respiration: 3, aqua_affinity: 1, swift_sneak: 3, feather_falling: 4, depth_strider: 3 };
+export class EnchantmentType { constructor(id) { this.id = id; this.maxLevel = LEVELS[id]; } }
+export const EnchantmentTypes = { get: (id) => (LEVELS[id.replace("minecraft:", "")] ? new EnchantmentType(id.replace("minecraft:", "")) : undefined) };
+const FITS = (item, e) => item === "minecraft:enchanted_book" || (/unbreaking|mending/.test(e) ? GEAR.test(item) : /protection/.test(e) ? /helmet|chestplate|leggings|boots/.test(item) : /respiration|aqua/.test(e) ? /helmet/.test(item) : /feather|depth/.test(e) ? /boots/.test(item) : /swift/.test(e) ? /leggings/.test(item) : /efficiency|fortune/.test(e) ? /pickaxe|_axe|shovel|hoe/.test(item) : /sword/.test(item));
+export class ItemStack {
+  lockMode = "none"; keepOnDeath = false; nameTag = undefined; lore = []; ench = []; wear = 0;
+  constructor(t, n = 1) { this.typeId = check(t); this.maxAmount = GEAR.test(t) || SINGLE.test(t) ? 1 : /pearl|:egg$|snowball|_sign$|:bucket$|armor_stand|honey_bottle/.test(t) ? 16 : 64; if (n > this.maxAmount || n < 1 || !Number.isInteger(n)) throw new Error(`stack ${t} x${n}`); this.amount = n; }
+  getLore() { return [...this.lore]; } setLore(l) { this.lore = [...(l ?? [])]; }
+  clone() { return Object.assign(new ItemStack(this.typeId, this.amount), { ...this, lore: [...this.lore], ench: this.ench.map((e) => ({ ...e })) }); }
+  isStackableWith(o) { return this.maxAmount > 1 && o.typeId === this.typeId && o.nameTag === this.nameTag && JSON.stringify(o.lore) === JSON.stringify(this.lore); }
+  getComponent(c) {
+    const it = this;
+    if (c === "minecraft:durability" && GEAR.test(this.typeId)) return { maxDurability: 1000, get damage() { return it.wear; }, set damage(v) { if (v < 0 || v > 1000) throw new Error("damage"); it.wear = v; } };
+    if (c === "minecraft:inventory" && /shulker_box/.test(this.typeId)) return { container: { size: 27, emptySlotsCount: it.full ? 26 : 27 } };
+    if (c !== "minecraft:enchantable" || !(GEAR.test(this.typeId) || this.typeId === "minecraft:enchanted_book")) return undefined;
+    const can = ({ type, level }) => { if (!type) throw new Error("no such enchantment"); return level <= type.maxLevel && FITS(it.typeId, type.id) && !it.ench.some((e) => e.type.id === type.id); };
+    return {
+      getEnchantments: () => it.ench.map((e) => ({ ...e })), getEnchantment: (id) => it.ench.find((e) => e.type.id === (id.id ?? id)), canAddEnchantment: can,
+      addEnchantment: (e) => { if (!can(e)) throw new Error(`enchant ${it.typeId} ${e.type.id} ${e.level}`); it.ench.push(e); }, addEnchantments(l) { l.forEach((e) => this.addEnchantment(e)); },
+      removeEnchantment: (t) => { it.ench = it.ench.filter((e) => e.type.id !== t.id); },
+    };
+  }
+}
+export const Potions = { resolve: (e, d) => { if (!/^minecraft:[a-z_]+$/.test(e) || !["Consume", "ThrownSplash", "ThrownLingering"].includes(d)) throw new Error("potion"); return new ItemStack("minecraft:potion"); } };
+/** Hands out copies, as the game does: changing one does nothing until it is put back. */
 class Container {
   size = 36; s = Array(36);
-  getItem(i) { return this.s[i]; } setItem(i, v) { free("setItem"); this.s[i] = v; }
-  addItem(v) { free("addItem"); const i = [...this.s].findIndex((e) => !e); if (i < 0) return v; this.s[i] = v; }
+  get emptySlotsCount() { return this.size - this.s.filter(Boolean).length; }
+  getItem(i) { return this.s[i]?.clone(); }
+  setItem(i, v) { free("setItem"); this.s[i] = v?.clone(); if (v) this.changed?.(v); }
+  addItem(v) {
+    free("addItem"); let left = v.amount;
+    for (let i = 0; i < this.size && left; i++) { const e = this.s[i]; if (e?.isStackableWith(v) && e.amount < e.maxAmount) { const n = Math.min(left, e.maxAmount - e.amount); e.amount += n; left -= n; } }
+    if (left) { const i = [...this.s].findIndex((e) => !e), c = v.clone(); c.amount = left; if (i < 0) return c; this.s[i] = c; }
+    this.changed?.(v); return undefined;
+  }
 }
 let seq = 1;
 export class Player {
   typeId = "minecraft:player"; isValid = true; isSneaking = false; tags = new Set(); log = []; bar = ""; titles = []; particles = 0; forms = []; hp = 20; yaw = 180;
   constructor(name, at = { x: 0.5, y: 80, z: 0.5 }) {
-    this.name = name; this.nameTag_ = name; this.id = `-${4294967296 * seq++}`; this.location = at; this.dimension = dims["minecraft:overworld"]; this.inv = new Container();
+    this.name = name; this.nameTag_ = name; this.id = `-${4294967296 * seq++}`; this.location = at; this.dimension = dims["minecraft:overworld"]; this.inv = new Container(); this.inv.changed = (itemStack) => queueMicrotask(() => world.afterEvents.playerInventoryItemChange.fire({ player: this, itemStack: itemStack.clone() }));
     this.onScreenDisplay = { setActionBar: (t) => { free("bar"); this.bar = t; }, setTitle: (t, o) => { free("title"); stats.titles++; if (o && !("fadeInDuration" in o && "stayDuration" in o && "fadeOutDuration" in o)) throw new Error("title opts"); this.titles.push(t); } };
   }
   set nameTag(v) { free("nameTag"); this.nameTag_ = v; } get nameTag() { return this.nameTag_; }
   sendMessage(m) { if (typeof m !== "string" || /undefined|NaN|null/.test(m)) throw new Error(`bad message ${m}`); this.log.push(m); }
   teleport(l, o) { free("teleport"); this.location = { x: l.x, y: l.y, z: l.z }; if (o?.dimension) this.dimension = o.dimension; }
   getComponent(c) { return c.endsWith("inventory") ? { container: this.inv } : c.endsWith("health") ? { currentValue: this.hp, resetToMaxValue: () => { free("heal"); this.hp = 20; } } : undefined; }
+  selectedSlotIndex = 0; xp = 0; view = { x: 0, y: 0, z: 1 }; getGameMode() { return "Survival"; } getViewDirection() { return this.view; } addExperience(n) { free("xp"); if (!Number.isInteger(n) || n < 1) throw new Error("xp"); this.xp += n; }
   hasTag(t) { return this.tags.has(t); } addEffect() { free("effect"); } addTag(t) { this.tags.add(t); } removeTag(t) { this.tags.delete(t); }
   setSpawnPoint(s) { free("spawn"); this.spawn = s; } playSound() {} extinguishFire() { free("fire"); return true; } getRotation() { return { x: 0, y: this.yaw }; }
   spawnParticle(id, l, m) { if (!/^nations:border_[xz]$/.test(id)) throw new Error(id); if (!this.dimension.isChunkLoaded(l)) throw new Error("LocationInUnloadedChunkError"); this.particles++; }
 }
 const players = [];
 export function connect(name, at) { const p = new Player(name, at); players.push(p); world.afterEvents.playerSpawn.fire({ player: p, initialSpawn: true }); return p; }
+export function rejoin(p) { players.push(p); world.afterEvents.playerSpawn.fire({ player: p, initialSpawn: true }); }
 export function disconnect(p) { players.splice(players.indexOf(p), 1); p.isValid = false; world.afterEvents.playerLeave.fire({ playerId: p.id, playerName: p.name }); }
 
 /* ---------- world ---------- */
@@ -181,6 +216,7 @@ export const props = new Map();
 const objectives = new Map();
 export const world = {
   beforeEvents: signals(true), afterEvents: signals(false), tickingAreaManager,
+  getLootTableManager: () => ({ generateLootFromBlock: (b, t) => (/diamond_ore/.test(b.typeId) && /stone_|wooden_/.test(t.typeId) ? undefined : [new ItemStack(b.typeId, 1)]) }),
   getAllPlayers: () => [...players], getDimension: (id) => dims[id],
   sendMessage: (m) => players.forEach((p) => p.sendMessage(m)), setDefaultSpawnLocation: (l) => { world.spawn = l; },
   getDynamicProperty: (k) => props.get(k), getDynamicPropertyIds: () => [...props.keys()],
@@ -189,6 +225,6 @@ export const world = {
 };
 export class MolangVariableMap { setColorRGB(n, c) { if (![c.red, c.green, c.blue].every(Number.isFinite)) throw new Error("rgb"); } }
 export const DisplaySlotId = { Sidebar: "Sidebar" }, ObjectiveSortOrder = { Descending: 1 }, ItemLockMode = { inventory: "inventory" };
-export const CommandPermissionLevel = { Any: 0, Admin: 2 }, CustomCommandParamType = { String: "String" }, CustomCommandStatus = { Success: 0, Failure: 1 };
+export const CommandPermissionLevel = { Any: 0, Admin: 2 }, CustomCommandParamType = { String: "String", Integer: "Integer", Enum: "Enum" }, GameMode = { Survival: "Survival", Creative: "Creative" }, CustomCommandStatus = { Success: 0, Failure: 1 };
 const warn = console.warn;
 console.warn = (m) => { stats.warnings.push(m); warn(m); };

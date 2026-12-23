@@ -36,16 +36,28 @@ export const WILD_COOLDOWN_SEC = 60;
 /** Nobody pours lava or lights fires this close to land where they may not build. */
 export const DANGER_RANGE = 8;
 
+/** Auction house: listings of one player at a time, and how long one stays. */
+export const MAX_LISTINGS = 10;
+export const LISTING_HOURS = 48;
+export const MAX_HOMES = 3;
+/** Seconds to answer /tpa. */
+export const ASK_SEC = 60;
+export const BOUNTY_MIN = 1000;
+/** Spawners: how many fit in one block, hours it works without its owner, blocks each player may place. */
+export const GEN_STACK = 16;
+export const GEN_HOURS = 12;
+export const GEN_EACH = 6;
+
 export const START_MONEY = 500;
 export const PAY_EVERY_MIN = 10; // online salary period
-export const PAY_CITIZEN = 50;
-export const PAY_SECTOR = 100; // to the treasury, per sector, per period (needs a member online)
+export const PAY_CITIZEN = 150;
+export const PAY_SECTOR = 400; // to the treasury, per sector, per period (needs a member online)
 export const MAX_TAX = 30;
 
-export const SECTOR_COST = 1500;
+export const SECTOR_COST = 5000;
 export const SECTOR_BASE = 3; // max sectors = SECTOR_BASE + active members
 
-export const WAR_COST = 2000;
+export const WAR_COST = 10000;
 export const WAR_PREP_MIN = 5;
 export const WAR_MIN = 30;
 export const WAR_COOLDOWN_MIN = 60; // between the same two nations
@@ -62,7 +74,7 @@ export const SWITCH_HOURS = 24; // wait after leaving a nation
 export const INACTIVE_DAYS = 7; // an absent president can be replaced
 export const TELEPORT_SEC = 5;
 export const COMBAT_SEC = 15;
-export const BIG_FLAG_COST = 800;
+export const BIG_FLAG_COST = 2500;
 
 export const SHOW_BORDERS = true; // soft glow at the world's edge, the lobby's limit and round claimed sectors
 

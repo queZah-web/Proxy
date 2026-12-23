@@ -1,6 +1,6 @@
 // All menus. Every handler re-checks the rules after the form closes, because
 // ranks, money and wars can change while somebody is reading a menu.
-import { world, system, ItemStack } from "@minecraft/server";
+import { world, system } from "@minecraft/server";
 import { ActionFormData, ModalFormData, MessageFormData, FormCancelationReason } from "@minecraft/server-ui";
 import * as C from "./config.js";
 import { byId, zoneAt } from "./geo.js";
@@ -8,7 +8,12 @@ import { rec, players, nations, claims, meta, savePlots, saveNation, saveMeta, s
 import * as P from "./politics.js";
 import { addPlot, dropPlot, plotsOf, marking, showing } from "./plots.js";
 import { travel, arrive } from "./travel.js";
-import { SELL, BUY } from "./market.js";
+import { give } from "./items.js";
+import { openShop, openSell, openAuto } from "./shop.js";
+import { openAuction, openListings, endListing } from "./auction.js";
+import { openHomes, openVisits, openBack } from "./visits.js";
+import { openDaily, openKits, openCrates, openBounty, dailyReady } from "./rewards.js";
+import { openTools } from "./tools.js";
 import { flagSpot, flagSpotClear, buildFlag, building, SITES, siteReady, buildSites } from "./sites.js";
 import { denyBuild, BYPASS } from "./protect.js";
 import { ranking } from "./hud.js";
@@ -83,13 +88,35 @@ async function main(player) {
       ["§1الانتقال", "textures/items/ender_pearl", () => travelMenu(player, back)],
       ["§1دولتي", flagIcon(n.id), () => nationMenu(player, back)],
       ["§1حماية بنائي", "textures/nations/shield", () => plotMenu(player, back)],
-      ["§1السوق", "textures/items/emerald", () => market(player, back)],
+      ["§1المتجر", "textures/items/emerald", () => openShop(player)],
+      ["§1المزاد", "textures/items/gold_ingot", () => openAuction(player)],
+      [dailyReady(player) ? "§1الخدمات والجوائز\n§2جائزة اليوم تنتظرك!" : "§1الخدمات والجوائز", "textures/items/nether_star", () => services(player, back)],
       ["§1الأعلام", "textures/nations/passport", () => flags(player, back)],
       [w ? "§4الحرب الحالية" : "§1الحرب والدبلوماسية", "textures/items/diamond_sword", () => diplomacy(player, back)],
       ["§1كل الدول", "textures/items/map_filled", () => allNations(player, back)],
       ["§1تحويل فلوس للاعب", "textures/items/gold_ingot", () => transfer(player)],
     ],
   );
+}
+
+export async function services(player, back) {
+  await menu(player, "الخدمات والجوائز", "", [
+    ["§1بيع أغراضي  §8/sell", "textures/items/gold_ingot", () => openSell(player)],
+    ["§1البيع التلقائي  §8/autosell", "textures/items/hopper", () => openAuto(player)],
+    ["§1الجائزة اليومية  §8/daily", "textures/items/nether_star", () => openDaily(player)],
+    ["§1الأطقم المجانية  §8/kit", "textures/items/iron_sword", () => openKits(player)],
+    ["§1صناديق الحظ  §8/crates", "textures/smp/blocks/purple_shulker_box", () => openCrates(player)],
+    ["§1بيوتي  §8/home", "textures/items/bed_red", () => openHomes(player)],
+    ["§1زيارة لاعب  §8/tpa", "textures/items/ender_pearl", () => openVisits(player)],
+    ["§1الرجوع لمكان موتي  §8/back", "textures/items/compass_item", () => openBack(player)],
+    ["§1العُدد  §8/tools", "textures/items/diamond_pickaxe", () => openTools(player)],
+    ["§1المطلوبين  §8/bounty", "textures/items/diamond_sword", () => openBounty(player)],
+    ["§1أغنى اللاعبين  §8/baltop", "textures/items/emerald", () => richest(player)],
+  ], back);
+}
+export async function richest(player) {
+  const list = [...players.values()].sort((a, b) => b.money - a.money).slice(0, 10);
+  await menu(player, "أغنى اللاعبين", list.map((p, i) => `§6${i + 1}. §f${p.name} §8- §e${p.money} ${ICON.coin}`).join("\n"), [["§8إغلاق", undefined, () => {}]]);
 }
 
 /* ---------- choosing a nation ---------- */
@@ -123,16 +150,6 @@ export async function pickNation(player) {
       }];
     })],
   );
-}
-
-/** Gives items; whatever does not fit is dropped at the player's feet. */
-export function give(player, type, amount) {
-  const inv = player.getComponent("minecraft:inventory").container;
-  const max = new ItemStack(type, 1).maxAmount;
-  for (let left = amount; left > 0; left -= max) {
-    const rest = inv.addItem(new ItemStack(type, Math.min(max, left)));
-    if (rest) player.dimension.spawnItem(rest, player.location);
-  }
 }
 
 /* ---------- travel ---------- */
@@ -296,65 +313,22 @@ async function finance(player, id, back) {
   ], back);
 }
 
-/* ---------- market ---------- */
+/* ---------- money ---------- */
 
-const invOf = (player) => player.getComponent("minecraft:inventory").container;
-function countItem(inv, type) {
-  let c = 0;
-  for (let i = 0; i < inv.size; i++) {
-    const it = inv.getItem(i);
-    if (it?.typeId === type) c += it.amount;
-  }
-  return c;
-}
-
-async function market(player, back) {
-  await menu(player, "السوق", `§7فلوسك: §e${rec(player).money} ${ICON.coin}`, [
-    ["§2بيع", "textures/items/gold_ingot", () => sell(player, () => market(player, back))],
-    ["§1شراء", "textures/items/emerald", () => buy(player, () => market(player, back))],
-  ], back);
-}
-
-async function sell(player, back) {
-  const inv = invOf(player), have = SELL.map((s) => /** @type {[string, string, number, number]} */ ([...s, countItem(inv, `minecraft:${s[0]}`)])).filter((s) => s[3] > 0);
-  await menu(player, "بيع", have.length ? "§7يبيع كل الكمية اللي عندك من الغرض." : `§7ما عندك شي ينباع. السوق يشتري:\n§f${SELL.map((s) => `${s[1]} §e${s[2]}§f`).join("، ")}`,
-    have.map(([type, label, price, c]) => [`§0${label} x${c}\n§2+${price * c}`, undefined, () => {
-      let sold = 0;
-      for (let i = 0; i < inv.size; i++) {
-        const it = inv.getItem(i);
-        if (it?.typeId !== `minecraft:${type}`) continue;
-        sold += it.amount;
-        inv.setItem(i, undefined);
-      }
-      const total = sold * price, p = rec(player), tax = p.nat ? Math.floor((total * nations[p.nat].tax) / 100) : 0;
-      P.money(player.id, total - tax);
-      if (tax) P.treasury(p.nat, tax);
-      player.sendMessage(`${ICON.coin} §aبعت ${label} x${sold} بـ ${total - tax}${tax ? ` §7(ضريبة ${tax})` : ""}`);
-      player.playSound("random.orb");
-      return sell(player, back);
-    }]), back);
-}
-
-async function buy(player, back) {
-  await menu(player, "شراء", `§7فلوسك: §e${rec(player).money} ${ICON.coin}`, BUY.map(([type, label, amount, price]) => [`§0${label} x${amount}\n§4${price}`, undefined, () => {
-    if (P.money(player.id, -price)) {
-      give(player, `minecraft:${type}`, amount);
-      player.playSound("random.orb");
-    } else player.sendMessage("§cفلوسك ما تكفي.");
-    return buy(player, back);
-  }]), back);
-}
-
-async function transfer(player) {
+export async function transfer(player) {
   const others = world.getAllPlayers().filter((o) => o.id !== player.id);
   if (!others.length) return oops(player, "ماكو لاعبين غيرك متصلين.");
   await menu(player, "تحويل", "§7اختار اللاعب", others.map((o) => [`§0${o.name}`, undefined, async () => {
     const v = await askNumber(player, "تحويل", `كم تحوّل إلى ${o.name}؟`, rec(player).money);
-    if (!v || !o.isValid || !P.money(player.id, -v)) return;
-    P.money(o.id, v);
-    player.sendMessage(`${ICON.coin} §7حوّلت §e${v} §7إلى §f${o.name}`);
-    o.sendMessage(`${ICON.coin} §7وصلك §e${v} §7من §f${player.name}`);
+    if (v) pay(player, o, v);
   }]));
+}
+export function pay(player, to, sum) {
+  if (!to?.isValid || to.id === player.id) return oops(player, "ما لگيت هذا اللاعب متصل.");
+  if (!(sum > 0) || !P.money(player.id, -sum)) return oops(player, "فلوسك ما تكفي.");
+  P.money(to.id, sum);
+  player.sendMessage(`${ICON.coin} §7حوّلت §e${sum} §7إلى §f${to.name}`);
+  to.sendMessage(`${ICON.coin} §7وصلك §e${sum} §7من §f${player.name}`);
 }
 
 /* ---------- flags ---------- */
@@ -478,6 +452,10 @@ async function admin(player) {
       ranking();
       return again();
     }],
+    ["§1عروض المزاد", undefined, () => menu(player, "عروض المزاد", "§7اضغط عرض حتى تنهيه، والغرض يرجع لصاحبه.", openListings().slice(0, 100).map((l) => [`§0${l.text}`, l.icon, () => {
+      endListing(l.id);
+      return again();
+    }]), again)],
     ["§1إعادة بناء موقع", undefined, () =>
       menu(player, "إعادة بناء", "§cيمسح كل شي داخل المنطقة ويبنيها من جديد.", SITES.map((id) => [`§0${id === "hub" ? "اللوبي" : byId[id].name}`, id === "hub" ? "textures/nations/globe" : flagIcon(id), async () => {
         if (building) return oops(player, "أكو بناء شغال، انتظر.");

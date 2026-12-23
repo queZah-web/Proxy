@@ -20,32 +20,34 @@ export function arrive(player, site) {
 
 export function travel(player, site) {
   if (!siteSpawn(site)) return player.sendMessage("§eالمكان بعده قيد البناء، حاول بعد شوية.");
+  countdown(player, () => (arrive(player, site) ? "" : "§eالمكان بعده قيد البناء."));
+}
+
+/** Waits without moving or fighting, then runs `go`; what it returns is told to the player. */
+export function countdown(player, go) {
   const c = inCombat(player.id);
   if (c) return player.sendMessage(`§cانت بقتال! انتظر ${c} ثانية.`);
   if (waiting.has(player.id)) return;
   waiting.add(player.id);
-  const from = player.location;
+  const id = player.id, from = player.location, world0 = player.dimension.id;
   let left = TELEPORT_SEC;
   const run = system.runInterval(() => {
     const stop = (msg) => {
       system.clearRun(run);
-      waiting.delete(player.id);
+      waiting.delete(id);
       if (msg) player.sendMessage(msg);
     };
-    if (!player.isValid) {
-      system.clearRun(run);
-      waiting.delete(player.id);
-      return;
-    }
+    if (!player.isValid) return stop("");
     const l = player.location;
-    if (Math.hypot(l.x - from.x, l.y - from.y, l.z - from.z) > 1.5) return stop("§cتحركت، انلغى الانتقال.");
-    if (inCombat(player.id)) return stop("§cدخلت بقتال، انلغى الانتقال.");
+    if (player.dimension.id !== world0 || Math.hypot(l.x - from.x, l.y - from.y, l.z - from.z) > 1.5) return stop("§cتحركت، انلغى الانتقال.");
+    if (inCombat(id)) return stop("§cدخلت بقتال، انلغى الانتقال.");
     if (left > 0) {
       notice(player, `§bالانتقال بعد §f${left--}§b... لا تتحرك`);
       return;
     }
     stop("");
-    arrive(player, site);
+    const msg = go();
+    if (msg) player.sendMessage(msg);
     player.playSound("mob.endermen.portal");
   }, 20);
 }

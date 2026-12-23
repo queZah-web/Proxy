@@ -8,15 +8,23 @@ import { installProtection, forget, inCombat, MENU_ITEM } from "./protect.js";
 import { holdFighters } from "./arena.js";
 import { installWild, forgetTrip } from "./wild.js";
 import { hud, borderGlow, plotGlow, ranking, forgetHud } from "./hud.js";
-import { openMenu, openAdmin, pickNation } from "./ui.js";
+import { openMenu, openAdmin, pickNation, transfer, pay, richest } from "./ui.js";
+import { openShop, openSell, sellAll, sellHand, openAuto, syncAuto, forgetAuto } from "./shop.js";
+import { openAuction, listHand, forgetAuction } from "./auction.js";
+import { openHomes, setHomeHere, askVisit, answer, openVisits, openBack, byName, forgetAsks, installVisits } from "./visits.js";
+import { openDaily, openKits, openCrates, openBounty, dailyReady, installRewards } from "./rewards.js";
+import { openTools, installTools } from "./tools.js";
+import { installSpawners } from "./spawners.js";
+import { forgetForms } from "./chest.js";
+import { readMail } from "./mail.js";
 import { arrive, travel } from "./travel.js";
 import * as P from "./politics.js";
 
 /* ---------- commands ---------- */
 
 system.beforeEvents.startup.subscribe(({ customCommandRegistry: reg }) => {
-  const add = (name, description, level, fn, mandatoryParameters = []) =>
-    reg.registerCommand({ name: `nations:${name}`, description, permissionLevel: level, cheatsRequired: false, mandatoryParameters }, (origin, ...args) => {
+  const add = (name, description, level, fn, mandatoryParameters = [], optionalParameters = []) =>
+    reg.registerCommand({ name: `nations:${name}`, description, permissionLevel: level, cheatsRequired: false, mandatoryParameters, optionalParameters }, (origin, ...args) => {
       const player = origin.sourceEntity;
       if (player?.typeId !== "minecraft:player" || !ready) return { status: CustomCommandStatus.Failure, message: "§cللاعبين فقط." };
       system.run(() => fn(player, ...args));
@@ -31,11 +39,37 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: reg }) => {
     if (!r.nat) return p.sendMessage("§cما عندك دولة.");
     P.tellNation(r.nat, `${byId[r.nat].glyph} §8[${P.RANKS[r.role]}] §f${p.name}: ${byId[r.nat].c}${String(text).slice(0, 256)}`);
   }, [{ name: "message", type: CustomCommandParamType.String }]);
+  reg.registerEnum("nations:sellmode", ["all", "hand"]);
+  reg.registerEnum("nations:ahmode", ["sell"]);
+  const { String: Str, Integer: Int, Enum } = CustomCommandParamType, who = { name: "player", type: Str };
+  add("shop", "المتجر", Any, openShop);
+  add("sell", "بيع أغراضك: all الحقيبة، hand اللي بإيدك", Any, (p, mode) => (mode === "all" ? sellAll(p) : mode === "hand" ? sellHand(p) : openSell(p)), [], [{ name: "nations:sellmode", type: Enum }]);
+  add("autosell", "البيع التلقائي", Any, openAuto);
+  add("ah", "المزاد، أو /ah sell السعر", Any, (p, mode, price) => (mode ? listHand(p, price ?? 0) : openAuction(p)), [], [{ name: "nations:ahmode", type: Enum }, { name: "price", type: Int }]);
+  add("money", "فلوسك", Any, (p) => p.sendMessage(`${ICON.coin} §7فلوسك: §e${rec(p).money}`));
+  add("pay", "تحويل فلوس للاعب", Any, (p, name, sum) => (name && sum ? pay(p, byName(name), sum) : transfer(p)), [], [who, { name: "amount", type: Int }]);
+  add("baltop", "أغنى اللاعبين", Any, richest);
+  add("home", "بيوتك", Any, openHomes, [], [{ name: "name", type: Str }]);
+  add("sethome", "حفظ بيت بمكانك", Any, setHomeHere, [], [{ name: "name", type: Str }]);
+  add("tpa", "طلب زيارة لاعب", Any, (p, name) => (name ? askVisit(p, byName(name)) : openVisits(p)), [], [who]);
+  add("tpahere", "طلب لاعب يجي يمك", Any, (p, name) => (name ? askVisit(p, byName(name), true) : openVisits(p)), [], [who]);
+  add("tpaccept", "قبول طلب الزيارة", Any, (p) => answer(p, true));
+  add("tpdeny", "رفض طلب الزيارة", Any, (p) => answer(p, false));
+  add("back", "الرجوع لمكان موتك", Any, openBack);
+  add("daily", "الجائزة اليومية", Any, openDaily);
+  add("kit", "الأطقم المجانية", Any, openKits);
+  add("crates", "صناديق الحظ", Any, openCrates);
+  add("bounty", "المطلوبين", Any, openBounty);
+  add("tools", "العُدد: شجرة كاملة، عرق كامل، مطرقة 3×3", Any, openTools);
   add("nadmin", "إدارة مود الدول", CommandPermissionLevel.Admin, openAdmin);
 });
 
 installProtection(openMenu);
 installWild();
+installVisits();
+installRewards();
+installTools();
+installSpawners();
 
 world.afterEvents.itemUse.subscribe(({ source, itemStack }) => {
   if (itemStack?.typeId === MENU_ITEM && ready) openMenu(source);
@@ -63,6 +97,9 @@ function welcome(player) {
   savePlayer(player.id);
   P.tag(player);
   passport(player);
+  syncAuto(player);
+  readMail(player);
+  if (r.met && dailyReady(player)) player.sendMessage("§6جائزة اليوم تنتظرك! §f/daily");
   // whoever is out gathering before choosing a nation stays where they were
   if (r.nat || r.met) return;
   if (!arrive(player, "hub")) {
@@ -72,7 +109,7 @@ function welcome(player) {
   }
   r.met = 1;
   P.setHome(player);
-  player.sendMessage(`${ICON.globe} §6أهلاً بيك بعالم الدول!§r §7استخدم §fالجواز§7 أو اكتب §f/menu§7. وتريد تجمع موارد أول؟ زر الانتقال العشوائي بنص اللوبي.`);
+  player.sendMessage(`${ICON.globe} §6أهلاً بيك بعالم الدول!§r §7استخدم §fالجواز§7 أو اكتب §f/menu§7. المتجر §f/shop§7 والمزاد §f/ah§7. تريد تجمع موارد أول؟ زر الانتقال العشوائي بنص اللوبي.`);
   system.runTimeout(() => {
     if (player.isValid && !rec(player).nat) pickNation(player).catch((e) => console.warn(`[nations] pick: ${e}`));
   }, 60);
@@ -88,6 +125,10 @@ world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   forget(playerId);
   forgetTrip(playerId);
   forgetHud(playerId);
+  forgetAuto(playerId);
+  forgetAuction(playerId);
+  forgetAsks(playerId);
+  forgetForms(playerId);
   waiting.delete(playerId);
   greeted.delete(playerId);
   const r = players.get(playerId);

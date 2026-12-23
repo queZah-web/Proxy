@@ -14,6 +14,10 @@ export const claims = {};
 export const meta = { wars: [], history: {}, sites: {}, borders: true, extras: 0, ranking: false };
 /** nation id -> private plots, see plots.js @type {Record<string, any[]>} */
 export const plots = {};
+/** auction listings, see auction.js @type {Map<string, any>} */
+export const listings = new Map();
+/** placed spawners, see spawners.js @type {Map<string, any>} */
+export const gens = new Map();
 export let ready = false;
 
 const read = (key) => {
@@ -30,6 +34,8 @@ const source = (key) => {
   if (key === "claims") return claims;
   if (key === "meta") return meta;
   if (key.startsWith("z:")) return plots[key.slice(2)];
+  if (key.startsWith("a:")) return listings.get(key.slice(2));
+  if (key.startsWith("g:")) return gens.get(key.slice(2));
   return key[0] === "p" ? players.get(key.slice(2)) : nations[key.slice(2)];
 };
 const write = (key) => {
@@ -46,9 +52,9 @@ export function load() {
     };
   }
   for (const key of world.getDynamicPropertyIds())
-    if (key.startsWith("p:")) {
-      const p = read(key);
-      if (p) players.set(key.slice(2), p);
+    for (const [mark, map] of /** @type {[string, Map<string, any>][]} */ ([["p:", players], ["a:", listings], ["g:", gens]])) {
+      const v = key.startsWith(mark) && read(key);
+      if (v) map.set(key.slice(2), v);
     }
   Object.assign(claims, read("claims"));
   Object.assign(meta, read("meta"));
@@ -71,6 +77,8 @@ export function flushAll() {
 export const saveNation = (id) => dirty.add(`n:${id}`);
 export const savePlayer = (id) => dirty.add(`p:${id}`);
 export const savePlots = (id) => dirty.add(`z:${id}`);
+export const saveListing = (id) => dirty.add(`a:${id}`);
+export const saveGen = (key) => dirty.add(`g:${key}`);
 export const saveClaims = () => dirty.add("claims");
 export const saveMeta = () => dirty.add("meta");
 

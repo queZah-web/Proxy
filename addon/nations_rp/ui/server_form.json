@@ -1,0 +1,502 @@
+{
+  "namespace": "server_form",
+  "long_form": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "controls": [
+      {
+        "long_form@common_dialogs.main_panel_no_buttons": {
+          "$title_panel": "common_dialogs.standard_title_label",
+          "$title_size": [
+            "100% - 14px",
+            10
+          ],
+          "size": [
+            225,
+            200
+          ],
+          "$text_name": "#title_text",
+          "$title_text_binding_type": "none",
+          "$child_control": "server_form.long_form_panel",
+          "layer": 2,
+          "bindings": [
+            {
+              "binding_name": "#title_text"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "((#title_text - '§c§h§e§s§t') = #title_text)",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "smp_chest@server_form.smp_chest_screen": {
+          "bindings": [
+            {
+              "binding_name": "#title_text"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#title_text - '§c§h§e§s§t') = #title_text))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "smp_chest_screen": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "layer": 2,
+    "controls": [
+      {
+        "smp_bg": {
+          "type": "image",
+          "texture": "textures/ui/dialog_background_opaque",
+          "size": [
+            176,
+            217
+          ],
+          "layer": 1,
+          "controls": [
+            {
+              "smp_stack": {
+                "type": "stack_panel",
+                "orientation": "vertical",
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  7,
+                  4
+                ],
+                "size": [
+                  162,
+                  208
+                ],
+                "layer": 1,
+                "controls": [
+                  {
+                    "title": {
+                      "type": "label",
+                      "size": [
+                        146,
+                        9
+                      ],
+                      "color": [
+                        0.25,
+                        0.25,
+                        0.25
+                      ],
+                      "shadow": false,
+                      "layer": 2,
+                      "text": "#text",
+                      "bindings": [
+                        {
+                          "binding_name": "#title_text"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#title_text - '§c§h§e§s§t')",
+                          "target_property_name": "#text"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "title_gap": {
+                      "type": "panel",
+                      "size": [
+                        162,
+                        1
+                      ]
+                    }
+                  },
+                  {
+                    "grid_area": {
+                      "type": "panel",
+                      "size": [
+                        162,
+                        198
+                      ],
+                      "controls": [
+                        {
+                          "grid": {
+                            "type": "grid",
+                            "size": [
+                              162,
+                              198
+                            ],
+                            "grid_dimensions": [
+                              9,
+                              11
+                            ],
+                            "grid_item_template": "server_form.smp_slot",
+                            "collection_name": "form_buttons",
+                            "anchor_from": "top_left",
+                            "anchor_to": "top_left",
+                            "layer": 1,
+                            "bindings": [
+                              {
+                                "binding_name": "#form_button_length",
+                                "binding_name_override": "#maximum_grid_items"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "inv_title": {
+                            "type": "label",
+                            "size": [
+                              146,
+                              9
+                            ],
+                            "color": [
+                              0.25,
+                              0.25,
+                              0.25
+                            ],
+                            "shadow": false,
+                            "layer": 3,
+                            "text": "container.inventory",
+                            "anchor_from": "top_left",
+                            "anchor_to": "top_left",
+                            "offset": [
+                              0,
+                              114
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "smp_close@common.close_button": {
+                "anchor_from": "top_right",
+                "anchor_to": "top_right",
+                "offset": [
+                  -3,
+                  2
+                ],
+                "layer": 5
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "smp_slot": {
+    "type": "panel",
+    "size": [
+      18,
+      18
+    ],
+    "layer": 1,
+    "bindings": [
+      {
+        "binding_type": "collection_details",
+        "binding_collection_name": "form_buttons"
+      }
+    ],
+    "controls": [
+      {
+        "cell": {
+          "type": "image",
+          "texture": "textures/ui/cell_image",
+          "size": [
+            18,
+            18
+          ],
+          "layer": 1,
+          "bindings": [
+            {
+              "binding_name": "#form_button_text",
+              "binding_type": "collection",
+              "binding_collection_name": "form_buttons"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "((('%.1s' * #form_button_text) = 'c') or (('%.1s' * #form_button_text) = 'd'))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "cell_g": {
+          "type": "image",
+          "texture": "textures/smp/cell_green",
+          "size": [
+            18,
+            18
+          ],
+          "layer": 1,
+          "bindings": [
+            {
+              "binding_name": "#form_button_text",
+              "binding_type": "collection",
+              "binding_collection_name": "form_buttons"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "((('%.1s' * #form_button_text) = 'g') or (('%.1s' * #form_button_text) = 'h'))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "icon": {
+          "type": "image",
+          "size": [
+            16,
+            16
+          ],
+          "layer": 2,
+          "bindings": [
+            {
+              "binding_name": "#form_button_texture",
+              "binding_type": "collection",
+              "binding_collection_name": "form_buttons",
+              "binding_name_override": "#texture"
+            },
+            {
+              "binding_name": "#form_button_texture_file_system",
+              "binding_type": "collection",
+              "binding_collection_name": "form_buttons",
+              "binding_name_override": "#texture_file_system"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#texture = '') or (#texture = 'loading')))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "count": {
+          "type": "label",
+          "anchor_from": "bottom_right",
+          "anchor_to": "bottom_right",
+          "offset": [
+            0,
+            0
+          ],
+          "size": [
+            "default",
+            "default"
+          ],
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "shadow": true,
+          "layer": 6,
+          "text": "#stack_size",
+          "bindings": [
+            {
+              "binding_name": "#form_button_text",
+              "binding_type": "collection",
+              "binding_collection_name": "form_buttons"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "('§z' + (((((('%.4s' * #form_button_text) - 'c') - 'g') - 'x') - 'd') - 'h'))",
+              "target_property_name": "#stack_size"
+            }
+          ]
+        }
+      },
+      {
+        "click": {
+          "type": "button",
+          "size": [
+            18,
+            18
+          ],
+          "layer": 5,
+          "$pressed_button_name": "button.form_button_click",
+          "default_control": "n",
+          "hover_control": "h",
+          "pressed_control": "h",
+          "controls": [
+            {
+              "n": {
+                "type": "panel"
+              }
+            },
+            {
+              "h@server_form.smp_hover": {}
+            }
+          ],
+          "button_mappings": [
+            {
+              "from_button_id": "button.menu_select",
+              "to_button_id": "$pressed_button_name",
+              "mapping_type": "pressed"
+            },
+            {
+              "from_button_id": "button.menu_ok",
+              "to_button_id": "$pressed_button_name",
+              "mapping_type": "focused"
+            }
+          ],
+          "bindings": [
+            {
+              "binding_type": "collection_details",
+              "binding_collection_name": "form_buttons"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "smp_hover": {
+    "type": "panel",
+    "size": [
+      18,
+      18
+    ],
+    "controls": [
+      {
+        "hl@server_form.smp_highlight": {}
+      },
+      {
+        "tip_down@server_form.smp_hover_text": {
+          "anchor_from": "top_right",
+          "anchor_to": "top_left",
+          "offset": [
+            4,
+            -2
+          ],
+          "bindings": [
+            {
+              "binding_name": "#form_button_text",
+              "binding_type": "collection",
+              "binding_collection_name": "form_buttons"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "((not ((#form_button_text - '~') = #form_button_text)) and ((('%.1s' * #form_button_text) = 'c') or (('%.1s' * #form_button_text) = 'g')))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "tip_up@server_form.smp_hover_text": {
+          "anchor_from": "bottom_right",
+          "anchor_to": "bottom_left",
+          "offset": [
+            4,
+            2
+          ],
+          "bindings": [
+            {
+              "binding_name": "#form_button_text",
+              "binding_type": "collection",
+              "binding_collection_name": "form_buttons"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "((not ((#form_button_text - '~') = #form_button_text)) and ((('%.1s' * #form_button_text) = 'd') or (('%.1s' * #form_button_text) = 'h')))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "smp_highlight": {
+    "type": "image",
+    "texture": "textures/smp/highlight",
+    "size": [
+      16,
+      16
+    ],
+    "layer": 3,
+    "bindings": [
+      {
+        "binding_name": "#form_button_text",
+        "binding_type": "collection",
+        "binding_collection_name": "form_buttons"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#form_button_text - '~') = #form_button_text))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "smp_hover_text": {
+    "type": "image",
+    "texture": "textures/smp/board_bg",
+    "layer": 60,
+    "anchor_from": "right_middle",
+    "anchor_to": "left_middle",
+    "offset": [
+      4,
+      0
+    ],
+    "size": [
+      "100%c + 8px",
+      "100%c + 8px"
+    ],
+    "bindings": [
+      {
+        "binding_name": "#form_button_text",
+        "binding_type": "collection",
+        "binding_collection_name": "form_buttons"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#form_button_text - '~') = #form_button_text))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "info": {
+          "type": "label",
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "text": "#info",
+          "shadow": true,
+          "layer": 1,
+          "localize": false,
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_name": "#form_button_text",
+              "binding_type": "collection",
+              "binding_collection_name": "form_buttons"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(#form_button_text - ('%.5s' * #form_button_text))",
+              "target_property_name": "#info"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
