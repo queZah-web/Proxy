@@ -1,0 +1,1 @@
+{"format_version":2,"header":{"name":"seed","description":"t","uuid":"21111111-2222-4333-8444-555555555555","version":[1,0,0],"min_engine_version":[1,26,70]},"modules":[{"type":"script","language":"javascript","uuid":"21111111-2222-4333-8444-555555555556","version":[1,0,0],"entry":"scripts/main.js"}],"dependencies":[{"module_name":"@minecraft/server","version":"2.12.0"}]}

@@ -470,6 +470,11 @@ async function admin(player) {
       saveMeta();
       return again();
     }],
+    [meta.noPurse ? "§1إظهار الفلوس فوگ رؤوس اللاعبين" : "§4إخفاء الفلوس من فوگ الرؤوس", undefined, () => {
+      meta.noPurse = !meta.noPurse;
+      saveMeta();
+      return again();
+    }],
     [meta.noBoard ? "§1إظهار لوحة ثروة الدول للكل" : "§4إخفاء لوحة ثروة الدول عن الكل", undefined, () => {
       meta.noBoard = !meta.noBoard;
       saveMeta();

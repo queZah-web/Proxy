@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """pack.py <finished BDS world folder>: writes dist/Nations.mcworld with the current packs inside.
 
-1. Let BDS build the world until the log says "[nations] world ready", then stop it and copy the world folder.
-2. cd tools/world && npm install && node name.mjs <world> "دول العالم" && node finish.mjs <world>/db
+1. New BDS world (seed 11018) with only tools/world/belt as behavior pack: it loads the natural land round the
+   nations until the log says "DONE". Stop it, then  node tools/world/terrain.mjs <world>/db  writes the green land.
+2. Swap the pack for addon/nations_bp + nations_rp and run BDS until the log says "[nations] world ready"; stop it.
+   cd tools/world && npm install && node name.mjs <world> "دول العالم" && node finish.mjs <world>/db
 3. python3 tools/world/pack.py <world>"""
 import json, pathlib, sys, zipfile
 root = pathlib.Path(__file__).resolve().parents[2]

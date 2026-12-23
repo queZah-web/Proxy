@@ -12,7 +12,7 @@ import flags as F
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BP, RP = f'{ROOT}/addon/nations_bp', f'{ROOT}/addon/nations_rp'
-VERSION = [3, 6, 0]
+VERSION = [4, 0, 0]
 ENGINE = [1, 26, 70]
 ID = dict(bp='6a0f6b0e-53c0-4f0c-9a55-0f3d1b7a4c11', bp_data='c1d3a6de-0a6e-4a43-8f3c-6f1a7e2b9d22',
           bp_script='f2b8f5b4-7c1d-4a6e-b0d9-2e5c8a914f33', rp='0d9e2c47-1b8a-4d35-a6f2-7c4e5b3f8a44', rp_res='8e7c1f52-3a9b-4c60-9d1e-5a2f6b8c7d55')
@@ -91,7 +91,8 @@ def art(font):
         sheet.paste(cloth, (0, 0))
         sheet.paste(cloth if n == 'iraq' else cloth.transpose(Image.FLIP_LEFT_RIGHT), (0, 60))
         # large cloth for the flagpoles of the cities: front, then back
-        tall = Image.new('RGBA', (192, 256))
+        # (a square page: the game cuts whatever is longer than wide)
+        tall = Image.new('RGBA', (256, 256))
         front = big.resize((192, 128), Image.LANCZOS)
         tall.paste(front, (0, 0)); tall.paste(front if n == 'iraq' else front.transpose(Image.FLIP_LEFT_RIGHT), (0, 128))
         out(f'{T}/nations/blocks/panel_{n}.png', tall)
@@ -203,7 +204,7 @@ def data():
     for c in range(6):
         for r in range(4):
             edge = {'uv': [c * 32, r * 32], 'uv_size': [32, 2]}
-            panels.append({'description': {'identifier': f'geometry.nations_panel_{c}_{r}', 'texture_width': 192, 'texture_height': 256, 'visible_bounds_width': 2, 'visible_bounds_height': 2, 'visible_bounds_offset': [0, 0.5, 0]},
+            panels.append({'description': {'identifier': f'geometry.nations_panel_{c}_{r}', 'texture_width': 256, 'texture_height': 256, 'visible_bounds_width': 2, 'visible_bounds_height': 2, 'visible_bounds_offset': [0, 0.5, 0]},
                 'bones': [{'name': 'cloth', 'pivot': [0, 0, 0], 'cubes': [{'origin': [-8, 0, -0.5], 'size': [16, 16, 1], 'uv': {
                     'north': {'uv': [c * 32, r * 32], 'uv_size': [32, 32]}, 'south': {'uv': [(5 - c) * 32, 128 + r * 32], 'uv_size': [32, 32]},
                     'east': edge, 'west': edge, 'up': edge, 'down': edge}}]}]})
@@ -218,6 +219,8 @@ def data():
                 'minecraft:particle_appearance_tinting': {'color': ['variable.color.r', 'variable.color.g', 'variable.color.b', 'math.sin(variable.particle_age / variable.particle_lifetime * 180) * 0.55 + 0.1']}}}})
     out(f'{RP}/textures/terrain_texture.json', {'resource_pack_name': 'nations', 'texture_name': 'atlas.terrain', 'padding': 8, 'num_mip_levels': 4, 'texture_data': terrain})
     out(f'{RP}/textures/item_texture.json', {'resource_pack_name': 'nations', 'texture_name': 'atlas.items', 'texture_data': {'nations_passport': {'textures': 'textures/nations/passport'}}})
+    # cherry woods stand on the same green as the fields round them (the game's own is a pale yellow-green)
+    out(f'{RP}/biomes/cherry_grove.client_biome.json', {'format_version': '1.21.120', 'minecraft:client_biome': {'description': {'identifier': 'minecraft:cherry_grove'}, 'components': {'minecraft:fog_appearance': {'fog_identifier': 'minecraft:fog_cherry_grove'}, 'minecraft:water_appearance': {'surface_color': '#5db7ef'}, 'minecraft:foliage_appearance': {'color': '#77ab2f'}, 'minecraft:grass_appearance': {'color': '#91bd59'}, 'minecraft:atmosphere_identifier': {'atmosphere_identifier': 'minecraft:default_atmospherics'}, 'minecraft:color_grading_identifier': {'color_grading_identifier': 'minecraft:default_color_grading'}, 'minecraft:lighting_identifier': {'lighting_identifier': 'minecraft:default_lighting'}, 'minecraft:water_identifier': {'water_identifier': 'minecraft:default_water'}, 'minecraft:ambient_sounds': {'underwater_addition': {'asset': 'ambient.underwater.additions', 'chance': 0.01}, 'underwater_loop': 'ambient.underwater.loop'}, 'minecraft:biome_music': {'music_definition': 'cherry_grove'}}}})
     out(f'{RP}/blocks.json', sounds)
     for p in (BP, RP):
         out(f'{p}/texts/languages.json', ['en_US'])

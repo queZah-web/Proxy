@@ -5,6 +5,7 @@ import { zoneAt, byId, OVERWORLD } from "./geo.js";
 import { players, nations, claims, meta, rec, savePlayer, saveNation, saveClaims, saveMeta, notice } from "./store.js";
 import { siteSpawn } from "./sites.js";
 import { dropPlotsOf } from "./plots.js";
+import { commas } from "./look.js";
 
 const MIN = 60000, DAY = 86400000;
 export const RANKS = ["مواطن", "وزير", "رئيس"];
@@ -125,10 +126,12 @@ export const presidentAway = (id) => {
   return !p || p.nat !== id || Date.now() - p.seen > C.INACTIVE_DAYS * DAY;
 };
 
+/** Name over the head: flag, rank and name, the nation, and the money. Sent only when it differs. */
 export function tag(player) {
   const p = rec(player), n = byId[p.nat];
   const mark = p.role === 2 ? ICON.crown : p.role === 1 ? ICON.star : "";
-  player.nameTag = n ? `${n.glyph} ${mark}${n.c}${player.name}\n§7${n.name}` : `§7${player.name}`;
+  const text = `${n ? `${n.glyph} ${mark}${n.c}${player.name}\n§7${n.name}` : `§7${player.name}`}${meta.noPurse ? "" : `\n§a$${commas(p.money)}`}`;
+  if (player.nameTag !== text) player.nameTag = text;
 }
 
 /* ---------- diplomacy ---------- */

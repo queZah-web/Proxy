@@ -328,6 +328,12 @@ ok("no title was ever put across anybody's view", stats.titles === 0 || (console
   ok("the left one ranks the nations by treasury and people's money", sums[0] === "9.00B" && names[0].includes("اليابان") && sums[1].startsWith("9,1") && names[1].startsWith("§e") && names[1].includes("العراق"));
   B.forgetBoard(op.id); store.rec(op).time = 7201; await tick(25); let n0 = sent(); await tick(400); ok("nothing changed: nothing is sent", sent() === n0);
   P.money(op.id, 4e9); await tick(25); ok("billions are written out too, on a wider panel", row(3) === "§a$4,004,123,456" && last()[0][3] === "c"); P.money(op.id, -4e9); await tick(65);
+  { // ground raised or lowered a little keeps its grass on top
+    const T = await import(S + "terrain.js"), { Plan } = await import(S + "blocks.js"), p = new Plan(0, 0, 0), map = new Map(), top = new Map(); for (let z = 0; z < 12; z++) map.set(T.key(0, z), [70 + (z % 4), 80, "grass_block"]);
+    for (let z = 0; z < 12; z++) T.regrade(p, map, 0, z, 71); for (const o of p.ops) for (let z = o.a[2]; z <= o.b[2]; z++) for (let y = o.a[1]; y <= o.b[1]; y++) top.set(`${z},${y}`, o.t.id);
+    ok("easing the ground never leaves bare soil", Array.from({ length: 12 }, (_, z) => z).every((z) => top.get(`${z},71`) === "minecraft:grass_block" && top.get(`${z},70`) === "minecraft:dirt"));
+  }
+  { const pt = op.nameTag; ok("the money stands over the head", pt.endsWith("\n§a$4,123,456") && pt.includes("Admin") && pt.includes("العراق")); store.meta.noPurse = true; await tick(25); ok("unless an admin turns that off", !op.nameTag.includes("$")); store.meta.noPurse = false; await tick(25); ok("and back", op.nameTag === pt); }
   op.forms = ["لوحات الشاشة", "ثروة الدول"]; world.afterEvents.itemUse.fire({ source: op, itemStack: { typeId: "nations:passport" } }); await tick(10);
   ok("a player can hide the left one", last()[0][4] === "n" && last()[0][3] === "a");
   op.forms = ["لوحات الشاشة", "لوحتك"]; world.afterEvents.itemUse.fire({ source: op, itemStack: { typeId: "nations:passport" } }); await tick(30);

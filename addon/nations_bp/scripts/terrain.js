@@ -73,7 +73,7 @@ export function regrade(p, map, x, z, y, top = "", clear = 0) {
   const k = key(x, z), [g, high, skin = "grass_block"] = map.get(k) ?? [y, y];
   const from = Math.max(y, SEA) + 1, to = Math.max(high, y + clear);
   if (to >= from) column(p, x, from, to, z, "air");
-  if (y > g) column(p, x, g + 1, y - 1, z, "dirt");
+  if (y > g) column(p, x, g, y - 1, z, "dirt"); // from the old top, so the range is never upside down
   else column(p, x, y - 2, y - 1, z, "dirt");
   column(p, x, y, y, z, top || (y < SEA ? "sand" : skin));
   if (g >= SEA && y < SEA) column(p, x, y + 1, SEA, z, "water");

@@ -1,0 +1,8 @@
+// loads every chunk of the belt (77..82 from the middle) once, so the server generates and saves it
+import { world, system } from "@minecraft/server";
+world.afterEvents.worldLoad.subscribe(async () => { await system.waitTicks(30); const d = world.getDimension("overworld"), m = world.tickingAreaManager, jobs = [], A = 77, B = 83;
+ const add = (x0, z0, x1, z1) => { for (let x = x0; x < x1; x += 6) for (let z = z0; z < z1; z += 6) jobs.push([x, z, Math.min(x + 6, x1), Math.min(z + 6, z1)]); };
+ add(-B, -B, -A, B); add(A, -B, B, B); add(-A, -B, A, -A); add(-A, A, A, B); const total = jobs.length; let done = 0, k = 0;
+ const work = async () => { for (let j = jobs.shift(); j; j = jobs.shift()) { const id = "b" + k++, [x0, z0, x1, z1] = j; try { m.createTickingArea(id, { dimension: d, from: { x: x0 * 16, y: 0, z: z0 * 16 }, to: { x: x1 * 16 - 1, y: 0, z: z1 * 16 - 1 } }).catch(() => {}); } catch (e) { jobs.push(j); await system.waitTicks(20); continue; }
+  const all = () => { for (let x = x0; x < x1; x++) for (let z = z0; z < z1; z++) if (!d.isChunkLoaded({ x: x * 16, y: 0, z: z * 16 })) return false; return true; }; let i = 0; while (!all() && i++ < 600) await system.waitTicks(4); if (i > 600) { console.warn("SLOW " + j); jobs.push(j); } else { done++; for (let x = x0; x < x1; x++) for (let z = z0; z < z1; z++) d.setBlockType({ x: x * 16 + 8, y: -62, z: z * 16 + 8 }, "minecraft:emerald_block"); await system.waitTicks(2); } try { m.removeTickingArea(id); } catch {} } };
+ system.runInterval(() => console.warn("BELT " + done + "/" + total), 400); await Promise.all(Array.from({ length: 5 }, work)); await system.waitTicks(100); console.warn("DONE " + done); });
