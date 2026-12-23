@@ -9,7 +9,7 @@ import { inCombat } from "./protect.js";
 import { Chest, back, close, next, prev, showLatest } from "./chest.js";
 import { wares, shelves, fight, generators, iconOf, maxOf } from "./prices.js";
 import { invOf, isPlain, count, take, room, give, coins, num, enchantsOf, pretty } from "./items.js";
-import { magicSlots, enchantPrice } from "./magic.js";
+import { magicSlots } from "./magic.js";
 import { openAuction } from "./auction.js";
 
 export const purse = (player) => ({ icon: "textures/items/gold_nugget", name: "§6فلوسك", lore: [coins(rec(player).money)] });
@@ -182,12 +182,16 @@ function sellFound(player, list) {
   say(player, `§aبعت ${n} غرض §a+${coins(earn(player, total))}`);
 }
 
-/** Used tools and enchanted gear: less for wear, a tenth of what the enchantments cost. */
+/**
+ * Used tools and gear: less for wear. Enchantments add nothing: an enchanting
+ * table or a librarian makes them for next to nothing, so paying for them was a
+ * way to print money. Players sell those to each other at the auction.
+ */
 export function gearWorth(item) {
-  const w = wares.get(item.typeId), book = item.typeId === "minecraft:enchanted_book";
-  if (item.maxAmount !== 1 || item.lockMode !== "none" || item.keepOnDeath || (!book && !w?.sell) || item.getLore().length || item.getComponent("minecraft:inventory")) return 0;
-  const d = item.getComponent("minecraft:durability"), left = d ? Math.max(0.1, 1 - d.damage / d.maxDurability) : 1;
-  return Math.floor(((w?.sell ?? 0) + enchantsOf(item).reduce((s, e) => s + enchantPrice(e.type.id, e.level) * 0.1, 0)) * left);
+  const w = wares.get(item.typeId);
+  if (!w?.sell || item.maxAmount !== 1 || item.lockMode !== "none" || item.keepOnDeath || item.getLore().length || item.getComponent("minecraft:inventory")) return 0;
+  const d = item.getComponent("minecraft:durability");
+  return Math.floor(w.sell * (d ? Math.max(0.1, 1 - d.damage / d.maxDurability) : 1));
 }
 
 export function sellSlot(player, slot, item, up = () => {}) {
@@ -200,11 +204,11 @@ export function sellSlot(player, slot, item, up = () => {}) {
     return up();
   }
   const value = gearWorth(item);
-  if (!value) return no(player, "هذا الغرض ما ينباع للمتجر."), up();
+  if (!value) return no(player, item.typeId === "minecraft:enchanted_book" ? "المتجر ما يشتري كتب السحر، بيعها بالمزاد." : "هذا الغرض ما ينباع للمتجر."), up();
   // a tool with a history: ask first, and sell only that very item
   const name = item.nameTag ?? pretty(item.typeId);
   return new Chest("§0§lتبيع هذا الغرض؟")
-    .set(13, { icon: iconOf(item.typeId), name: `§f${name}`, lore: [coins(value)] })
+    .set(13, { icon: iconOf(item.typeId), name: `§f${name}`, lore: [coins(value), ...(enchantsOf(item).length ? ["§eالسحر ما ينحسب، بالمزاد تبيعه أغلى"] : [])] })
     .set(29, { icon: "textures/smp/pane_lime", name: "§a§lنعم، بيعه", run: () => {
       const now = invOf(player).getItem(slot);
       if (!now || now.typeId !== item.typeId || now.nameTag !== item.nameTag || gearWorth(now) !== value) no(player, "الغرض تغيّر مكانه.");

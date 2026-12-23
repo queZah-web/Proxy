@@ -6,7 +6,9 @@ import { wares, iconOf } from "./prices.js";
 import { invOf, make, pretty, roman, coins, enchantsOf } from "./items.js";
 import { purse, say, no, shut, charge } from "./shop.js";
 
-/** Price of level I; higher levels cost level^1.5 times that. */
+/** Everything on these shelves costs three times its listed base. */
+const TIMES = 3;
+/** Base of level I; higher levels cost level^1.5 times that. */
 const BASE = {
   protection: 2500, fire_protection: 1100, blast_protection: 1250, projectile_protection: 1100, thorns: 2300, respiration: 1750, aqua_affinity: 4000,
   feather_falling: 1250, depth_strider: 1900, frost_walker: 2850, soul_speed: 2300, swift_sneak: 2900,
@@ -23,7 +25,7 @@ const AR = {
 };
 export function enchantPrice(id, level) {
   const v = (BASE[id.replace("minecraft:", "")] ?? 0) * level ** 1.5, step = v < 1000 ? 10 : v < 10000 ? 50 : 100;
-  return Math.round(v / step) * step;
+  return Math.round(v / step) * step * TIMES;
 }
 /** What this version of the game has. @type {{id: string, type: any}[] | undefined} */
 let known;
@@ -138,7 +140,7 @@ function potions(player, form, up) {
   FORMS.forEach(([k, , w], i) => c.set(3 + i, { icon: `textures/smp/potions/pot_${k}_healing`, name: `§f${w}`, green: i === form, run: () => again(i) }));
   let at = 9;
   for (const [icon, name, kinds] of POTIONS) for (const [id, what, base] of kinds) {
-    const price = Math.round((base * mul) / 50) * 50;
+    const price = Math.round((base * mul) / 50) * 50 * TIMES;
     c.set(at++, { icon: `textures/smp/potions/pot_${key}_${icon}`, name: `§d${name} ${what}`, lore: [coins(price), "§eاضغط للشراء"], run: () => (sellOne(player, () => brew(id, form), price, `جرعة ${name}`), again()) });
   }
   return c.set(45, back(up)).set(49, purse(player)).set(53, close).show(player);
