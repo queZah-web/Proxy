@@ -8,7 +8,7 @@ import { FLAGS, FLAG_BLOCKS } from "./flags.js";
 import { drawTower } from "./tower.js";
 import { drawCourt } from "./court.js";
 import { ARRIVE, drawNation, plantRound, drawBoard } from "./nations.js";
-import { HUB_ARRIVE, drawHub, wallAndGates, drawLimit } from "./lobby.js";
+import { HUB_ARRIVE, drawHub, drawButton, wallAndGates, drawLimit } from "./lobby.js";
 import { route, band, drawWay, drawFence, fenceColumns } from "./roads.js";
 import { survey, groundY, ease, ring, key, regrade, smooth, SOFT } from "./terrain.js";
 import { TREE, noise } from "./arch.js";
@@ -190,7 +190,7 @@ export async function buildSites(report = (_id, _f) => {}) {
       // also reaches worlds that were built before the button and the boards existed
       building = "hub";
       const p = new Plan(0, meta.sites.hub.y, 0);
-      if (fresh) { wallAndGates(p); drawLimit(p); } // the roads were cut through both
+      if (fresh) { wallAndGates(p); drawButton(p); drawLimit(p); } // the roads were cut through the wall; a button falls off while its stone is still missing
       else drawHub(p); // no clearing: people may stand there
       for (const n of NATIONS) drawBoard(new Plan(n.x, meta.sites[n.id].y, n.z, n.turn, p.ops), n.id);
       await execute(p);

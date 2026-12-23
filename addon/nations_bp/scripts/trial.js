@@ -241,7 +241,8 @@ function step() {
         if (!e.isValid) (s.mobs.delete(id), mobs.delete(id));
         else if (s.ticks % 5 === 0 && !inHall(s, e.location)) e.teleport(spot(s, 10, 1.1, 10));
       }
-      const most = alive > 150 ? 4 : strength(s.wave).alive + (s.team.size - 1) * 2;
+      // a crowded tower keeps fewer of them on their feet at once; the wave stays as long
+      const most = alive >= 120 ? 2 : alive >= 90 ? 3 : strength(s.wave).alive + (s.team.size - 1) * 2;
       for (let i = 0; i < 2 && s.queue.length && s.mobs.size < most && spawn(s); i++) alive++;
       if (!s.queue.length && !s.mobs.size) cleared(s);
       else if (Date.now() > s.until) fail(s);
