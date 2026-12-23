@@ -43,6 +43,8 @@ export const MAX_HOMES = 3;
 /** Seconds to answer /tpa. */
 export const ASK_SEC = 60;
 export const BOUNTY_MIN = 1000;
+/** The five stars of a tool: Efficiency VI to X, each on top of the one before. */
+export const STAR_COST = [75000, 150000, 250000, 450000, 750000];
 /** Spawners: how many fit in one block, hours it works without its owner, blocks each player may place. */
 export const GEN_STACK = 16;
 export const GEN_HOURS = 12;

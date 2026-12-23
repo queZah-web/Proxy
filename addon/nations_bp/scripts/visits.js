@@ -5,6 +5,7 @@ import { MAX_HOMES, ASK_SEC } from "./config.js";
 import { zoneAt } from "./geo.js";
 import { rec, savePlayer } from "./store.js";
 import { ownerAt } from "./protect.js";
+import { say, no } from "./notice.js";
 import { warOf } from "./politics.js";
 import { countdown } from "./travel.js";
 import { showLatest } from "./chest.js";
@@ -27,11 +28,11 @@ const go = (player, s, what) => countdown(player, () => {
 
 export function setHomeHere(player, name) {
   const p = rec(player), n = String(name ?? "").trim().slice(0, 16) || "بيتي", homes = (p.homes ??= {});
-  if (!mayStay(player, spotOf(player))) return player.sendMessage("§cالبيت لازم يكون بأرض دولتك أو بأرض مفتوحة.");
-  if (!Object.hasOwn(homes, n) && Object.keys(homes).length >= MAX_HOMES) return player.sendMessage(`§cالحد ${MAX_HOMES} بيوت. احذف واحد من /home.`);
+  if (!mayStay(player, spotOf(player))) return no(player, "البيت لازم يكون بأرض دولتك أو بأرض مفتوحة.");
+  if (!Object.hasOwn(homes, n) && Object.keys(homes).length >= MAX_HOMES) return no(player, `الحد ${MAX_HOMES} بيوت. احذف واحد من /home.`);
   homes[n] = spotOf(player);
   savePlayer(player.id);
-  player.sendMessage(`§aانحفظ البيت §f${n}§a. ارجعله بـ §f/home`);
+  say(player, `§aانحفظ البيت §f${n}§a. ارجعله بـ §f/home`);
 }
 export async function openHomes(player, name) {
   const p = rec(player), homes = (p.homes ??= {}), names = Object.keys(homes);
@@ -54,7 +55,7 @@ export async function openHomes(player, name) {
   if (!t || t.selection === undefined) return;
   delete homes[names[t.selection]];
   savePlayer(player.id);
-  player.sendMessage("§aانحذف البيت.");
+  say(player, "§aانحذف البيت.");
 }
 
 /* ---------- visits ---------- */
@@ -70,22 +71,22 @@ export function byName(name) {
 }
 
 export function askVisit(player, target, here = false) {
-  if (!target || target.id === player.id) return player.sendMessage("§cما لگيت هذا اللاعب متصل.");
+  if (!target || target.id === player.id) return no(player, "ما لگيت هذا اللاعب متصل.");
   const old = asks.get(target.id);
-  if (old && old.until > Date.now() && old.from !== player.id) return player.sendMessage("§eعنده طلب ثاني هسه، حاول بعد شوية.");
-  if (old && old.until > Date.now()) return player.sendMessage("§eطلبك واصل، انتظر رده.");
+  if (old && old.until > Date.now() && old.from !== player.id) return say(player, "§eعنده طلب ثاني هسه، حاول بعد شوية.");
+  if (old && old.until > Date.now()) return say(player, "§eطلبك واصل، انتظر رده.");
   asks.set(target.id, { from: player.id, here, until: Date.now() + ASK_SEC * 1000 });
-  player.sendMessage(`§aانرسل الطلب إلى §f${target.name}`);
+  say(player, `§aانرسل الطلب إلى §f${target.name}`);
   target.sendMessage(`§b${player.name} §7${here ? "يريدك تنتقل يمه" : "يريد ينتقل يمك"}. §fاكتب §a/tpaccept §fأو §c/tpdeny §8(${ASK_SEC} ثانية)`);
   target.playSound("random.orb");
 }
 export function answer(player, yes) {
   const a = asks.get(player.id), from = a && online(a.from);
   asks.delete(player.id);
-  if (!a || a.until < Date.now() || !from) return player.sendMessage("§cماكو طلب ينتظر.");
-  if (!yes) return from.sendMessage(`§c${player.name} رفض طلبك.`);
+  if (!a || a.until < Date.now() || !from) return no(player, "ماكو طلب ينتظر.");
+  if (!yes) return no(from, `${player.name} رفض طلبك.`);
   const mover = a.here ? player : from, goal = a.here ? from : player;
-  from.sendMessage(`§a${player.name} وافق على طلبك.`);
+  say(from, `§a${player.name} وافق على طلبك.`);
   countdown(mover, () => {
     if (!goal.isValid) return "§cاللاعب طلع من السيرفر.";
     const l = goal.location, kind = zoneAt(Math.floor(l.x), Math.floor(l.z), goal.dimension.id).kind;
@@ -96,7 +97,7 @@ export function answer(player, yes) {
 }
 export async function openVisits(player) {
   const others = world.getAllPlayers().filter((p) => p.id !== player.id);
-  if (!others.length) return player.sendMessage("§cماكو لاعبين غيرك متصلين.");
+  if (!others.length) return no(player, "ماكو لاعبين غيرك متصلين.");
   const f = new ModalFormData().title("زيارة لاعب").dropdown("اللاعب", others.map((p) => p.name)).toggle("هو يجي يمي (بدل ما أروح يمه)", { defaultValue: false }).submitButton("إرسال الطلب");
   const r = await showLatest(player, f);
   if (!r || r.canceled) return;
@@ -108,9 +109,9 @@ export async function openVisits(player) {
 
 export function openBack(player) {
   const p = rec(player), s = p.back;
-  if (!s) return player.sendMessage("§cماكو مكان موت محفوظ.");
-  if (p.nat && warOf(p.nat)?.phase === "on") return player.sendMessage("§cما يشتغل وقت الحرب.");
-  if (!mayStay(player, s)) return player.sendMessage("§cمتت بمكان ما تكدر ترجعله (لوبي أو أرينا أو أرض دولة ثانية).");
+  if (!s) return no(player, "ماكو مكان موت محفوظ.");
+  if (p.nat && warOf(p.nat)?.phase === "on") return no(player, "ما يشتغل وقت الحرب.");
+  if (!mayStay(player, s)) return no(player, "متت بمكان ما تكدر ترجعله (لوبي أو أرينا أو أرض دولة ثانية).");
   go(player, s, "§aرجعت لمكان موتك.");
 }
 export function installVisits() {

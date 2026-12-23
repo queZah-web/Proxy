@@ -3,21 +3,18 @@
 // one online player has it switched on.
 import { world, system } from "@minecraft/server";
 import { ModalFormData } from "@minecraft/server-ui";
-import { rec, nations, notice, savePlayer } from "./store.js";
+import { rec, nations, savePlayer } from "./store.js";
+import { say, no, cash } from "./notice.js";
 import * as P from "./politics.js";
 import { inCombat } from "./protect.js";
 import { Chest, back, close, next, prev, showLatest } from "./chest.js";
 import { wares, shelves, fight, generators, iconOf, maxOf } from "./prices.js";
 import { invOf, isPlain, count, take, room, give, coins, num, enchantsOf, pretty } from "./items.js";
 import { magicSlots } from "./magic.js";
+import { fits, preset, fullCost, openForge } from "./gear.js";
 import { openAuction } from "./auction.js";
 
 export const purse = (player) => ({ icon: "textures/items/gold_nugget", name: "§6فلوسك", lore: [coins(rec(player).money)] });
-export const say = (player, text, good = true) => {
-  notice(player, text, 2.5);
-  player.playSound(good ? "random.orb" : "note.bass", { volume: 0.6 });
-};
-const no = (player, text) => say(player, `§c${text}`, false);
 
 /** Shops are shut in the middle of a fight. */
 export function shut(player) {
@@ -28,7 +25,7 @@ export function shut(player) {
 /** Takes the price, or says what is missing. */
 export function charge(player, price) {
   if (P.money(player.id, -price)) return true;
-  no(player, `فلوسك ما تكفي، تحتاج ${num(price)}.`);
+  no(player, `فلوسك ما تكفي، تحتاج $${num(price)}`);
   return false;
 }
 /** Pays for something sold; the nation takes its tax. Returns what the player got. */
@@ -59,7 +56,7 @@ const PLACE = {
   weapons: 27, tools: 28, armor: 29, pvp: 31, redstone: 33, transport: 34, utility: 35,
   magic: 37, deco: 38, shulkers: 39, special: 40, collect: 41, eggs: 42, gen: 43,
 };
-const priceLines = (player, w) => [`§aشراء: ${coins(w.buy)}`, w.sell ? `§cبيع: ${coins(w.sell)}` : "§8ما ينباع للمتجر"];
+const priceLines = (player, w) => [`§aشراء: ${coins(w.buy)}`, w.sell ? `§cبيع: ${coins(w.sell, "c")}` : "§8ما ينباع للمتجر"];
 
 const bagTrade = (chest, player) => chest.bag(
   (it) => {
@@ -120,7 +117,10 @@ function trade(player, w, up) {
   c.set(19, { icon: "textures/smp/pane_lime", name: "§a§lشراء" });
   (max === 1 ? [1] : max === 16 ? [1, 4, 8, 16] : [1, 8, 16, 32, 64]).forEach((n, i) =>
     c.set(20 + i, { icon: w.icon, amount: n, name: `§aشراء x${n}`, lore: [coins(w.buy * n), money >= w.buy * n ? "§eاضغط للشراء" : "§cفلوسك ما تكفي"], run: () => (buy(player, w, n), again()) }));
-  c.set(25, { icon: "textures/items/name_tag", name: "§aكمية ثانية", run: async () => {
+  if (max === 1 && fits(w.id).length) {
+    c.set(22, { icon: "textures/items/book_enchanted", name: "§d§lشراء مطور", lore: ["تختار التطويرات بنفسك", "§eاضغط للفتح"], run: () => openForge(player, w.id, again, preset(w.id, 0.6)) });
+    c.set(23, { icon: w.icon, green: true, name: "§a§lمطور كامل", lore: [coins(fullCost(w.id)), "§eاضغط للعرض والشراء"], run: () => openForge(player, w.id, again) });
+  } else c.set(25, { icon: "textures/items/name_tag", name: "§aكمية ثانية", run: async () => {
     const most = Math.min(Math.floor(rec(player).money / w.buy), room(player, w.id));
     if (most < 1) no(player, rec(player).money < w.buy ? "فلوسك ما تكفي." : "حقيبتك ممتلئة.");
     else {
@@ -143,13 +143,13 @@ export function buy(player, w, n) {
   if (room(player, w.id) < n) return no(player, "حقيبتك ما تكفي لهالكمية.");
   if (!charge(player, w.buy * n)) return;
   give(player, w.id, n);
-  say(player, `§aاشتريت §f${w.ar || w.name} x${n} §7بـ ${coins(w.buy * n)}`);
+  cash(player, -w.buy * n, `شراء §f${w.ar || w.name} x${n}`);
 }
 export function sell(player, w, n) {
   if (shut(player)) return;
   if (n < 1 || count(player, w.id) < n) return no(player, "ما عندك هالكمية.");
   const got = earn(player, take(player, w.id, n) * w.sell);
-  say(player, `§aبعت §f${w.ar || w.name} x${n} §a+${coins(got)}`);
+  cash(player, got, `بيع §f${w.ar || w.name} x${n}`);
 }
 
 /* ---------- /sell ---------- */
@@ -179,7 +179,7 @@ export function sellAll(player) {
 function sellFound(player, list) {
   const inv = invOf(player), total = worth(list), n = list.reduce((s, f) => s + f.n, 0);
   for (const f of list) for (const i of f.slots) inv.setItem(i, undefined);
-  say(player, `§aبعت ${n} غرض §a+${coins(earn(player, total))}`);
+  cash(player, earn(player, total), `بيع §f${list.length === 1 ? list[0].w.ar || list[0].w.name : "أغراض"} x${n}`);
 }
 
 /**
@@ -200,7 +200,7 @@ export function sellSlot(player, slot, item, up = () => {}) {
   const w = wares.get(item.typeId);
   if (w?.sell && isPlain(item)) {
     invOf(player).setItem(slot, undefined);
-    say(player, `§aبعت §f${w.ar || w.name} x${item.amount} §a+${coins(earn(player, item.amount * w.sell))}`);
+    cash(player, earn(player, item.amount * w.sell), `بيع §f${w.ar || w.name} x${item.amount}`);
     return up();
   }
   const value = gearWorth(item);
@@ -214,7 +214,7 @@ export function sellSlot(player, slot, item, up = () => {}) {
       if (!now || now.typeId !== item.typeId || now.nameTag !== item.nameTag || gearWorth(now) !== value) no(player, "الغرض تغيّر مكانه.");
       else if (!shut(player)) {
         invOf(player).setItem(slot, undefined);
-        say(player, `§aبعت §f${name} §a+${coins(earn(player, value))}`);
+        cash(player, earn(player, value), `بيع §f${name}`);
       }
       return up();
     } })
@@ -311,4 +311,3 @@ export function openAuto(player) {
     return save();
   }).show(player);
 }
-export { no };

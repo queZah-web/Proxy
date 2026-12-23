@@ -1,10 +1,11 @@
-// The magic shelves of the shop: enchantments, potions and full armour sets.
+// The magic shelves of the shop: enchantment prices, books and potions.
 import { EnchantmentTypes, Potions } from "@minecraft/server";
-import { rec } from "./store.js";
 import { Chest, back, close } from "./chest.js";
-import { wares, iconOf } from "./prices.js";
-import { invOf, make, pretty, roman, coins, enchantsOf } from "./items.js";
-import { purse, say, no, shut, charge } from "./shop.js";
+import { iconOf } from "./prices.js";
+import { invOf, make, pretty, roman, coins } from "./items.js";
+import { purse, shut, charge } from "./shop.js";
+import { no, cash } from "./notice.js";
+import { openGear, openHand } from "./gear.js";
 
 /** Everything on these shelves costs three times its listed base. */
 const TIMES = 3;
@@ -16,7 +17,7 @@ const BASE = {
   efficiency: 1800, fortune: 4250, silk_touch: 15000, power: 1800, punch: 2100, flame: 10000, infinity: 15000, multishot: 10000, piercing: 1250, quick_charge: 1900,
   impaling: 1350, riptide: 2300, loyalty: 1900, channeling: 15000, luck_of_the_sea: 2300, lure: 1900, unbreaking: 2900, mending: 20000,
 };
-const AR = {
+export const AR = {
   protection: "حماية", fire_protection: "حماية من النار", blast_protection: "حماية من الانفجار", projectile_protection: "حماية من السهام", thorns: "أشواك", respiration: "تنفس", aqua_affinity: "تآلف مائي",
   feather_falling: "سقوط خفيف", depth_strider: "سابح الأعماق", frost_walker: "ماشي الجليد", soul_speed: "سرعة الأرواح", swift_sneak: "تسلل سريع",
   sharpness: "حدة", smite: "ضد الموتى", bane_of_arthropods: "ضد الحشرات", knockback: "دفع", fire_aspect: "لهب", looting: "نهب", density: "كثافة", breach: "اختراق الدرع", wind_burst: "عصفة ريح", lunge: "اندفاع",
@@ -24,19 +25,19 @@ const AR = {
   impaling: "طعن", riptide: "تيار", loyalty: "وفاء", channeling: "صاعقة", luck_of_the_sea: "حظ البحر", lure: "طُعم", unbreaking: "متانة", mending: "إصلاح",
 };
 export function enchantPrice(id, level) {
-  const v = (BASE[id.replace("minecraft:", "")] ?? 0) * level ** 1.5, step = v < 1000 ? 10 : v < 10000 ? 50 : 100;
-  return Math.round(v / step) * step * TIMES;
+  const v = (BASE[id.replace("minecraft:", "")] ?? 0) * level ** 1.5 * TIMES, step = v < 10000 ? 500 : 1000;
+  return Math.round(v / step) * step;
 }
 /** What this version of the game has. @type {{id: string, type: any}[] | undefined} */
 let known;
-const all = () => (known ??= Object.keys(BASE).map((id) => ({ id, type: EnchantmentTypes.get(id) })).filter((e) => e.type));
+export const all = () => (known ??= Object.keys(BASE).map((id) => ({ id, type: EnchantmentTypes.get(id) })).filter((e) => e.type));
 
 export function magicSlots(player, up) {
   return /** @type {[number, any][]} */ ([
     [26, { icon: "textures/smp/potions/pot_d_strength", name: "§d§lالجرعات", lore: ["§eاضغط للفتح"], run: () => potions(player, 0, up) }],
     [30, { icon: "textures/items/book_enchanted", name: "§d§lكتب السحر", lore: ["§eاضغط للفتح"], run: () => books(player, up) }],
-    [32, { icon: iconOf("minecraft:enchanting_table"), name: "§5§lسحر اللي بإيدي", lore: ["يضيف أو يرقّي سحر", "على الغرض اللي ماسكه"], run: () => onHand(player, up) }],
-    [36, { icon: "textures/items/netherite_chestplate", name: "§b§lأطقم الدروع", lore: ["دروع ألماس ونذرايت", "بأقوى سحر"], run: () => sets(player, up) }],
+    [32, { icon: iconOf("minecraft:enchanting_table"), name: "§5§lطوّر اللي بإيدي", lore: ["يضيف أو يرقّي سحر", "على الغرض اللي ماسكه"], run: () => openHand(player, up) }],
+    [36, { icon: "textures/items/netherite_chestplate", name: "§b§lالعُدد والدروع المطورة", green: true, lore: ["تختار القطعة وتطويراتها", "وتشتريها جاهزة", "§eاضغط للفتح"], run: () => openGear(player, up) }],
   ]);
 }
 
@@ -62,51 +63,8 @@ function sellOne(player, build, price, name) {
   const item = build();
   if (!charge(player, price)) return false;
   invOf(player).addItem(item);
-  say(player, `§aاشتريت §f${name}`);
+  cash(player, -price, `شراء §f${name}`);
   return true;
-}
-
-/* ---------- the item in hand ---------- */
-
-/** The next level of every enchantment that fits: [enchantment, level, price]. */
-export function fitting(item) {
-  const has = Object.fromEntries(enchantsOf(item).map((e) => [e.type.id.replace("minecraft:", ""), e.level])), out = [];
-  if (item.maxAmount !== 1 || !item.getComponent("minecraft:enchantable")) return out;
-  for (const e of all()) {
-    const cur = has[e.id] ?? 0;
-    if (cur >= e.type.maxLevel) continue;
-    const trial = item.clone(), slot = trial.getComponent("minecraft:enchantable");
-    if (cur) slot.removeEnchantment(e.type);
-    let fits = false;
-    try {
-      fits = slot.canAddEnchantment({ type: e.type, level: cur + 1 });
-    } catch {
-      // the game throws instead of saying no for some pairs, such as Smite on Sharpness
-    }
-    if (fits) out.push([e, cur + 1, enchantPrice(e.id, cur + 1) - enchantPrice(e.id, cur)]);
-  }
-  return out;
-}
-function onHand(player, up) {
-  const at = player.selectedSlotIndex, item = invOf(player).getItem(at), again = () => onHand(player, up), list = item ? fitting(item) : [];
-  const c = new Chest("§0§lسحر اللي بإيدي");
-  if (!list.length) c.set(22, { icon: "textures/blocks/barrier", name: item ? "§cماكو سحر يركب عليه" : "§cامسك سلاح أو عدة بإيدك" });
-  list.slice(0, 36).forEach(([e, level, price], i) => c.set(9 + i, { icon: "textures/items/book_enchanted", amount: level, name: `§d${pretty(e.id)} ${roman(level)}`, lore: [`§b${AR[e.id]}`, coins(price), "§eاضغط للإضافة"], run: () => {
-    if (shut(player)) return;
-    const inv = invOf(player), now = inv.getItem(at);
-    // the same item, with the same step still to take?
-    if (!now || now.typeId !== item.typeId || !fitting(now).some(([f, l]) => f.id === e.id && l === level)) return no(player, "الغرض تغيّر مكانه."), again();
-    const slot = now.getComponent("minecraft:enchantable");
-    if (level > 1) slot.removeEnchantment(e.type);
-    slot.addEnchantment({ type: e.type, level });
-    if (charge(player, price)) {
-      inv.setItem(at, now);
-      say(player, `§aانضاف §d${AR[e.id]} ${roman(level)}`);
-    }
-    return again();
-  } }));
-  if (item) c.set(4, { icon: iconOf(item.typeId), name: `§f${pretty(item.typeId)}`, lore: enchantsOf(item).map((e) => `§d${pretty(e.type.id)} ${roman(e.level)}`) });
-  return c.set(45, back(up)).set(49, purse(player)).set(53, close).show(player);
 }
 
 /* ---------- potions ---------- */
@@ -144,31 +102,4 @@ function potions(player, form, up) {
     c.set(at++, { icon: `textures/smp/potions/pot_${key}_${icon}`, name: `§d${name} ${what}`, lore: [coins(price), "§eاضغط للشراء"], run: () => (sellOne(player, () => brew(id, form), price, `جرعة ${name}`), again()) });
   }
   return c.set(45, back(up)).set(49, purse(player)).set(53, close).show(player);
-}
-
-/* ---------- armour sets ---------- */
-
-const COMMON = { protection: 4, unbreaking: 3, mending: 1 };
-const PIECES = [["helmet", { ...COMMON, respiration: 3, aqua_affinity: 1 }], ["chestplate", COMMON], ["leggings", { ...COMMON, swift_sneak: 3 }], ["boots", { ...COMMON, feather_falling: 4, depth_strider: 3 }]];
-export const pieceCost = (id, ench) => wares.get(id).buy + Object.entries(ench).reduce((s, [e, l]) => s + enchantPrice(e, l), 0);
-function sets(player, up) {
-  const c = new Chest("§0§lأطقم الدروع"), again = () => sets(player, up);
-  [["diamond", "§bألماس"], ["netherite", "§8نذرايت"]].forEach(([m, name], row) => {
-    const parts = PIECES.map(([p, e]) => /** @type {[string, any]} */ ([`minecraft:${m}_${p}`, e])), total = parts.reduce((s, [id, e]) => s + pieceCost(id, e), 0);
-    parts.forEach(([id, e], i) => c.set(19 + row * 9 + i, { icon: iconOf(id), name: `§f${pretty(id)}`, lore: [...Object.entries(e).map(([k, l]) => `§d${pretty(k)} ${roman(l)}`), coins(pieceCost(id, e))], run: () => (sellOne(player, () => make(id, 1, e), pieceCost(id, e), pretty(id)), again()) }));
-    c.set(24 + row * 9, { icon: iconOf(parts[1][0]), amount: 4, green: true, name: `§lالطقم كامل - ${name}`, lore: [coins(total), rec(player).money >= total ? "§eاضغط للشراء" : "§cفلوسك ما تكفي"], run: () => {
-      if (!shut(player)) {
-        if (invOf(player).emptySlotsCount < 4) no(player, "تحتاج 4 أماكن فارغة.");
-        else {
-          const items = parts.map(([id, e]) => make(id, 1, e));
-          if (charge(player, total)) {
-            for (const it of items) invOf(player).addItem(it);
-            say(player, "§aاشتريت الطقم كامل!");
-          }
-        }
-      }
-      return again();
-    } });
-  });
-  return c.set(4, purse(player)).set(45, back(up)).set(53, close).show(player);
 }

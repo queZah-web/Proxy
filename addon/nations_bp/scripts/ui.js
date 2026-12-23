@@ -8,12 +8,14 @@ import { rec, players, nations, claims, meta, savePlots, saveNation, saveMeta, s
 import * as P from "./politics.js";
 import { addPlot, dropPlot, plotsOf, marking, showing } from "./plots.js";
 import { travel, arrive } from "./travel.js";
-import { give } from "./items.js";
+import { give, coins, num } from "./items.js";
+import { say, no, cash } from "./notice.js";
 import { openShop, openSell, openAuto } from "./shop.js";
 import { openAuction, openListings, endListing } from "./auction.js";
 import { openHomes, openVisits, openBack } from "./visits.js";
 import { openDaily, openKits, openCrates, openBounty, dailyReady } from "./rewards.js";
 import { openTools } from "./tools.js";
+import { openGear, openHand } from "./gear.js";
 import { flagSpot, flagSpotClear, buildFlag, building, SITES, siteReady, buildSites } from "./sites.js";
 import { denyBuild, BYPASS } from "./protect.js";
 import { List, PASS, pad, exact } from "./look.js";
@@ -22,7 +24,7 @@ import { draw, columns, order, wealth, count } from "./board.js";
 const { ICON } = C;
 const flagIcon = (id) => `textures/nations/flags/${id}`;
 const open = new Set();
-const oops = (p, msg) => msg && p.sendMessage(`§c${msg}`);
+const oops = (p, msg) => msg && no(p, msg);
 
 /** Shows a form, waiting while chat or another screen is open. */
 async function show(form, player) {
@@ -57,13 +59,13 @@ async function confirm(player, titleText, body) {
 }
 
 async function askNumber(player, titleText, label, max) {
-  const r = await show(new ModalFormData().title(titleText).textField(`${label}\n§7الحد: ${max}`, "0").submitButton("تأكيد"), player);
+  const r = await show(new ModalFormData().title(titleText).textField(`${label}\n§7الحد: ${num(max)}`, "0").submitButton("تأكيد"), player);
   if (r.canceled) return 0;
   // accept Arabic-Indic digits too
   const raw = String(r.formValues?.[0] ?? "").replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).trim();
   const n = /^\d{1,12}$/.test(raw) ? Number(raw) : 0;
   if (!n || n > max) {
-    player.sendMessage("§cالمبلغ غير صحيح.");
+    no(player, "المبلغ غير صحيح.");
     return 0;
   }
   return n;
@@ -127,20 +129,22 @@ export async function services(player, back) {
   await menu(player, "الخدمات والجوائز", "", [
     ["§1بيع أغراضي  §8/sell", "textures/items/gold_ingot", () => openSell(player)],
     ["§1البيع التلقائي  §8/autosell", "textures/items/hopper", () => openAuto(player)],
-    ["§1الجائزة اليومية  §8/daily", "textures/items/nether_star", () => openDaily(player)],
+    ["§1العُدد والدروع المطورة  §8/gear", "textures/items/netherite_chestplate", () => openGear(player)],
+    ["§1طوّر اللي بإيدي  §8/upgrade", "textures/items/nether_star", () => openHand(player)],
+    ["§1الجائزة اليومية  §8/daily", "textures/items/gold_nugget", () => openDaily(player)],
     ["§1الأطقم المجانية  §8/kit", "textures/items/iron_sword", () => openKits(player)],
     ["§1صناديق الحظ  §8/crates", "textures/smp/blocks/purple_shulker_box", () => openCrates(player)],
     ["§1بيوتي  §8/home", "textures/items/bed_red", () => openHomes(player)],
     ["§1زيارة لاعب  §8/tpa", "textures/items/ender_pearl", () => openVisits(player)],
     ["§1الرجوع لمكان موتي  §8/back", "textures/items/compass_item", () => openBack(player)],
-    ["§1العُدد  §8/tools", "textures/items/diamond_pickaxe", () => openTools(player)],
+    ["§1عُدد التعدين  §8/tools", "textures/items/diamond_pickaxe", () => openTools(player)],
     ["§1المطلوبين  §8/bounty", "textures/items/diamond_sword", () => openBounty(player)],
     ["§1أغنى اللاعبين  §8/baltop", "textures/items/emerald", () => richest(player)],
   ], back);
 }
 export async function richest(player) {
   const list = [...players.values()].sort((a, b) => b.money - a.money).slice(0, 10);
-  await menu(player, "أغنى اللاعبين", list.map((p, i) => `§6${i + 1}. §f${p.name} §8- §e${p.money} ${ICON.coin}`).join("\n"), [["§8إغلاق", undefined, () => {}]]);
+  await menu(player, "أغنى اللاعبين", list.map((p, i) => `§6${i + 1}. §f${p.name} §8- ${coins(p.money)}`).join("\n"), [["§8إغلاق", undefined, () => {}]]);
 }
 
 /* ---------- choosing a nation ---------- */
@@ -170,7 +174,7 @@ export async function pickNation(player) {
           give(player, "minecraft:stone_sword", 1);
         }
         count();
-        if (!arrive(player, n.id)) player.sendMessage("§eسبون دولتك قيد البناء، راح تكدر تنتقل إلها من الجواز بعد شوية.");
+        if (!arrive(player, n.id)) say(player, "§eسبون دولتك قيد البناء، راح تكدر تنتقل إلها من الجواز بعد شوية.");
       }];
     })],
   );
@@ -197,7 +201,7 @@ async function plotMenu(player, back) {
     if (err) return oops(player, err);
     marking.delete(player.id);
     showing.set(player.id, Date.now() + 20000);
-    player.sendMessage(`${ICON.shield} §aانحمت المنطقة! §7محد غيرك يكدر يكسر أو يبني أو يفتح صناديق بيها.`);
+    say(player, "§aانحمت المنطقة! §7محد غيرك يكسر أو يبني بيها");
     player.playSound("random.levelup", { volume: 0.5 });
   };
   await menu(player, "حماية بنائي", `§7اقفل منطقة بيها بناءك، وحتى مواطنين دولتك ما يكدرون يخربوها. الحماية من القاع للسما.\n\n§7مناطقك: §e${mine.length}/${C.MAX_PLOTS}§7   أكبر حجم: §e${C.PLOT_SIDE}×${C.PLOT_SIDE}${from ? `\n§eالزاوية الأولى: ${from.x}, ${from.z}` : ""}`, [
@@ -223,7 +227,7 @@ async function plotMenu(player, back) {
     ...mine.map((p, i) => [`§0منطقة ${i + 1}: ${p.c - p.a + 1}×${p.d - p.b + 1}\n${p.on ? "§2مقفلة" : "§4مفتوحة"} §8(${p.a}, ${p.b})`, undefined, () => plotEdit(player, id, p, again)]),
     ["§1إظهار حدود المناطق (30 ثانية)", undefined, () => {
       showing.set(player.id, Date.now() + 30000);
-      player.sendMessage("§aالأخضر مناطقك§7، و§cالأحمر مناطق غيرك§7.");
+      say(player, "§aالأخضر مناطقك§7، و§cالأحمر مناطق غيرك§7.");
     }],
   ], back);
 }
@@ -248,7 +252,7 @@ async function plotEdit(player, id, plot, back) {
       if (r.canceled || !still()) return;
       plot.ok = others.filter(([pid], i) => r.formValues?.[i] && players.get(pid)?.nat === id).map(([pid]) => pid);
       savePlots(id);
-      player.sendMessage("§aتم الحفظ.");
+      say(player, "§aتم الحفظ.");
     }],
     ["§4حذف الحماية", undefined, async () => {
       if ((await confirm(player, "حذف الحماية", "§cبناءك يبقى، بس كل المواطنين يكدرون يعدّلون بيه. متأكد؟")) && still()) dropPlot(id, plot);
@@ -275,10 +279,10 @@ async function nationMenu(player, back) {
       const v = await askNumber(player, "تبرع", "كم تتبرع؟", rec(player).money);
       if (v && rec(player).nat === id && P.money(player.id, -v)) {
         P.treasury(id, v);
-        P.tellNation(id, `${ICON.coin} §f${player.name} §7تبرع بـ §e${v}`);
+        P.tellNation(id, `§6[الخزينة] §f${player.name} §7تبرع بـ ${coins(v)}`);
       }
     }],
-    p.role >= 1 && [`§1ضم القطاع اللي آني بيه (${C.SECTOR_COST})`, "textures/items/map_filled", () => {
+    p.role >= 1 && [`§1ضم القطاع اللي آني بيه ($${num(C.SECTOR_COST)})`, "textures/items/map_filled", () => {
       if (rec(player).role >= 1) oops(player, P.claimHere(player));
     }],
     p.role >= 1 && ["§1إعلان للدولة", "textures/items/book_writable", async () => {
@@ -319,7 +323,7 @@ async function pickMember(player, id, back) {
 
 async function finance(player, id, back) {
   const n = nations[id];
-  await menu(player, "الخزينة", `§7الرصيد: §e${n.treasury} ${ICON.coin}\n§7الضريبة على البيع: §e${n.tax}%`, [
+  await menu(player, "الخزينة", `§7الرصيد: ${coins(n.treasury)}\n§7الضريبة على البيع: §e${n.tax}%`, [
     ["§1تغيير الضريبة", undefined, async () => {
       const r = await show(new ModalFormData().title("الضريبة").slider("النسبة %", 0, C.MAX_TAX, { defaultValue: n.tax, valueStep: 1 }).submitButton("حفظ"), player);
       if (r.canceled || !bossOf(player, id)) return;
@@ -331,7 +335,7 @@ async function finance(player, id, back) {
       const v = await askNumber(player, "سحب", "كم تسحب؟", n.treasury);
       if (v && bossOf(player, id) && P.treasury(id, -v)) {
         P.money(player.id, v);
-        P.tellNation(id, `${ICON.coin} §7الرئيس سحب §e${v} §7من الخزينة.`);
+        P.tellNation(id, `§6[الخزينة] §7الرئيس سحب ${coins(v)}`);
       }
     }],
   ], back);
@@ -351,8 +355,9 @@ export function pay(player, to, sum) {
   if (!to?.isValid || to.id === player.id) return oops(player, "ما لگيت هذا اللاعب متصل.");
   if (!(sum > 0) || !P.money(player.id, -sum)) return oops(player, "فلوسك ما تكفي.");
   P.money(to.id, sum);
-  player.sendMessage(`${ICON.coin} §7حوّلت §e${sum} §7إلى §f${to.name}`);
-  to.sendMessage(`${ICON.coin} §7وصلك §e${sum} §7من §f${player.name}`);
+  cash(player, -sum, `تحويل إلى §f${to.name}`);
+  cash(to, sum, `تحويل من §f${player.name}`);
+  to.sendMessage(`§a+${coins(sum)} §7وصلك من §f${player.name}`);
 }
 
 /* ---------- flags ---------- */
@@ -361,16 +366,16 @@ const flagJobs = new Set();
 async function flags(player, back) {
   const id = rec(player).nat;
   await menu(player, "الأعلام", "§7علم صغير تحطه بأي مكان، أو علم عملاق من البلوكات (48×32) ينبني گدامك.", [
-    [`§1${byId[id].name} - علم صغير x4 (100)`, flagIcon(id), () => {
+    [`§1${byId[id].name} - علم صغير x4 ($100)`, flagIcon(id), () => {
       if (P.money(player.id, -100)) give(player, `nations:flag_${id}`, 4);
-      else player.sendMessage("§cفلوسك ما تكفي.");
+      else no(player, "فلوسك ما تكفي.");
     }],
-    [`§1بناء علم عملاق (${C.BIG_FLAG_COST})`, "textures/nations/globe", async () => {
+    [`§1بناء علم عملاق ($${num(C.BIG_FLAG_COST)})`, "textures/nations/globe", async () => {
       const s = flagSpot(player), dim = player.dimension;
       const corners = [[s.from.x, s.from.z], [s.to.x, s.to.z], [s.from.x, s.to.z], [s.to.x, s.from.z]];
       if (dim.id !== "minecraft:overworld") return oops(player, "العلم ينبني بالعالم العادي فقط.");
       const deny = corners.map(([x, z]) => denyBuild(player, x, z)).find(Boolean);
-      if (deny) return player.sendMessage(deny);
+      if (deny) return oops(player, deny);
       // free land is not enough: a giant flag needs ground you own
       const own = corners.every(([x, z]) => {
         const zone = zoneAt(x, z);
@@ -387,7 +392,7 @@ async function flags(player, back) {
       if (!clear) return oops(player, "المكان مو فارغ، تحتاج مساحة 50×40 مفتوحة گدامك.");
       if (!P.money(player.id, -C.BIG_FLAG_COST)) return oops(player, "فلوسك ما تكفي.");
       flagJobs.add(id);
-      player.sendMessage("§aبدأ بناء العلم!");
+      say(player, "§aبدأ بناء العلم!");
       try {
         await buildFlag(id, s);
         P.tellNation(id, `§f${player.name} §7رفع ${P.title(id)} §7علم عملاق!`);
@@ -430,7 +435,7 @@ async function relation(player, id, other, back) {
     ally
       ? ["§4إنهاء الحلف", undefined, run(P.breakAlly)]
       : [nations[id].asks.includes(other) ? "§2قبول الحلف" : "§1طلب حلف", undefined, run(P.askAlly)],
-    !ally && [`§4إعلان الحرب (${C.WAR_COST} من الخزينة)`, undefined, async () => {
+    !ally && [`§4إعلان الحرب ($${num(C.WAR_COST)} من الخزينة)`, undefined, async () => {
       if (await confirm(player, "إعلان الحرب", `§cتعلن الحرب على ${byId[other].name}؟\n§7تبدي بعد ${C.WAR_PREP_MIN} دقائق وتستمر ${C.WAR_MIN} دقيقة. الفائز يأخذ ${C.WAR_LOOT * 100}% من خزينة الخاسر.`)) run(P.declareWar)();
     }],
   ], back);
@@ -497,7 +502,7 @@ async function admin(player) {
         meta.sites[id].done = 0;
         saveMeta();
         await buildSites();
-        player.sendMessage("§aتم.");
+        say(player, "§aتم.");
       }]), again)],
     ["§1لاعب: نقل دولة / رئاسة / فلوس", undefined, () =>
       menu(player, "اللاعبين", "", online.map((o) => [`§0${o.name}\n§8${byId[rec(o).nat]?.name ?? "بلا دولة"}`, undefined, async () => {
@@ -521,7 +526,7 @@ async function admin(player) {
         savePlayer(o.id);
         P.tag(o);
         P.setHome(o);
-        player.sendMessage("§aتم الحفظ.");
+        say(player, "§aتم الحفظ.");
       }]), again)],
     meta.wars.length > 0 && ["§4إنهاء كل الحروب", undefined, () => {
       for (const w of [...meta.wars]) P.endWar(w, null, "§7(قرار الإدارة)");

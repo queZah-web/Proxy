@@ -92,13 +92,3 @@ export function rec(player) {
   }
   return p;
 }
-
-/* Everything a player is told on screen goes to the action bar, just above the
- * hotbar: never a title across the view. A message holds the status line back. */
-const quiet = new Map();
-export const isQuiet = (id) => (quiet.get(id) ?? 0) > Date.now();
-export function notice(player, text, sec = 1.6) {
-  quiet.set(player.id, Date.now() + sec * 1000);
-  player.onScreenDisplay.setActionBar(text);
-}
-export const forgetNotice = (id) => quiet.delete(id);

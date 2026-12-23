@@ -3,7 +3,8 @@
 import { world, system } from "@minecraft/server";
 import { ARENAS, ICON } from "./config.js";
 import { zoneAt } from "./geo.js";
-import { meta, notice } from "./store.js";
+import { meta } from "./store.js";
+import { notice } from "./notice.js";
 
 export const arenaAt = (e) => {
   const { x, y, z } = e.location, zone = zoneAt(Math.floor(x), Math.floor(z), e.dimension.id);

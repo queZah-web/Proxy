@@ -2,7 +2,8 @@
 import { world } from "@minecraft/server";
 import * as C from "./config.js";
 import { zoneAt, byId, OVERWORLD } from "./geo.js";
-import { players, nations, claims, meta, rec, savePlayer, saveNation, saveClaims, saveMeta, notice } from "./store.js";
+import { players, nations, claims, meta, rec, savePlayer, saveNation, saveClaims, saveMeta } from "./store.js";
+import { notice, cash } from "./notice.js";
 import { siteSpawn } from "./sites.js";
 import { dropPlotsOf } from "./plots.js";
 import { commas } from "./look.js";
@@ -188,7 +189,7 @@ export function declareWar(a, b) {
   if (!online(b).length) return "ماكو أحد متصل من هاي الدولة، الحرب لازم تكون عادلة.";
   const rest = (meta.history[pair(a, b)] ?? 0) + C.WAR_COOLDOWN_MIN * MIN - Date.now();
   if (rest > 0) return `توكم مخلصين حرب، انتظروا ${Math.ceil(rest / MIN)} دقيقة.`;
-  if (!treasury(a, -C.WAR_COST)) return `الخزينة تحتاج ${C.WAR_COST} لإعلان الحرب.`;
+  if (!treasury(a, -C.WAR_COST)) return `الخزينة تحتاج $${commas(C.WAR_COST)} لإعلان الحرب.`;
   meta.wars.push({ a, b, sa: 0, sb: 0, phase: "prep", ends: Date.now() + C.WAR_PREP_MIN * MIN, peace: "" });
   saveMeta();
   news(`${ICON.sword} §c§lإعلان حرب!§r ${title(a)} §cعلى§r ${title(b)} §7- تبدي بعد ${C.WAR_PREP_MIN} دقائق`);
@@ -244,7 +245,7 @@ export function endWar(w, winner, why = "") {
     nations[loser].losses++;
     saveNation(winner);
     saveNation(loser);
-    news(`${ICON.crown} §6§lانتصار!§r ${title(winner)} §7هزمت§r ${title(loser)} §8(${w.sa} - ${w.sb})§7 وغنمت §e${loot}${ICON.coin} ${why}`);
+    news(`${ICON.crown} §6§lانتصار!§r ${title(winner)} §7هزمت§r ${title(loser)} §8(${w.sa} - ${w.sb})§7 وغنمت §a$${commas(loot)} ${why}`);
   } else news(`§7انتهت الحرب بين§r ${title(w.a)} §7و§r ${title(w.b)} §7بالتعادل. ${why}`);
   saveMeta();
   sound("ui.toast.challenge_complete");
@@ -261,7 +262,7 @@ export function claimHere(player) {
   if (owner === id) return "هذا القطاع إلكم أصلاً.";
   if (owner) return "هذا القطاع محجوز، تكدر تحتله بالحرب فقط.";
   if (sectorsOf(id).length >= maxSectors(id)) return `وصلتوا الحد (${maxSectors(id)}). كل ما زاد عدد مواطنيكم زاد الحد.`;
-  if (!treasury(id, -C.SECTOR_COST)) return `الخزينة تحتاج ${C.SECTOR_COST}.`;
+  if (!treasury(id, -C.SECTOR_COST)) return `الخزينة تحتاج $${commas(C.SECTOR_COST)}`;
   claims[z.sector] = id;
   saveClaims();
   news(`${title(id)} §7ضمّت قطاع جديد §8[${z.sector}]`);
@@ -348,7 +349,7 @@ export function payDay() {
     r.seen = Date.now();
     if (r.nat) {
       money(p.id, C.PAY_CITIZEN);
-      p.sendMessage(`${ICON.coin} §7راتب المواطنة: §a+${C.PAY_CITIZEN}`);
+      cash(p, C.PAY_CITIZEN, "راتب المواطنة");
     }
     savePlayer(p.id);
   }

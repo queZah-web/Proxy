@@ -1,6 +1,5 @@
 // Small helpers for items: names, giving, taking and saving them as text.
 import { ItemStack, EnchantmentTypes } from "@minecraft/server";
-import { ICON } from "./config.js";
 
 const FIX = {
   hardened_clay: "Terracotta", brick_block: "Bricks", magma: "Magma Block", slime: "Slime Block", web: "Cobweb", noteblock: "Note Block",
@@ -18,7 +17,8 @@ export const pretty = (id) => {
 const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
 export const roman = (n) => ROMAN[n] ?? String(n);
 export const num = (n) => String(Math.floor(n)).replace(/\B(?=(\d{3})+$)/g, ",");
-export const coins = (n) => `§e${num(n)} §r${ICON.coin}`;
+/** Money as people read it: $1,234,567. */
+export const coins = (n, colour = "a") => `§${colour}$${num(n)}§r`;
 
 export const invOf = (player) => player.getComponent("minecraft:inventory").container;
 export const enchantsOf = (item) => item.getComponent("minecraft:enchantable")?.getEnchantments() ?? [];

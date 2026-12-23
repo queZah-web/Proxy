@@ -96,7 +96,7 @@ def text(im, x, y, w, t, base, align, scale=1.0, step=9.4):
         for part in re.split('(§.|[\ue300-\ue3ff] ?)', line):
             if not part: continue
             if part[0] == '§': c = COL.get(part[1], {'8': (110, 110, 110), 'b': (85, 255, 255)}.get(part[1], c)) if part[1] not in 'lz' else c
-            else: runs.append((part, c))
+            else: runs += [(q, c) for q in re.split('([\u0600-\u06ff][\u0600-\u06ff ،]*)', part) if q]
         def piece(p):
             if '\ue300' <= p[0] <= '\ue3ff': g = ord(p[0]) - 0xe300; return GLYPH.crop((g % 16 * 16, g // 16 * 16, g % 16 * 16 + 16, g // 16 * 16 + 16)).resize((15 * K, 15 * K), 0), 14
             ar = any('\u0600' <= ch <= '\u06ff' for ch in p); f = ImageFont.truetype(font if ar else '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', round((6.6 if ar else 6.7) * K * scale))
@@ -127,7 +127,7 @@ def dash(im, node, env, X, Y, W, H, out, name='', alpha=1):
     if not env.pop('visible', True): return
     w, h = node['size']
     if isinstance(w, str): w = W if w == '100%' else W - float(re.fullmatch(r'100% - (\d+)px', w)[1]) if '%' in w else W
-    if node['type'] == 'label': h = {'top_left': len(env['text'].split('\n')) * PITCH, 'center': PITCH}[node['anchor_from']]
+    if node['type'] == 'label': h = {'top_left': len(env['text'].split('\n')) * PITCH, 'center': PITCH, 'bottom_middle': PITCH}[node['anchor_from']]
     assert not isinstance(h, str), (name, h, 'heights are plain numbers: "100%c" adds up columns that stand side by side')
     x, y = place(node, X, Y, W, H, (w, h))
     if node['type'] == 'image':
@@ -158,15 +158,21 @@ def screen_of(env):
     assert sum(live(v, env)['visible'] for v in boards.values()) == 1, 'one right panel at a time'
     for v in boards.values(): dash(im, v, env, 0, 0, W, H, r)
     dash(im, hud['nations_left'], env, 0, 0, W, H, l)
+    dash(im, hud['nations_note'], env, 0, 0, W, H, told := {}); env['told'] = told
     glass = Image.new('RGBA', im.size); pad = ImageDraw.Draw(glass)  # where the touch buttons are
     for x, y in ((375, 87), (423, 65), (375, 131), (423, 110), (423, 153)): pad.rectangle([x * K, y * K, (x + 41) * K, (y + 41) * K], fill=(150, 150, 150, 70), outline=(30, 30, 30, 160), width=6)
     im.alpha_composite(glass); return im, r, l
 
 
-screen, r, l = screen_of(env)
-beside, _, _ = screen_of({**env, 'hud_title_text_string': T(data['title'][:3] + 'abcdefgh'['abcd'.index(data['title'][3]) + 4] + data['title'][4:])})
+def full(title): return data['title'][:14] + title[14] + data['title'][15:112] + title[112:]  # this dashboard with that notification
+sold, refused = data['shots']
+screen, r, l = screen_of(env := {**env, 'hud_title_text_string': T(full(sold))})
+assert list(env['told']) == ['n_a'] and env['told']['n_a'].endswith(sold[112:]), env['told']
+faded = {}; dash(Image.new('RGBA', (W * K, H * K)), hud['nations_note'], {**env, 'hud_title_text_string': T(data['title'][:14] + 'e' + data['title'][15:])}, 0, 0, W, H, faded); assert list(faded) == ['n_e']
+none = {}; dash(Image.new('RGBA', (W * K, H * K)), hud['nations_note'], {**env, 'hud_title_text_string': T(data['title'][:14] + '-' + data['title'][15:])}, 0, 0, W, H, none); assert not none
+t = full(refused); beside, _, _ = screen_of({**env, 'hud_title_text_string': T(t[:3] + 'abcdefgh'['abcd'.index(t[3]) + 4] + t[4:])})
 assert r['values'] == data['subtitle'] and r['values'].count('\n') == r['names'].count('\n'), r
-assert plain(l['sums']) == data['title'][6:101] and l['names'] == data['title'][101:] and [v.count('\n') for v in l.values() if '\n' in v] == [7, 7, 7], l
+assert plain(l['sums']) == data['title'][15:110] and ''.join(k[2] for k in l if len(k) == 3 and k[0] == 'n') == data['title'][6:14] and [v.count('\n') for v in l.values() if '\n' in v] == [7, 7], l
 assert sum(live(next(iter(k.values())), env).get('visible', False) for k in hud['nations_left']['controls'][3]['body']['controls'][:8]) == 1, "the player's own nation is marked"
 
 

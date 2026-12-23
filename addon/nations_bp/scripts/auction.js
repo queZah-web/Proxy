@@ -9,7 +9,8 @@ import * as P from "./politics.js";
 import { Chest, back, close, next, prev, showLatest } from "./chest.js";
 import { wares, iconOf } from "./prices.js";
 import { invOf, pack, unpack, cannotPack, coins, num, pretty, roman } from "./items.js";
-import { purse, say, no, shut, charge, ask, openShop } from "./shop.js";
+import { purse, shut, charge, ask, openShop } from "./shop.js";
+import { say, no, cash } from "./notice.js";
 import { mail } from "./mail.js";
 
 /** @typedef {{s: string, p: number, t: number, e: number, i: any}} Listing s seller, p price, t listed, e ends, i item */
@@ -104,7 +105,7 @@ export function take(player, id, price) {
   invOf(player).addItem(item);
   P.money(l.s, l.p);
   mail(l.s, `§6[المزاد] §f${player.name} §7اشترى §f${label(l)} §7بـ ${coins(l.p)}`);
-  say(player, `§aاشتريت §f${label(l)}`);
+  cash(player, -l.p, `شراء §f${label(l)}`);
 }
 
 /** @type {[number, string][]} */

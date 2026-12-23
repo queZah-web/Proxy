@@ -6,15 +6,18 @@
 // They travel as a title, which the resource pack keeps off the middle of the
 // screen: it hides every title that starts with "nd~".
 //   title:    nd~ <right panel: a..d by width, e..h the same beside the touch buttons, 0 off>
-//             <y/n: left panel> <a..h: place of the player's nation, or -> <8 sums, 11 wide> <8 names>
+//             <y/n: left panel> <a..h: place of the player's nation, or -> <8 nations, a letter each, by wealth>
+//             <a..i: how far the notification has faded, - none> <8 sums, 11 wide> <the notification>
 //   subtitle: the values of the right panel, a line each, shown as they are.
 // JSON UI reads a cut piece like "4,123,456" as the number 4, so money is either
 // not cut at all (subtitle) or cut with a colour code already in front (ui.py).
+// Only the last part of the title can hold Arabic: cutting counts bytes.
 import { world } from "@minecraft/server";
 import { NATIONS } from "./config.js";
 import { byId } from "./geo.js";
 import { nations, players, rec, meta, savePlayer } from "./store.js";
 import { pad, exact, commas } from "./look.js";
+import { noteOf, onNotice } from "./notice.js";
 
 /** a..h in the order of NATIONS, "-" without a nation: the passport has a picture for each. */
 const CODE = Object.fromEntries(NATIONS.map((n, i) => [n.id, "abcdefgh"[i]]));
@@ -38,7 +41,7 @@ export const rankOf = (nat) => (nat ? `${order.indexOf(nat) + 1}/${NATIONS.lengt
 
 /** The columns of the passport. */
 export const columns = (p) =>
-  codeOf(p.nat) + p.role + pad(exact(p.money), 14) + pad(exact(nations[p.nat].treasury), 14) + pad(rankOf(p.nat), 5) + pad(`${p.kills}/${p.deaths}`, 10);
+  codeOf(p.nat) + p.role + pad(`$${exact(p.money)}`, 14) + pad(`$${exact(nations[p.nat].treasury)}`, 14) + pad(rankOf(p.nat), 5) + pad(`${p.kills}/${p.deaths}`, 10);
 
 const RANK = ["§aمواطن", "§bوزير", "§6الرئيس"];
 const played = (min) => (min >= 1440 ? `${Math.floor(min / 1440)}d ${Math.floor((min % 1440) / 60)}h` : min >= 60 ? `${Math.floor(min / 60)}h ${min % 60}m` : `${min}m`);
@@ -73,8 +76,8 @@ export function board(player) {
   draw(player, p);
 }
 export function draw(player, p = rec(player)) {
-  const names = order.map((id) => `${id === p.nat ? "§e" : "§f"}${byId[id].glyph} ${byId[id].name}`).join("\n");
-  const title = `nd~${p.noRight ? "0" : widthOf(p)}${p.noLeft || meta.noBoard ? "n" : "y"}${p.nat ? "abcdefgh"[order.indexOf(p.nat)] : "-"}${sums}${names}`;
+  const note = noteOf(player.id);
+  const title = `nd~${p.noRight ? "0" : widthOf(p)}${p.noLeft || meta.noBoard ? "n" : "y"}${p.nat ? "abcdefgh"[order.indexOf(p.nat)] : "-"}${order.map(codeOf).join("")}${note.step}${sums}§r${note.text}`;
   const subtitle = p.noRight ? " " : values(p).join("\n");
   const text = title + subtitle, last = sent.get(player.id), now = Date.now();
   if (last && last.text === text && now - last.at < AGAIN) return;
@@ -82,3 +85,5 @@ export function draw(player, p = rec(player)) {
   // stays longer than the pause until the next one, so it never blinks
   player.onScreenDisplay.setTitle(title, { subtitle, fadeInDuration: 0, stayDuration: 1200, fadeOutDuration: 0 });
 }
+
+onNotice((player) => sums && draw(player));

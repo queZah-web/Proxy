@@ -10,7 +10,8 @@ import { GENERATORS } from "./spawnerdata.js";
 import { Chest, close } from "./chest.js";
 import { wares, iconOf } from "./prices.js";
 import { invOf, count, take, room, give, coins, num, pretty } from "./items.js";
-import { say, no, shut, earn } from "./shop.js";
+import { shut, earn } from "./shop.js";
+import { say, no, cash } from "./notice.js";
 
 const kinds = new Map(GENERATORS.map(([id, name, , rate, xp, icon, loot]) => [id, { id, name, rate, xp, icon, loot }]));
 export const isGen = (id) => !!id && id.startsWith("nations:") && kinds.has(id);
@@ -102,7 +103,7 @@ function sellStore(player, g, key) {
   g.s = {};
   g.u = 0;
   saveGen(key);
-  say(player, `§aانباع المخزن §a+${coins(got)}`);
+  cash(player, got, "بيع المخزن");
 }
 
 function pickUp(player, key, block) {

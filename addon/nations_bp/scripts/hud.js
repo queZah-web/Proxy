@@ -1,19 +1,20 @@
-// The status line above the hotbar (where you are, what counts there) and the
-// glowing borders. The numbers are on the dashboards: board.js.
+// The notice on entering a place, the status line of a war, and the glowing
+// borders. The numbers are on the dashboards: board.js.
 import { world, MolangVariableMap, DisplaySlotId } from "@minecraft/server";
 import { SHOW_BORDERS, ICON } from "./config.js";
 import { zoneAt, wallsNear, byId, OVERWORLD } from "./geo.js";
-import { rec, meta, isQuiet } from "./store.js";
+import { rec, meta } from "./store.js";
+import { notice, isNoticed } from "./notice.js";
+import { commas } from "./look.js";
 import { title, warOf } from "./politics.js";
 import { ownerAt } from "./protect.js";
 import { plots } from "./store.js";
 import { plotAt, ownerName, marking, showing } from "./plots.js";
 import { building, SITES, siteReady } from "./sites.js";
 
-const lastZone = new Map(), hints = new Map();
+const lastZone = new Map();
 export const forgetHud = (id) => {
   lastZone.delete(id);
-  hints.delete(id);
   marking.delete(id);
   showing.delete(id);
 };
@@ -45,25 +46,20 @@ function hintFor(zone, owner, nat) {
 
 export function hud(player) {
   const { x, z } = player.location, zone = zoneAt(Math.floor(x), Math.floor(z), player.dimension.id);
-  const p = rec(player), owner = ownerAt(zone), key = `${zone.kind === "sector" ? (owner ?? "free") : zone.key}`;
-  const before = lastZone.get(player.id);
-  if (before !== key) {
+  const p = rec(player), owner = ownerAt(zone), plot = zone.kind === "nation" && plotAt(zone.nation.id, Math.floor(x), Math.floor(z));
+  const key = `${zone.kind === "sector" ? (owner ?? "free") : zone.key}${plot ? `#${plot.a},${plot.b}` : ""}`, before = lastZone.get(player.id);
+  // entering a place is told once, and never over something more important
+  if (before !== key && !isNoticed(player.id)) {
     lastZone.set(player.id, key);
-    if (before !== undefined && zone.kind !== "void") hints.set(player.id, { text: hintFor(zone, owner, p.nat), until: Date.now() + 4000 });
+    if (before !== undefined && zone.kind !== "void")
+      notice(player, plot && plot.o !== player.id ? `${ICON.shield} §7منطقة §f${ownerName(plot)} §8| ${plot.on ? "§cمحمية" : "§aمفتوحة"}` : `${zoneName(zone)} §8| ${hintFor(zone, owner, p.nat)}`, 3);
   }
-  if (isQuiet(player.id)) return;
-  const w = p.nat && warOf(p.nat), plot = zone.kind === "nation" && plotAt(zone.nation.id, Math.floor(x), Math.floor(z));
-  let line = `${zoneName(zone)}§r`;
-  if (p.noRight) line += `  §8|  ${ICON.coin} §e${p.money}`; // else it is on the dashboard
-  if (plot) line += `  §8|  ${ICON.shield} ${plot.on ? "§a" : "§7"}${ownerName(plot)}`;
-  if (w) line += `  §8|  ${ICON.sword} ${byId[w.a].glyph}§c${w.sa}§7-§c${w.sb}${byId[w.b].glyph} §f${clock(w.ends - Date.now())}`;
-  else if (building) line += `  §8|  §7بناء العالم ${SITES.filter(siteReady).length}/${SITES.length}`;
-  else if (!p.nat) line += "  §8|  §6اختار دولتك من الجواز";
-  // on entering a place, one small line over the status says what counts there
-  const hint = hints.get(player.id);
-  if (hint && hint.until > Date.now()) line = `${hint.text}§r\n${line}`;
-  else if (hint) hints.delete(player.id);
-  player.onScreenDisplay.setActionBar(line);
+  // the status line is only there while there is something to follow
+  const w = p.nat && warOf(p.nat), line = [];
+  if (p.noRight) line.push(`§a$${commas(p.money)}`); // else it is on the dashboard
+  if (w) line.push(`${ICON.sword} ${byId[w.a].glyph}§c${w.sa}§7-§c${w.sb}${byId[w.b].glyph} §f${clock(w.ends - Date.now())}`);
+  else if (building) line.push(`§7بناء العالم ${SITES.filter(siteReady).length}/${SITES.length}`);
+  if (line.length) player.onScreenDisplay.setActionBar(line.join("  §8|  "));
 }
 
 const RANGE = 20;

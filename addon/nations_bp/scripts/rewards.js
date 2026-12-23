@@ -9,7 +9,8 @@ import { arenaAt } from "./arena.js";
 import { Chest, back, close, showLatest } from "./chest.js";
 import { iconOf } from "./prices.js";
 import { invOf, giveStack, make, coins, num, pretty, roman } from "./items.js";
-import { purse, say, no, shut, charge, ask } from "./shop.js";
+import { purse, shut, charge, ask } from "./shop.js";
+import { say, no, cash } from "./notice.js";
 import { mail } from "./mail.js";
 
 const HOUR = 3600000, DAY = 24 * HOUR;
@@ -35,7 +36,7 @@ export function openDaily(player) {
       const sum = Math.floor(DAYS[t.turn] * (1 + t.bonus / 100));
       p.daily = { last: today(), run: t.run + 1 };
       P.money(player.id, sum);
-      say(player, `§aجائزة اليوم §a+${coins(sum)}`);
+      cash(player, sum, "جائزة اليوم");
       return openDaily(player);
     } : undefined });
   });

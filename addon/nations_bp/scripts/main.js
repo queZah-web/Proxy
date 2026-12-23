@@ -1,7 +1,9 @@
 import { world, system, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, ItemStack, ItemLockMode } from "@minecraft/server";
 import { ICON, NATIONS, PAY_EVERY_MIN } from "./config.js";
 import { byId, backInside } from "./geo.js";
-import { load, flushAll, rec, savePlayer, players, ready, notice } from "./store.js";
+import { load, flushAll, rec, savePlayer, players, ready } from "./store.js";
+import { notice, say, no } from "./notice.js";
+import { coins } from "./items.js";
 import { dropStaleAreas } from "./blocks.js";
 import { buildSites, SITES, siteReady } from "./sites.js";
 import { installProtection, forget, inCombat, MENU_ITEM } from "./protect.js";
@@ -15,6 +17,7 @@ import { openAuction, listHand, forgetAuction } from "./auction.js";
 import { openHomes, setHomeHere, askVisit, answer, openVisits, openBack, byName, forgetAsks, installVisits } from "./visits.js";
 import { openDaily, openKits, openCrates, openBounty, dailyReady, installRewards } from "./rewards.js";
 import { openTools, installTools } from "./tools.js";
+import { openGear, openHand } from "./gear.js";
 import { installWind } from "./wind.js";
 import { installSpawners } from "./spawners.js";
 import { forgetForms } from "./chest.js";
@@ -38,7 +41,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: reg }) => {
   add("capital", "سبون دولتك", Any, (p) => travel(p, rec(p).nat || "hub"));
   add("nc", "محادثة الدولة", Any, (p, text) => {
     const r = rec(p);
-    if (!r.nat) return p.sendMessage("§cما عندك دولة.");
+    if (!r.nat) return no(p, "ما عندك دولة.");
     P.tellNation(r.nat, `${byId[r.nat].glyph} §8[${P.RANKS[r.role]}] §f${p.name}: ${byId[r.nat].c}${String(text).slice(0, 256)}`);
   }, [{ name: "message", type: CustomCommandParamType.String }]);
   reg.registerEnum("nations:sellmode", ["all", "hand"]);
@@ -48,7 +51,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: reg }) => {
   add("sell", "بيع أغراضك: all الحقيبة، hand اللي بإيدك", Any, (p, mode) => (mode === "all" ? sellAll(p) : mode === "hand" ? sellHand(p) : openSell(p)), [], [{ name: "nations:sellmode", type: Enum }]);
   add("autosell", "البيع التلقائي", Any, openAuto);
   add("ah", "المزاد، أو /ah sell السعر", Any, (p, mode, price) => (mode ? listHand(p, price ?? 0) : openAuction(p)), [], [{ name: "nations:ahmode", type: Enum }, { name: "price", type: Int }]);
-  add("money", "فلوسك", Any, (p) => p.sendMessage(`${ICON.coin} §7فلوسك: §e${rec(p).money}`));
+  add("money", "فلوسك", Any, (p) => say(p, `§7فلوسك: ${coins(rec(p).money)}`));
   add("pay", "تحويل فلوس للاعب", Any, (p, name, sum) => (name && sum ? pay(p, byName(name), sum) : transfer(p)), [], [who, { name: "amount", type: Int }]);
   add("baltop", "أغنى اللاعبين", Any, richest);
   add("home", "بيوتك", Any, openHomes, [], [{ name: "name", type: Str }]);
@@ -62,7 +65,9 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: reg }) => {
   add("kit", "الأطقم المجانية", Any, openKits);
   add("crates", "صناديق الحظ", Any, openCrates);
   add("bounty", "المطلوبين", Any, openBounty);
-  add("tools", "العُدد: شجرة كاملة، عرق كامل، مطرقة 3×3", Any, openTools);
+  add("tools", "عُدد التعدين: شجرة، عرق، مطرقة، صهر، بيع الصندوق", Any, openTools);
+  add("gear", "العُدد والدروع المطورة", Any, (p) => openGear(p));
+  add("upgrade", "تطوير اللي بإيدك", Any, (p) => openHand(p));
   add("nadmin", "إدارة مود الدول", CommandPermissionLevel.Admin, openAdmin);
 });
 

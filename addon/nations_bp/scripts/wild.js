@@ -5,7 +5,8 @@ import { ICON, NATION_EDGE, WILD_COOLDOWN_SEC } from "./config.js";
 import { OVERWORLD, bounds, zoneAt } from "./geo.js";
 import { openArea } from "./blocks.js";
 import { groundAt } from "./terrain.js";
-import { claims, meta, notice } from "./store.js";
+import { claims, meta } from "./store.js";
+import { notice, say, no } from "./notice.js";
 import { inCombat } from "./protect.js";
 import { siteReady } from "./sites.js";
 
@@ -47,8 +48,8 @@ export async function randomTrip(player) {
   const id = player.id;
   if (busy.has(id)) return;
   const fight = inCombat(id), rest = Math.ceil(((last.get(id) ?? 0) + WILD_COOLDOWN_SEC * 1000 - Date.now()) / 1000);
-  if (fight) return player.sendMessage(`§cانت بقتال! انتظر ${fight} ثانية.`);
-  if (rest > 0) return player.sendMessage(`§eانتظر ${rest} ثانية وتكدر تنتقل مرة ثانية.`);
+  if (fight) return no(player, `انت بقتال! انتظر ${fight} ثانية.`);
+  if (rest > 0) return say(player, `§eانتظر ${rest} ثانية وتكدر تنتقل مرة ثانية.`);
   busy.add(id);
   const here = () => player.isValid && busy.has(id) && zoneAt(Math.floor(player.location.x), Math.floor(player.location.z), player.dimension.id).kind === "hub";
   notice(player, "§bالانتقال العشوائي §8| §7ندورلك مكان زين...", 2.5);
@@ -80,7 +81,7 @@ export async function randomTrip(player) {
     } finally {
       searching--;
     }
-    if (player.isValid) player.sendMessage("§cما لگينا مكان مناسب، اضغط الزر مرة ثانية.");
+    if (player.isValid) no(player, "ما لگينا مكان مناسب، اضغط الزر مرة ثانية.");
   } finally {
     busy.delete(id);
   }

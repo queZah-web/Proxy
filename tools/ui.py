@@ -184,7 +184,7 @@ def panel(side, width, head, rows, columns, shown, foot=None, aside=False):
     if foot: controls += [{'rule2': image(f'{TEX}/line', 0, height - 12, width, 1, alpha=0.6)},
                           {'foot': {'type': 'panel', 'size': [width, 11], 'offset': [0, height - 11], 'anchor_from': 'top_left', 'anchor_to': 'top_left', 'layer': 4, 'controls': [{'t': text(foot, 0.8)}]}}]
     return {'type': 'image', 'texture': 'textures/smp/board_black', 'alpha': 0.5, 'keep_ratio': False, 'anchor_from': f'{side}_middle', 'anchor_to': f'{side}_middle',
-            'offset': [(-112 if aside else -8) if side == 'right' else 8, -8 if aside else 9], 'size': [width, height], 'layer': 40, 'bindings': shown, 'controls': controls}
+            'offset': [(-112 if aside else -8) if side == 'right' else 8, -29 if aside else 9], 'size': [width, height], 'layer': 40, 'bindings': shown, 'controls': controls}
 
 
 # in the order of values() in board.js; the first line is the player's own name
@@ -193,7 +193,7 @@ NAMES = [('', ''), ('الدولة', 'items/name_tag'), ('الرتبة', 'items/n
 GROUPS = [1, 3, 5, 8]  # a faint line above these rows
 WIDTHS = dict(a=98, b=114, c=130, d=150)
 ASIDE = dict(zip('abcd', 'efgh'))  # the same panel, left of the touch buttons
-HEAD, SUM = 6, 11  # nd~, the width, the switch of the left panel, the player's nation in the ranking; one sum
+HEAD, SUM = 15, 11  # nd~, the width, the switch of the left panel, the player's place, the 8 nations, the fade; one sum
 SUMS = HEAD + 8 * (SUM + 1) - 1
 
 
@@ -210,30 +210,44 @@ def right_board(code, aside):
 
 def left_board():
     medals = ['§6#1', '§f#2', '§n#3'] + [f'§7#{i}' for i in range(4, 9)]
-    # flag, then name: from the left, so the flags stand in one straight column
-    names = lines('#text', 'left', bindings=bind(T, f"({T} - ('%.{SUMS}s' * {T}))", '#text')); names['size'] = [44, 'default']; names['offset'] = [58, 0]
+    # a label for every nation in every row, one of them shown; flag first, so the flags stand in one straight column
+    names = []
+    for i in range(8):
+        for j, c in enumerate(CODES):
+            t = lines(f'§f{chr(0xE300 + j)} {AR[ORDER[j]]}', 'left', bindings=bind(T, f"({cut(T, 6 + i, 1)} = '{c}')", '#visible')); t['size'] = [44, 'default']; t['offset'] = [58, round(i * PITCH, 2)]
+            names.append({f'n{i}{c}': t})
     mine = [{f'm{i}': image(f'{TEX}/mine', -4, round(i * PITCH - 0.4, 2), 120, 10, 1, bindings=bind(T, f"({cut(T, 5, 1)} = '{c}')", '#visible'))} for i, c in enumerate(CODES)]
-    return panel('left', 120, '§l§6✦ §eثروة الدول §6✦', 8, mine + [
-        {'ranks': lines('\n'.join(medals), 'right')}, {'names': names},
+    return panel('left', 120, '§l§6✦ §eثروة الدول §6✦', 8, mine + names + [
+        {'ranks': lines('\n'.join(medals), 'right')},
         {'sums': lines('#text', 'left', [0.33, 1, 0.33], bind(T, text_cut(T, HEAD, SUMS - HEAD), '#text'))}],
         bind(T, f"({cut(T, 4, 1)} = 'y')", '#visible'))
 
 
+STEPS = 'abcdefghi'  # as in notice.js: fully there, then eight frames of fading
+
+
+def note():
+    """One line above the hearts: the end of the title, more and more transparent."""
+    rows = []
+    for i, s in enumerate(STEPS):
+        rows.append({f'n_{s}': {'type': 'label', 'text': '#text', 'color': WHITE, 'shadow': True, 'localize': False, 'text_alignment': 'center', 'size': ['100%', 'default'], 'anchor_from': 'bottom_middle', 'anchor_to': 'bottom_middle',
+            'alpha': round(1 - i / 9, 3), 'layer': 2, 'bindings': bind(T, f"({T} - ('%.{SUMS}s' * {T}))", '#text') + [{'binding_type': 'view', 'source_property_name': f"({cut(T, HEAD - 1, 1)} = '{s}')", 'target_property_name': '#visible'}]}})
+    return {'type': 'panel', 'size': [236, 12], 'anchor_from': 'bottom_middle', 'anchor_to': 'bottom_middle', 'offset': [0, -62], 'layer': 45, 'controls': rows}
+
+
 def hud():
-    pill = rounded(24 * K, 12 * K, 4 * K, Image.new('RGBA', (24 * K, 12 * K), NAVY + (205,)))
-    ImageDraw.Draw(pill).rounded_rectangle([1, 1, pill.width - 2, pill.height - 2], 4 * K, outline=GOLD + (170,), width=2)
-    save(pill.resize((48, 24), Image.LANCZOS), 'pill', 9)
+    save(Image.new('RGBA', (8, 8)), 'clear')  # the status line stands on nothing, like the notifications
     line = Image.new('RGBA', (128, 1))
     for x in range(128): line.putpixel((x, 0), PALE + (round(255 * min(1, 1.6 * (1 - abs(x / 63.5 - 1)))),))
     save(line, 'line')
     mine = Image.new('RGBA', (128, 8))  # behind the player's own nation in the ranking
     for x in range(128): ImageDraw.Draw(mine).line([x, 0, x, 7], fill=GOLD + (round(30 + 70 * x / 127),))
     save(mine, 'mine')
-    boards = {f'nations_right_{ASIDE[c] if a else c}': right_board(c, a) for a in (False, True) for c in WIDTHS} | {'nations_left': left_board()}
+    boards = {f'nations_right_{ASIDE[c] if a else c}': right_board(c, a) for a in (False, True) for c in WIDTHS} | {'nations_left': left_board(), 'nations_note': note()}
     return {'namespace': 'hud',
             # titles with the mark are the dashboards' post, not something to read
             'hud_title_text': {'bindings': bind(T, lacks(T, 'nd~'), '#visible')},
-            'hud_actionbar_text': {'texture': f'{TEX}/pill'}, **boards,
+            'hud_actionbar_text': {'texture': f'{TEX}/clear', 'offset': [0, '50%-88px']}, **boards,
             'root_panel': {'modifications': [{'array_name': 'controls', 'operation': 'insert_back', 'value': [{f'{b}@hud.{b}': {}} for b in boards]}]}}
 
 

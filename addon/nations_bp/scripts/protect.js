@@ -3,7 +3,8 @@
 import { world, system } from "@minecraft/server";
 import { COMBAT_SEC, SCORE_KILL, DANGER_RANGE, LOBBY_HALF } from "./config.js";
 import { zoneAt, inWorld, nationAt, OVERWORLD } from "./geo.js";
-import { players, claims, plots, savePlayer, ready, notice, forgetNotice } from "./store.js";
+import { players, claims, plots, savePlayer, ready } from "./store.js";
+import { tell, forgetNotice } from "./notice.js";
 import { friends, fighting, title, score } from "./politics.js";
 import { lockedFor, ownerName } from "./plots.js";
 import { softSave, arenaAt, hardKill, forgetArena } from "./arena.js";
@@ -65,7 +66,7 @@ function warn(player, msg) {
   const now = Date.now();
   if (now - (lastWarn.get(player.id) ?? 0) < 900) return;
   lastWarn.set(player.id, now);
-  system.run(() => player.isValid && notice(player, msg));
+  system.run(() => player.isValid && tell(player, msg));
 }
 
 const combat = new Map();

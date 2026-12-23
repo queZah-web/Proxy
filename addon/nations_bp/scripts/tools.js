@@ -1,33 +1,60 @@
-// Digging helpers: whole trees, whole ore veins, and the rented 3 x 3 hammer.
+// Digging helpers. Free: whole trees and whole ore veins. For rent by the hour:
+// the 3 x 3 hammer, the smelter, and selling a chest by hitting it with an axe.
 // They only run for a player who has one switched on, and every extra block
 // goes through the same protection rules as a block broken by hand.
-import { world, GameMode } from "@minecraft/server";
-import { List } from "./look.js";
-import { rec, players, savePlayer, notice } from "./store.js";
+import { world, system, GameMode, ItemStack } from "@minecraft/server";
+import { rec, players, savePlayer } from "./store.js";
+import { notice, say, no, cash } from "./notice.js";
 import { denyBuild } from "./protect.js";
-import { showLatest } from "./chest.js";
-import { num } from "./items.js";
-import { charge, shut, say } from "./shop.js";
+import { Chest, back, close } from "./chest.js";
+import { wares, iconOf } from "./prices.js";
+import { coins, isPlain, num } from "./items.js";
+import { charge, shut, purse, earn } from "./shop.js";
 
-const RENT = [[1, 1000], [3, 2750], [6, 5000], [12, 9000]];
+/** Hours, and how many hourly prices they cost. */
+const HOURS = [[1, 1], [3, 2.75], [6, 5], [12, 9]];
+/** key: the saved end time; off: the saved switch. @type {Record<string, {off: string, name: string, icon: string, hour: number, how: string[]}>} */
+export const RENTALS = {
+  hammer: { off: "rest", name: "§c§lالمطرقة 3×3", icon: "minecraft:netherite_pickaxe", hour: 1000, how: ["المعول والمجرفة يحفرون 3×3", "بالجهة اللي تباوع عليها.", "انحني = بلوكة وحدة."] },
+  smelter: { off: "noSmelt", name: "§6§lالصهر المباشر", icon: "minecraft:blast_furnace", hour: 1000, how: ["الخام اللي تكسره يطلع مصهور:", "حديد، ذهب، نحاس، نذرايت.", "يشتغل ويه المطرقة والعرق."] },
+  box: { off: "noBox", name: "§a§lبيع الصندوق", icon: "minecraft:golden_axe", hour: 750, how: ["اضرب الصندوق أو البرميل بالفأس،", "ينباع كل اللي بيه وما ينكسر.", "انحني = كسر عادي."] },
+};
+const FREE = {
+  noTree: { name: "§e§lالشجرة كاملة", icon: "minecraft:diamond_axe", how: ["انحني واكسر جذع بالفأس:", "تطيح الشجرة كلها."] },
+  noVein: { name: "§b§lالعرق كامل", icon: "minecraft:diamond_pickaxe", how: ["انحني واكسر خام بالمعول:", "ينكسر العرق كله."] },
+};
+const rentCost = (key, times) => Math.round((RENTALS[key].hour * times) / 50) * 50;
+const SMELT = Object.fromEntries(["iron", "gold", "copper"].flatMap((m) => [`raw_${m}`, `${m}_ore`, `deepslate_${m}_ore`].map((id) => [`minecraft:${id}`, `minecraft:${m}_ingot`])));
+SMELT["minecraft:ancient_debris"] = "minecraft:netherite_scrap";
+const BOX = /^minecraft:(chest|trapped_chest|barrel|[a-z_]*copper_chest)$/;
 const MOST = 64;
 const ORE = /_ore$|^minecraft:ancient_debris$/, LOG = /_(log|stem)$/, LEAF = /_leaves$|wart_block$|shroomlight$|leaves_flowered$/;
 const ALIKE = (id) => id.replace("lit_", "").replace("deepslate_", "");
 /** Never dug by the hammer, whatever the tool. */
 const NEVER = /bedrock|barrier|portal|command|spawner|vault|chest|barrel|shulker|furnace|smoker|hopper|dispenser|dropper|crafter|brewing|beacon|anvil|enchanting|lodestone|respawn_anchor|^nations:/;
 
-const hammerOn = (p) => p.dig?.hammer > Date.now() && !p.dig.rest;
+const rented = (p, key) => (p.dig?.[key] ?? 0) > Date.now();
+/** Is this one paid for and switched on? The end of the time is told once, when it is first missed. */
+function ready(player, p, key) {
+  const d = p.dig;
+  if (!d?.[key] || d[RENTALS[key].off]) return false;
+  if (d[key] > Date.now()) return true;
+  delete d[key];
+  savePlayer(player.id);
+  notice(player, `§eخلص وقت ${RENTALS[key].name.replace(/§./g, "")} §8| §f/tools`);
+  return false;
+}
 const has = (item, id) => item.getComponent("minecraft:enchantable")?.getEnchantment(id)?.level ?? 0;
 
 /** Breaks the blocks as this tool would; the drops land in one place. */
-function digAll(player, at, blocks) {
+function digAll(player, at, blocks, smelt) {
   const inv = player.getComponent("minecraft:inventory").container, slot = player.selectedSlotIndex, tool = inv.getItem(slot);
   if (!tool) return;
   const wear = tool.getComponent("minecraft:durability"), soft = 1 / (has(tool, "unbreaking") + 1), loot = world.getLootTableManager(), drops = new Map();
   let used = 0;
   for (const b of blocks) {
     if (wear && wear.damage + used >= wear.maxDurability - 1) {
-      notice(player, "§cعدتك راح تنكسر، صلّحها!", 2);
+      no(player, "عدتك راح تنكسر، صلّحها!");
       break;
     }
     if (denyBuild(player, b.x, b.z)) continue;
@@ -35,7 +62,10 @@ function digAll(player, at, blocks) {
     if (!got) continue; // the tool is too weak for it
     b.setType("minecraft:air");
     if (Math.random() < soft) used++;
-    for (const it of got) drops.set(it.typeId, [...(drops.get(it.typeId) ?? []), it]);
+    for (const raw of got) {
+      const it = smelt && SMELT[raw.typeId] ? new ItemStack(SMELT[raw.typeId], raw.amount) : raw;
+      drops.set(it.typeId, [...(drops.get(it.typeId) ?? []), it]);
+    }
   }
   for (const list of drops.values()) {
     // one pile instead of sixty: far fewer things lying about
@@ -86,45 +116,108 @@ function square(dim, at, view) {
   return out.filter(Boolean);
 }
 
+/** The game has already dropped what the block itself gave: swap it. */
+function smeltDrops(dim, spot) {
+  system.run(() => {
+    if (!dim.isChunkLoaded(spot)) return;
+    for (const e of dim.getEntities({ type: "minecraft:item", location: spot, maxDistance: 1.5 })) {
+      const it = e.getComponent("minecraft:item")?.itemStack, to = it && SMELT[it.typeId];
+      if (!to) continue;
+      const at = e.location;
+      e.remove();
+      dim.spawnItem(new ItemStack(to, it.amount), at);
+    }
+  });
+}
+
+/** Sells everything plain in a chest. */
+function sellBox(player, block) {
+  const box = block.isValid && block.getComponent("minecraft:inventory")?.container;
+  if (!box || shut(player)) return;
+  let sum = 0, n = 0;
+  for (let i = 0; i < box.size; i++) {
+    const it = box.getItem(i), w = it && wares.get(it.typeId);
+    if (!w?.sell || !isPlain(it)) continue;
+    sum += w.sell * it.amount;
+    n += it.amount;
+    box.setItem(i, undefined);
+  }
+  if (n) cash(player, earn(player, sum), `بيع الصندوق §f${num(n)} غرض`);
+  else no(player, "ماكو شي ينباع بهالصندوق.");
+}
+
 export function installTools() {
+  world.beforeEvents.playerBreakBlock.subscribe((ev) => {
+    const { player, block, itemStack } = ev, p = players.get(player.id);
+    if (ev.cancel || !p?.dig?.box || player.isSneaking || !itemStack?.typeId.endsWith("_axe") || !BOX.test(block.typeId) || !rented(p, "box") || p.dig.noBox || denyBuild(player, block.x, block.z)) return;
+    ev.cancel = true;
+    system.run(() => player.isValid && sellBox(player, block));
+  });
   world.afterEvents.playerBreakBlock.subscribe(({ player, block, brokenBlockPermutation, itemStackBeforeBreak }) => {
     const p = players.get(player.id), tool = itemStackBeforeBreak?.typeId;
     if (!p || !tool || !/_(axe|pickaxe|shovel)$/.test(tool)) return;
     const dig = p.dig ?? {}, id = brokenBlockPermutation.type.id, sneak = player.isSneaking;
     const tree = sneak && !dig.noTree && tool.endsWith("_axe") && LOG.test(id) && !id.includes("stripped"), vein = sneak && !dig.noVein && tool.endsWith("_pickaxe") && ORE.test(id);
-    const big = !sneak && hammerOn(p) && !tool.endsWith("_axe") && !NEVER.test(id);
-    if ((!tree && !vein && !big) || player.getGameMode() !== GameMode.Survival) return;
+    const big = !sneak && !tool.endsWith("_axe") && !NEVER.test(id) && ready(player, p, "hammer"), smelt = !tool.endsWith("_axe") && (big || ORE.test(id)) && ready(player, p, "smelter");
+    if ((!tree && !vein && !big && !smelt) || player.getGameMode() !== GameMode.Survival) return;
     const dim = block.dimension, at = { x: block.x, y: block.y, z: block.z }, spot = { x: at.x + 0.5, y: at.y + 0.5, z: at.z + 0.5 };
+    if (smelt && ORE.test(id)) smeltDrops(dim, spot);
+    if (!tree && !vein && !big) return;
     if (big) {
       const kind = tool.endsWith("_shovel") ? "minecraft:is_shovel_item_destructible" : "minecraft:is_pickaxe_item_destructible";
-      if (brokenBlockPermutation.getTags().includes(kind)) digAll(player, spot, square(dim, at, player.getViewDirection()).filter((b) => !b.isAir && !b.isLiquid && !NEVER.test(b.typeId) && b.getTags().includes(kind)));
+      if (brokenBlockPermutation.getTags().includes(kind)) digAll(player, spot, square(dim, at, player.getViewDirection()).filter((b) => !b.isAir && !b.isLiquid && !NEVER.test(b.typeId) && b.getTags().includes(kind)), smelt);
       return;
     }
     const { out, leaf } = connected(dim, at, tree ? (t) => t === id : (t) => ORE.test(t) && ALIKE(t) === ALIKE(id));
-    if (!tree || leaf) digAll(player, spot, out); // no leaves: somebody built that
+    if (!tree || leaf) digAll(player, spot, out, smelt); // no leaves: somebody built that
   });
 }
 
-export async function openTools(player) {
-  const p = rec(player), d = (p.dig ??= {}), left = Math.max(0, (d.hammer ?? 0) - Date.now()), mins = Math.ceil(left / 60000);
-  const f = new List().title("العُدد").body("§7أوگف منحني (Sneak) واكسر جذع بالفأس: §fتطيح الشجرة كلها§7.\nمنحني واكسر خام بالمعول: §fينكسر العرق كله§7.\nالمطرقة تحفر §f3×3§7 بالمعول أو المجرفة، بدون انحناء.");
-  f.button(d.noTree ? "§4الشجرة كاملة: مطفية" : "§2الشجرة كاملة: شغالة", "textures/items/diamond_axe");
-  f.button(d.noVein ? "§4العرق كامل: مطفي" : "§2العرق كامل: شغال", "textures/items/diamond_pickaxe");
-  if (left) f.button(`${d.rest ? "§4المطرقة: مطفية" : "§2المطرقة: شغالة"}\n§8الباقي ${mins >= 60 ? `${Math.floor(mins / 60)} ساعة` : `${mins} دقيقة`}`, "textures/items/netherite_pickaxe");
-  for (const [h, price] of RENT) f.button(`§1استئجار المطرقة ${h} ساعة\n§8${num(price)}`, "textures/items/netherite_pickaxe");
-  const r = await showLatest(player, f);
-  if (!r || r.selection === undefined) return;
-  const first = left ? 3 : 2;
-  if (r.selection === 0) d.noTree = !d.noTree;
-  else if (r.selection === 1) d.noVein = !d.noVein;
-  else if (r.selection < first) d.rest = !d.rest;
-  else {
-    const [h, price] = RENT[r.selection - first];
-    if (shut(player) || !charge(player, price)) return;
-    d.hammer = Math.max(Date.now(), d.hammer ?? 0) + h * 3600000;
-    d.rest = false;
-    say(player, `§aالمطرقة إلك ${h} ساعة`);
-  }
-  savePlayer(player.id);
-  return openTools(player);
+const leftOf = (d, key) => {
+  const m = Math.max(0, Math.ceil(((d[key] ?? 0) - Date.now()) / 60000));
+  return m >= 60 ? `${Math.floor(m / 60)} ساعة${m % 60 ? ` و${m % 60} دقيقة` : ""}` : `${m} دقيقة`;
+};
+
+/** As in the owner's add-on: the tool, and right under it a pane that says and switches its state. */
+export function openTools(player) {
+  const p = rec(player), d = (p.dig ??= {}), again = () => openTools(player), c = new Chest("§0§lعُدد التعدين");
+  const flip = (key, name) => () => {
+    if (d[key]) delete d[key];
+    else d[key] = true;
+    savePlayer(player.id);
+    say(player, `${name.replace("§l", "")} §7| ${d[key] ? "§cمطفي" : "§aشغال"}`);
+    return again();
+  };
+  Object.entries(RENTALS).forEach(([key, t], i) => {
+    const on = rented(p, key), rest = d[t.off], rent = () => openRent(player, key);
+    c.set(11 + i * 2, { icon: iconOf(t.icon), name: t.name, green: on && !rest, lore: [...t.how, on ? `الباقي: §f${leftOf(d, key)}` : `من ${coins(rentCost(key, 1))} بالساعة`, on ? "§eاضغط لزيادة الوقت" : "§eاضغط للاستئجار"], run: rent });
+    c.set(20 + i * 2, on
+      ? { icon: `textures/smp/pane_${rest ? "red" : "lime"}`, name: rest ? "§c§lمطفي" : "§a§lشغال", lore: [`الباقي: §f${leftOf(d, key)}`, "§8الوقت يمشي حتى لو مطفي", "§eاضغط للتبديل"], run: flip(t.off, t.name) }
+      : { icon: "textures/smp/pane_yellow", name: "§e§lإيجار", lore: ["§eاضغط للاستئجار"], run: rent });
+  });
+  Object.entries(FREE).forEach(([key, t], i) => {
+    const on = !d[key], run = flip(key, t.name);
+    c.set(30 + i * 2, { icon: iconOf(t.icon), name: `${t.name} §r§8(مجاني)`, green: on, lore: [...t.how, "§eاضغط للتبديل"], run });
+    c.set(39 + i * 2, { icon: `textures/smp/pane_${on ? "lime" : "red"}`, name: on ? "§a§lشغال" : "§c§lمطفي", lore: ["§eاضغط للتبديل"], run });
+  });
+  c.set(4, { icon: "textures/items/book_normal", name: "§eشلون تشتغل؟", lore: ["استأجر العدة ساعة أو أكثر.", "الشجرة والعرق مجانيات.", "§8ما تنكسر عدتك بسببهن"] });
+  return c.set(45, purse(player)).set(53, close).show(player);
+}
+
+function openRent(player, key) {
+  const t = RENTALS[key], d = rec(player).dig, c = new Chest(`§0§l${t.name.replace(/§./g, "")}`), on = rented(rec(player), key);
+  c.set(13, { icon: iconOf(t.icon), name: t.name, green: on, lore: [...t.how, on ? `الباقي: §f${leftOf(d, key)}` : "§8مو مستأجرة"] });
+  HOURS.forEach(([h, times], i) => {
+    const cost = rentCost(key, times);
+    c.set(28 + i * 2, { icon: "textures/items/clock_item", amount: h, name: `§e§l${h} ساعة`, lore: [coins(cost), ...(h > 1 ? [`الساعة بـ ${coins(cost / h)}`] : []), ...(on ? ["§8ينضاف على وقتك"] : []), rec(player).money >= cost ? "§eاضغط للاستئجار" : "§cفلوسك ما تكفي"], run: () => {
+      if (!shut(player) && charge(player, cost)) {
+        d[key] = Math.max(Date.now(), d[key] ?? 0) + h * 3600000;
+        delete d[t.off];
+        savePlayer(player.id);
+        cash(player, -cost, `${t.name.replace(/§./g, "")} §f${h} ساعة`);
+      }
+      return openRent(player, key);
+    } });
+  });
+  return c.set(45, back(() => openTools(player))).set(49, purse(player)).set(53, close).show(player);
 }

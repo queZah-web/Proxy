@@ -14,7 +14,11 @@
   ]
  },
  "hud_actionbar_text": {
-  "texture": "textures/nations/ui/pill"
+  "texture": "textures/nations/ui/clear",
+  "offset": [
+   0,
+   "50%-88px"
+  ]
  },
  "nations_right_a": {
   "type": "image",
@@ -1909,7 +1913,7 @@
   "anchor_to": "right_middle",
   "offset": [
    -112,
-   -8
+   -29
   ],
   "size": [
    98,
@@ -2380,7 +2384,7 @@
   "anchor_to": "right_middle",
   "offset": [
    -112,
-   -8
+   -29
   ],
   "size": [
    114,
@@ -2851,7 +2855,7 @@
   "anchor_to": "right_middle",
   "offset": [
    -112,
-   -8
+   -29
   ],
   "size": [
    130,
@@ -3322,7 +3326,7 @@
   "anchor_to": "right_middle",
   "offset": [
    -112,
-   -8
+   -29
   ],
   "size": [
    150,
@@ -4141,32 +4145,9 @@
        }
       },
       {
-       "ranks": {
+       "n0a": {
         "type": "label",
-        "text": "§6#1\n§f#2\n§n#3\n§7#4\n§7#5\n§7#6\n§7#7\n§7#8",
-        "size": [
-         "100%",
-         "default"
-        ],
-        "anchor_from": "top_left",
-        "anchor_to": "top_left",
-        "text_alignment": "right",
-        "color": [
-         1,
-         1,
-         1
-        ],
-        "shadow": true,
-        "localize": false,
-        "layer": 4,
-        "font_scale_factor": 0.92,
-        "line_padding": 0.95
-       }
-      },
-      {
-       "names": {
-        "type": "label",
-        "text": "#text",
+        "text": "§f ألمانيا",
         "size": [
          44,
          "default"
@@ -4191,14 +4172,2431 @@
          },
          {
           "binding_type": "view",
-          "source_property_name": "(#hud_title_text_string - ('%.101s' * #hud_title_text_string))",
-          "target_property_name": "#text"
+          "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'a')",
+          "target_property_name": "#visible"
          }
         ],
         "offset": [
          58,
-         0
+         0.0
         ]
+       }
+      },
+      {
+       "n0b": {
+        "type": "label",
+        "text": "§f روسيا",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'b')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         0.0
+        ]
+       }
+      },
+      {
+       "n0c": {
+        "type": "label",
+        "text": "§f منغوليا",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'c')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         0.0
+        ]
+       }
+      },
+      {
+       "n0d": {
+        "type": "label",
+        "text": "§f تركيا",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'd')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         0.0
+        ]
+       }
+      },
+      {
+       "n0e": {
+        "type": "label",
+        "text": "§f الصين",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'e')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         0.0
+        ]
+       }
+      },
+      {
+       "n0f": {
+        "type": "label",
+        "text": "§f مصر",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'f')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         0.0
+        ]
+       }
+      },
+      {
+       "n0g": {
+        "type": "label",
+        "text": "§f العراق",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'g')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         0.0
+        ]
+       }
+      },
+      {
+       "n0h": {
+        "type": "label",
+        "text": "§f اليابان",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'h')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         0.0
+        ]
+       }
+      },
+      {
+       "n1a": {
+        "type": "label",
+        "text": "§f ألمانيا",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.8s' * #hud_title_text_string) - ('%.7s' * #hud_title_text_string)) = 'a')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         10.15
+        ]
+       }
+      },
+      {
+       "n1b": {
+        "type": "label",
+        "text": "§f روسيا",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.8s' * #hud_title_text_string) - ('%.7s' * #hud_title_text_string)) = 'b')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         10.15
+        ]
+       }
+      },
+      {
+       "n1c": {
+        "type": "label",
+        "text": "§f منغوليا",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.8s' * #hud_title_text_string) - ('%.7s' * #hud_title_text_string)) = 'c')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         10.15
+        ]
+       }
+      },
+      {
+       "n1d": {
+        "type": "label",
+        "text": "§f تركيا",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.8s' * #hud_title_text_string) - ('%.7s' * #hud_title_text_string)) = 'd')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         10.15
+        ]
+       }
+      },
+      {
+       "n1e": {
+        "type": "label",
+        "text": "§f الصين",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.8s' * #hud_title_text_string) - ('%.7s' * #hud_title_text_string)) = 'e')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         10.15
+        ]
+       }
+      },
+      {
+       "n1f": {
+        "type": "label",
+        "text": "§f مصر",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.8s' * #hud_title_text_string) - ('%.7s' * #hud_title_text_string)) = 'f')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         10.15
+        ]
+       }
+      },
+      {
+       "n1g": {
+        "type": "label",
+        "text": "§f العراق",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.8s' * #hud_title_text_string) - ('%.7s' * #hud_title_text_string)) = 'g')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         10.15
+        ]
+       }
+      },
+      {
+       "n1h": {
+        "type": "label",
+        "text": "§f اليابان",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.8s' * #hud_title_text_string) - ('%.7s' * #hud_title_text_string)) = 'h')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         10.15
+        ]
+       }
+      },
+      {
+       "n2a": {
+        "type": "label",
+        "text": "§f ألمانيا",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.9s' * #hud_title_text_string) - ('%.8s' * #hud_title_text_string)) = 'a')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         20.3
+        ]
+       }
+      },
+      {
+       "n2b": {
+        "type": "label",
+        "text": "§f روسيا",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.9s' * #hud_title_text_string) - ('%.8s' * #hud_title_text_string)) = 'b')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         20.3
+        ]
+       }
+      },
+      {
+       "n2c": {
+        "type": "label",
+        "text": "§f منغوليا",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.9s' * #hud_title_text_string) - ('%.8s' * #hud_title_text_string)) = 'c')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         20.3
+        ]
+       }
+      },
+      {
+       "n2d": {
+        "type": "label",
+        "text": "§f تركيا",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.9s' * #hud_title_text_string) - ('%.8s' * #hud_title_text_string)) = 'd')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         20.3
+        ]
+       }
+      },
+      {
+       "n2e": {
+        "type": "label",
+        "text": "§f الصين",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.9s' * #hud_title_text_string) - ('%.8s' * #hud_title_text_string)) = 'e')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         20.3
+        ]
+       }
+      },
+      {
+       "n2f": {
+        "type": "label",
+        "text": "§f مصر",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.9s' * #hud_title_text_string) - ('%.8s' * #hud_title_text_string)) = 'f')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         20.3
+        ]
+       }
+      },
+      {
+       "n2g": {
+        "type": "label",
+        "text": "§f العراق",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.9s' * #hud_title_text_string) - ('%.8s' * #hud_title_text_string)) = 'g')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         20.3
+        ]
+       }
+      },
+      {
+       "n2h": {
+        "type": "label",
+        "text": "§f اليابان",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.9s' * #hud_title_text_string) - ('%.8s' * #hud_title_text_string)) = 'h')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         20.3
+        ]
+       }
+      },
+      {
+       "n3a": {
+        "type": "label",
+        "text": "§f ألمانيا",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.10s' * #hud_title_text_string) - ('%.9s' * #hud_title_text_string)) = 'a')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         30.45
+        ]
+       }
+      },
+      {
+       "n3b": {
+        "type": "label",
+        "text": "§f روسيا",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.10s' * #hud_title_text_string) - ('%.9s' * #hud_title_text_string)) = 'b')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         30.45
+        ]
+       }
+      },
+      {
+       "n3c": {
+        "type": "label",
+        "text": "§f منغوليا",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.10s' * #hud_title_text_string) - ('%.9s' * #hud_title_text_string)) = 'c')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         30.45
+        ]
+       }
+      },
+      {
+       "n3d": {
+        "type": "label",
+        "text": "§f تركيا",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.10s' * #hud_title_text_string) - ('%.9s' * #hud_title_text_string)) = 'd')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         30.45
+        ]
+       }
+      },
+      {
+       "n3e": {
+        "type": "label",
+        "text": "§f الصين",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.10s' * #hud_title_text_string) - ('%.9s' * #hud_title_text_string)) = 'e')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         30.45
+        ]
+       }
+      },
+      {
+       "n3f": {
+        "type": "label",
+        "text": "§f مصر",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.10s' * #hud_title_text_string) - ('%.9s' * #hud_title_text_string)) = 'f')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         30.45
+        ]
+       }
+      },
+      {
+       "n3g": {
+        "type": "label",
+        "text": "§f العراق",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.10s' * #hud_title_text_string) - ('%.9s' * #hud_title_text_string)) = 'g')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         30.45
+        ]
+       }
+      },
+      {
+       "n3h": {
+        "type": "label",
+        "text": "§f اليابان",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.10s' * #hud_title_text_string) - ('%.9s' * #hud_title_text_string)) = 'h')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         30.45
+        ]
+       }
+      },
+      {
+       "n4a": {
+        "type": "label",
+        "text": "§f ألمانيا",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.11s' * #hud_title_text_string) - ('%.10s' * #hud_title_text_string)) = 'a')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         40.6
+        ]
+       }
+      },
+      {
+       "n4b": {
+        "type": "label",
+        "text": "§f روسيا",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.11s' * #hud_title_text_string) - ('%.10s' * #hud_title_text_string)) = 'b')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         40.6
+        ]
+       }
+      },
+      {
+       "n4c": {
+        "type": "label",
+        "text": "§f منغوليا",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.11s' * #hud_title_text_string) - ('%.10s' * #hud_title_text_string)) = 'c')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         40.6
+        ]
+       }
+      },
+      {
+       "n4d": {
+        "type": "label",
+        "text": "§f تركيا",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.11s' * #hud_title_text_string) - ('%.10s' * #hud_title_text_string)) = 'd')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         40.6
+        ]
+       }
+      },
+      {
+       "n4e": {
+        "type": "label",
+        "text": "§f الصين",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.11s' * #hud_title_text_string) - ('%.10s' * #hud_title_text_string)) = 'e')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         40.6
+        ]
+       }
+      },
+      {
+       "n4f": {
+        "type": "label",
+        "text": "§f مصر",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.11s' * #hud_title_text_string) - ('%.10s' * #hud_title_text_string)) = 'f')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         40.6
+        ]
+       }
+      },
+      {
+       "n4g": {
+        "type": "label",
+        "text": "§f العراق",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.11s' * #hud_title_text_string) - ('%.10s' * #hud_title_text_string)) = 'g')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         40.6
+        ]
+       }
+      },
+      {
+       "n4h": {
+        "type": "label",
+        "text": "§f اليابان",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.11s' * #hud_title_text_string) - ('%.10s' * #hud_title_text_string)) = 'h')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         40.6
+        ]
+       }
+      },
+      {
+       "n5a": {
+        "type": "label",
+        "text": "§f ألمانيا",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.12s' * #hud_title_text_string) - ('%.11s' * #hud_title_text_string)) = 'a')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         50.75
+        ]
+       }
+      },
+      {
+       "n5b": {
+        "type": "label",
+        "text": "§f روسيا",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.12s' * #hud_title_text_string) - ('%.11s' * #hud_title_text_string)) = 'b')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         50.75
+        ]
+       }
+      },
+      {
+       "n5c": {
+        "type": "label",
+        "text": "§f منغوليا",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.12s' * #hud_title_text_string) - ('%.11s' * #hud_title_text_string)) = 'c')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         50.75
+        ]
+       }
+      },
+      {
+       "n5d": {
+        "type": "label",
+        "text": "§f تركيا",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.12s' * #hud_title_text_string) - ('%.11s' * #hud_title_text_string)) = 'd')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         50.75
+        ]
+       }
+      },
+      {
+       "n5e": {
+        "type": "label",
+        "text": "§f الصين",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.12s' * #hud_title_text_string) - ('%.11s' * #hud_title_text_string)) = 'e')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         50.75
+        ]
+       }
+      },
+      {
+       "n5f": {
+        "type": "label",
+        "text": "§f مصر",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.12s' * #hud_title_text_string) - ('%.11s' * #hud_title_text_string)) = 'f')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         50.75
+        ]
+       }
+      },
+      {
+       "n5g": {
+        "type": "label",
+        "text": "§f العراق",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.12s' * #hud_title_text_string) - ('%.11s' * #hud_title_text_string)) = 'g')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         50.75
+        ]
+       }
+      },
+      {
+       "n5h": {
+        "type": "label",
+        "text": "§f اليابان",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.12s' * #hud_title_text_string) - ('%.11s' * #hud_title_text_string)) = 'h')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         50.75
+        ]
+       }
+      },
+      {
+       "n6a": {
+        "type": "label",
+        "text": "§f ألمانيا",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.13s' * #hud_title_text_string) - ('%.12s' * #hud_title_text_string)) = 'a')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         60.9
+        ]
+       }
+      },
+      {
+       "n6b": {
+        "type": "label",
+        "text": "§f روسيا",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.13s' * #hud_title_text_string) - ('%.12s' * #hud_title_text_string)) = 'b')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         60.9
+        ]
+       }
+      },
+      {
+       "n6c": {
+        "type": "label",
+        "text": "§f منغوليا",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.13s' * #hud_title_text_string) - ('%.12s' * #hud_title_text_string)) = 'c')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         60.9
+        ]
+       }
+      },
+      {
+       "n6d": {
+        "type": "label",
+        "text": "§f تركيا",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.13s' * #hud_title_text_string) - ('%.12s' * #hud_title_text_string)) = 'd')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         60.9
+        ]
+       }
+      },
+      {
+       "n6e": {
+        "type": "label",
+        "text": "§f الصين",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.13s' * #hud_title_text_string) - ('%.12s' * #hud_title_text_string)) = 'e')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         60.9
+        ]
+       }
+      },
+      {
+       "n6f": {
+        "type": "label",
+        "text": "§f مصر",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.13s' * #hud_title_text_string) - ('%.12s' * #hud_title_text_string)) = 'f')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         60.9
+        ]
+       }
+      },
+      {
+       "n6g": {
+        "type": "label",
+        "text": "§f العراق",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.13s' * #hud_title_text_string) - ('%.12s' * #hud_title_text_string)) = 'g')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         60.9
+        ]
+       }
+      },
+      {
+       "n6h": {
+        "type": "label",
+        "text": "§f اليابان",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.13s' * #hud_title_text_string) - ('%.12s' * #hud_title_text_string)) = 'h')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         60.9
+        ]
+       }
+      },
+      {
+       "n7a": {
+        "type": "label",
+        "text": "§f ألمانيا",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.14s' * #hud_title_text_string) - ('%.13s' * #hud_title_text_string)) = 'a')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         71.05
+        ]
+       }
+      },
+      {
+       "n7b": {
+        "type": "label",
+        "text": "§f روسيا",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.14s' * #hud_title_text_string) - ('%.13s' * #hud_title_text_string)) = 'b')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         71.05
+        ]
+       }
+      },
+      {
+       "n7c": {
+        "type": "label",
+        "text": "§f منغوليا",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.14s' * #hud_title_text_string) - ('%.13s' * #hud_title_text_string)) = 'c')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         71.05
+        ]
+       }
+      },
+      {
+       "n7d": {
+        "type": "label",
+        "text": "§f تركيا",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.14s' * #hud_title_text_string) - ('%.13s' * #hud_title_text_string)) = 'd')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         71.05
+        ]
+       }
+      },
+      {
+       "n7e": {
+        "type": "label",
+        "text": "§f الصين",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.14s' * #hud_title_text_string) - ('%.13s' * #hud_title_text_string)) = 'e')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         71.05
+        ]
+       }
+      },
+      {
+       "n7f": {
+        "type": "label",
+        "text": "§f مصر",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.14s' * #hud_title_text_string) - ('%.13s' * #hud_title_text_string)) = 'f')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         71.05
+        ]
+       }
+      },
+      {
+       "n7g": {
+        "type": "label",
+        "text": "§f العراق",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.14s' * #hud_title_text_string) - ('%.13s' * #hud_title_text_string)) = 'g')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         71.05
+        ]
+       }
+      },
+      {
+       "n7h": {
+        "type": "label",
+        "text": "§f اليابان",
+        "size": [
+         44,
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "left",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95,
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((('%.14s' * #hud_title_text_string) - ('%.13s' * #hud_title_text_string)) = 'h')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "offset": [
+         58,
+         71.05
+        ]
+       }
+      },
+      {
+       "ranks": {
+        "type": "label",
+        "text": "§6#1\n§f#2\n§n#3\n§7#4\n§7#5\n§7#6\n§7#7\n§7#8",
+        "size": [
+         "100%",
+         "default"
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "text_alignment": "right",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "shadow": true,
+        "localize": false,
+        "layer": 4,
+        "font_scale_factor": 0.92,
+        "line_padding": 0.95
        }
       },
       {
@@ -4229,11 +6627,369 @@
          },
          {
           "binding_type": "view",
-          "source_property_name": "(('§z' + ('%.101s' * #hud_title_text_string)) - ('%.6s' * #hud_title_text_string))",
+          "source_property_name": "(('§z' + ('%.110s' * #hud_title_text_string)) - ('%.15s' * #hud_title_text_string))",
           "target_property_name": "#text"
          }
         ]
        }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "nations_note": {
+  "type": "panel",
+  "size": [
+   236,
+   12
+  ],
+  "anchor_from": "bottom_middle",
+  "anchor_to": "bottom_middle",
+  "offset": [
+   0,
+   -62
+  ],
+  "layer": 45,
+  "controls": [
+   {
+    "n_a": {
+     "type": "label",
+     "text": "#text",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "shadow": true,
+     "localize": false,
+     "text_alignment": "center",
+     "size": [
+      "100%",
+      "default"
+     ],
+     "anchor_from": "bottom_middle",
+     "anchor_to": "bottom_middle",
+     "alpha": 1.0,
+     "layer": 2,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(#hud_title_text_string - ('%.110s' * #hud_title_text_string))",
+       "target_property_name": "#text"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.15s' * #hud_title_text_string) - ('%.14s' * #hud_title_text_string)) = 'a')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "n_b": {
+     "type": "label",
+     "text": "#text",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "shadow": true,
+     "localize": false,
+     "text_alignment": "center",
+     "size": [
+      "100%",
+      "default"
+     ],
+     "anchor_from": "bottom_middle",
+     "anchor_to": "bottom_middle",
+     "alpha": 0.889,
+     "layer": 2,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(#hud_title_text_string - ('%.110s' * #hud_title_text_string))",
+       "target_property_name": "#text"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.15s' * #hud_title_text_string) - ('%.14s' * #hud_title_text_string)) = 'b')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "n_c": {
+     "type": "label",
+     "text": "#text",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "shadow": true,
+     "localize": false,
+     "text_alignment": "center",
+     "size": [
+      "100%",
+      "default"
+     ],
+     "anchor_from": "bottom_middle",
+     "anchor_to": "bottom_middle",
+     "alpha": 0.778,
+     "layer": 2,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(#hud_title_text_string - ('%.110s' * #hud_title_text_string))",
+       "target_property_name": "#text"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.15s' * #hud_title_text_string) - ('%.14s' * #hud_title_text_string)) = 'c')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "n_d": {
+     "type": "label",
+     "text": "#text",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "shadow": true,
+     "localize": false,
+     "text_alignment": "center",
+     "size": [
+      "100%",
+      "default"
+     ],
+     "anchor_from": "bottom_middle",
+     "anchor_to": "bottom_middle",
+     "alpha": 0.667,
+     "layer": 2,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(#hud_title_text_string - ('%.110s' * #hud_title_text_string))",
+       "target_property_name": "#text"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.15s' * #hud_title_text_string) - ('%.14s' * #hud_title_text_string)) = 'd')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "n_e": {
+     "type": "label",
+     "text": "#text",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "shadow": true,
+     "localize": false,
+     "text_alignment": "center",
+     "size": [
+      "100%",
+      "default"
+     ],
+     "anchor_from": "bottom_middle",
+     "anchor_to": "bottom_middle",
+     "alpha": 0.556,
+     "layer": 2,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(#hud_title_text_string - ('%.110s' * #hud_title_text_string))",
+       "target_property_name": "#text"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.15s' * #hud_title_text_string) - ('%.14s' * #hud_title_text_string)) = 'e')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "n_f": {
+     "type": "label",
+     "text": "#text",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "shadow": true,
+     "localize": false,
+     "text_alignment": "center",
+     "size": [
+      "100%",
+      "default"
+     ],
+     "anchor_from": "bottom_middle",
+     "anchor_to": "bottom_middle",
+     "alpha": 0.444,
+     "layer": 2,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(#hud_title_text_string - ('%.110s' * #hud_title_text_string))",
+       "target_property_name": "#text"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.15s' * #hud_title_text_string) - ('%.14s' * #hud_title_text_string)) = 'f')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "n_g": {
+     "type": "label",
+     "text": "#text",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "shadow": true,
+     "localize": false,
+     "text_alignment": "center",
+     "size": [
+      "100%",
+      "default"
+     ],
+     "anchor_from": "bottom_middle",
+     "anchor_to": "bottom_middle",
+     "alpha": 0.333,
+     "layer": 2,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(#hud_title_text_string - ('%.110s' * #hud_title_text_string))",
+       "target_property_name": "#text"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.15s' * #hud_title_text_string) - ('%.14s' * #hud_title_text_string)) = 'g')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "n_h": {
+     "type": "label",
+     "text": "#text",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "shadow": true,
+     "localize": false,
+     "text_alignment": "center",
+     "size": [
+      "100%",
+      "default"
+     ],
+     "anchor_from": "bottom_middle",
+     "anchor_to": "bottom_middle",
+     "alpha": 0.222,
+     "layer": 2,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(#hud_title_text_string - ('%.110s' * #hud_title_text_string))",
+       "target_property_name": "#text"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.15s' * #hud_title_text_string) - ('%.14s' * #hud_title_text_string)) = 'h')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "n_i": {
+     "type": "label",
+     "text": "#text",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "shadow": true,
+     "localize": false,
+     "text_alignment": "center",
+     "size": [
+      "100%",
+      "default"
+     ],
+     "anchor_from": "bottom_middle",
+     "anchor_to": "bottom_middle",
+     "alpha": 0.111,
+     "layer": 2,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(#hud_title_text_string - ('%.110s' * #hud_title_text_string))",
+       "target_property_name": "#text"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.15s' * #hud_title_text_string) - ('%.14s' * #hud_title_text_string)) = 'i')",
+       "target_property_name": "#visible"
       }
      ]
     }
@@ -4272,6 +7028,9 @@
      },
      {
       "nations_left@hud.nations_left": {}
+     },
+     {
+      "nations_note@hud.nations_note": {}
      }
     ]
    }
