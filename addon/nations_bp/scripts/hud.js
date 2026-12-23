@@ -75,8 +75,10 @@ export function borderGlow(player) {
       const oa = ownerAt(a) ?? a.kind, ob = ownerAt(b) ?? b.kind;
       if (oa === ob) continue;
       const far = onLow ? b : a; // the wall shows the colour of the land you would enter
+      const spot = w.axis === "x" ? { x: w.at, y, z: v } : { x: v, y, z: w.at };
+      if (!player.dimension.isChunkLoaded(spot)) continue;
       for (const h of [0.5, 3.5])
-        player.spawnParticle(w.axis === "x" ? "nations:border_x" : "nations:border_z", w.axis === "x" ? { x: w.at, y: y + h, z: v } : { x: v, y: y + h, z: w.at }, molang(far.kind === "void" ? [1, 0.1, 0.1] : rgb(far)));
+        player.spawnParticle(`nations:border_${w.axis}`, { ...spot, y: y + h }, molang(far.kind === "void" ? [1, 0.1, 0.1] : rgb(far)));
     }
   }
 }

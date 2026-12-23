@@ -65,7 +65,7 @@ export class Dimension {
   isChunkLoaded({ x, z }) {
     const cx = Math.floor(x / 16), cz = Math.floor(z / 16);
     for (const a of areas.values()) if (a.dimension === this && cx >= a.c[0] && cx <= a.c[2] && cz >= a.c[1] && cz <= a.c[3]) return true;
-    return players.some((p) => p.dimension === this && Math.max(Math.abs(Math.floor(p.location.x / 16) - cx), Math.abs(Math.floor(p.location.z / 16) - cz)) <= 14);
+    return players.some((p) => p.dimension === this && Math.max(Math.abs(Math.floor(p.location.x / 16) - cx), Math.abs(Math.floor(p.location.z / 16) - cz)) <= 4); // scripts only see ticking chunks
   }
   chunk(cx, cz) {
     const k = `${cx},${cz}`; let c = this.chunks.get(k);
@@ -126,7 +126,7 @@ const dims = { "minecraft:overworld": new Dimension("minecraft:overworld", MIN, 
 const areas = new Map();
 const chunksOf = (o) => { const c = [Math.floor(Math.min(o.from.x, o.to.x) / 16), Math.floor(Math.min(o.from.z, o.to.z) / 16), Math.floor(Math.max(o.from.x, o.to.x) / 16), Math.floor(Math.max(o.from.z, o.to.z) / 16)]; return { c, n: (c[2] - c[0] + 1) * (c[3] - c[1] + 1) }; };
 const tickingAreaManager = {
-  maxChunkCount: 255,
+  maxChunkCount: 300,
   get chunkCount() { return [...areas.values()].reduce((s, a) => s + a.n, 0); },
   hasCapacity(o) { return this.chunkCount + chunksOf(o).n <= this.maxChunkCount; },
   hasTickingArea: (id) => areas.has(id), getAllTickingAreas: () => [...areas.keys()].map((identifier) => ({ identifier })),
@@ -152,9 +152,9 @@ export class Player {
   sendMessage(m) { if (typeof m !== "string" || /undefined|NaN|null/.test(m)) throw new Error(`bad message ${m}`); this.log.push(m); }
   teleport(l, o) { free("teleport"); this.location = { x: l.x, y: l.y, z: l.z }; if (o?.dimension) this.dimension = o.dimension; }
   getComponent(c) { return c.endsWith("inventory") ? { container: this.inv } : c.endsWith("health") ? { currentValue: this.hp } : undefined; }
-  hasTag(t) { return this.tags.has(t); } addTag(t) { this.tags.add(t); } removeTag(t) { this.tags.delete(t); }
+  hasTag(t) { return this.tags.has(t); } addEffect() { free("effect"); } addTag(t) { this.tags.add(t); } removeTag(t) { this.tags.delete(t); }
   setSpawnPoint(s) { free("spawn"); this.spawn = s; } playSound() {} getRotation() { return { x: 0, y: this.yaw }; }
-  spawnParticle(id, l, m) { if (!/^nations:border_[xz]$/.test(id)) throw new Error(id); this.particles++; }
+  spawnParticle(id, l, m) { if (!/^nations:border_[xz]$/.test(id)) throw new Error(id); if (!this.dimension.isChunkLoaded(l)) throw new Error("LocationInUnloadedChunkError"); this.particles++; }
 }
 const players = [];
 export function connect(name, at) { const p = new Player(name, at); players.push(p); world.afterEvents.playerSpawn.fire({ player: p, initialSpawn: true }); return p; }

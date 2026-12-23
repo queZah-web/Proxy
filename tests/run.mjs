@@ -41,7 +41,10 @@ await tick(5);
 ok("early player is told to wait", ali.log.some((m) => m.includes("العالم ينبني")));
 for (let i = 0; i < 400 && !sites.SITES.every(sites.siteReady); i++) await tick(50);
 ok(`all ${sites.SITES.length} sites built in ${Math.round(system.currentTick / 20)}s of game time`, sites.SITES.every(sites.siteReady));
+store.meta.autoEdge = false; await tick(400); // the background ring has its own check below
 ok("no ticking areas left behind", world.tickingAreaManager.chunkCount === 0);
+{ const c0 = store.meta.carve; store.meta.autoEdge = true; await tick(300); store.meta.autoEdge = false; await tick(200); const [tx, tz] = edge.ringTiles()[c0];
+  ok(`background edge job moves on (${c0} -> ${store.meta.carve} of ${edge.ringTiles().length})`, store.meta.carve > c0 && ow.raw(tx * 96, 0, tz * 96) === 0 && ow.raw(tx * 96, -64, tz * 96) === 0); }
 ok("player moved to the neutral city", Math.abs(ali.location.z - 40.5) < 1 && ow.id_(0, ali.location.y - 1, 40) !== "minecraft:air" && ow.id_(0, ali.location.y, 40) === "minecraft:air");
 for (const v of C.NATIONS) { const s = sites.siteSpawn(v.id), at = (dy) => ow.id_(Math.floor(s.x), s.y + dy, Math.floor(s.z)); assert.ok(at(-1) !== "minecraft:air" && at(0) === "minecraft:air" && at(1) === "minecraft:air", v.id); assert.equal(ow.id_(v.x, s.y, v.z), "minecraft:beacon"); }
 ok("every capital has safe arrival and a beacon");
@@ -171,7 +174,7 @@ ok(`${(stats.props / 12000).toFixed(2)} saves per tick`, stats.props / 12000 < 1
 /* twenty people running along the edge at once */
 stats.maxTickVolume = 0; crowd.slice(0, 20).forEach((p, i) => put(p, 4900, -4000 + i * 400));
 for (let i = 0; i < 60; i++) { crowd.slice(0, 20).forEach((p) => (p.location.z += 5.6)); await tick(20); }
-ok(`20 runners at the edge: at most ${stats.maxTickVolume} blocks cleared in one tick`, stats.maxTickVolume > 0 && stats.maxTickVolume <= 16 * 18 * 384);
+ok(`20 runners at the edge: at most ${stats.maxTickVolume} blocks cleared in one tick`, stats.maxTickVolume > 0 && stats.maxTickVolume <= 6 * 32768 + 16 * 384 * 4);
 for (const p of crowd) disconnect(p);
 await tick(40);
 
@@ -184,7 +187,7 @@ const walk = async (start, path, depth) => {
   const f = seen.at(-1); if (seen.length - before !== path.length + 1 || !f.buttons.length) return;
   for (const b of f.buttons) if (b.icon) icons.add(b.icon);
   if (depth === 0) return;
-  for (let i = 0; i < f.buttons.length; i++) { const t = f.buttons[i].t; if (/رجوع|الانتقال|ترك|طرد|نقل|إعادة|تجهيز|إنهاء|استسلام|إعلان الحرب/.test(t)) continue; visited++; await walk(start, [...path, i], depth - 1); }
+  for (let i = 0; i < f.buttons.length; i++) { const t = f.buttons[i].t; if (/رجوع|الانتقال|ترك|طرد|نقل|إعادة|إنهاء|استسلام|إعلان الحرب/.test(t)) continue; visited++; await walk(start, [...path, i], depth - 1); }
 };
 await walk(() => world.afterEvents.itemUse.fire({ source: op, itemStack: { typeId: "nations:passport" } }), [], 2);
 await walk(() => cmd(op, "nadmin"), [], 2);

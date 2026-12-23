@@ -76,10 +76,13 @@ function* pieces(op, x0, z0, x1, z1) {
     yield [{ x: ax, y, z: az }, { x: bx, y: Math.min(op.b[1], y + layers - 1), z: bz }];
 }
 
-const COST_PER_TICK = 24000;
+// Work until this much of the tick is used, so fast hosts build faster and slow
+// ones stay smooth. The volume cap is a second guard.
+export const BUDGET_MS = 14;
+const COST_PER_TICK = 200000;
 
 function* runTile(dim, plan, box, fail) {
-  let cost = 0;
+  let cost = 0, start = Date.now();
   for (const op of plan.ops)
     for (const [from, to] of pieces(op, ...box)) {
       try {
@@ -89,29 +92,36 @@ function* runTile(dim, plan, box, fail) {
         return;
       }
       cost += 400 + (to.x - from.x + 1) * (to.y - from.y + 1) * (to.z - from.z + 1);
-      if (cost > COST_PER_TICK) {
+      if (cost > COST_PER_TICK || Date.now() - start >= BUDGET_MS) {
         cost = 0;
         yield;
+        start = Date.now();
       }
     }
 }
 
 let areaSeq = 0;
-/** Load an area, run fn, unload. Areas are removed even when fn throws. */
-export async function withArea(dim, x0, z0, x1, z1, fn) {
+/** Load an area; resolves to a function that unloads it again. */
+export async function openArea(dim, x0, z0, x1, z1) {
   const id = `nations_${areaSeq++}`;
   const mgr = world.tickingAreaManager;
-  if (mgr.hasTickingArea(id)) mgr.removeTickingArea(id);
   const opt = { dimension: dim, from: { x: x0, y: 0, z: z0 }, to: { x: x1, y: 0, z: z1 } };
   for (let i = 0; !mgr.hasCapacity(opt); i++) {
-    if (i > 30) throw new Error("no free ticking-area capacity");
-    await system.waitTicks(40);
+    if (i > 120) throw new Error("no free ticking-area capacity");
+    await system.waitTicks(20);
   }
   await mgr.createTickingArea(id, opt);
+  return () => {
+    if (mgr.hasTickingArea(id)) mgr.removeTickingArea(id);
+  };
+}
+/** Load an area, run fn, unload even when fn throws. */
+export async function withArea(dim, x0, z0, x1, z1, fn) {
+  const close = await openArea(dim, x0, z0, x1, z1);
   try {
     return await fn();
   } finally {
-    if (mgr.hasTickingArea(id)) mgr.removeTickingArea(id);
+    close();
   }
 }
 
@@ -148,13 +158,32 @@ export async function execute(plan, onProgress = (_) => {}) {
   const tiles = [];
   for (let x = Math.floor(x0 / T) * T; x <= x1; x += T)
     for (let z = Math.floor(z0 / T) * T; z <= z1; z += T) tiles.push([x, z, x + T - 1, z + T - 1]);
-  for (let i = 0; i < tiles.length; i++) {
-    const t = tiles[i];
-    await withArea(dim, t[0], t[1], t[2], t[3], async () => {
+  // loading is slow and building is quick: keep the next few tiles loading
+  const AHEAD = 6;
+  /** @type {Promise<() => void>[]} */
+  const loads = [];
+  const want = (n) => {
+    while (loads.length < Math.min(n, tiles.length)) {
+      const p = openArea(dim, tiles[loads.length][0], tiles[loads.length][1], tiles[loads.length][2], tiles[loads.length][3]);
+      p.catch(() => {}); // reported when its turn comes
+      loads.push(p);
+    }
+  };
+  let i = 0;
+  try {
+    for (; i < tiles.length; i++) {
+      want(i + AHEAD);
+      const close = await loads[i];
       let err;
-      await job(runTile(dim, plan, t, (e) => (err = e)));
+      try {
+        await job(runTile(dim, plan, tiles[i], (e) => (err = e)));
+      } finally {
+        close();
+      }
       if (err) throw err;
-    });
-    onProgress((i + 1) / tiles.length);
+      onProgress((i + 1) / tiles.length);
+    }
+  } finally {
+    for (const p of loads.slice(i + 1)) p.then((close) => close(), () => {});
   }
 }

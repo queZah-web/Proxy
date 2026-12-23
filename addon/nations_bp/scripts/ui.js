@@ -10,7 +10,7 @@ import { travel, arrive } from "./travel.js";
 import { SELL, BUY } from "./market.js";
 import { flagSpot, flagSpotClear, buildFlag, building, SITES, siteReady, buildSites } from "./sites.js";
 import { denyBuild, BYPASS } from "./protect.js";
-import { carveAll, carveState } from "./edge.js";
+import { carveState } from "./edge.js";
 import { ranking } from "./hud.js";
 
 const { ICON } = C;
@@ -21,7 +21,13 @@ const oops = (p, msg) => msg && p.sendMessage(`§c${msg}`);
 /** Shows a form, waiting while chat or another screen is open. */
 async function show(form, player) {
   for (let i = 0; i < 20 && player.isValid; i++) {
-    const r = await form.show(player);
+    let r;
+    try {
+      r = await form.show(player);
+    } catch (e) {
+      if (!player.isValid) break; // left while reading
+      throw e;
+    }
     if (r.cancelationReason !== FormCancelationReason.UserBusy) return r;
     await system.waitTicks(10);
   }
@@ -391,12 +397,10 @@ async function admin(player) {
       else player.addTag(BYPASS);
       return again();
     }],
-    ["§1تجهيز حافة العالم كلها مسبقاً", undefined, async () => {
-      if (!(await confirm(player, "الحافة", "§7يمسح كل شي حول العالم بالخلفية (ياخذ ساعات). بدونه المسح يصير تلقائي لما يقترب أي لاعب."))) return;
-      carveAll((f) => player.isValid && player.sendMessage(`§7الحافة: ${Math.floor(f * 100)}%`)).then(
-        () => player.isValid && player.sendMessage("§aاكتملت الحافة."),
-        (e) => console.warn(`[nations] edge: ${e}`),
-      );
+    carveState() < 1 && [meta.autoEdge ? "§4إيقاف تجهيز الحافة بالخلفية" : "§1تشغيل تجهيز الحافة بالخلفية", undefined, () => {
+      meta.autoEdge = !meta.autoEdge;
+      saveMeta();
+      return again();
     }],
     [meta.borders ? "§4إخفاء توهج الحدود" : "§1إظهار توهج الحدود", undefined, () => {
       meta.borders = !meta.borders;

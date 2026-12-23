@@ -4,7 +4,7 @@ import { byId } from "./geo.js";
 import { load, flushAll, rec, savePlayer, players, ready } from "./store.js";
 import { dropStaleAreas } from "./blocks.js";
 import { buildSites, SITES, siteReady } from "./sites.js";
-import { scanEdge, edgeTick, pillarsNear, backInside } from "./edge.js";
+import { scanEdge, edgeTick, startEdge, pillarsNear, backInside } from "./edge.js";
 import { installProtection, forget, MENU_ITEM } from "./protect.js";
 import { hud, borderGlow, ranking, forgetHud } from "./hud.js";
 import { openMenu, openAdmin, pickNation } from "./ui.js";
@@ -95,6 +95,7 @@ const greeted = new Set();
 
 /* ---------- main loop ---------- */
 
+const STEPS = /** @type {[string, (p: any) => void][]} */ ([["hud", hud], ["edge scan", scanEdge], ["posts", pillarsNear], ["glow", borderGlow]]);
 /** Each player is handled once a second, but never all in the same tick. */
 function perSecond(player) {
   if (!greeted.has(player.id)) {
@@ -103,15 +104,18 @@ function perSecond(player) {
   }
   const back = backInside(player);
   if (back) {
-    const top = player.dimension.getTopmostBlock({ x: Math.floor(back.x), z: Math.floor(back.z) });
-    player.teleport({ x: back.x, y: Math.max(back.y, player.dimension.id === "minecraft:overworld" && top ? top.y + 1 : back.y), z: back.z });
+    // the ground there may not be loaded yet: come back in the air and float down
+    const at = { x: Math.floor(back.x), y: 0, z: Math.floor(back.z) }, dim = player.dimension;
+    if (dim.id === "minecraft:overworld") {
+      const top = dim.isChunkLoaded(at) ? dim.getTopmostBlock(at) : undefined;
+      back.y = Math.max(back.y, top ? top.y + 1 : 140);
+      player.addEffect("slow_falling", top ? 60 : 300, { showParticles: false });
+    }
+    player.teleport(back);
     player.onScreenDisplay.setTitle("§cنهاية العالم", { fadeInDuration: 0, stayDuration: 30, fadeOutDuration: 10, subtitle: "§7ماكو شي بعد هاي النقطة" });
     return;
   }
-  hud(player);
-  borderGlow(player);
-  scanEdge(player);
-  pillarsNear(player);
+  for (const [name, fn] of STEPS) safely(name, () => fn(player));
 }
 
 function safely(name, fn) {
@@ -136,11 +140,12 @@ world.afterEvents.worldLoad.subscribe(() => {
       const p = list[i];
       if (p.isValid) safely("player", () => perSecond(p));
     }
-    if (phase % 2) safely("edge", edgeTick);
+    safely("edge", edgeTick);
   }, 1);
   system.runInterval(() => safely("war", P.warTick), 20);
   system.runInterval(() => safely("ranking", ranking), 600);
   system.runInterval(() => safely("pay", P.payDay), PAY_EVERY_MIN * 1200);
+  startEdge(() => world.sendMessage(`§8[${ICON.globe}§8] §7اكتملت حافة العالم.`));
   buildSites((id, n) => {
     const name = id === "hub" ? "المدينة المحايدة" : P.title(id);
     world.sendMessage(`§8[${ICON.globe}§8] §7اكتمل بناء §f${name} §8(${n}/${SITES.length})`);
