@@ -9,7 +9,7 @@ import { friends, fighting, title, score } from "./politics.js";
 import { lockedFor, ownerName } from "./plots.js";
 import { trialHurt, trialChest, isTrialMob, forgetTrial } from "./trial.js";
 import { duelHurt, duelUse, duelBreak, duelPlaced, inFight } from "./duel.js";
-import { shipHurt, shipClick, shipItem, isAboard, siege, shotBy } from "./ships.js";
+import { shipHurt, shipClick, shipItem, siege, shotBy } from "./ships.js";
 import { softSave, arenaAt, hardKill, forgetArena } from "./arena.js";
 
 export const BYPASS = "nations_bypass";
@@ -126,7 +126,7 @@ export function installProtection(openMenu) {
       ev.cancel = true;
       return;
     }
-    if (itemStack && (/^nations:ship_(small|medium|large)$/.test(itemStack.typeId) || (itemStack.typeId === "nations:cannonball" && isAboard(player.id)))) {
+    if (itemStack && (/^nations:ship_(small|medium|large)$/.test(itemStack.typeId))) {
       ev.cancel = true;
       if (ev.isFirstEvent) system.run(() => player.isValid && shipItem(player, itemStack.typeId));
       return;

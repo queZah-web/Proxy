@@ -19,6 +19,8 @@ RAMP.update(oak=hexs('4f3a1f 6b4f2b 86663a a07d4a b8945c cfae76'), dark=hexs('2a
             cream=hexs('a8966f c0ae86 d6c69e e6d9b6 f2e8cc fcf6e4'), blue=hexs('16345c 1f4a7e 2a62a0 3a7dc0 5a9cd8 8cc0ec'), white=hexs('a9b6c4 c0cbd6 d4dde5 e6ecf1 f3f6f9 ffffff'),
             navy=hexs('0e1430 161f46 1f2c5e 2a3b78 3b5096 5872b8'), copper=hexs('5c2c18 7e4024 a25a34 c4744a dc9468 f0b88e'), iron=hexs('1e2126 2c3037 3c424b 515862 6c7580 929ca8'))
 IDLE = 'variable.run'
+K = 1.4  # drawn small, shown this much larger: people walk about on deck
+u = lambda v: round(v * K / 16, 3)  # model units to blocks
 
 
 class Ship(Model):
@@ -83,6 +85,7 @@ def hull(m, L, W, deck, wood, trim, step=8, front=.42, back=.3, side=9, deep=14,
     m.box('root', (-1.5, deck - 8 - deep, z0 + step), (3, 3, L - step * 1.5), trim, 'metal')  # keel
     hw = max(3, round(W / 2 * parts[-1][2])); m.box('root', (-hw, deck - 6, z1 - .1), (hw * 2, side + 6 + round(sheer * .6), 2), wood, 'plank')
     b0 = max(3, round(W / 2 * parts[0][2])); m.box('root', (-b0, deck - 6, z0 - 1.9), (b0 * 2, side + 6 + sheer, 2), wood, 'plank'); m.box('root', (-1.5, deck - 6, z0 - 4), (3, side + 12 + sheer, 3), trim, 'metal')
+    DECK.update(floor=u(deck), hull=[[u(-(z + d_)), u(-z), u(max(3, W / 2 * w))] for z, d_, w in parts], tops=[])
     return lambda z: max(3, round(W / 2 * next((w for a, d, w in parts if a <= z < a + d), parts[-1][2])))
 
 
@@ -118,7 +121,14 @@ def screw(m, name, at, r, blades=4, trim='gold', back=True, pod=None):
     m.move(name, (0, 0, IDLE))
 
 
-GUNS = []
+GUNS, DECK = [], {}
+def chest(m, x, z, deck):
+    """The ammunition chest."""
+    m.box('root', (x - 5, deck, z - 4), (10, 6, 8), 'oak', 'plank'); m.box('root', (x - 5.3, deck + 6, z - 4.3), (10.6, 3, 8.6), 'dark', 'plank'); m.box('root', (x - 1, deck + 4, z - 5), (2, 3, 1), 'gold', 'metal')
+    for s in (-1, 1): m.box('root', (x + s * 3.5 - .6, deck, z - 4.6), (1.2, 9.4, 9.2), 'iron', 'metal')
+    DECK['chest'] = [u(x), u(deck), u(-z)]
+
+
 def gun(m, n, at, yaw=0, k=1.0):
     """A bronze cannon on its carriage, mouth ahead; yaw 90 = to the right (-x)."""
     x, y, z = at; base, tube = f'gun{n}', f'tube{n}'
@@ -128,7 +138,7 @@ def gun(m, n, at, yaw=0, k=1.0):
     b(base, (-4, 2, -3), (8, 2, 7), 'dark', 'plank')
     b(tube, (-3.5, 3.5, -4), (7, 7, 11), 'iron'); b(tube, (-3, 4, -15), (6, 6, 11), 'iron'); b(tube, (-3.8, 3.2, -17), (7.6, 7.6, 3), 'gold'); b(tube, (-4, 3, -5), (8, 8, 2), 'gold'); b(tube, (-4, 3, 5), (8, 8, 2), 'gold'); b(tube, (-1.5, 5.5, 7), (3, 3, 3), 'gold')
     m.box(tube, (x - 2 * k, y + 5 * k, z - 17.2 * k), (4 * k, 4 * k, .4), 'soot')
-    a = math.radians(yaw); GUNS.append((n, [round((x - 18 * k * math.sin(a)) / 16, 2), round((y + 7 * k) / 16, 2), round((-z + 18 * k * math.cos(a)) / 16, 2)]))
+    a = math.radians(yaw); GUNS.append((n, [u(x - 18 * k * math.sin(a)), u(y + 7 * k), u(-z + 18 * k * math.cos(a))], [u(x), u(y), u(-z)]))
     m.keys(tube, pos={0: (0, 0, 0), .05: (0, 0, 7 * k), .5: (0, 0, 2 * k), 1.0: (0, 0, 0)}, rot={0: (0, 0, 0), .05: (-6, 0, 0), .6: (0, 0, 0)})
 
 
@@ -140,10 +150,11 @@ def lamp(m, x, y, z, glow='gold', hang=False):
 def bench(m, seats, x, z, deck, wood='dark', cloth='red', wide=12):
     """A seat; the player sits on its cushion."""
     m.box('root', (x - wide / 2, deck, z - 4), (wide, 5, 9), wood, 'plank'); m.box('root', (x - wide / 2 + .5, deck + 5, z - 3.5), (wide - 1, 1.5, 8), cloth, 'cloth'); m.box('root', (x - wide / 2, deck + 4, z + 5), (wide, 9, 2), wood, 'plank')
-    seats.append([round(x / 16, 2), round((deck + 6.5) / 16 - .2, 2), round(-z / 16, 2)])
+    seats.append([u(x), round(u(deck + 6.5) - .2, 3), u(-z)])
 
 
 def helm(m, x, z, deck, r=6):
+    DECK['helm'] = [u(x), u(deck), u(-z)]
     m.box('root', (x - 1.5, deck, z - 1), (3, 10, 3), 'dark', 'plank'); m.bone('wheel', 'root', (x, deck + 11, z + 2.5))
     for i in range(4): m.box('wheel', (x - .7, deck + 11 - r, z + 2), (1.4, r * 2, 1.2), 'oak', 'plank', rot=(0, 0, 45 * i), pivot=(x, deck + 11, z + 2.5))
     m.box('wheel', (x - 1.5, deck + 9.5, z + 1.7), (3, 3, 1.8), 'gold', 'metal'); m.move('wheel', (0, 0, '14 * S(T * 35)'))
@@ -167,7 +178,7 @@ def small(m, seats):  # a light skiff, one gun at the bow, two screws at the sid
     y = 96; balloon(m, y, 112, 25, ('blue', 'white', 'blue'), step=8); fins(m, y, 34, 'blue', 'gold', 18)
     ropes(m, [(s * 16, z) for s in (-1, 1) for z in (-14, 10, 30)], d + 8, y - 16); m.box('root', (-17, y - 23, -20), (34, 2, 3), 'dark', 'plank'); m.box('root', (-17, y - 23, 28), (34, 2, 3), 'dark', 'plank')
     for s in (-1, 1): m.box('root', (s * 20 - 4, d + 1, 23), (8, 3, 4), 'dark', 'plank'); screw(m, f'screw{(s + 3) // 2}', (s * 27, d + 3, 34), 11, 3, pod='copper')
-    lamp(m, -17, d + 11, -14); lamp(m, 17, d + 11, -14); flag(m, 0, d + 22, 38, 20, 13, 4)
+    lamp(m, -17, d + 11, -14); lamp(m, 17, d + 11, -14); chest(m, 0, 32, d); flag(m, 0, d + 22, 38, 20, 13, 4)
 
 
 def medium(m, seats):  # a red raider: guns on both bows, a boiler and a great screw behind
@@ -181,7 +192,7 @@ def medium(m, seats):  # a red raider: guns on both bows, a boiler and a great s
     y = 124; balloon(m, y, 152, 34, ('red', 'cream', 'red'), step=8); fins(m, y, 50, 'red', 'gold', 24)
     m.box('root', (-14, y - 36, -46), (28, 4, 92), 'dark', 'plank'); ropes(m, [(s * 23, z) for s in (-1, 1) for z in (-22, 4, 30)], d + 9, y - 26, 1.2)
     for s in (-1, 1): lamp(m, s * 24, d + 13, -28, 'gold'); lamp(m, s * 14, y - 50, 0, 'gold', True); m.box('root', (s * 27 - (0 if s > 0 else 14), d - 2, 10), (14, 2, 26), 'red', 'cloth')
-    flag(m, 0, d + 32, 56, 28, 18, 5)
+    chest(m, 0, 27, d); flag(m, 0, d + 32, 56, 28, 18, 5)
 
 
 def large(m, seats):  # the nation's flagship: a castle at the stern, two bags, four guns, a golden dragon's head
@@ -190,8 +201,9 @@ def large(m, seats):  # the nation's flagship: a castle at the stern, two bags, 
     m.box('root', (-25, d, 50), (50, 22, 44), 'oak', 'plank'); m.box('root', (-28, d + 22, 47), (56, 3, 50), 'dark', 'plank'); m.box('root', (-6, d, 49), (12, 18, 1.5), 'dark', 'plank')
     for s in (-1, 1):
         for z in (56, 70, 84): m.box('root', (s * 25 - (0 if s > 0 else 1), d + 8, z), (1, 8, 7), 'gold', 'glow')
-        m.box('root', (s * 15 - 4, d + 8, 49.2), (8, 8, 1), 'gold', 'glow'); m.box('root', (s * 27 - 1, d + 25, 47), (2, 8, 50), 'gold', 'metal')
-        for i in range(5): m.box('root', (s * 31 - 3, d + i * 4.5, 50 - (5 - i) * 5), (6, 3, 6), 'oak', 'plank')
+        m.box('root', (s * 15 - 4, d + 8, 49.2), (8, 8, 1), 'gold', 'glow'); m.box('root', (s * 27 - 1, d + 25, 58), (2, 8, 39), 'gold', 'metal')
+        for i in range(10): m.box('root', (s * 27 - 7, d + max(0, i * 2.5 - 3), 1 + i * 5), (14, 2.5 + min(3, i * 2.5), 5), 'oak', 'plank')  # stairs to the castle
+        m.box('root', (s * 27 - 7, d, 45), (14, 20, 2), 'dark', 'plank')
     for x in (-14, 0, 14): m.box('root', (x - 5, d + 7, 94.2), (10, 9, 1), 'gold', 'glow')
     m.box('root', (-28, d + 25, 95), (56, 8, 2), 'gold', 'metal'); up = d + 25
     helm(m, 0, 56, up, 8); bench(m, seats, 0, 70, up, 'oak', 'navy', 16)
@@ -199,7 +211,8 @@ def large(m, seats):  # the nation's flagship: a castle at the stern, two bags, 
         for s in (-1, 1): bench(m, seats, s * 10, z, d, 'oak', 'navy')
     for s in (-1, 1): bench(m, seats, s * 17, 82, up, 'oak', 'navy')
     bench(m, seats, 0, -56, d, 'oak', 'navy')
-    for n, s, z in ((1, -1, -18), (2, 1, -18), (3, -1, 30), (4, 1, 30)): m.box('root', (s * 26 - 6, d, z - 7), (12, 5, 14), 'oak', 'plank'); gun(m, n, (s * 27, d + 5, z), s * -90, 1.05)
+    for n, s, z in ((1, -1, -42), (2, 1, -42), (3, -1, -14), (4, 1, -14)): m.box('root', (s * 26 - 6, d, z - 7), (12, 5, 14), 'oak', 'plank'); gun(m, n, (s * 27, d + 5, z), s * -90, 1.05)
+    DECK['tops'] = [[u(-29), u(29), u(-97), u(-49), u(d + 25), u(d + 25)]] + [[u(s * 27 - 9), u(s * 27 + 9), u(-51), u(-1), u(d + 25), u(d)] for s in (-1, 1)]; chest(m, 0, 38, d)
     # dragon at the bow
     m.bone('dragon', 'root', (0, d + 14, -100)); [m.box('dragon', (-5 + i * .4, d + 6 + i * 5, -106 - i * 4), (10 - i * .8, 9, 9), 'gold', 'scale') for i in range(5)]
     m.box('dragon', (-6, d + 30, -138), (12, 10, 16), 'gold', 'scale'); m.box('dragon', (-4.5, d + 30, -150), (9, 6, 13), 'gold', 'scale'); m.box('dragon', (-4, d + 26, -147), (8, 3, 16), 'gold', 'scale')
@@ -213,28 +226,31 @@ def large(m, seats):  # the nation's flagship: a castle at the stern, two bags, 
     flag(m, 0, up + 26, 94, 40, 25, 6)
 
 
-# size: width and height of the body in blocks; speed: 0.045 is ten blocks a second; tank in units (one coal = 20)
+# size: width and height of the body in blocks; speed: 0.09 is twenty blocks a second; tank in units (one coal = 20)
 SHIPS = {
-    'small': dict(draw=small, ar='سفينة الصقر', box=(3.0, 3.4), speed=.045, climb=.5, health=300, tank=3000, burn=1.0, camera=13, look=(12, 12, 4)),
-    'medium': dict(draw=medium, ar='سفينة العاصفة', box=(4.0, 4.0), speed=.038, climb=.45, health=500, tank=4500, burn=1.5, camera=18, look=(18, 15, 5)),
-    'large': dict(draw=large, ar='سفينة التنين', box=(5.0, 4.6), speed=.032, climb=.4, health=800, tank=7500, burn=2.5, camera=26, look=(26, 18, 6)),
+    'small': dict(draw=small, ar='سفينة الصقر', box=(3.4, 3.6), speed=.09, climb=.7, health=300, tank=3000, hold=128, burn=1.0, camera=17, look=(17, 17, 5)),
+    'medium': dict(draw=medium, ar='سفينة العاصفة', box=(4.6, 4.2), speed=.072, climb=.65, health=500, tank=4500, hold=256, burn=1.5, camera=24, look=(25, 21, 7)),
+    'large': dict(draw=large, ar='سفينة التنين', box=(6.0, 5.0), speed=.063, climb=.6, health=800, tank=7500, hold=512, burn=2.5, camera=34, look=(36, 25, 8)),
 }
 
 
 def server_side(k, s, seats):
     speed = lambda v: {'minecraft:flying_speed': {'value': v}, 'minecraft:movement': {'value': v}}
+    free = {  # the game's own way to steer in the air (as the happy ghast): the player's device moves it, no script in between
+        'minecraft:physics': {'has_gravity': False}, 'minecraft:body_rotation_always_follows_head': {}, 'minecraft:free_camera_controlled': {'strafe_speed_modifier': 1.0, 'backwards_movement_modifier': 0.5},
+        'minecraft:vertical_movement_action': {'vertical_velocity': s['climb']}, 'minecraft:behavior.player_ride_tamed': {'priority': 1}}
     return {'format_version': FMT, 'minecraft:entity': {
-        'description': {'identifier': f'nations:ship_{k}', 'is_spawnable': False, 'is_summonable': True, 'spawn_category': 'misc', 'properties': {'nations:nat': {'type': 'int', 'range': [0, len(F.ORDER)], 'default': 0, 'client_sync': True}}},
-        'component_groups': {'nations:fuelled': speed(s['speed']), 'nations:dry': speed(.007)},
+        'description': {'identifier': f'nations:ship_{k}', 'is_spawnable': False, 'is_summonable': True, 'spawn_category': 'misc', 'properties': {'nations:nat': {'type': 'int', 'range': [0, len(F.ORDER)], 'default': 0, 'client_sync': True}, 'nations:ghost': {'type': 'int', 'range': [0, 1], 'default': 0, 'client_sync': True}}},  # ghost: hidden from the one who aims (an override for that player only)
+        'component_groups': {'nations:fuelled': speed(s['speed']), 'nations:dry': speed(.012), 'nations:free': free, 'nations:held': {**speed(0), 'minecraft:physics': {'has_gravity': False, 'has_collision': False}}},
         'components': {
             'minecraft:type_family': {'family': ['nations_ship', 'inanimate']}, 'minecraft:collision_box': {'width': s['box'][0], 'height': s['box'][1]}, 'minecraft:health': {'value': 1000, 'max': 1000},
-            'minecraft:physics': {'has_gravity': False}, 'minecraft:can_fly': {}, 'minecraft:jump.static': {}, 'minecraft:movement.basic': {}, 'minecraft:navigation.float': {'can_path_over_water': True}, 'minecraft:is_tamed': {},
-            'minecraft:knockback_resistance': {'value': 1.0}, 'minecraft:persistent': {}, 'minecraft:fire_immune': {}, 'minecraft:body_rotation_always_follows_head': {}, 'minecraft:conditional_bandwidth_optimization': {},
-            # the game's own way to steer in the air (as the happy ghast): the player's device moves it, no script in between
-            'minecraft:free_camera_controlled': {'strafe_speed_modifier': 1.0, 'backwards_movement_modifier': 0.5}, 'minecraft:vertical_movement_action': {'vertical_velocity': s['climb']}, 'minecraft:behavior.player_ride_tamed': {'priority': 1},
+            'minecraft:can_fly': {}, 'minecraft:jump.static': {}, 'minecraft:movement.basic': {}, 'minecraft:navigation.float': {'can_path_over_water': True}, 'minecraft:is_tamed': {},
+            'minecraft:knockback_resistance': {'value': 1.0}, 'minecraft:persistent': {}, 'minecraft:fire_immune': {}, 'minecraft:conditional_bandwidth_optimization': {},
             'minecraft:rideable': {'seat_count': len(seats), 'family_types': ['player'], 'interact_text': 'action.interact.nations_ship', 'dismount_mode': 'on_top_center', 'on_rider_enter_event': 'nations:board', 'on_rider_exit_event': 'nations:leave',
                 'seats': [{'min_rider_count': i, 'max_rider_count': len(seats), 'position': p, 'third_person_camera_radius': float(s['camera']), 'camera_relax_distance_smoothing': 6.0} for i, p in enumerate(seats)]}},
-        'events': {'nations:board': {}, 'nations:leave': {}, 'nations:fuel': {'remove': {'component_groups': ['nations:dry']}, 'add': {'component_groups': ['nations:fuelled']}}, 'nations:empty': {'remove': {'component_groups': ['nations:fuelled']}, 'add': {'component_groups': ['nations:dry']}}}}}
+        'events': {'minecraft:entity_spawned': {'add': {'component_groups': ['nations:free']}}, 'nations:board': {}, 'nations:leave': {},
+            'nations:hold': {'remove': {'component_groups': ['nations:free', 'nations:fuelled', 'nations:dry']}, 'add': {'component_groups': ['nations:held']}}, 'nations:free': {'remove': {'component_groups': ['nations:held']}, 'add': {'component_groups': ['nations:free']}},
+            'nations:fuel': {'remove': {'component_groups': ['nations:dry']}, 'add': {'component_groups': ['nations:fuelled']}}, 'nations:empty': {'remove': {'component_groups': ['nations:fuelled']}, 'add': {'component_groups': ['nations:dry']}}}}}
 
 
 def client_side(m, k):
@@ -245,7 +261,7 @@ def client_side(m, k):
     put(f'{RP}/entity/{n}.entity.json', {'format_version': '1.10.0', 'minecraft:client_entity': {'description': {
         'identifier': f'nations:{n}', 'materials': {'default': 'entity_emissive_alpha', 'flag': 'entity_alphatest'}, 'textures': {'default': f'textures/nations/ship/{n}', **{f'flag_{f}': f'textures/nations/blocks/flag_{f}' for f in F.ORDER}},
         'geometry': {'default': f'geometry.nations_{n}', 'flag': f'geometry.nations_{n}_flag'},
-        'scripts': {'initialize': ['variable.run = 0.0;'], 'pre_animation': ['variable.run = math.mod(variable.run + query.delta_time * (90.0 + 810.0 * math.min(1.0, query.ground_speed / 6.0)), 360.0);'], 'animate': ['live']},
+        'scripts': {'scale': str(K), 'initialize': ['variable.run = 0.0;'], 'pre_animation': ['variable.run = math.mod(variable.run + query.delta_time * (90.0 + 810.0 * math.min(1.0, query.ground_speed / 6.0)), 360.0);'], 'animate': ['live']},
         'animations': {'live': f'{p}.live'}, 'render_controllers': ['controller.render.nations_ship', 'controller.render.nations_ship_flag']}}})
 
 
@@ -253,7 +269,7 @@ def ball():
     m = Ship('cannonball'); m.box('root', (-3, 0, -3), (6, 6, 6), 'soot', 'metal'); m.box('root', (-3.6, 1, -2), (7.2, 4, 4), 'iron', 'metal'); m.box('root', (-2, 1, -3.6), (4, 4, 7.2), 'iron', 'metal'); m.box('root', (-2, -.6, -2), (4, 7.2, 4), 'iron', 'metal'); m.save((2, 2, 0))
     put(f'{RP}/entity/cannonball.entity.json', {'format_version': '1.10.0', 'minecraft:client_entity': {'description': {'identifier': 'nations:cannonball', 'materials': {'default': 'entity_emissive_alpha'}, 'textures': {'default': 'textures/nations/ship/cannonball'}, 'geometry': {'default': 'geometry.nations_cannonball'}, 'render_controllers': ['controller.render.default']}}})
     put(f'{BP}/entities/cannonball.json', {'format_version': FMT, 'minecraft:entity': {'description': {'identifier': 'nations:cannonball', 'is_spawnable': False, 'is_summonable': True, 'spawn_category': 'misc'}, 'components': {
-        'minecraft:type_family': {'family': ['nations_shell']}, 'minecraft:collision_box': {'width': .4, 'height': .4}, 'minecraft:physics': {}, 'minecraft:projectile': {'power': 2.6, 'gravity': .02, 'inertia': 1.0, 'liquid_inertia': .8, 'uncertainty_base': 0, 'on_hit': {'remove_on_hit': {}}}}}})
+        'minecraft:type_family': {'family': ['nations_shell']}, 'minecraft:collision_box': {'width': .4, 'height': .4}, 'minecraft:physics': {}, 'minecraft:projectile': {'power': 4.0, 'gravity': 0, 'inertia': 1.0, 'liquid_inertia': .8, 'uncertainty_base': 0, 'on_hit': {'remove_on_hit': {}}}}}})
 
 
 # ---------------------------------------------------------------- items and recipes
@@ -262,17 +278,17 @@ ITEMS = dict(  # id: (name, stack, other components)
     ship_engine=('محرك السفينة', 16), ship_cannon=('مدفع السفينة', 16), ship_hull=('هيكل السفينة', 16), ship_bag=('بالون السفينة', 16), cannonball=('قذيفة مدفع', 64), ship_fuel=('وقود السفن', 64))
 E, C, H, G = (f'nations:ship_{k}' for k in ('engine', 'cannon', 'hull', 'bag')); mc = lambda n: f'minecraft:{n}'
 RECIPES = dict(  # id: (rows, letters, how many)
-    ship_engine=(['RNR', 'PFP', 'GNG'], dict(R=mc('redstone_block'), N=mc('netherite_ingot'), P=mc('piston'), F=mc('blast_furnace'), G=mc('gold_block')), 1),
+    ship_engine=(['RDR', 'PFP', 'GRG'], dict(R=mc('redstone_block'), D=mc('diamond_block'), P=mc('piston'), F=mc('blast_furnace'), G=mc('gold_block')), 1),
     ship_cannon=(['III', 'OHO', 'III'], dict(I=mc('iron_block'), O=mc('obsidian'), H=mc('heavy_core')), 1),
     ship_hull=(['LIL', 'IDI', 'LIL'], dict(L={'tag': mc('logs')}, I=mc('iron_block'), D=mc('diamond_block')), 1),
     ship_bag=(['WWW', 'MDM', 'SWS'], dict(W={'tag': mc('wool')}, M=mc('phantom_membrane'), D=mc('diamond_block'), S=mc('lead')), 1),
-    ship_small=(['BBB', 'ECE', 'HEH'], dict(B=G, E=E, C=C, H=H), 1), ship_medium=(['BEB', 'CEC', 'HEH'], dict(B=G, E=E, C=C, H=H), 1), ship_large=(['BEB', 'CHC', 'CEC'], dict(B=G, E=E, C=C, H=H), 1),
+    ship_small=(['LBL', 'ECL', 'LHL'], dict(B=G, E=E, C=C, H=H, L={'tag': mc('logs')}), 1), ship_medium=(['BLB', 'CEC', 'HEH'], dict(B=G, E=E, C=C, H=H, L={'tag': mc('logs')}), 1), ship_large=(['DBS', 'CEC', 'CHC'], dict(B=G, E=E, C=C, H=H, D=mc('dragon_head'), S=mc('nether_star')), 1),
     cannonball=(['IGI', 'GCG', 'IGI'], dict(I=mc('iron_ingot'), G=mc('gunpowder'), C=mc('coal')), 4), ship_fuel=(['CBC', 'BLB', 'CBC'], dict(C=mc('coal_block'), B=mc('blaze_powder'), L=mc('coal_block')), 4))
 
 
 def items():
     for k, (name, stack) in ITEMS.items():
-        use = {'minecraft:interact_button': 'أطلق', 'minecraft:cooldown': {'category': 'nations_gun', 'duration': 0.8}} if k == 'cannonball' else {'minecraft:interact_button': 'أنزل السفينة'} if stack == 1 else {'minecraft:interact_button': 'تعبئة'} if k == 'ship_fuel' else {}
+        use = {'minecraft:interact_button': 'أطلق'} if k == 'cannonball' else {'minecraft:interact_button': 'أنزل السفينة'} if stack == 1 else {'minecraft:interact_button': 'تعبئة'} if k == 'ship_fuel' else {}
         put(f'{BP}/items/{k}.json', {'format_version': '1.26.30', 'minecraft:item': {'description': {'identifier': f'nations:{k}', 'menu_category': {'category': 'items'}},
             'components': {'minecraft:icon': {'textures': {'default': f'nations_{k}'}}, 'minecraft:display_name': {'value': f'item.nations:{k}.name'}, 'minecraft:max_stack_size': stack, **use}}})
         rows, key, n = RECIPES[k]; key = {a: v if isinstance(v, dict) else {'item': v} for a, v in key.items()}
@@ -280,19 +296,34 @@ def items():
         put(f'{BP}/recipes/{k}.json', {'format_version': '1.20.10', 'minecraft:recipe_shaped': {'description': {'identifier': f'nations:{k}'}, 'tags': ['crafting_table'], 'pattern': rows, 'key': key, 'unlock': [first], 'result': {'item': f'nations:{k}', 'count': n}}})
 
 
+def deck():
+    """What a ship at rest is made of for the feet: an unseen block, its height in sixteenths. And the unseen buttons on it."""
+    put(f'{BP}/blocks/deck.json', {'format_version': '1.26.30', 'minecraft:block': {'description': {'identifier': 'nations:deck', 'states': {'nations:h': {'values': {'min': 1, 'max': 16}}}},
+        'components': {'minecraft:geometry': 'geometry.nations_deck', 'minecraft:material_instances': {'*': {'texture': 'nations_deck', 'render_method': 'alpha_test', 'ambient_occlusion': 0.0, 'face_dimming': False}}, 'minecraft:light_dampening': 0,
+            'minecraft:selection_box': False, 'minecraft:destructible_by_mining': False, 'minecraft:destructible_by_explosion': {'explosion_resistance': 3600000}, 'minecraft:movable': {'movement_type': 'immovable'}, 'minecraft:tick': {'interval_range': [100, 160], 'looping': True}, 'nations:deck': {}},
+        'permutations': [{'condition': f"q.block_state('nations:h') == {h}", 'components': {'minecraft:collision_box': {'origin': [-8, 0, -8], 'size': [16, h, 16]}}} for h in range(1, 17)]}})
+    put(f'{RP}/models/blocks/deck.geo.json', {'format_version': '1.21.0', 'minecraft:geometry': [{'description': {'identifier': 'geometry.nations_deck', 'texture_width': 16, 'texture_height': 16}, 'bones': [{'name': 'root', 'pivot': [0, 0, 0], 'cubes': [{'origin': [0, 0, 0], 'size': [1, 1, 1], 'uv': [0, 0]}]}]}]})
+    Image.new('RGBA', (16, 16)).save(f'{RP}/textures/nations/blocks/deck.png')
+    for n, (w, h) in dict(gun=(1.5, 1.7), chest=(1.2, 1.0), helm=(1.0, 1.6)).items():
+        put(f'{BP}/entities/part_{n}.json', {'format_version': FMT, 'minecraft:entity': {'description': {'identifier': f'nations:part_{n}', 'is_spawnable': False, 'is_summonable': True, 'spawn_category': 'misc'}, 'components': {
+            'minecraft:type_family': {'family': ['nations_part', 'inanimate']}, 'minecraft:collision_box': {'width': w, 'height': h}, 'minecraft:health': {'value': 1, 'max': 1}, 'minecraft:damage_sensor': {'triggers': [{'cause': 'all', 'deals_damage': 'no'}]}, 'minecraft:fire_immune': {},
+            'minecraft:knockback_resistance': {'value': 1.0}, 'minecraft:physics': {'has_gravity': False, 'has_collision': False}, 'minecraft:persistent': {}, 'minecraft:interact': {'interactions': [{'interact_text': f'action.interact.nations_{n}', 'swing': True}]}}}})
+        put(f'{RP}/entity/part_{n}.entity.json', {'format_version': '1.10.0', 'minecraft:client_entity': {'description': {'identifier': f'nations:part_{n}', 'materials': {'default': 'entity_alphatest'}, 'textures': {'default': 'textures/nations/blocks/deck'}, 'geometry': {'default': 'geometry.nations_hologram'}, 'render_controllers': ['controller.render.default']}}})
+
+
 def main():
     spec = {}
     for k, s in SHIPS.items():
-        m, seats = Ship(f'ship_{k}', 1), []; GUNS.clear(); s['draw'](m, seats); W = m.save(s['look']); client_side(m, k); put(f'{BP}/entities/ship_{k}.json', server_side(k, s, seats))
-        spec[k] = dict(id=f'nations:ship_{k}', name=s['ar'], seats=len(seats), guns=[g for _, g in sorted(GUNS)], box=list(s['box']), health=s['health'], tank=s['tank'], burn=s['burn'], pace=round(s['speed'] / .09 * 20))
+        m, seats = Ship(f'ship_{k}', 1), []; GUNS.clear(); DECK.clear(); s['draw'](m, seats); W = m.save(s['look']); client_side(m, k); put(f'{BP}/entities/ship_{k}.json', server_side(k, s, seats))
+        spec[k] = dict(id=f'nations:ship_{k}', name=s['ar'], seats=len(seats), guns=[g for _, g, _ in sorted(GUNS)], mounts=[g for _, _, g in sorted(GUNS)], seatAt=seats, **DECK, box=list(s['box']), health=s['health'], tank=s['tank'], hold=s['hold'], burn=s['burn'], pace=round(s['speed'] / .09 * 20))
         print(k, len(seats), 'seats', len(GUNS), 'guns', sum(len(b['cubes']) for b in m.bones.values()), 'cubes', W, 'px')
     put(f'{RP}/render_controllers/ship.render_controllers.json', {'format_version': '1.10.0', 'render_controllers': {
-        'controller.render.nations_ship': {'geometry': 'Geometry.default', 'materials': [{'*': 'Material.default'}], 'textures': ['Texture.default']},
-        'controller.render.nations_ship_flag': {'arrays': {'textures': {'Array.flags': [f'Texture.flag_{f}' for f in F.ORDER]}}, 'geometry': 'Geometry.flag', 'materials': [{'*': 'Material.flag'}], 'textures': ["Array.flags[math.max(0, query.property('nations:nat') - 1)]"], 'part_visibility': [{'*': "query.property('nations:nat') > 0"}]}}})
-    ball(); items()
+        'controller.render.nations_ship': {'geometry': 'Geometry.default', 'materials': [{'*': 'Material.default'}], 'textures': ['Texture.default'], 'part_visibility': [{'*': "query.property('nations:ghost') == 0"}]},
+        'controller.render.nations_ship_flag': {'arrays': {'textures': {'Array.flags': [f'Texture.flag_{f}' for f in F.ORDER]}}, 'geometry': 'Geometry.flag', 'materials': [{'*': 'Material.flag'}], 'textures': ["Array.flags[math.max(0, query.property('nations:nat') - 1)]"], 'part_visibility': [{'*': "query.property('nations:nat') > 0 && query.property('nations:ghost') == 0"}]}}})
+    ball(); items(); deck()
     with open(f'{BP}/scripts/shipspec.js', 'w', encoding='utf8') as f:
         f.write('// Written by tools/ships.py: do not edit. Seats, guns (left, up, ahead, in blocks), tanks.\n'
-                f'export const FLAGS = {json.dumps(F.ORDER)};\n/** @type {{Record<string, {{id: string, name: string, seats: number, guns: number[][], box: number[], health: number, tank: number, burn: number, pace: number}}>}} */\nexport const SHIPS = {json.dumps(spec, ensure_ascii=False, indent=2)};\n')
+                f'export const FLAGS = {json.dumps(F.ORDER)};\n/** @type {{Record<string, {{id: string, name: string, seats: number, guns: number[][], mounts: number[][], seatAt: number[][], floor: number, hull: number[][], tops: number[][], helm: number[], chest: number[], hold: number, box: number[], health: number, tank: number, burn: number, pace: number}}>}} */\nexport const SHIPS = {json.dumps(spec, ensure_ascii=False, indent=2)};\n')
 
 
 if __name__ == '__main__': main()

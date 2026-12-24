@@ -52,6 +52,9 @@
     "nations_panel_japan": {
       "textures": "textures/nations/blocks/panel_japan"
     },
+    "nations_deck": {
+      "textures": "textures/nations/blocks/deck"
+    },
     "smp_spawner_cage": {
       "textures": "textures/blocks/mob_spawner"
     },

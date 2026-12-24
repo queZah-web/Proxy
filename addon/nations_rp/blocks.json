@@ -52,6 +52,9 @@
   "nations:panel_japan": {
     "sound": "cloth"
   },
+  "nations:deck": {
+    "sound": "wood"
+  },
   "nations:sp_chicken": {
     "sound": "metal"
   },

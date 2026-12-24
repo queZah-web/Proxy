@@ -33,7 +33,7 @@ export const generators = {
 /** Flying ships (ships.js). Nothing of it is bought back. */
 export const ships = {
   id: "ships", name: "§3السفن الطائرة", icon: "textures/nations/items/ship_large",
-  list: /** @type {[string, string, string, number, number][]} */ ([["ship_small", "سفينة الصقر", "3 مقاعد، مدفع، الأسرع", 1000000, 1], ["ship_medium", "سفينة العاصفة", "5 مقاعد، مدفعين", 1000000, 1], ["ship_large", "سفينة التنين", "10 مقاعد، 4 مدافع", 1000000, 1],
+  list: /** @type {[string, string, string, number, number][]} */ ([["ship_small", "سفينة الصقر", "3 مقاعد، مدفع، الأسرع", 250000, 1], ["ship_medium", "سفينة العاصفة", "5 مقاعد، مدفعين", 500000, 1], ["ship_large", "سفينة التنين", "10 مقاعد، 4 مدافع", 1000000, 1],
     ["cannonball", "قذيفة مدفع", "للسفن", 500, 64], ["ship_fuel", "وقود السفن", "أحسن وقود", 1200, 64]]).map(([n, name, ar, buy, max]) => {
     const w = { id: `nations:${n}`, name, ar, buy, sell: 0, icon: `textures/nations/items/${n}`, cat: "ships", max };
     wares.set(w.id, w);

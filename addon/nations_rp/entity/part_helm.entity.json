@@ -1,0 +1,1 @@
+{"format_version":"1.10.0","minecraft:client_entity":{"description":{"identifier":"nations:part_helm","materials":{"default":"entity_alphatest"},"textures":{"default":"textures/nations/blocks/deck"},"geometry":{"default":"geometry.nations_hologram"},"render_controllers":["controller.render.default"]}}}

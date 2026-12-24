@@ -1,15 +1,20 @@
 // Flying ships. The game itself moves them (entities/ship_*.json: steered like the
 // happy ghast, on the pilot's own device), so nothing here runs for the flight.
 // This file keeps fuel, health and owner, fires the guns and shows the ship's menu.
-// One clock, once a second, and only while somebody sits in a ship.
+// One clock, ten times a second, and only while somebody sits in a ship.
+//
+// A ship is either under way (steered by the first to sit, everybody in a seat) or at
+// rest: held in place with a solid deck to walk on (deck.js). Whoever gets up stands on
+// that deck; when the pilot steers again, those on deck are put into the free seats.
 //
 // The owner's record holds the truth: p.ship = { k kind, f fuel, h health, t token,
-// m who may board, x y z d where it was, s in the hangar }. The entity only knows
+// m who may board, b balls in the chest, x y z d where it was, s in the hangar }. The entity only knows
 // its owner and token; one whose token is no longer the owner's is an old copy and
 // vanishes when it loads. So a ship can be called back from anywhere, never doubled.
 import { world, system, ItemStack } from "@minecraft/server";
 import { SHIPS, FLAGS } from "./shipspec.js";
-import { SHIP_BOOM, SHIP_BURN_PCT, SHIP_REPAIR, SHIP_TOP, ICON } from "./config.js";
+import { decks, layDeck, liftDeck, spotNear, onDeck, outward, inward, deckOf, strayPart } from "./deck.js";
+import { SHIP_BOOM, SHIP_CRASH, SHIP_BURN_PCT, SHIP_REPAIR, SHIP_TOP, ICON } from "./config.js";
 import { rec, players, savePlayer, ready } from "./store.js";
 import { zoneAt, inWorld, OVERWORLD } from "./geo.js";
 import { denyBuild, inCombat, pvpAllowed, ownerAt } from "./protect.js";
@@ -23,7 +28,9 @@ import { invOf, isPlain, coins, num, giveStack } from "./items.js";
 import { iconOf } from "./prices.js";
 import { charge } from "./shop.js";
 
-const BALL = "nations:cannonball", RELOAD = 4000;
+const BALL = "nations:cannonball", RELOAD = 3000;
+/** Fields of view of a gun's sight, and what they are called. */
+const ZOOM = [[70, "x1"], [46, "x1.5"], [30, "x2.5"]]; // the game allows no less than 30
 const IDS = Object.values(SHIPS).map((s) => s.id), kindOf = (id) => id.slice(13);
 export const isShip = (e) => !!e && e.typeId.startsWith("nations:ship_");
 
@@ -36,13 +43,13 @@ const FUEL = /** @type {[RegExp, number, string][]} */ ([
 const burnOf = (id) => FUEL.find(([re]) => re.test(id))?.[1] ?? 0;
 
 /* ---------- the ships in use ---------- */
-/** @typedef {{e: any, o: string, k: string, guns: number[], at: any, n: number, by: any, crew: Set<string>, low: number}} Ship */
+/** @typedef {{e: any, o: string, k: string, guns: number[], at: any, n: number, by: any, crew: Set<string>, low: number, order: string[], v: number[][], p: any, busy?: boolean, hop: Map<string, number>}} Ship */
 /** entity id -> ship with somebody in it @type {Map<string, Ship>} */
 const live = new Map();
 /** player id -> ship @type {Map<string, Ship>} */
 const aboard = new Map();
 /** The shot that bursts right now. The game takes no player as the source of a script's explosion, and spares
- * nearly everybody when the source is a ship (measured); but all its events come within the call. @type {{by: any, s: Ship} | undefined} */
+ * nearly everybody when the source is a ship (measured); but all its events come within the call. @type {{by: any, s: Ship, crash?: boolean, hit?: Map<string, number>} | undefined} */
 let burst;
 /** Hurt by a shot: player id -> who fired, and when. */
 const struck = new Map();
@@ -68,6 +75,7 @@ function mayBoard(player, e) {
 const seats = (e) => e.getComponent("minecraft:rideable");
 
 function setFuel(e, r) {
+  if (decks.has(e.id)) return; // it stands still; told again when it moves
   e.triggerEvent(r.f > 0 ? "nations:fuel" : "nations:empty");
 }
 /** Remembers where it is. */
@@ -82,8 +90,9 @@ function riders(e) {
   if (!e.isValid) return;
   const r = recordOf(e);
   if (!r) return void e.remove();
-  const on = seats(e).getRiders();
   let s = live.get(e.id);
+  if (s?.busy) return;
+  const on = seats(e).getRiders();
   for (const p of on) if (!aboard.has(p.id)) {
     if (!mayBoard(p, e) || inDuel(p.id) || isOff("ships")) {
       seats(e).ejectRider(p);
@@ -91,25 +100,118 @@ function riders(e) {
       continue;
     }
     if (!s) {
-      s = { e, o: e.getDynamicProperty("o"), k: r.k, guns: SHIPS[r.k].guns.map(() => 0), at: { ...e.location }, n: 0, by: undefined, crew: new Set(), low: 100 };
+      s = { e, o: e.getDynamicProperty("o"), k: r.k, guns: SHIPS[r.k].guns.map(() => 0), at: { ...e.location }, n: 0, by: undefined, crew: new Set(), low: 100, order: [], v: [], p: { ...e.location }, hop: new Map() };
       live.set(e.id, s);
-      clock ??= system.runInterval(second, 20);
+      clock ??= system.runInterval(beat, 2);
       setFuel(e, r);
       dress(e, ownerOf(e)); // the owner may have joined another nation
     }
     aboard.set(p.id, s);
     s.crew.add(p.id);
-    notice(p, on[0]?.id === p.id ? "§bانت القبطان: §fامشي وباوع وين تريد §8| §fالقفز يصعد" : "§bصعدت للسفينة §8| §fامسك قذيفة واستعملها حتى تضرب", 4);
+    if (!aims.has(p.id)) notice(p, on[0]?.id === p.id ? "§bانت القبطان: §fامشي وباوع وين تريد §8| §fالقفز يصعد" : "§bصعدت للسفينة §8| §fاضغط على المدفع حتى تضرب", 4);
   }
   if (!s) return;
   const left = new Set(on.map((p) => p.id));
-  for (const id of s.crew) if (!left.has(id)) out(s, id);
+  const gone = [...s.crew].filter((id) => !left.has(id));
+  for (const id of gone) out(s, id);
+  if (gone.length) standUp(s, r, gone);
+  s.order = on.filter((p) => aboard.has(p.id)).map((p) => p.id);
   if (!s.crew.size) rest(s);
+}
+/** Speed over ground in blocks a second, from the last beats. */
+const paceOf = (s) => (s.v.length ? Math.hypot(...s.v[s.v.length - 1]) : 0);
+/** Somebody left the seat: onto the deck if the ship stands or has lost its pilot, else back into the seat, or off when asked twice. */
+function standUp(s, r, gone) {
+  const { e } = s, spec = SHIPS[s.k];
+  if (!e.isValid || r.s) return;
+  // teleported away, dead or gone: not ours any more
+  const here = gone.map((id) => ({ id, p: /** @type {any} */ (world.getEntity(id)) })).filter(({ p }) => p?.isValid && p.dimension.id === e.dimension.id && Math.hypot(p.location.x - e.location.x, p.location.z - e.location.z) < 14 && Math.abs(p.location.y - e.location.y) < 12 && (p.getComponent("minecraft:health")?.currentValue ?? 0) > 0);
+  const pilot = gone.includes(s.order[0]);
+  if (!decks.has(e.id) && (pilot || paceOf(s) < 3)) hold(e, s.k);
+  const d = decks.get(e.id);
+  for (const { id, p } of here) {
+    if (d) {
+      const seat = aimed.get(id), at = seat !== undefined ? spec.mounts[seat] : (spec.seatAt[s.order.indexOf(id)] ?? spec.helm), side = seat !== undefined ? inboard(spec, seat) : [at[0], at[2] - 0.6];
+      const spot = spotNear(d, side[0], side[1], at[1]);
+      if (spot) p.teleport(spot);
+      continue;
+    }
+    if (system.currentTick - (s.hop.get(id) ?? -99) < 60) {
+      s.hop.delete(id);
+      continue; // asked twice: off
+    }
+    s.hop.set(id, system.currentTick);
+    system.run(() => {
+      if (e.isValid && p.isValid && !decks.has(e.id)) seats(e).addRider(p);
+    });
+    notice(p, "§eالسفينة تمشي §8| §fدوس نزول مرة ثانية حتى تقفز", 3);
+  }
+}
+/** Behind a gun: a step from its carriage against the way it points. */
+function inboard(spec, i) {
+  const [l, , f] = spec.mounts[i], [ml, , mf] = spec.guns[i], n = Math.hypot(ml - l, mf - f) || 1;
+  return [l - ((ml - l) / n) * 1.5, f - ((mf - f) / n) * 1.5];
+}
+
+/* ---------- at rest and under way ---------- */
+/** Stops the ship where it is and lays its deck. */
+function hold(e, k) {
+  if (!e.isValid || decks.has(e.id) || e.dimension.id !== OVERWORLD) return;
+  const yaw = e.getRotation().y;
+  e.triggerEvent("nations:hold");
+  e.clearVelocity();
+  e.setRotation({ x: 0, y: yaw });
+  layDeck(e, k, yaw);
+}
+/** Under way again; whoever stands on deck takes a seat. */
+export function release(e) {
+  const d = decks.get(e.id), s = live.get(e.id), r = recordOf(e);
+  if (!d) return;
+  const standing = d.dim.getPlayers({ location: d.at, maxDistance: 20 }).filter((p) => !aboard.has(p.id) && onDeck(d, p.location));
+  liftDeck(e.id);
+  if (!e.isValid) return;
+  e.triggerEvent("nations:free");
+  if (r) setFuel(e, r);
+  if (s) (s.v = []), (s.p = { ...e.location });
+  for (const p of standing) {
+    if (mayBoard(p, e) && !inDuel(p.id) && seats(e).addRider(p)) continue;
+    p.addEffect("slow_falling", 400, { showParticles: false });
+  }
+}
+/** Takes the helm. The first seat steers, so a gunner who sits there makes room. */
+function takeHelm(player, e) {
+  if (!boardable(player, e)) return;
+  const seat = seats(e), on = seat.getRiders(), s = live.get(e.id);
+  if (on[0] && on[0].id !== player.id && !aims.has(on[0].id)) {
+    if (!aboard.has(player.id)) seat.addRider(player);
+    return notice(player, `§eالقبطان هسه: §f${on[0].name}`, 3);
+  }
+  sightOff(player);
+  if (on[0]?.id === player.id) return release(e), notice(player, "§bانت القبطان: §fامشي وباوع وين تريد", 3);
+  if (!on.length) return void seat.addRider(player);
+  if (!on.some((p) => p.id === player.id) && on.length >= SHIPS[kindOf(e.typeId)].seats) return no(player, "السفينة ممتلئة.");
+  if (s) s.busy = true;
+  seat.ejectRiders();
+  system.run(() => {
+    if (!e.isValid) return;
+    for (const p of [player, ...on.filter((q) => q.id !== player.id)]) if (p.isValid) seat.addRider(p);
+    if (s) s.busy = false;
+    riders(e);
+  });
+}
+/** May this one use the ship now? Says why not. */
+function boardable(player, e) {
+  const r = ready && e.isValid ? recordOf(e) : undefined;
+  if (!r || closed(player, "ships")) return false;
+  if (!mayBoard(player, e)) return no(player, `هاي سفينة §f${ownerOf(e)?.name}§c، ومقفولة.`), false;
+  if (inDuel(player.id) || inCombatOnly(player)) return no(player, "ما تكدر تصعد من هنا."), false;
+  return true;
 }
 function out(s, id) {
   s.crew.delete(id);
   aboard.delete(id);
   const p = /** @type {any} */ (world.getEntity(id));
+  sightOff(p, id);
   // nobody dies of stepping out up there; the game still calls them "on the ground" for a moment
   if (p?.isValid && !p.dimension.getBlockBelow(p.location, { maxDistance: 4 })) p.addEffect("slow_falling", 400, { showParticles: false });
 }
@@ -123,7 +225,7 @@ function rest(s) {
   if (!s.e.isValid) return;
   const r = recordOf(s.e);
   if (!r) return;
-  s.e.clearVelocity();
+  hold(s.e, s.k);
   park(s.e, r);
   const { x, z } = s.e.location, kind = zoneAt(Math.floor(x), Math.floor(z), s.e.dimension.id).kind;
   if (kind !== "hub" && kind !== "arena" && kind !== "capital") return;
@@ -143,6 +245,7 @@ function hangar(o, e) {
   r.t = 0;
   savePlayer(o);
   const s = e && live.get(e.id);
+  if (e) liftDeck(e.id);
   if (e?.isValid) {
     seats(e).ejectRiders();
     if (s) for (const id of [...s.crew]) out(s, id);
@@ -157,14 +260,63 @@ function hangar(o, e) {
   }
 }
 
-function second() {
+let beats = 0;
+function beat() {
+  const whole = ++beats % 10 === 0;
   for (const s of [...live.values()]) {
     try {
-      flight(s);
+      steer(s);
+      if (whole && live.has(s.e.id)) flight(s);
     } catch (e) {
       console.warn(`[nations] ship: ${e}\n${e?.stack ?? ""}`);
     }
   }
+}
+/** Ten times a second: does the pilot of a held ship steer, or has a moving one hit something? */
+function steer(s) {
+  const { e } = s;
+  if (!e.isValid || s.busy) return;
+  if (decks.has(e.id)) {
+    const pilot = /** @type {any} */ (s.order[0] && !aims.has(s.order[0]) ? world.getEntity(s.order[0]) : undefined);
+    if (!pilot?.isValid) return;
+    const m = pilot.inputInfo.getMovementVector();
+    if (Math.abs(m.x) + Math.abs(m.y) > 0.2 || pilot.inputInfo.getButtonState("Jump") === "Pressed") release(e);
+    return;
+  }
+  const l = { ...e.location }, v = [l.x - s.p.x, l.y - s.p.y, l.z - s.p.z].map((d) => d * 10);
+  s.p = l;
+  // braking takes a second; losing more than half the speed within three beats, with something solid there, is a crash
+  const need = SHIPS[s.k].pace * 0.55;
+  for (const was of s.v) for (let i = 0; i < 3; i++) if (Math.abs(was[i]) >= need && Math.abs(was[i]) < 60 && Math.abs(was[i]) - v[i] * Math.sign(was[i]) >= need && solidAt(s, l, i, Math.sign(was[i]))) return crash(s);
+  s.v.push(v);
+  if (s.v.length > 3) s.v.shift();
+}
+function solidAt(s, l, axis, sign) {
+  const [w, h] = SHIPS[s.k].box, dim = s.e.dimension, a = w / 2 - 0.3;
+  const dir = { x: axis === 0 ? sign : 0, y: axis === 1 ? sign : 0, z: axis === 2 ? sign : 0 }, look = { maxDistance: (axis === 1 ? h / 2 : w / 2) + 1.3 };
+  for (const p of axis === 1 ? [[0, 0], [a, a], [-a, a], [a, -a], [-a, -a]] : [[0, 0.3], [a, 0.3], [-a, 0.3], [0, h - 0.2], [a, h - 0.2], [-a, h - 0.2], [0, h / 2]]) {
+    const from = axis === 1 ? { x: l.x + p[0], y: l.y + h / 2, z: l.z + p[1] } : { x: l.x + (axis === 2 ? p[0] : 0), y: l.y + p[1], z: l.z + (axis === 0 ? p[0] : 0) };
+    const b = dim.isChunkLoaded(from) && dim.getBlockFromRay(from, dir, look)?.block;
+    if (b && b.typeId !== "minecraft:barrier") return true; // the wall at the end of the world only stops it
+  }
+  return false;
+}
+/** Into the ground at full speed: a great explosion, and the wreck goes to the hangar. */
+function crash(s) {
+  const { e } = s, r = recordOf(e), at = { ...e.location }, dim = e.dimension, zone = zoneAt(Math.floor(at.x), Math.floor(at.z), dim.id);
+  s.v = [];
+  if (!r || isOff("crash") || zone.kind === "hub" || zone.kind === "arena" || zone.kind === "capital") return;
+  const pilot = /** @type {any} */ (world.getEntity(s.order[0] ?? "")), name = SHIPS[s.k].name, all = crewOf(s);
+  if (!pilot?.isValid) return;
+  r.h = 0;
+  if (dim.isChunkLoaded(at)) blow({ by: pilot, s, dim, crash: true }, { x: at.x, y: at.y + 1, z: at.z }, SHIP_CRASH + SHIPS[s.k].guns.length);
+  dim.playSound("random.explode", at, { volume: 4, pitch: 0.5 });
+  try {
+    for (const d of [-4, 0, 4]) dim.spawnParticle("minecraft:huge_explosion_emitter", outward(at, e.getRotation().y, [0, 2, d]));
+  } catch {} // only for the eye
+  hangar(s.o, e);
+  for (const p of all) if (p.isValid) notice(p, `§c✘ ${name} انفجرت! §7السرعة القوية باتجاه الأرض تفجرها`, 4);
+  mail(s.o, "§cسفينتك اصطدمت وانفجرت، ورجعت للمخزن. §7صلحها من §f/ship");
 }
 function flight(s) {
   const { e } = s;
@@ -211,8 +363,12 @@ const tellCrew = (s, text) => crewOf(s).forEach((p) => notice(p, text, 3));
 export function shipStatus(id) {
   const s = aboard.get(id), r = s && players.get(s.o)?.ship;
   if (!r) return "";
-  const spec = SHIPS[s.k], fuel = pct(r.f, spec.tank), life = pct(r.h, spec.health), now = Date.now();
-  return `§f${spec.name} §8| §7الوقود ${fuel > 15 ? "§a" : "§c"}${fuel}% §8| §7الهيكل ${life > 35 ? "§a" : "§c"}${life}% §8| §7المدافع §e${s.guns.filter((t) => t <= now).length}/${s.guns.length}`;
+  const spec = SHIPS[s.k], fuel = pct(r.f, spec.tank), life = pct(r.h, spec.health), now = Date.now(), a = aims.get(id);
+  if (a) {
+    const wait = Math.ceil((s.guns[a.i] - now) / 1000);
+    return `§c⌖ §fمدفع ${a.i + 1} §8| §7زوم §e${ZOOM[a.z][1]} §8| §7القذائف ${r.b ? "§f" : "§c"}${r.b ?? 0} §8| ${wait > 0 ? `§e${wait}s` : "§aجاهز"}`;
+  }
+  return `§f${spec.name} §8| §7الوقود ${fuel > 15 ? "§a" : "§c"}${fuel}% §8| §7الهيكل ${life > 35 ? "§a" : "§c"}${life}% §8| §7القذائف §e${r.b ?? 0}`;
 }
 
 /* ---------- putting it down, picking it up ---------- */
@@ -243,13 +399,13 @@ function deploy(player) {
   if (player.dimension.id !== OVERWORLD) return no(player, "السفن تطير بالعالم العادي بس.");
   // in front, clear of the player: on the block looked at, else level with the feet
   const b = player.getBlockFromViewDirection({ maxDistance: 9, includeLiquidBlocks: true })?.block.location, v = player.getViewDirection(), me = player.location, yaw = (player.getRotation().y * Math.PI) / 180;
-  const far = Math.max(spec.box[0] / 2 + 1.5, b ? Math.hypot(b.x + 0.5 - me.x, b.z + 0.5 - me.z) : 0), at = { x: me.x - Math.sin(yaw) * far, y: (b && v.y < 0 ? b.y + 1 : Math.floor(me.y)) + 0.1, z: me.z + Math.cos(yaw) * far };
+  const far = Math.max(spec.box[0] / 2 + 1.5, b ? Math.hypot(b.x + 0.5 - me.x, b.z + 0.5 - me.z) : 0), at = { x: me.x - Math.sin(yaw) * far, y: (b && v.y < 0 ? b.y + 1 : Math.floor(me.y + 0.3)) + 0.1, z: me.z + Math.cos(yaw) * far };
   const why = denyBuild(player, Math.floor(at.x), Math.floor(at.z));
   if (why) return notice(player, why.replace("ما تكدر تبني أو تكسر بيه", "طلع السفينة برّه"));
   const up = [0, 1, 2, 3].find((d) => roomFor(player.dimension, { ...at, y: at.y + d }, spec.box));
   if (up === undefined) return no(player, `المكان ضيق، تحتاج ${Math.ceil(spec.box[0])}×${Math.ceil(spec.box[0])} فارغة.`);
   at.y += up;
-  const d = freeItem(item), r = { k, f: d.f ?? spec.tank / 4, h: d.h ?? spec.health, m: 1, t: 0, x: 0, y: 0, z: 0, d: "overworld" };
+  const d = freeItem(item), r = { k, f: d.f ?? spec.tank / 4, h: d.h ?? spec.health, b: d.b ?? 0, m: 1, t: 0, x: 0, y: 0, z: 0, d: "overworld" };
   p.ship = r;
   if (!launch(player, r, at)) {
     delete p.ship;
@@ -269,6 +425,7 @@ function launch(player, r, at) {
   dress(e, rec(player));
   setFuel(e, r);
   park(e, r);
+  system.runTimeout(() => e.isValid && recordOf(e) === r && !live.has(e.id) && hold(e, r.k), 3);
   player.playSound("random.anvil_use", { volume: 0.5, pitch: 0.7 });
   return true;
 }
@@ -287,8 +444,8 @@ function pack(player) {
   if (s && [...s.crew].some((id) => inCombat(id))) return no(player, "ركابها بقتال، انتظر شوية.");
   hangar(player.id, r.s ? undefined : nearShip(r));
   const spec = SHIPS[r.k], item = new ItemStack(spec.id, 1);
-  item.setDynamicProperty("ship", JSON.stringify({ f: Math.floor(r.f), h: r.h }));
-  item.setLore([`§r§7الوقود: §f${pct(r.f, spec.tank)}%`, `§r§7الهيكل: §f${pct(r.h, spec.health)}%`]);
+  item.setDynamicProperty("ship", JSON.stringify({ f: Math.floor(r.f), h: r.h, b: r.b ?? 0 }));
+  item.setLore([`§r§7الوقود: §f${pct(r.f, spec.tank)}%`, `§r§7الهيكل: §f${pct(r.h, spec.health)}%`, `§r§7القذائف: §f${r.b ?? 0}`]);
   delete p.ship;
   savePlayer(player.id);
   giveStack(player, item);
@@ -332,7 +489,38 @@ function refuel(player, e, r, test) {
   notice(player, `§a✔ الوقود §f${pct(r.f, spec.tank)}% §8| §7استهلكت ${n}`, 3);
   player.playSound("block.furnace.lit", { volume: 0.8 });
 }
-const repairCost = (r) => Math.ceil(((1 - r.h / SHIPS[r.k].health) * SHIP_REPAIR) / 100) * 100;
+/** All balls in the bag go into the ship's chest. */
+function stow(player, e, r) {
+  const inv = invOf(player), room = SHIPS[r.k].hold - (r.b ?? 0);
+  if (room <= 0) return no(player, "صندوق القذائف ممتلئ.");
+  let n = 0;
+  for (let i = 0; i < inv.size && n < room; i++) {
+    const it = inv.getItem(i);
+    if (it?.typeId !== BALL) continue;
+    const take = Math.min(it.amount, room - n);
+    n += take;
+    if (take === it.amount) inv.setItem(i, undefined);
+    else {
+      it.amount -= take;
+      inv.setItem(i, it);
+    }
+  }
+  if (!n) return no(player, "ما عندك قذائف. تلگاها بالمتجر أو تصنعها.");
+  r.b = (r.b ?? 0) + n;
+  savePlayer(e?.isValid ? e.getDynamicProperty("o") : player.id);
+  notice(player, `§a✔ حطيت §f${n} §aقذيفة §8| §7بالصندوق §f${r.b}`, 3);
+  player.playSound("random.chestclosed", { volume: 0.8 });
+}
+function unstow(player, e, r) {
+  const n = Math.min(64, r.b ?? 0);
+  if (!n || !invOf(player).emptySlotsCount) return no(player, n ? "حقيبتك ممتلئة." : "الصندوق فارغ.");
+  r.b -= n;
+  savePlayer(e?.isValid ? e.getDynamicProperty("o") : player.id);
+  giveStack(player, new ItemStack(BALL, n));
+}
+/** A wreck costs a tenth of the ship: SHIP_REPAIR is for the largest. */
+const SHARE = { small: 0.25, medium: 0.5, large: 1 };
+const repairCost = (r) => Math.ceil(((1 - r.h / SHIPS[r.k].health) * SHIP_REPAIR * SHARE[r.k]) / 100) * 100;
 
 /** The menu of the ship the player sits in or looks at, else of their own. */
 export function openShip(player, e = aboard.get(player.id)?.e) {
@@ -365,7 +553,8 @@ export function openShip(player, e = aboard.get(player.id)?.e) {
     }
     return again();
   } });
-  c.set(23, { icon: iconOf(BALL), name: "§c§lالمدافع", lore: ["امسك قذيفة مدفع واستعملها", "وانت جوا السفينة، تضرب وين تباوع.", "القذائف من المتجر أو تنصنع"] });
+  c.set(23, { icon: iconOf(BALL), amount: Math.max(1, Math.min(64, r.b ?? 0)), name: "§c§lصندوق القذائف", lore: [`بيه: §f${r.b ?? 0} §7من §f${spec.hold}`, "المدافع تضرب منه مباشرة.", ...(here ? ["§eاضغط: حط كل قذائفك"] : [])], run: () => (here && still(player, e, r) && stow(player, e, r), again()) });
+  if (here && r.b) c.set(14, { icon: iconOf(BALL), name: "§fطلع قذائف", lore: ["64 لحقيبتك", "§eاضغط"], run: () => (still(player, e, r) && unstow(player, e, r), again()) });
   if (mine) {
     c.set(40, { icon: "textures/items/name_tag", name: "§d§lمنو يصعد؟", lore: [`هسه: §f${MODES[r.m]}`, "§eاضغط للتغيير"], run: () => {
       r.m = (r.m + 1) % 3;
@@ -387,68 +576,160 @@ export const onPassport = (fn) => (passport = fn);
 function about(player) {
   const c = new Chest("§0§lالسفن الطائرة");
   Object.values(SHIPS).forEach((s, i) => c.set(20 + i * 2, { icon: iconOf(s.id), name: `§6§l${s.name}`, lore: [`المقاعد: §f${s.seats}`, `المدافع: §f${s.guns.length}`, `السرعة: §f${s.pace} بلوكة بالثانية`, `الهيكل: §f${s.health}`, "§8من المتجر (قسم السفن) أو تنصنع"] }));
-  c.set(40, { icon: "textures/items/book_normal", name: "§eشلون تشتغل؟", lore: ["امسك السفينة واستعملها على الأرض.", "اضغط عليها حتى تصعد.", "امشي وباوع وين تريد، والقفز يصعد.", "الانحناء ينزلك منها."] });
+  c.set(40, { icon: "textures/items/book_normal", name: "§eشلون تشتغل؟", lore: ["امسك السفينة واستعملها على الأرض.", "اضغط عليها حتى تصعد لسطحها، وامشي بيه.", "اضغط على الدفة حتى تقودها، وباوع وين تريد.", "حط القذائف بالصندوق، واضغط على المدفع.", "بالمدفع: غيّر خانة الشريط حتى تكبّر الزوم.", "§cلا تضربها بالأرض بسرعة، تنفجر!"] });
   return c.set(53, close).glass().show(player);
 }
 
 /* ---------- guns ---------- */
-function fire(player) {
-  const s = aboard.get(player.id);
-  if (!s?.e.isValid) return no(player, "القذائف تنضرب من السفينة. §f/ship");
-  if (closed(player, "ships")) return;
-  const now = Date.now(), l = s.e.location, zone = zoneAt(Math.floor(l.x), Math.floor(l.z), s.e.dimension.id);
-  if (zone.kind === "hub" || zone.kind === "arena" || zone.kind === "capital") return no(player, "المدافع مقفولة فوگ الأماكن المحمية.");
-  // the loaded gun whose mouth is furthest along the way the player looks
-  const v = player.getViewDirection(), yaw = (s.e.getRotation().y * Math.PI) / 180, cos = Math.cos(yaw), sin = Math.sin(yaw);
-  let best = -1, most = -Infinity, from = l;
-  SHIPS[s.k].guns.forEach(([a, up, f], i) => {
-    if (s.guns[i] > now) return;
-    const dx = a * cos - f * sin, dz = a * sin + f * cos, k = dx * v.x + dz * v.z;
-    if (k > most) (most = k), (best = i), (from = { x: l.x + dx, y: l.y + up, z: l.z + dz });
-  });
-  if (best < 0) return notice(player, `§eالمدافع تتعبى، انتظر ${Math.ceil((Math.min(...s.guns) - now) / 1000)} ثانية`, 1.2);
-  const inv = invOf(player), slot = player.selectedSlotIndex, held = inv.getItem(slot);
-  if (held?.typeId !== BALL) return;
-  // clear of the own hull, then towards the point the player looks at
-  const box = SHIPS[s.k].box[0] / 2 + 0.8;
-  let start = { x: from.x + v.x * 0.6, y: from.y + v.y * 0.6, z: from.z + v.z * 0.6 };
-  for (let i = 0; i < 12 && Math.max(Math.abs(start.x - l.x), Math.abs(start.z - l.z)) < box && start.y > l.y - 0.8 && start.y < l.y + SHIPS[s.k].box[1] + 0.8; i++) start = { x: start.x + v.x * 0.6, y: start.y + v.y * 0.6, z: start.z + v.z * 0.6 };
-  const dim = s.e.dimension;
-  if (!dim.isChunkLoaded(start)) return;
-  const eye = player.getHeadLocation(), seen = dim.getBlockFromRay(eye, v, { maxDistance: 80 })?.block, far = seen ? Math.max(8, Math.hypot(seen.x + 0.5 - eye.x, seen.y + 0.5 - eye.y, seen.z + 0.5 - eye.z)) : 80;
-  const to = { x: eye.x + v.x * far - start.x, y: eye.y + v.y * far - start.y, z: eye.z + v.z * far - start.z }, len = Math.hypot(to.x, to.y, to.z), speed = 2.6;
-  // a little higher for the fall on the way
-  const aim = { x: (to.x / len) * speed, y: (to.y / len) * speed + (0.02 * len) / speed / 2, z: (to.z / len) * speed };
-  const ball = dim.spawnEntity(BALL, start), shot = ball.getComponent("minecraft:projectile");
-  shot.owner = player;
-  shot.shoot(aim);
-  balls.set(ball.id, { s, by: player, dim });
-  const id = ball.id;
+/** player id -> the gun they hold: number, zoom, since when @type {Map<string, {e: any, i: number, z: number, t: number}>} */
+const aims = new Map();
+/** Where those stood who let go of a gun this very tick, for the way back onto the deck. */
+const aimed = new Map();
+
+/** Takes a gun: into a seat of the ship, the hull hidden from this player alone, the sight in front of the eye. */
+function takeGun(player, e, i) {
+  if (!boardable(player, e)) return;
+  const was = aims.get(player.id);
+  if (was?.e.id === e.id && was.i === i) return shoot(player);
+  for (const [id, a] of aims) if (id !== player.id && a.e.id === e.id && a.i === i) return no(player, "هذا المدفع بيد غيرك.");
+  if (!aboard.has(player.id)) {
+    aims.set(player.id, { e, i, z: 1, t: system.currentTick });
+    if (!seats(e).addRider(player)) {
+      aims.delete(player.id);
+      return no(player, "السفينة ممتلئة.");
+    }
+  } else aims.set(player.id, { e, i, z: 1, t: system.currentTick });
+  // a pilot who leaves the helm for a gun stops the ship
+  const s = live.get(e.id);
+  if (!decks.has(e.id) && (!s || s.order[0] === player.id || !s.order.length)) hold(e, kindOf(e.typeId));
   system.runTimeout(() => {
-    balls.delete(id);
-    if (ball.isValid) ball.remove();
-  }, 100);
-  s.guns[best] = now + RELOAD;
-  if (held.amount > 1) {
-    held.amount--;
-    inv.setItem(slot, held);
-  } else inv.setItem(slot, undefined);
-  s.e.playAnimation(`animation.nations.ship_${s.k}.fire${best + 1}`);
-  dim.playSound("random.explode", start, { volume: 1.5, pitch: 1.5 });
+    if (!player.isValid || !e.isValid || aims.get(player.id)?.e !== e) return;
+    player.setPropertyOverrideForEntity(e, "nations:ghost", 1);
+    player.camera.setCamera("minecraft:first_person");
+    sight(player);
+    notice(player, "§fاضرب: §eزر الهجوم §8| §fالزوم: §eغيّر خانة الشريط §8| §fاطلع: §eانحناء", 5);
+  }, 3);
+}
+function sight(player) {
+  const a = aims.get(player.id);
+  if (a) player.camera.setFov({ fov: ZOOM[a.z][0], easeOptions: { easeTime: 0.15 } });
+}
+function sightOff(player, id = player?.id) {
+  const a = aims.get(id);
+  if (!a) return;
+  aims.delete(id);
+  aimed.set(id, a.i);
+  system.runTimeout(() => aimed.delete(id), 2);
+  if (!player?.isValid) return;
+  if (a.e.isValid) player.clearPropertyOverridesForEntity(a.e);
+  player.camera.setFov();
+  player.camera.clear();
+}
+/** One shot from the gun in hand, out of the ship's chest, exactly to where the sight points. */
+function shoot(player) {
+  const a = aims.get(player.id), s = aboard.get(player.id);
+  if (!a || !s?.e.isValid || closed(player, "ships")) return;
+  if (system.currentTick - a.t < 8) return; // the click that took the gun
+  const now = Date.now(), r = recordOf(s.e), l = s.e.location, dim = s.e.dimension, zone = zoneAt(Math.floor(l.x), Math.floor(l.z), dim.id), spec = SHIPS[s.k];
+  if (!r || s.guns[a.i] > now) return;
+  if (zone.kind === "hub" || zone.kind === "arena" || zone.kind === "capital") return no(player, "المدافع مقفولة فوگ الأماكن المحمية.");
+  if (!r.b) return no(player, "الصندوق فارغ، حط بيه قذائف.");
+  // along the line of sight, from where it leaves the own hull
+  const eye = player.getHeadLocation(), v = player.getViewDirection(), yaw = s.e.getRotation().y, half = Math.max(...spec.hull.map((h) => h[2])) + 1.2, long = spec.hull[0][1] + 2.5;
+  let t = 1;
+  const along = (d) => ({ x: eye.x + v.x * d, y: eye.y + v.y * d, z: eye.z + v.z * d });
+  for (; t < 24; t += 0.5) {
+    const [q, u, f] = inward(l, yaw, along(t));
+    if (Math.abs(q) > half || Math.abs(f) > long || u < -0.8 || u > spec.floor + 6) break;
+  }
+  const near = dim.isChunkLoaded(eye) && dim.getBlockFromRay(eye, v, { maxDistance: t + 0.5, excludeTypes: ["nations:deck"] })?.block, start = along(t);
+  if (!near && !dim.isChunkLoaded(start)) return;
+  s.guns[a.i] = now + RELOAD;
+  r.b--;
+  if (r.b % 8 === 0) savePlayer(s.o);
+  const shot = { s, by: player, dim }, mouth = outward(l, yaw, spec.guns[a.i]);
+  if (near) burstAt(shot, { x: near.x + 0.5, y: near.y + 0.5, z: near.z + 0.5 }); // the ship lies on it
+  else {
+    const ball = dim.spawnEntity(BALL, start), fly = ball.getComponent("minecraft:projectile"), id = ball.id;
+    fly.owner = player;
+    fly.shoot({ x: v.x * 4, y: v.y * 4, z: v.z * 4 });
+    balls.set(id, shot);
+    system.runTimeout(() => {
+      balls.delete(id);
+      if (ball.isValid) ball.remove();
+    }, 60);
+  }
+  s.e.playAnimation(`animation.nations.ship_${s.k}.fire${a.i + 1}`);
+  dim.playSound("random.explode", mouth, { volume: 1.5, pitch: 1.5 });
   try {
-    dim.spawnParticle("minecraft:large_explosion", start);
+    dim.spawnParticle("minecraft:large_explosion", mouth);
   } catch {} // only for the eye
 }
+/** The part of the ship on the line of sight: ["gun", 0], ["chest"], ["helm"] or nothing. */
+function pointed(player, e, reach) {
+  const spec = SHIPS[kindOf(e.typeId)], eye = player.getHeadLocation(), v = player.getViewDirection(), yaw = e.getRotation().y;
+  let best, least = 0.95;
+  const look = (what, place, up) => {
+    const p = outward(e.location, yaw, [place[0], place[1] + up, place[2]]), d = [p.x - eye.x, p.y - eye.y, p.z - eye.z], t = d[0] * v.x + d[1] * v.y + d[2] * v.z;
+    if (t < 0 || t > reach) return;
+    const off = Math.hypot(d[0] - v.x * t, d[1] - v.y * t, d[2] - v.z * t);
+    if (off < least) (least = off), (best = what);
+  };
+  spec.mounts.forEach((m, i) => look(["gun", i], m, 0.7));
+  look(["chest", 0], spec.chest, 0.4);
+  look(["helm", 0], spec.helm, 0.8);
+  return best;
+}
+/** @param {any} part */
+function usePart(player, e, part) {
+  const [what, i] = part;
+  if (!e.isValid) return;
+  if (what === "gun") return takeGun(player, e, i);
+  if (what === "helm") return takeHelm(player, e);
+  const id = invOf(player).getItem(player.selectedSlotIndex)?.typeId ?? "", r = recordOf(e);
+  if (!boardable(player, e) || !r) return;
+  if (id === BALL) return stow(player, e, r);
+  if (burnOf(id)) return refuel(player, e, r, (v) => v === id);
+  openShip(player, e);
+}
+/** A swing of the arm (a tap on a touch screen): fires the gun in hand, or uses the part in front. */
+function swing({ player, swingSource }) {
+  if (!ready || swingSource === "DropItem" || swingSource === "Event" || swingSource === "None") return;
+  if (aims.has(player.id)) return shoot(player);
+  const s = aboard.get(player.id);
+  if (!s && !decks.size) return;
+  const e = s?.e ?? [...decks.values()].find((d) => d.e.isValid && d.dim.id === player.dimension.id && onDeck(d, player.location))?.e;
+  if (!e?.isValid || system.currentTick - (lastUse.get(player.id) ?? -9) < 6) return;
+  const what = pointed(player, e, s ? 9 : 4.5);
+  if (!what) return;
+  lastUse.set(player.id, system.currentTick);
+  usePart(player, e, what);
+}
+const lastUse = new Map();
+
 function land(ev) {
   const b = balls.get(ev.projectile?.id);
   if (!b) return;
   balls.delete(ev.projectile.id);
   if (ev.projectile.isValid) ev.projectile.remove();
-  const at = ev.location;
+  burstAt(b, ev.location);
+}
+function burstAt(b, at) {
   if (!b.dim.isChunkLoaded(at) || ["hub", "arena"].includes(zoneAt(Math.floor(at.x), Math.floor(at.z), b.dim.id).kind)) return; // nothing bursts at the lobby, the towers and the rings
+  blow(b, at, SHIP_BOOM);
+}
+function blow(b, at, power) {
+  b.hit = new Map();
   burst = b;
   try {
-    b.dim.createExplosion(at, SHIP_BOOM, { breaksBlocks: true, causesFire: false, allowUnderwater: true });
+    b.dim.createExplosion(at, power, { breaksBlocks: true, causesFire: false, allowUnderwater: true });
+    // the unseen deck shields a ship at rest from the blast: its due is worked out here
+    for (const d of decks.values()) {
+      if (!d.e.isValid || d.dim.id !== b.dim.id) continue;
+      const [l, u, f] = inward(d.at, d.yaw, at), spec = SHIPS[d.k], far = Math.hypot(Math.max(0, Math.abs(l) - spec.hull.reduce((m, h) => Math.max(m, h[2]), 0)), Math.max(0, Math.abs(f) - spec.hull[0][1]), Math.max(0, -u, u - spec.floor - 3));
+      const due = 45 * (power / 4) * (1 - far / (power * 1.5)) - (b.hit.get(d.id) ?? 0);
+      if (due > 0) damage(d.e, b.by, due, fightOf);
+    }
   } finally {
     burst = undefined;
   }
@@ -467,19 +748,26 @@ export function siege(zone) {
 
 /* ---------- blows ---------- */
 /** Before-event of every hit. True: it was about a ship and nothing else has to look at it. */
+let fightOf = (/** @type {any} */ _a, /** @type {any} */ _b) => {};
 export function shipHurt(ev, fight) {
   const b = ev.hurtEntity, by = burst?.by;
+  fightOf = fight;
+  if (b.typeId.startsWith("nations:part_")) return (ev.cancel = true);
   if (isShip(b)) {
     ev.cancel = true; // its health is ours to keep
     const man = by ?? ev.damageSource.damagingEntity;
-    if (man?.typeId === "minecraft:player" && man.isValid) damage(b, man, ev.damage, fight);
+    if (man?.typeId === "minecraft:player" && man.isValid) {
+      burst?.hit?.set(b.id, ev.damage);
+      damage(b, man, ev.damage, fight);
+    }
     return true;
   }
   if (!burst) return false;
   if (!b.isValid) return true; // something the same shot has already broken
   if (!by.isValid || inDuel(b.id)) ev.cancel = true;
   else if (b.typeId === "minecraft:player") {
-    if (aboard.get(b.id) === burst.s || (b.id !== by.id && !pvpAllowed(by, b))) ev.cancel = true;
+    if (burst.crash && aboard.get(b.id) === burst.s) ev.damage = Math.min(ev.damage, 15); // hard, but one can live through it
+    else if (aboard.get(b.id) === burst.s || (b.id !== by.id && !pvpAllowed(by, b))) ev.cancel = true;
     else if (b.id !== by.id) {
       if (aboard.has(b.id)) ev.damage /= 4; // the hull takes the worst of it
       struck.set(b.id, { by, t: system.currentTick });
@@ -516,7 +804,10 @@ export function shipItem(player, id) {
   if (!id?.startsWith("nations:ship_") && id !== BALL && !(aboard.has(player.id) && burnOf(id ?? ""))) return false;
   if (system.currentTick - (lastPut.get(player.id) ?? -9) < 4) return true; // a click on a block may tell it twice
   lastPut.set(player.id, system.currentTick);
-  if (id === BALL) fire(player);
+  if (id === BALL) {
+    if (aims.has(player.id)) shoot(player);
+    else no(player, "حط القذائف بصندوق السفينة، واضغط على المدفع.");
+  }
   else if (IDS.includes(id)) deploy(player);
   else if (burnOf(id)) {
     const s = aboard.get(player.id), r = s && recordOf(s.e);
@@ -525,21 +816,32 @@ export function shipItem(player, id) {
   }
   return true;
 }
-/** Before-event of a click on an entity. True: it was a ship. */
+/** Before-event of a click on an entity. True: it was a ship or a part of one. */
 export function shipClick(ev) {
-  const { player, target } = ev;
-  if (!isShip(target)) return false;
-  const id = ev.itemStack?.typeId, r = ready ? recordOf(target) : undefined, ok = r && mayBoard(player, target);
-  if (r && ok && !player.isSneaking && !burnOf(id ?? "") && !inCombatOnly(player) && !isOff("ships")) return true; // sits down
+  const { player, target } = ev, part = target.typeId.startsWith("nations:part_");
+  if (!part && !isShip(target)) return false;
   ev.cancel = true;
+  const id = ev.itemStack?.typeId ?? "", what = part ? [target.typeId.slice(13), target.getDynamicProperty("i")] : undefined;
   system.run(() => {
     if (!player.isValid || !target.isValid || !ready) return;
-    if (!r) return target.remove();
-    if (closed(player, "ships")) return;
-    if (!ok) return no(player, `هاي سفينة §f${ownerOf(target)?.name}§c، ومقفولة.`);
-    if (player.isSneaking) return void openShip(player, target);
-    if (burnOf(id ?? "")) return refuel(player, target, r, (v) => v === id);
-    no(player, "ما تكدر تصعد من هنا.");
+    lastUse.set(player.id, system.currentTick);
+    if (aims.has(player.id)) return shoot(player);
+    const e = part ? deckOf(target)?.e : target;
+    if (!e) return strayPart(target);
+    if (!recordOf(e)) return e.remove();
+    if (!boardable(player, e)) return;
+    const d = decks.get(e.id), out = d && !aboard.has(player.id) && !onDeck(d, player.location), hit = what ?? (out ? undefined : pointed(player, e, 6));
+    if (hit) return usePart(player, e, hit);
+    if (player.isSneaking) return void openShip(player, e);
+    if (id === BALL) return stow(player, e, recordOf(e));
+    if (burnOf(id)) return refuel(player, e, recordOf(e), (v) => v === id);
+    if (aboard.has(player.id)) return;
+    // from outside up onto the deck, by the helm; on deck into a seat
+    const spot = d && out && spotNear(d, SHIPS[d.k].helm[0], SHIPS[d.k].helm[2] - 1, SHIPS[d.k].helm[1]);
+    if (spot) {
+      player.teleport(spot);
+      notice(player, "§bانت على السفينة §8| §fاضغط على الدفة حتى تقودها §8| §fأو على المدفع حتى تضرب", 4);
+    } else if (!seats(e).addRider(player)) no(player, "السفينة ممتلئة.");
   });
   return true;
 }
@@ -552,18 +854,32 @@ const inCombatOnly = (player) => {
 export function forgetShip(id) {
   const s = aboard.get(id);
   lastPut.delete(id);
+  lastUse.delete(id);
+  aims.delete(id);
   struck.delete(id);
   if (!s) return;
   s.crew.delete(id);
   aboard.delete(id);
+  if (s.order[0] === id) hold(s.e, s.k); // the pilot lost the connection
+  s.order = s.order.filter((v) => v !== id);
   if (!s.crew.size) rest(s);
 }
+/** The next hotbar place is the next zoom, the one before goes back. */
+function wheel({ player, newSlotSelected: to, previousSlotSelected: from }) {
+  const a = aims.get(player.id);
+  if (!a) return;
+  a.z = to === (from + 8) % 9 ? Math.max(0, a.z - 1) : (a.z + 1) % ZOOM.length;
+  sight(player);
+}
 export function installShips() {
+  world.afterEvents.playerSwingStart.subscribe(swing);
+  world.afterEvents.playerHotbarSelectedSlotChange.subscribe(wheel);
   world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity }) => ready && riders(entity), { entityTypes: IDS, eventTypes: ["nations:board", "nations:leave"] });
   world.afterEvents.projectileHitBlock.subscribe(land);
   world.afterEvents.projectileHitEntity.subscribe(land);
   // an old copy of a ship that was called back in the meantime
   world.afterEvents.entityLoad.subscribe(({ entity }) => {
+    if (entity.typeId.startsWith("nations:part_")) return void system.runTimeout(() => strayPart(entity), 40);
     if (!isShip(entity)) return;
     const look = () => {
       if (!entity.isValid) return;
@@ -573,6 +889,10 @@ export function installShips() {
       else {
         dress(entity, ownerOf(entity));
         riders(entity);
+        if (!live.has(entity.id)) {
+          liftDeck(entity.id); // laid anew: its blocks may have gone in the meantime
+          hold(entity, r.k);
+        }
       }
     };
     look();

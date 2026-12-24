@@ -30,6 +30,7 @@ export const SWITCHES = [
   ["totem", "توتم الفعاليات بالنص", "textures/items/totem"],
   ["ships", "السفن الطائرة", "textures/nations/items/ship_large"],
   ["siege", "مدافع السفن تكسر أرض العدو بالحرب", "textures/nations/items/cannonball"],
+  ["crash", "انفجار السفينة إذا اصطدمت بسرعة", "textures/items/fireball"],
   ["flags", "بناء العلم العملاق", "textures/nations/globe"],
   ["end", "بوابة الإيند باللوبي", "textures/items/ender_eye"],
   ["ends", "باقي بوابات الإيند بالعالم", "textures/items/ender_pearl"],
@@ -78,7 +79,7 @@ export const NUMBERS = [
     ["DUEL_WAIT_SEC", "التجهيز قبل القتال", 10, 300, "ثانية"], ["DUEL_TOTEM_SEC", "كل كم ثانية ينزل توتم", 20, 600, "ثانية"], ["DUEL_PRIZE", "جائزة كل فائز", 0, 10000000, "$"],
   ]],
   ["§3السفن الطائرة", "textures/nations/items/ship_large", [
-    ["SHIP_BOOM", "قوة القذيفة", 1, 8, ""], ["SHIP_BURN_PCT", "صرف الوقود", 10, 500, "%"], ["SHIP_REPAIR", "تصليح سفينة محطمة", 0, 10000000, "$"],
+    ["SHIP_BOOM", "قوة القذيفة", 1, 8, ""], ["SHIP_CRASH", "قوة انفجار الاصطدام", 1, 12, ""], ["SHIP_BURN_PCT", "صرف الوقود", 10, 500, "%"], ["SHIP_REPAIR", "تصليح أكبر سفينة محطمة", 0, 10000000, "$"],
   ]],
 ];
 const DEFAULT = Object.fromEntries(NUMBERS.flatMap((g) => g[2].map(([k]) => [k, C[k]])));

@@ -5,7 +5,7 @@
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 const VALID = new Set(JSON.parse(readFileSync(new URL("./ids.json", import.meta.url), "utf8")));
 for (const n of ["france", "germany", "russia", "mongolia", "italy", "china", "turkey", "japan", "algeria", "egypt", "iraq", "uae"]) { VALID.add(`nations:flag_${n}`); VALID.add(`nations:panel_${n}`); }
-VALID.add("nations:passport");
+VALID.add("nations:passport"); VALID.add("nations:deck");
 for (const f of readdirSync(new URL("../../addon/nations_bp/items", import.meta.url))) VALID.add(`nations:${f.slice(0, -5)}`);
 for (const f of readdirSync(new URL("../../addon/nations_bp/blocks", import.meta.url))) if (/^(sp|fm)_/.test(f)) VALID.add(`nations:${f.slice(0, -5)}`);
 
@@ -67,7 +67,7 @@ export class BlockPermutation {
   static resolve(id, states = {}) {
     check(id);
     for (const [k, v] of Object.entries(states)) {
-      const values = id.startsWith("nations:") ? { "nations:col": [0, 1, 2, 3, 4, 5], "nations:row": [0, 1, 2, 3], "minecraft:cardinal_direction": ["north", "south", "east", "west"] }[k] : STATES.blocks[id]?.includes(k) && STATES.values[k];
+      const values = id.startsWith("nations:") ? { "nations:col": [0, 1, 2, 3, 4, 5], "nations:row": [0, 1, 2, 3], "nations:h": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], "minecraft:cardinal_direction": ["north", "south", "east", "west"] }[k] : STATES.blocks[id]?.includes(k) && STATES.values[k];
       if (!values || !values.includes(v)) throw new Error(`bad state ${id} ${k}=${v}`);
     }
     const p = new BlockPermutation(); p.id = id; p.states = states; return p;
@@ -102,7 +102,7 @@ export class Dimension {
     [x, y, z] = [x, y, z].map(Math.floor);
     if (y < this.heightRange.min || y >= this.heightRange.max || !this.isChunkLoaded({ x, z })) return undefined;
     const d = this;
-    return { x, y, z, location: { x, y, z }, dimension: d, get typeId() { return d.id_(x, y, z); }, isValid: true, isLiquid: false, getTags: () => (/stone|_ore|deepslate/.test(d.id_(x, y, z)) ? ["minecraft:is_pickaxe_item_destructible"] : /grass|dirt/.test(d.id_(x, y, z)) ? ["minecraft:is_shovel_item_destructible"] : []), get isAir() { return d.raw(x, y, z) === 0; }, below: () => d.getBlock({ x, y: y - 1, z }), above: () => d.getBlock({ x, y: y + 1, z }), getComponent: (c) => (c === "minecraft:inventory" ? boxes.get(`${x},${y},${z}`) : c === "minecraft:sign" && d.id_(x, y, z).endsWith("wall_sign") ? { setText: (t) => stats.signs.push(t) } : undefined), setType: (t) => d.setBlockType({ x, y, z }, t) };
+    return { x, y, z, location: { x, y, z }, dimension: d, setPermutation: (p) => d.setBlockType({ x, y, z }, p.id), get typeId() { return d.id_(x, y, z); }, isValid: true, isLiquid: false, getTags: () => (/stone|_ore|deepslate/.test(d.id_(x, y, z)) ? ["minecraft:is_pickaxe_item_destructible"] : /grass|dirt/.test(d.id_(x, y, z)) ? ["minecraft:is_shovel_item_destructible"] : []), get isAir() { return d.raw(x, y, z) === 0; }, below: () => d.getBlock({ x, y: y - 1, z }), above: () => d.getBlock({ x, y: y + 1, z }), getComponent: (c) => (c === "minecraft:inventory" ? boxes.get(`${x},${y},${z}`) : c === "minecraft:sign" && d.id_(x, y, z).endsWith("wall_sign") ? { setText: (t) => stats.signs.push(t) } : undefined), setType: (t) => d.setBlockType({ x, y, z }, t) };
   }
   getTopmostBlock({ x, z }) {
     if (!this.isChunkLoaded({ x, z })) throw new Error("LocationInUnloadedChunkError");
@@ -137,7 +137,9 @@ export class Dimension {
   items = []; spawnItem(i, l) { free("spawnItem"); if (![l.x, l.y, l.z].every(Number.isFinite)) throw new Error("spawnItem"); this.items.push(i); }
   entities = [];
   getBlockBelow(l, { maxDistance = 64 } = {}) { for (let y = Math.floor(l.y) - 1; y >= l.y - maxDistance - 1; y--) if (this.raw(Math.floor(l.x), y, Math.floor(l.z))) return this.getBlock({ x: l.x, y, z: l.z }); }
-  getBlockFromRay() { return undefined; } playSound() { free("sound"); }
+  getPlayers({ location: o, maxDistance = Infinity } = {}) { return players.filter((p) => p.dimension === this && (!o || Math.hypot(p.location.x - o.x, p.location.y - o.y, p.location.z - o.z) <= maxDistance)); }
+  /** Straight along an axis only: enough for what the ships ask when they hit something. */
+  getBlockFromRay(l, v, { maxDistance = 64 } = {}) { if (Math.abs(v.x) + Math.abs(v.y) + Math.abs(v.z) !== 1) return undefined; for (let t = 0; t <= maxDistance; t++) { const b = this.getBlock({ x: l.x + v.x * t, y: l.y + v.y * t, z: l.z + v.z * t }); if (b && !b.isAir) return { block: b }; } } playSound() { free("sound"); }
   /** Everybody within the radius is hurt by 40, all within the call, as measured on a real server. */
   createExplosion(l, r) {
     free("boom"); const ev = { source: undefined, dimension: this, cancel: false, hit: [], getImpactedBlocks: () => [this.getBlock({ x: l.x, y: l.y - 1, z: l.z })], setImpactedBlocks: (v) => { ev.hit = v; } }; ev.hit = ev.getImpactedBlocks(); world.beforeEvents.explosion.fire(ev); stats.boom = ev.hit.length;
@@ -148,7 +150,7 @@ export class Dimension {
     const spec = JSON.parse(readFileSync(new URL(`../../addon/nations_bp/entities/${e.typeId.slice(8)}.json`, import.meta.url), "utf8"))["minecraft:entity"], sig = world.afterEvents.dataDrivenEntityTrigger, dyn = {}; e.riders = []; e.props = {}; e.events = [];
     const say = (eventId) => queueMicrotask(() => sig.fire({ entity: e, eventId }));
     const seat = { seatCount: spec.components["minecraft:rideable"].seat_count, getRiders: () => [...e.riders], addRider: (p) => { free("ride"); if (e.riders.length >= seat.seatCount) return false; e.riders.push(p); p.on = e; say("nations:board"); return true; }, ejectRider: (p) => { free("ride"); e.riders = e.riders.filter((v) => v !== p); p.on = undefined; say("nations:leave"); }, ejectRiders: () => [...e.riders].forEach(seat.ejectRider) };
-    return Object.assign(e, { getDynamicProperty: (k) => dyn[k], setDynamicProperty: (k, v) => { free("prop"); dyn[k] = v; }, setProperty: (k, v) => { free("prop"); if (!spec.description.properties[k] || v < 0 || v > 8) throw new Error(`${k} ${v}`); e.props[k] = v; }, triggerEvent: (n) => { free("event"); if (!spec.events[n]) throw new Error(n); e.events.push(n); }, clearVelocity() { free("push"); }, applyImpulse() { free("push"); }, getRotation: () => ({ x: 0, y: 0 }),
+    return Object.assign(e, { getDynamicProperty: (k) => dyn[k], setDynamicProperty: (k, v) => { free("prop"); dyn[k] = v; }, setProperty: (k, v) => { free("prop"); if (!spec.description.properties[k] || v < 0 || v > 8) throw new Error(`${k} ${v}`); e.props[k] = v; }, triggerEvent: (n) => { free("event"); if (!spec.events[n]) throw new Error(n); e.events.push(n); }, clearVelocity() { free("push"); }, applyImpulse() { free("push"); }, getRotation: () => ({ x: 0, y: 0 }), setRotation() { free("turn"); },
       getComponent: (c) => (c.endsWith("rideable") ? seat : undefined), matches: () => false, playAnimation: (n) => { const a = JSON.parse(readFileSync(new URL(`../../addon/nations_rp/animations/${e.typeId.slice(8)}.animation.json`, import.meta.url), "utf8")); if (!a.animations[n]) throw new Error(n); e.casts = (e.casts ?? 0) + 1; } });
   }
   spawnEntity(typeId, l) {
@@ -157,6 +159,7 @@ export class Dimension {
     const tags = new Set(), e = { id: `e${++born}`, typeId, dimension: this, location: { ...l }, nameTag: "", isValid: true, hp: 20, effects: [], teleport(t) { this.location = { ...t }; }, addTag: (t) => tags.add(t), hasTag: (t) => tags.has(t), getTags: () => [...tags], matches: () => !holo, addEffect: (n) => e.effects.push(n),
       getComponent: (c) => (c.endsWith("health") ? { currentValue: e.hp, effectiveMax: 20 } : undefined), playAnimation: (n) => { if (!/^animation\.nations\.boss_[a-t]\.cast$/.test(n)) throw new Error(n); e.casts = (e.casts ?? 0) + 1; }, remove: () => { this.entities = this.entities.filter((v) => v !== e); e.isValid = false; } };
     if (typeId.startsWith("nations:ship_")) this.ship(e);
+    if (typeId.startsWith("nations:part_")) { const dyn = {}; e.getDynamicProperty = (k) => dyn[k]; e.setDynamicProperty = (k, v) => { dyn[k] = v; }; }
     if (typeId === "nations:cannonball") e.getComponent = () => ({ shoot(v) { if (![v.x, v.y, v.z].every(Number.isFinite)) throw new Error("shoot"); e.aim = v; } });
     this.entities.push(e);
     queueMicrotask(() => e.isValid && world.afterEvents.entitySpawn.fire({ entity: e }));
@@ -248,6 +251,9 @@ export class Player {
   held = false; inputPermissions = { setPermissionCategory: (c, on) => { free("input"); if (c !== 2) throw new Error("input"); this.held = !on; } }; getEffects() { return []; } getBlockFromViewDirection() { return this.looks && { block: this.looks }; }
   hits = 0; applyDamage(n, o) { free("damage"); if (!(n > 0) || !o?.damagingEntity) throw new Error("damage"); this.hits++; return true; } applyKnockback(h, v) { free("push"); if (![h.x, h.z, v].every(Number.isFinite)) throw new Error("knock"); }
   getHeadLocation() { return { ...this.location, y: this.location.y + 1.6 }; }
+  stick = { x: 0, y: 0 }; inputInfo = { getMovementVector: () => this.stick, getButtonState: () => "Released" }; hidden = new Set(); fov = undefined; cam = undefined;
+  camera = { setCamera: (n) => { free("camera"); if (n !== "minecraft:first_person") throw new Error(n); this.cam = n; }, setFov: (o) => { free("camera"); if (o && !(o.fov >= 30 && o.fov <= 110)) throw new Error("fov"); this.fov = o?.fov; }, clear: () => { free("camera"); this.cam = undefined; } };
+  setPropertyOverrideForEntity(e, k, v) { free("override"); if (k !== "nations:ghost" || v !== 1) throw new Error(k); this.hidden.add(e.id); } clearPropertyOverridesForEntity(e) { free("override"); this.hidden.delete(e.id); }
   selectedSlotIndex = 0; xp = 0; view = { x: 0, y: 0, z: 1 }; mode = "Survival"; commandPermissionLevel = 0; playerPermissionLevel = 1; getGameMode() { return this.mode; } setGameMode(m) { free("mode"); const fromGameMode = this.mode; this.mode = m; if (m !== fromGameMode) world.afterEvents.playerGameModeChange.fire({ player: this, fromGameMode, toGameMode: m }); } getViewDirection() { return this.view; } addExperience(n) { free("xp"); if (!Number.isInteger(n) || n < 1) throw new Error("xp"); this.xp += n; }
   hasTag(t) { return this.tags.has(t); } addEffect() { free("effect"); } removeEffect() { free("effect"); } addTag(t) { this.tags.add(t); } removeTag(t) { this.tags.delete(t); }
   setSpawnPoint(s) { free("spawn"); this.spawn = s; } playSound() {} extinguishFire() { free("fire"); return true; } getRotation() { return { x: 0, y: this.yaw }; }

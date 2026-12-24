@@ -13,7 +13,7 @@ import ships as Sh
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BP, RP = f'{ROOT}/addon/nations_bp', f'{ROOT}/addon/nations_rp'
-VERSION = [5, 6, 0]
+VERSION = [5, 7, 0]
 NAME = 'Zyther Kingdoms'  # the server's name: here once, for the packs, the dashboards and the pictures
 ENGINE = [1, 26, 70]
 ID = dict(bp='6a0f6b0e-53c0-4f0c-9a55-0f3d1b7a4c11', bp_data='c1d3a6de-0a6e-4a43-8f3c-6f1a7e2b9d22',
@@ -134,7 +134,7 @@ def data():
         'description': {'identifier': 'nations:passport', 'menu_category': {'category': 'items'}},
         'components': {'minecraft:icon': {'textures': {'default': 'nations_passport'}}, 'minecraft:display_name': {'value': 'item.nations:passport.name'},
                        'minecraft:max_stack_size': 1, 'minecraft:glint': True}}})
-    lang = [f'pack.name=§l§6{NAME}§r §7v{VERSION[0]}.{VERSION[1]}', f'pack.description={desc}', 'item.nations:passport.name=جواز الدول', 'action.interact.nations_ship=اصعد للسفينة']
+    lang = [f'pack.name=§l§6{NAME}§r §7v{VERSION[0]}.{VERSION[1]}', f'pack.description={desc}', 'item.nations:passport.name=جواز الدول', 'action.interact.nations_ship=اصعد للسفينة', 'action.interact.nations_gun=امسك المدفع', 'action.interact.nations_chest=صندوق القذائف', 'action.interact.nations_helm=قود السفينة']
     lang += [f'item.nations:{k}.name={v[0]}' for k, v in Sh.ITEMS.items()] + [f'entity.nations:ship_{k}.name={s["ar"]}' for k, s in Sh.SHIPS.items()]
     terrain, sounds = {}, {'format_version': [1, 1, 0]}
     for n in F.ORDER:
@@ -174,6 +174,7 @@ def data():
                 'minecraft:light_dampening': 0},
             'permutations': [{'condition': f"q.block_state('nations:col') == {c} && q.block_state('nations:row') == {r}", 'components': {'minecraft:geometry': f'geometry.nations_panel_{c}_{r}'}}
                              for c in range(6) for r in range(4) if c or r] + [rot('north', 0), rot('west', 90), rot('south', 180), rot('east', 270)]}})
+    terrain['nations_deck'] = {'textures': 'textures/nations/blocks/deck'}; sounds['nations:deck'] = {'sound': 'wood'}
     # shop pictures and spawner blocks come from the owner's SMP add-on (see smp_blocks.json)
     smp = json.load(open(f'{ROOT}/tools/smp_blocks.json', encoding='utf8'))
     terrain.update(smp['terrain'])

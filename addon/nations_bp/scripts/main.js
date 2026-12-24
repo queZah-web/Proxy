@@ -24,6 +24,7 @@ import { openHomes, setHomeHere, askVisit, answer, openVisits, openBack, byName,
 import { openDaily, openKits, openCrates, openBounty, dailyReady, installRewards } from "./rewards.js";
 import { openTools, installTools } from "./tools.js";
 import { openGear, openHand } from "./gear.js";
+import { registerDeck } from "./deck.js";
 import { installShips, openShip, isAboard, shipItem, forgetShip, onPassport } from "./ships.js";
 import { installWind } from "./wind.js";
 import { installSpawners } from "./spawners.js";
@@ -38,7 +39,8 @@ import * as P from "./politics.js";
 const DURING = new Set(["nc", "events", "opr", "nadmin", "money"]);
 const openPassport = (player) => (inDuel(player.id) ? openEvents(player) : isAboard(player.id) ? openShip(player) : openMenu(player));
 
-system.beforeEvents.startup.subscribe(({ customCommandRegistry: reg }) => {
+system.beforeEvents.startup.subscribe(({ customCommandRegistry: reg, blockComponentRegistry }) => {
+  registerDeck(blockComponentRegistry);
   const add = (name, description, level, fn, mandatoryParameters = [], optionalParameters = []) =>
     reg.registerCommand({ name: `nations:${name}`, description, permissionLevel: level, cheatsRequired: false, mandatoryParameters, optionalParameters }, (origin, ...args) => {
       const player = origin.sourceEntity;
