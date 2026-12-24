@@ -36,7 +36,7 @@ export function openOpr(player) {
   c.set(29, { icon: "textures/nations/passport", name: "§b§lاللاعبين", lore: ["الدولة، الرئاسة، الفلوس، الموجات"], run: () => adminPlayers(player, again) });
   c.set(30, { icon: "textures/items/map_filled", name: "§6§lالدول", lore: ["الخزينة والضريبة"], run: () => states(player) });
   c.set(31, { icon: "textures/items/name_tag", name: "§b§lعروض المزاد", lore: ["أنه أي عرض، ويرجع لصاحبه"], run: () => adminAuction(player, again) });
-  c.set(32, { icon: "textures/items/iron_pickaxe", name: "§e§lإعادة بناء موقع", lore: ["اللوبي، البرجين، أو سبون دولة"], run: () => adminSites(player, again) });
+  c.set(32, { icon: "textures/items/iron_pickaxe", name: "§e§lإعادة بناء موقع", lore: ["اللوبي، البرجين، ساحة الفعاليات،", "أو سبون دولة"], run: () => adminSites(player, again) });
   c.set(33, { icon: "textures/items/netherite_sword", name: "§c§lإنهاء كل الحروب", lore: [meta.wars.length ? `§e${meta.wars.length} حرب شغالة` : "§8ماكو حروب هسه"], run: () => (endWars(), again()) });
   c.set(39, { icon: by ? LIME : RED, green: by, name: by ? "§a§lتجاوز الحماية: شغال" : "§c§lتجاوز الحماية: مطفي", lore: ["إلك وحدك: تبني وتكسر بأي مكان"], run: () => {
     if (by) player.removeTag(BYPASS);
@@ -57,7 +57,7 @@ function ends(player) {
     const off = isOff(key);
     c.set(20 + i * 4, { icon: off ? RED : LIME, green: !off, name: `${off ? "§c" : "§a"}§l${name}`, lore: [about, off ? "§cمغلقة، محد يدخل" : "§aمفتوحة للكل", off ? "§eاضغط للفتح" : "§eاضغط للإغلاق"], run: () => (flip(key), again()) });
   });
-  c.set(31, { icon: "textures/items/book_normal", name: "§eانتبه", lore: ["الإليترا بالإيند مجانية،", "وتنباع بالمتجر بـ $120,000.", "اللي جوا الإيند يبقى جوا", "بعد الإغلاق لحد ما يطلع."] });
+  c.set(31, { icon: "textures/items/book_normal", name: "§eانتبه", lore: ["الإليترا بالإيند مجانية،", "وتنباع بالمتجر بـ $120,000.", "إذا أغلقتها، اللي دخلوا منها", "يرجعون للوبي بعد 5 ثواني."] });
   return c.set(45, back(() => openOpr(player))).set(53, close).glass().show(player);
 }
 

@@ -22,6 +22,7 @@ export const forgetHud = (id) => {
 
 export function zoneName(zone) {
   if (zone.tower) return `${ICON.star} ${zone.tower.c}${zone.tower.name}`;
+  if (zone.key === "event") return `${ICON.star} §dساحة الفعاليات`;
   if (zone.kind === "hub") return zone.key === "court" ? `${ICON.star} §6ساحة الأبراج` : `${ICON.globe} §bاللوبي`;
   if (zone.kind === "open") return "§6أرض مفتوحة";
   if (zone.kind === "arena") return `${ICON.sword} ${zone.arena.soft ? "§a" : "§c"}${zone.arena.name}`;

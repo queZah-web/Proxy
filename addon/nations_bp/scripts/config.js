@@ -37,6 +37,8 @@ export const TOWERS = [
 export const TOWER_HALF = 28;
 /** Flat, protected ground of the towers, joined to the north side of the lobby: inclusive bounds. */
 export const COURT = { x0: -63, x1: 63, z0: -189, z1: -116 };
+/** The level ground for events, north of the nations: its middle, height and half side. */
+export const EVENT = { x: 0, y: 67, z: -1500, half: 200 };
 export const WAVES = 100;
 export let TOWER_HARD_PCT = 100;
 export let TOWER_LOOT_PCT = 100;

@@ -7,7 +7,7 @@ import { rec, savePlayer } from "./store.js";
 import { ownerAt } from "./protect.js";
 import { say, no } from "./notice.js";
 import { warOf } from "./politics.js";
-import { countdown } from "./travel.js";
+import { countdown, moveTo } from "./travel.js";
 import { showLatest } from "./chest.js";
 import { List } from "./look.js";
 import { closed } from "./settings.js";
@@ -22,7 +22,7 @@ export function mayStay(player, s) {
 }
 const go = (player, s, what) => countdown(player, () => {
   if (!mayStay(player, s)) return "§cهالمكان صار بأرض مو إلك.";
-  player.teleport({ x: s.x + 0.5, y: s.y, z: s.z + 0.5 }, { dimension: world.getDimension(s.d) });
+  moveTo(player, { x: s.x + 0.5, y: s.y, z: s.z + 0.5 }, { dimension: world.getDimension(s.d) });
   return what;
 });
 
@@ -97,7 +97,7 @@ export function answer(player, yes) {
     if (!goal.isValid) return "§cاللاعب طلع من السيرفر.";
     const l = goal.location, kind = zoneAt(Math.floor(l.x), Math.floor(l.z), goal.dimension.id).kind;
     if (kind === "arena" || kind === "void" || hallAt(l)) return "§cاللاعب بمكان ما ينتقلون إله.";
-    mover.teleport(l, { dimension: goal.dimension });
+    moveTo(mover, l, { dimension: goal.dimension });
     return "";
   });
 }

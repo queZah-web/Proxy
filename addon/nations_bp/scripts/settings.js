@@ -26,6 +26,7 @@ export const SWITCHES = [
   ["claims", "ضم القطاعات", "textures/items/map_filled"],
   ["light", "برج النور", "textures/items/diamond"],
   ["dark", "برج الظلام", "textures/items/netherite_ingot"],
+  ["event", "ساحة الفعاليات", "textures/items/nether_star"],
   ["flags", "بناء العلم العملاق", "textures/nations/globe"],
   ["end", "بوابة الإيند باللوبي", "textures/items/ender_eye"],
   ["ends", "باقي بوابات الإيند بالعالم", "textures/items/ender_pearl"],

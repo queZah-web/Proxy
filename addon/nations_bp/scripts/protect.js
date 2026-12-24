@@ -2,7 +2,7 @@
 // only do arithmetic and map lookups.
 import { world, system } from "@minecraft/server";
 import { COMBAT_SEC, SCORE_KILL, DANGER_RANGE, LOBBY_HALF } from "./config.js";
-import { zoneAt, inWorld, nationAt, inCourt, OVERWORLD } from "./geo.js";
+import { zoneAt, inWorld, nationAt, inCourt, inEvent, OVERWORLD } from "./geo.js";
 import { players, claims, plots, savePlayer, ready } from "./store.js";
 import { tell, forgetNotice } from "./notice.js";
 import { friends, fighting, title, score } from "./politics.js";
@@ -26,7 +26,7 @@ export function denyBuild(player, x, z) {
   if (player.hasTag(BYPASS)) return "";
   const zone = zoneAt(x, z, player.dimension.id), nat = players.get(player.id)?.nat;
   if (zone.kind === "void") return "§cهنا نهاية العالم.";
-  if (zone.kind === "hub" || zone.kind === "arena") return "§cاللوبي محمي، ما تكدر تبني أو تكسر بيه.";
+  if (zone.kind === "hub" || zone.kind === "arena") return `§c${zone.key === "event" ? "ساحة الفعاليات محمية" : "اللوبي محمي"}، ما تكدر تبني أو تكسر بيه.`;
   if (zone.kind === "capital") return "§cسبون الدولة محمي (15×15)، ابن حوله.";
   if (zone.kind === "fence") return "§cسياج الحدود محمي.";
   const owner = ownerAt(zone);
@@ -54,7 +54,7 @@ const DANGER = /lava|water_bucket|cod_bucket|salmon_bucket|pufferfish_bucket|tro
 export function tooClose(player, x, z) {
   if (player.dimension.id !== OVERWORLD || player.hasTag(BYPASS)) return false;
   const R = DANGER_RANGE, nat = players.get(player.id)?.nat, far = Math.max(Math.abs(x), Math.abs(z));
-  if (far <= LOBBY_HALF + R || inCourt(x, z, R)) return true;
+  if (far <= LOBBY_HALF + R || inCourt(x, z, R) || inEvent(x, z, R)) return true;
   for (const dx of [-R, 0, R]) for (const dz of [-R, 0, R]) {
     const n = nationAt(x + dx, z + dz);
     if (n && n.id !== nat) return true;

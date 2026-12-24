@@ -232,11 +232,12 @@ BARS, PARTS = LETTERS[:20], 50  # as in bossbar.js: whose bar, and how much of i
 def boss_bar():
     """The chief's own bar (tools/bars.py) under the top edge, lower where the touch buttons are, like the game's own."""
     is_ = lambda i, c: bind(T, f"({cut(T, i, 1)} = '{c}')", '#visible')
+    # inside each chief's own part: alone it would show whenever the game reads '-' its own way
+    percent = {**at({'type': 'label', 'text': '#text', 'localize': False, 'shadow': True, 'text_alignment': 'right', 'color': WHITE, 'bindings': bind(T, text_cut(T, 7, 3), '#text')}, 65, 30, 40, 10, 9)}
     kids = [{f'b_{c}': {'type': 'panel', 'size': [200, 52], 'anchor_from': 'top_left', 'anchor_to': 'top_left', 'layer': 1, 'bindings': is_(5, c), 'controls': [
         {'bust': {**image(f'{BOSS}/bust_{c}', 68, 0, 64, 40, 1), 'uv': '@hud.nations_beat', 'uv_size': [128, 80]}},
-        {'full': image(f'{BOSS}/full_{c}', 25, 31, 150, 8, 2)}, {'frame': image(f'{BOSS}/bar_{c}', 0, 0, 200, 52, 6)}]}} for c in BARS]
+        {'full': image(f'{BOSS}/full_{c}', 25, 31, 150, 8, 2)}, {'frame': image(f'{BOSS}/bar_{c}', 0, 0, 200, 52, 6)}, {'percent': dict(percent)}]}} for c in BARS]
     kids += [{f'l_{LETTERS[i]}': image(f'{BOSS}/lost', 175 - 3 * i, 31, 3 * i, 8, 4, bindings=is_(6, LETTERS[i]))} for i in range(1, PARTS)]
-    kids += [{'percent': {**at({'type': 'label', 'text': '#text', 'localize': False, 'shadow': True, 'text_alignment': 'right', 'color': WHITE, 'bindings': bind(T, text_cut(T, 7, 3), '#text')}, 65, 30, 40, 10, 9)}}]
     pad = lambda h, on: {'type': 'panel', 'size': ['100%', h], 'visible': on, 'bindings': [{'binding_name': on, 'binding_name_override': '#visible', 'binding_condition': 'always'}]}
     shown = {'type': 'panel', 'size': [200, 52], 'anchor_from': 'top_middle', 'anchor_to': 'top_middle', 'offset': [0, 2], 'layer': 38, 'controls': kids, 'bindings': bind(T, f"({has(T, 'nd~')} and (not ({cut(T, 5, 1)} = '-')))", '#visible')}
     return {'nations_beat': {'anim_type': 'flip_book', 'initial_uv': [0, 0], 'frame_count': 10, 'frame_step': 128, 'fps': 8, 'reversible': True, 'easing': 'linear'}, 'nations_bar': shown,

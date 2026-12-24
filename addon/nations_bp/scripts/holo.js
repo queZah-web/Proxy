@@ -2,7 +2,7 @@
 // nations and the waves their people reached. One text is looked at every half
 // second, in turn, and only where somebody is near; it is sent when it changed.
 import { world, system } from "@minecraft/server";
-import { NATIONS, TOWERS, WAVES, ICON } from "./config.js";
+import { NATIONS, TOWERS, WAVES, ICON, EVENT } from "./config.js";
 import { OVERWORLD } from "./geo.js";
 import { Plan } from "./blocks.js";
 import { meta, players } from "./store.js";
@@ -14,6 +14,7 @@ import { BOARD } from "./nations.js";
 import { STAND } from "./tower.js";
 import { ranking, waveOf } from "./trial.js";
 import { isOff } from "./settings.js";
+import { EVENT_TEXT } from "./event.js";
 import { HALL } from "./endhall.js";
 
 const HOLO = "nations:hologram";
@@ -39,6 +40,8 @@ const towerText = (T) => {
 const endText = () => `${ICON.star} §d§lبوابة الإيند§r ${ICON.star}\n${isOff("end") ? "§cمغلقة هسه\n§7تنفتح من الإدارة بس" : "§aمفتوحة\n§eادخل البوابة"}`;
 const wildText = () => `${ICON.globe} §b§lالانتقال العشوائي§r ${ICON.globe}\n§fاضغط الزر وتنتقل لمكان عشوائي بالعالم\n§eاجمع موارد قبل ما تختار دولتك\n§7الرجوع: الجواز أو §f/hub`;
 
+const eventText = () => `${ICON.star} §d§lساحة الفعاليات§r ${ICON.star}\n§fأول فعالية قريباً\n§7الرجوع: الجواز أو §f/hub`;
+
 /** @type {{tag: string, site: string, at: () => {x: number, y: number, z: number}, text: () => string}[]} */
 const TEXTS = [
   { tag: "h_wild", site: "hub", at: () => spot("hub", 0, 4.6, 0), text: wildText },
@@ -46,6 +49,7 @@ const TEXTS = [
   { tag: "h_wave", site: "hub", at: () => spot("hub", BOARDS[1][0], 5.4, BOARDS[1][1]), text: waveText },
   { tag: "h_end", site: "hub", at: () => spot("hub", 0, 2.4, 22), text: endText },
   { tag: "h_end2", site: "hub", at: () => spot("hub", HALL.x, HALL.portal + 2.6, HALL.z), text: endText },
+  { tag: "h_event", site: "event", at: () => spot("event", EVENT.x + EVENT_TEXT.x, 5, EVENT.z + EVENT_TEXT.z), text: eventText },
   ...TOWERS.map((T) => ({ tag: `h_${T.id}`, site: "towers", at: () => spot("hub", T.x + STAND.x, 6.6, T.z + STAND.z), text: () => towerText(T) })),
   ...NATIONS.map((n) => ({ tag: `h_${n.id}`, site: n.id, at: () => { const [x, z] = new Plan(n.x, 0, n.z, n.turn).xz(BOARD.x, BOARD.z); return spot(n.id, x, 4.4, z); }, text: () => nationText(n) })),
 ];

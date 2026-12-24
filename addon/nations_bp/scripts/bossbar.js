@@ -1,7 +1,7 @@
 // The bar of a tower's chief at the top of the screen. It travels in the title of
 // the dashboard (board.js), five letters: whose bar (a..t), how much of it is lost
 // (fifty steps), and the percent. The pictures are the resource pack's (tools/bars.py).
-export const NO_BAR = "--  0";
+export const NO_BAR = "--   ";
 const LETTERS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ", PARTS = 50;
 /** @type {Map<string, string>} */
 const bars = new Map();

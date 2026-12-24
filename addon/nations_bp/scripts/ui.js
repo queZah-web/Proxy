@@ -133,6 +133,7 @@ export async function services(player, back) {
     ["§1العدد والدروع المطورة  §8/gear", "textures/items/netherite_chestplate", () => openGear(player)],
     ["§1طور اللي بإيدي  §8/upgrade", "textures/items/nether_star", () => openHand(player)],
     ["§1الأبراج: 100 موجة وجوائز  §8/tower", "textures/items/diamond_sword", () => travel(player, "towers")],
+    ["§1ساحة الفعاليات  §8/events", "textures/items/nether_star", () => travel(player, "event")],
     ["§1الجائزة اليومية  §8/daily", "textures/items/gold_nugget", () => openDaily(player)],
     ["§1الأطقم المجانية  §8/kit", "textures/items/iron_sword", () => openKits(player)],
     ["§1صناديق الحظ  §8/crates", "textures/smp/blocks/purple_shulker_box", () => openCrates(player)],
@@ -152,7 +153,7 @@ export async function richest(player) {
 /* ---------- choosing a nation ---------- */
 
 export async function pickNation(player) {
-  const cap = C.MAX_MEMBERS, l = player.location, out = zoneAt(Math.floor(l.x), Math.floor(l.z), player.dimension.id).kind !== "hub";
+  const cap = C.MAX_MEMBERS, l = player.location, zone = zoneAt(Math.floor(l.x), Math.floor(l.z), player.dimension.id), out = zone.kind !== "hub" || zone.key === "event";
   await menu(
     player,
     "اختار دولتك",
@@ -476,8 +477,10 @@ export const adminSites = (player, up) =>
   menu(player, "إعادة بناء", "§cيمسح كل شي داخل المنطقة ويبنيها من جديد.", SITES.map((id) => [`§0${siteName(id)}`, byId[id] ? flagIcon(id) : "textures/nations/globe", async () => {
     if (building) return oops(player, "أكو بناء شغال، انتظر.");
     if (id === "towers" && anyTrial()) return oops(player, "أكو لاعبين جوا البرج هسه.");
-    if (!(await confirm(player, "تأكيد", "§cمتأكد؟")) || !meta.sites[id]) return;
-    meta.sites[id].done = 0;
+    const first = id === "event" && !meta.sites[id];
+    if (!(await confirm(player, "تأكيد", first ? "§cراح ينمسح كل شي بمساحة 400×400 شمال روسيا (0, -1500)، حتى بيوت اللاعبين اللي بيها. متأكد؟" : "§cمتأكد؟")) || (!first && !meta.sites[id])) return;
+    if (first) meta.wantEvent = true;
+    else meta.sites[id].done = 0;
     saveMeta();
     await buildSites();
     if (player.isValid) say(player, "§aتم.");

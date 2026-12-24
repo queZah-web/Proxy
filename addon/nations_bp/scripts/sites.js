@@ -1,19 +1,20 @@
 // Puts the lobby, the eight nation spawns, their fences and roads into the
 // world, and draws the giant flags players can buy.
 import { world, system, BlockVolume } from "@minecraft/server";
-import { NATIONS, LOBBY_HALF, TOWERS, COURT } from "./config.js";
+import { NATIONS, LOBBY_HALF, TOWERS, COURT, EVENT } from "./config.js";
 import { byId, inCourt, OVERWORLD } from "./geo.js";
 import { Plan, execute, withArea } from "./blocks.js";
 import { FLAGS, FLAG_BLOCKS } from "./flags.js";
 import { drawTower } from "./tower.js";
 import { drawCourt } from "./court.js";
 import { ARRIVE, drawNation, plantRound, drawBoard } from "./nations.js";
+import { drawEvent, EVENT_ARRIVE } from "./event.js";
 import { drawEndHall } from "./endhall.js";
 import { HUB_ARRIVE, drawHub, drawButton, wallAndGates, drawLimit } from "./lobby.js";
 import { route, band, drawWay, drawFence, fenceColumns } from "./roads.js";
 import { survey, groundY, ease, ring, key, regrade, smooth, SOFT } from "./terrain.js";
 import { TREE, noise } from "./arch.js";
-import { meta, saveMeta } from "./store.js";
+import { meta, saveMeta, players } from "./store.js";
 
 const PAD = LOBBY_HALF, EASE = PAD + 54; // flat ground of the lobby, and where the natural land begins
 const SPOT = 9, SPOT_EASE = 62; // the same for a nation's spawn
@@ -59,6 +60,11 @@ function flat(p, r) {
 /** The buildings alone, on flat ground. */
 export function planFor(id, y) {
   const n = byId[id], p = new Plan(n?.x ?? 0, y, n?.z ?? 0, n?.turn ?? 0);
+  if (id === "event") {
+    const q = p.at(EVENT.x, 0, EVENT.z);
+    drawEvent(q);
+    return p;
+  }
   if (id === "towers") {
     const { x0, x1, z0, z1 } = COURT;
     p.box(x0, 1, z0, x1, 244, z1, "air").box(x0, -24, z0, x1, -4, z1, "stone", SOFT).box(x0, -3, z0, x1, -1, z1, "dirt").box(x0, 0, z0, x1, 0, z1, "grass_block");
@@ -110,6 +116,17 @@ async function buildTowers(y) {
   await execute(planFor("towers", y));
 }
 
+const EVENT_EASE = 56;
+/** The ground for events: level, sloping into the land outside its fence. */
+async function buildEvent(y) {
+  const { x, z, half } = EVENT, map = await survey(ring(x, z, half, half + EVENT_EASE)), p = new Plan(0, 0, 0);
+  ease(p, map, x, z, half, half + EVENT_EASE, y);
+  await execute(p);
+  await execute(planFor("event", y));
+}
+/** May it be put there? In a world people already play in only when an admin says so: somebody may live on that land. */
+export const eventAllowed = () => !!(meta.sites.event || meta.wantEvent);
+
 async function buildNation(n, y0, y) {
   const way = route(n), cols = new Map();
   const want = (it) => { for (const c of it) cols.set(key(c[0], c[1]), [c[0], c[1]]); };
@@ -129,8 +146,8 @@ async function buildNation(n, y0, y) {
   await execute(planFor(n.id, y));
 }
 
-export const SITES = ["hub", ...NATIONS.map((n) => n.id), "towers"];
-export const siteName = (id) => (id === "hub" ? "اللوبي" : id === "towers" ? "البرجين" : byId[id].name);
+export const SITES = ["hub", ...NATIONS.map((n) => n.id), "towers", "event"];
+export const siteName = (id) => (id === "hub" ? "اللوبي" : id === "towers" ? "البرجين" : id === "event" ? "ساحة الفعاليات" : byId[id].name);
 const centre = (id) => (id === "hub" ? { x: 0, z: 0 } : byId[id]);
 export const siteReady = (id) => !!meta.sites[id]?.done;
 
@@ -138,7 +155,7 @@ export const siteReady = (id) => !!meta.sites[id]?.done;
 export function siteSpawn(id) {
   const s = meta.sites[id];
   if (!s?.done) return undefined;
-  const n = byId[id], turn = n?.turn ?? 0, at = n ? ARRIVE : id === "towers" ? { x: 0, z: -118 } : HUB_ARRIVE;
+  const n = byId[id], turn = n?.turn ?? 0, at = id === "event" ? { x: EVENT.x + EVENT_ARRIVE.x, z: EVENT.z + EVENT_ARRIVE.z } : n ? ARRIVE : id === "towers" ? { x: 0, z: -118 } : HUB_ARRIVE;
   const [x, z] = new Plan(n?.x ?? 0, 0, n?.z ?? 0, turn).xz(at.x, at.z);
   return { x: x + 0.5, y: s.y + 1, z: z + 0.5, yaw: [180, -90, 0, 90][turn] };
 }
@@ -159,15 +176,16 @@ export let building = "";
 export async function buildSites(report = (_id, _f) => {}) {
   if (building) return;
   let fresh = false;
+  if (!meta.wantEvent && (!meta.sites.hub || !players.size)) { meta.wantEvent = true; saveMeta(); }
   try {
     for (const id of SITES) {
-      if (siteReady(id)) continue;
+      if (siteReady(id) || (id === "event" && !eventAllowed())) continue;
       building = id;
       for (let tries = 0; tries < 3 && !siteReady(id); tries++) {
         try {
           let s = meta.sites[id];
           if (!s) {
-            const y = id === "towers" ? meta.sites.hub.y : await pickHeight(id);
+            const y = id === "event" ? EVENT.y : id === "towers" ? meta.sites.hub.y : await pickHeight(id);
             s = meta.sites[id] = { y, done: 0 };
             saveMeta();
           }
@@ -175,6 +193,7 @@ export async function buildSites(report = (_id, _f) => {}) {
             await buildHub(s.y);
           }
           else if (id === "towers") await buildTowers(s.y);
+          else if (id === "event") await buildEvent(s.y);
           else await buildNation(byId[id], meta.sites.hub.y, s.y);
           s.done = 1;
           saveMeta();
@@ -187,7 +206,7 @@ export async function buildSites(report = (_id, _f) => {}) {
         }
       }
     }
-    if ((meta.extras ?? 0) < 3 && SITES.every(siteReady)) {
+    if ((meta.extras ?? 0) < 3 && SITES.every((id) => id === "event" || siteReady(id))) {
       // also reaches worlds that were built before the button, the boards or the way to the End existed
       building = "hub";
       const p = new Plan(0, meta.sites.hub.y, 0);

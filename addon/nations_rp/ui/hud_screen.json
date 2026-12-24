@@ -4255,6 +4255,42 @@
         "alpha": 1,
         "keep_ratio": false
        }
+      },
+      {
+       "percent": {
+        "type": "label",
+        "text": "#text",
+        "localize": false,
+        "shadow": true,
+        "text_alignment": "right",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "(('§z' + ('%.10s' * #hud_title_text_string)) - ('%.7s' * #hud_title_text_string))",
+          "target_property_name": "#text"
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         65,
+         30
+        ],
+        "size": [
+         40,
+         10
+        ],
+        "layer": 9
+       }
       }
      ]
     }
@@ -4341,6 +4377,42 @@
         "layer": 6,
         "alpha": 1,
         "keep_ratio": false
+       }
+      },
+      {
+       "percent": {
+        "type": "label",
+        "text": "#text",
+        "localize": false,
+        "shadow": true,
+        "text_alignment": "right",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "(('§z' + ('%.10s' * #hud_title_text_string)) - ('%.7s' * #hud_title_text_string))",
+          "target_property_name": "#text"
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         65,
+         30
+        ],
+        "size": [
+         40,
+         10
+        ],
+        "layer": 9
        }
       }
      ]
@@ -4429,6 +4501,42 @@
         "alpha": 1,
         "keep_ratio": false
        }
+      },
+      {
+       "percent": {
+        "type": "label",
+        "text": "#text",
+        "localize": false,
+        "shadow": true,
+        "text_alignment": "right",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "(('§z' + ('%.10s' * #hud_title_text_string)) - ('%.7s' * #hud_title_text_string))",
+          "target_property_name": "#text"
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         65,
+         30
+        ],
+        "size": [
+         40,
+         10
+        ],
+        "layer": 9
+       }
       }
      ]
     }
@@ -4515,6 +4623,42 @@
         "layer": 6,
         "alpha": 1,
         "keep_ratio": false
+       }
+      },
+      {
+       "percent": {
+        "type": "label",
+        "text": "#text",
+        "localize": false,
+        "shadow": true,
+        "text_alignment": "right",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "(('§z' + ('%.10s' * #hud_title_text_string)) - ('%.7s' * #hud_title_text_string))",
+          "target_property_name": "#text"
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         65,
+         30
+        ],
+        "size": [
+         40,
+         10
+        ],
+        "layer": 9
        }
       }
      ]
@@ -4603,6 +4747,42 @@
         "alpha": 1,
         "keep_ratio": false
        }
+      },
+      {
+       "percent": {
+        "type": "label",
+        "text": "#text",
+        "localize": false,
+        "shadow": true,
+        "text_alignment": "right",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "(('§z' + ('%.10s' * #hud_title_text_string)) - ('%.7s' * #hud_title_text_string))",
+          "target_property_name": "#text"
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         65,
+         30
+        ],
+        "size": [
+         40,
+         10
+        ],
+        "layer": 9
+       }
       }
      ]
     }
@@ -4689,6 +4869,42 @@
         "layer": 6,
         "alpha": 1,
         "keep_ratio": false
+       }
+      },
+      {
+       "percent": {
+        "type": "label",
+        "text": "#text",
+        "localize": false,
+        "shadow": true,
+        "text_alignment": "right",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "(('§z' + ('%.10s' * #hud_title_text_string)) - ('%.7s' * #hud_title_text_string))",
+          "target_property_name": "#text"
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         65,
+         30
+        ],
+        "size": [
+         40,
+         10
+        ],
+        "layer": 9
        }
       }
      ]
@@ -4777,6 +4993,42 @@
         "alpha": 1,
         "keep_ratio": false
        }
+      },
+      {
+       "percent": {
+        "type": "label",
+        "text": "#text",
+        "localize": false,
+        "shadow": true,
+        "text_alignment": "right",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "(('§z' + ('%.10s' * #hud_title_text_string)) - ('%.7s' * #hud_title_text_string))",
+          "target_property_name": "#text"
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         65,
+         30
+        ],
+        "size": [
+         40,
+         10
+        ],
+        "layer": 9
+       }
       }
      ]
     }
@@ -4863,6 +5115,42 @@
         "layer": 6,
         "alpha": 1,
         "keep_ratio": false
+       }
+      },
+      {
+       "percent": {
+        "type": "label",
+        "text": "#text",
+        "localize": false,
+        "shadow": true,
+        "text_alignment": "right",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "(('§z' + ('%.10s' * #hud_title_text_string)) - ('%.7s' * #hud_title_text_string))",
+          "target_property_name": "#text"
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         65,
+         30
+        ],
+        "size": [
+         40,
+         10
+        ],
+        "layer": 9
        }
       }
      ]
@@ -4951,6 +5239,42 @@
         "alpha": 1,
         "keep_ratio": false
        }
+      },
+      {
+       "percent": {
+        "type": "label",
+        "text": "#text",
+        "localize": false,
+        "shadow": true,
+        "text_alignment": "right",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "(('§z' + ('%.10s' * #hud_title_text_string)) - ('%.7s' * #hud_title_text_string))",
+          "target_property_name": "#text"
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         65,
+         30
+        ],
+        "size": [
+         40,
+         10
+        ],
+        "layer": 9
+       }
       }
      ]
     }
@@ -5037,6 +5361,42 @@
         "layer": 6,
         "alpha": 1,
         "keep_ratio": false
+       }
+      },
+      {
+       "percent": {
+        "type": "label",
+        "text": "#text",
+        "localize": false,
+        "shadow": true,
+        "text_alignment": "right",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "(('§z' + ('%.10s' * #hud_title_text_string)) - ('%.7s' * #hud_title_text_string))",
+          "target_property_name": "#text"
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         65,
+         30
+        ],
+        "size": [
+         40,
+         10
+        ],
+        "layer": 9
        }
       }
      ]
@@ -5125,6 +5485,42 @@
         "alpha": 1,
         "keep_ratio": false
        }
+      },
+      {
+       "percent": {
+        "type": "label",
+        "text": "#text",
+        "localize": false,
+        "shadow": true,
+        "text_alignment": "right",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "(('§z' + ('%.10s' * #hud_title_text_string)) - ('%.7s' * #hud_title_text_string))",
+          "target_property_name": "#text"
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         65,
+         30
+        ],
+        "size": [
+         40,
+         10
+        ],
+        "layer": 9
+       }
       }
      ]
     }
@@ -5211,6 +5607,42 @@
         "layer": 6,
         "alpha": 1,
         "keep_ratio": false
+       }
+      },
+      {
+       "percent": {
+        "type": "label",
+        "text": "#text",
+        "localize": false,
+        "shadow": true,
+        "text_alignment": "right",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "(('§z' + ('%.10s' * #hud_title_text_string)) - ('%.7s' * #hud_title_text_string))",
+          "target_property_name": "#text"
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         65,
+         30
+        ],
+        "size": [
+         40,
+         10
+        ],
+        "layer": 9
        }
       }
      ]
@@ -5299,6 +5731,42 @@
         "alpha": 1,
         "keep_ratio": false
        }
+      },
+      {
+       "percent": {
+        "type": "label",
+        "text": "#text",
+        "localize": false,
+        "shadow": true,
+        "text_alignment": "right",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "(('§z' + ('%.10s' * #hud_title_text_string)) - ('%.7s' * #hud_title_text_string))",
+          "target_property_name": "#text"
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         65,
+         30
+        ],
+        "size": [
+         40,
+         10
+        ],
+        "layer": 9
+       }
       }
      ]
     }
@@ -5385,6 +5853,42 @@
         "layer": 6,
         "alpha": 1,
         "keep_ratio": false
+       }
+      },
+      {
+       "percent": {
+        "type": "label",
+        "text": "#text",
+        "localize": false,
+        "shadow": true,
+        "text_alignment": "right",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "(('§z' + ('%.10s' * #hud_title_text_string)) - ('%.7s' * #hud_title_text_string))",
+          "target_property_name": "#text"
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         65,
+         30
+        ],
+        "size": [
+         40,
+         10
+        ],
+        "layer": 9
        }
       }
      ]
@@ -5473,6 +5977,42 @@
         "alpha": 1,
         "keep_ratio": false
        }
+      },
+      {
+       "percent": {
+        "type": "label",
+        "text": "#text",
+        "localize": false,
+        "shadow": true,
+        "text_alignment": "right",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "(('§z' + ('%.10s' * #hud_title_text_string)) - ('%.7s' * #hud_title_text_string))",
+          "target_property_name": "#text"
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         65,
+         30
+        ],
+        "size": [
+         40,
+         10
+        ],
+        "layer": 9
+       }
       }
      ]
     }
@@ -5559,6 +6099,42 @@
         "layer": 6,
         "alpha": 1,
         "keep_ratio": false
+       }
+      },
+      {
+       "percent": {
+        "type": "label",
+        "text": "#text",
+        "localize": false,
+        "shadow": true,
+        "text_alignment": "right",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "(('§z' + ('%.10s' * #hud_title_text_string)) - ('%.7s' * #hud_title_text_string))",
+          "target_property_name": "#text"
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         65,
+         30
+        ],
+        "size": [
+         40,
+         10
+        ],
+        "layer": 9
        }
       }
      ]
@@ -5647,6 +6223,42 @@
         "alpha": 1,
         "keep_ratio": false
        }
+      },
+      {
+       "percent": {
+        "type": "label",
+        "text": "#text",
+        "localize": false,
+        "shadow": true,
+        "text_alignment": "right",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "(('§z' + ('%.10s' * #hud_title_text_string)) - ('%.7s' * #hud_title_text_string))",
+          "target_property_name": "#text"
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         65,
+         30
+        ],
+        "size": [
+         40,
+         10
+        ],
+        "layer": 9
+       }
       }
      ]
     }
@@ -5733,6 +6345,42 @@
         "layer": 6,
         "alpha": 1,
         "keep_ratio": false
+       }
+      },
+      {
+       "percent": {
+        "type": "label",
+        "text": "#text",
+        "localize": false,
+        "shadow": true,
+        "text_alignment": "right",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "(('§z' + ('%.10s' * #hud_title_text_string)) - ('%.7s' * #hud_title_text_string))",
+          "target_property_name": "#text"
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         65,
+         30
+        ],
+        "size": [
+         40,
+         10
+        ],
+        "layer": 9
        }
       }
      ]
@@ -5821,6 +6469,42 @@
         "alpha": 1,
         "keep_ratio": false
        }
+      },
+      {
+       "percent": {
+        "type": "label",
+        "text": "#text",
+        "localize": false,
+        "shadow": true,
+        "text_alignment": "right",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "(('§z' + ('%.10s' * #hud_title_text_string)) - ('%.7s' * #hud_title_text_string))",
+          "target_property_name": "#text"
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         65,
+         30
+        ],
+        "size": [
+         40,
+         10
+        ],
+        "layer": 9
+       }
       }
      ]
     }
@@ -5907,6 +6591,42 @@
         "layer": 6,
         "alpha": 1,
         "keep_ratio": false
+       }
+      },
+      {
+       "percent": {
+        "type": "label",
+        "text": "#text",
+        "localize": false,
+        "shadow": true,
+        "text_alignment": "right",
+        "color": [
+         1,
+         1,
+         1
+        ],
+        "bindings": [
+         {
+          "binding_name": "#hud_title_text_string",
+          "binding_type": "global"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "(('§z' + ('%.10s' * #hud_title_text_string)) - ('%.7s' * #hud_title_text_string))",
+          "target_property_name": "#text"
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         65,
+         30
+        ],
+        "size": [
+         40,
+         10
+        ],
+        "layer": 9
        }
       }
      ]
@@ -7380,42 +8100,6 @@
        "target_property_name": "#visible"
       }
      ]
-    }
-   },
-   {
-    "percent": {
-     "type": "label",
-     "text": "#text",
-     "localize": false,
-     "shadow": true,
-     "text_alignment": "right",
-     "color": [
-      1,
-      1,
-      1
-     ],
-     "bindings": [
-      {
-       "binding_name": "#hud_title_text_string",
-       "binding_type": "global"
-      },
-      {
-       "binding_type": "view",
-       "source_property_name": "(('§z' + ('%.10s' * #hud_title_text_string)) - ('%.7s' * #hud_title_text_string))",
-       "target_property_name": "#text"
-      }
-     ],
-     "anchor_from": "top_left",
-     "anchor_to": "top_left",
-     "offset": [
-      65,
-      30
-     ],
-     "size": [
-      40,
-      10
-     ],
-     "layer": 9
     }
    }
   ],

@@ -1,5 +1,5 @@
 // Territory maths. Pure functions: called for every block a player touches.
-import { WORLD_CHUNKS, LOBBY_HALF, NATION_HALF, NATION_STEP, NATION_EDGE, SPAWN_HALF, SECTOR, ARENAS, NATIONS, TOWERS, TOWER_HALF, COURT } from "./config.js";
+import { WORLD_CHUNKS, LOBBY_HALF, NATION_HALF, NATION_STEP, NATION_EDGE, SPAWN_HALF, SECTOR, ARENAS, NATIONS, TOWERS, TOWER_HALF, COURT, EVENT } from "./config.js";
 
 export const OVERWORLD = "minecraft:overworld";
 export const NETHER = "minecraft:nether";
@@ -41,6 +41,9 @@ export const sectorKey = (x, z) => `${Math.floor(x / SECTOR)},${Math.floor(z / S
 /** The ground of the two towers, `more` blocks wider. */
 export const inCourt = (x, z, more = 0) => x >= COURT.x0 - more && x <= COURT.x1 + more && z >= COURT.z0 - more && z <= COURT.z1 + more;
 
+/** The ground for events with its fence, `more` blocks wider. */
+export const inEvent = (x, z, more = 0) => Math.max(Math.abs(x - EVENT.x), Math.abs(z - EVENT.z)) <= EVENT.half + more;
+
 /** The nation whose square holds this column, if any. */
 export function nationAt(x, z) {
   const gx = Math.round(x / NATION_STEP), gz = Math.round(z / NATION_STEP);
@@ -51,7 +54,7 @@ export function nationAt(x, z) {
 
 /**
  * What is at this column?
- * kind: void | hub (the lobby) | arena | open (roads and all ground between
+ * kind: void | hub (the lobby, the towers, the ground for events) | arena | open (roads and all ground between
  * the nations) | capital (the 15 x 15 spawn) | fence (with its gate) | nation |
  * sector | wild. Only hub, arena and the land of a nation are protected.
  */
@@ -59,6 +62,7 @@ export function zoneAt(x, z, dim = OVERWORLD) {
   if (!inWorld(x, z, dim) && (dim === OVERWORLD || dim === NETHER)) return { kind: "void", key: "void" };
   if (dim !== OVERWORLD) return { kind: "wild", key: dim };
   if (Math.max(Math.abs(x), Math.abs(z)) > NATION_EDGE) {
+    if (inEvent(x, z)) return { kind: "hub", key: "event" };
     const s = sectorKey(x, z);
     return { kind: "sector", sector: s, key: s };
   }

@@ -74,6 +74,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: reg }) => {
   add("gear", "العدد والدروع المطورة", Any, (p) => openGear(p));
   add("upgrade", "تطوير اللي بإيدك", Any, (p) => openHand(p));
   add("tower", "الذهاب للبرج: مكانك وترتيب الدول", Any, (p) => travel(p, "towers"));
+  add("events", "ساحة الفعاليات", Any, (p) => travel(p, "event"));
   add("opr", "لوحة تحكم المود: تشغيل وإطفاء وتعديل كل شي", CommandPermissionLevel.Admin, openOpr);
   add("nadmin", "إدارة مود الدول", CommandPermissionLevel.Admin, openOpr);
 });

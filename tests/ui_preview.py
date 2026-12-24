@@ -185,10 +185,11 @@ def chief(code, W=W, H=H):
     """The screen with a chief's bar: exactly one bar, the right cover, the percent as sent."""
     t = T(data['title'][:5] + code + '§r'); e = {**env, 'hud_title_text_string': t}; im, _, _ = screen_of(e)
     node = hud['nations_bar']; seen = live(node, e); kids = [k for c in node['controls'] for k in c.items()]; on = [n for n, k in kids if live(k, {'hud_title_text_string': t}).get('visible', True)]
-    assert seen['visible'] and on == [f'b_{code[0]}'] + ([f'l_{code[1]}'] if code[1] != 'a' else []) + ['percent'], on
+    assert seen['visible'] and on == [f'b_{code[0]}'] + ([f'l_{code[1]}'] if code[1] != 'a' else []), on
     got = {}; dash(im, node, e, 0, 20, W, H, got); assert got['text' if 'text' in got else 'percent'].replace('§z', '').strip() == code[2:].strip(), got
     return im
-assert live(hud['nations_bar'], {**env, 'hud_title_text_string': T('nd~aa--  0§r')})['visible'] is False, 'no chief, no bar'
+assert live(hud['nations_bar'], {**env, 'hud_title_text_string': T('nd~aa--   §r')})['visible'] is False, 'no chief, no bar'
+assert not any('percent' in c for c in hud['nations_bar']['controls']), 'the percent belongs to a chief, or it stands alone in the middle of the screen'
 if len(sys.argv) > 4: chief(sys.argv[5]).save(sys.argv[4])
 
 
