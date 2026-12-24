@@ -1,0 +1,1 @@
+{"format_version":"1.10.0","minecraft:client_entity":{"description":{"identifier":"nations:cannonball","materials":{"default":"entity_emissive_alpha"},"textures":{"default":"textures/nations/ship/cannonball"},"geometry":{"default":"geometry.nations_cannonball"},"render_controllers":["controller.render.default"]}}}

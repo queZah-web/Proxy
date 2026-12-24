@@ -9,10 +9,11 @@ import argparse, json, math, os, re, sys, zipfile
 from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(__file__))
 import flags as F
+import ships as Sh
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BP, RP = f'{ROOT}/addon/nations_bp', f'{ROOT}/addon/nations_rp'
-VERSION = [5, 5, 0]
+VERSION = [5, 6, 0]
 NAME = 'Zyther Kingdoms'  # the server's name: here once, for the packs, the dashboards and the pictures
 ENGINE = [1, 26, 70]
 ID = dict(bp='6a0f6b0e-53c0-4f0c-9a55-0f3d1b7a4c11', bp_data='c1d3a6de-0a6e-4a43-8f3c-6f1a7e2b9d22',
@@ -133,7 +134,8 @@ def data():
         'description': {'identifier': 'nations:passport', 'menu_category': {'category': 'items'}},
         'components': {'minecraft:icon': {'textures': {'default': 'nations_passport'}}, 'minecraft:display_name': {'value': 'item.nations:passport.name'},
                        'minecraft:max_stack_size': 1, 'minecraft:glint': True}}})
-    lang = [f'pack.name=§l§6{NAME}§r §7v{VERSION[0]}.{VERSION[1]}', f'pack.description={desc}', 'item.nations:passport.name=جواز الدول']
+    lang = [f'pack.name=§l§6{NAME}§r §7v{VERSION[0]}.{VERSION[1]}', f'pack.description={desc}', 'item.nations:passport.name=جواز الدول', 'action.interact.nations_ship=اصعد للسفينة']
+    lang += [f'item.nations:{k}.name={v[0]}' for k, v in Sh.ITEMS.items()] + [f'entity.nations:ship_{k}.name={s["ar"]}' for k, s in Sh.SHIPS.items()]
     terrain, sounds = {}, {'format_version': [1, 1, 0]}
     for n in F.ORDER:
         k = f'nations_flag_{n}'
@@ -219,7 +221,7 @@ def data():
                 'minecraft:particle_appearance_billboard': {'size': [2, 1.5], 'facing_camera_mode': mode, 'uv': {'texture_width': 32, 'texture_height': 32, 'uv': [0, 0], 'uv_size': [32, 32]}},
                 'minecraft:particle_appearance_tinting': {'color': ['variable.color.r', 'variable.color.g', 'variable.color.b', 'math.sin(variable.particle_age / variable.particle_lifetime * 180) * 0.55 + 0.1']}}}})
     out(f'{RP}/textures/terrain_texture.json', {'resource_pack_name': 'nations', 'texture_name': 'atlas.terrain', 'padding': 8, 'num_mip_levels': 4, 'texture_data': terrain})
-    out(f'{RP}/textures/item_texture.json', {'resource_pack_name': 'nations', 'texture_name': 'atlas.items', 'texture_data': {'nations_passport': {'textures': 'textures/nations/passport'}}})
+    out(f'{RP}/textures/item_texture.json', {'resource_pack_name': 'nations', 'texture_name': 'atlas.items', 'texture_data': {'nations_passport': {'textures': 'textures/nations/passport'}, **{f'nations_{k}': {'textures': f'textures/nations/items/{k}'} for k in Sh.ITEMS}}})
     # cherry woods stand on the same green as the fields round them (the game's own is a pale yellow-green)
     out(f'{RP}/biomes/cherry_grove.client_biome.json', {'format_version': '1.21.120', 'minecraft:client_biome': {'description': {'identifier': 'minecraft:cherry_grove'}, 'components': {'minecraft:fog_appearance': {'fog_identifier': 'minecraft:fog_cherry_grove'}, 'minecraft:water_appearance': {'surface_color': '#5db7ef'}, 'minecraft:foliage_appearance': {'color': '#77ab2f'}, 'minecraft:grass_appearance': {'color': '#91bd59'}, 'minecraft:atmosphere_identifier': {'atmosphere_identifier': 'minecraft:default_atmospherics'}, 'minecraft:color_grading_identifier': {'color_grading_identifier': 'minecraft:default_color_grading'}, 'minecraft:lighting_identifier': {'lighting_identifier': 'minecraft:default_lighting'}, 'minecraft:water_identifier': {'water_identifier': 'minecraft:default_water'}, 'minecraft:ambient_sounds': {'underwater_addition': {'asset': 'ambient.underwater.additions', 'chance': 0.01}, 'underwater_loop': 'ambient.underwater.loop'}, 'minecraft:biome_music': {'music_definition': 'cherry_grove'}}}})
     out(f'{RP}/blocks.json', sounds)

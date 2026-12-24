@@ -50,6 +50,11 @@ export let TOWER_WAVE_MIN = 12;
 export let DUEL_WAIT_SEC = 60;
 export let DUEL_TOTEM_SEC = 60;
 export let DUEL_PRIZE = 5000;
+/** Flying ships: strength of a shot, fuel use in percent, repair of a wreck, highest they fly. */
+export let SHIP_BOOM = 4;
+export let SHIP_BURN_PCT = 100;
+export let SHIP_REPAIR = 100000;
+export const SHIP_TOP = 300;
 /** Percent of the listed prices: shop, what the shop pays, enchantments. */
 export let BUY_PCT = 100;
 export let SELL_PCT = 100;
@@ -169,5 +174,8 @@ const TUNE = {
   DUEL_WAIT_SEC: (v) => (DUEL_WAIT_SEC = v),
   DUEL_TOTEM_SEC: (v) => (DUEL_TOTEM_SEC = v),
   DUEL_PRIZE: (v) => (DUEL_PRIZE = v),
+  SHIP_BOOM: (v) => (SHIP_BOOM = v),
+  SHIP_BURN_PCT: (v) => (SHIP_BURN_PCT = v),
+  SHIP_REPAIR: (v) => (SHIP_REPAIR = v),
 };
 export const tune = (key, value) => TUNE[key]?.(value);

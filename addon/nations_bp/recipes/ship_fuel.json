@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shaped":{"description":{"identifier":"nations:ship_fuel"},"tags":["crafting_table"],"pattern":["CBC","BLB","CBC"],"key":{"C":{"item":"minecraft:coal_block"},"B":{"item":"minecraft:blaze_powder"},"L":{"item":"minecraft:coal_block"}},"unlock":[{"item":"minecraft:coal_block"}],"result":{"item":"nations:ship_fuel","count":4}}}

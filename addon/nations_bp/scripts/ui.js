@@ -16,6 +16,7 @@ import { openAuction, openListings, endListing } from "./auction.js";
 import { openHomes, openVisits, openBack } from "./visits.js";
 import { openDaily, openKits, openCrates, openBounty, dailyReady } from "./rewards.js";
 import { openTools } from "./tools.js";
+import { openShip } from "./ships.js";
 import { openGear, openHand } from "./gear.js";
 import { flagSpot, flagSpotClear, buildFlag, building, SITES, siteName, buildSites } from "./sites.js";
 import { denyBuild } from "./protect.js";
@@ -142,6 +143,7 @@ export async function services(player, back) {
     ["§1زيارة لاعب  §8/tpa", "textures/items/ender_pearl", () => openVisits(player)],
     ["§1الرجوع لمكان موتي  §8/back", "textures/items/compass_item", () => openBack(player)],
     ["§1عدد التعدين  §8/tools", "textures/items/diamond_pickaxe", () => openTools(player)],
+    ["§1السفن الطائرة  §8/ship", "textures/nations/items/ship_large", () => openShip(player)],
     ["§1المطلوبين  §8/bounty", "textures/items/diamond_sword", () => openBounty(player)],
     ["§1أغنى اللاعبين  §8/baltop", "textures/items/emerald", () => richest(player)],
   ], back);

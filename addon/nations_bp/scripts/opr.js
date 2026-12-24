@@ -33,6 +33,7 @@ export function openOpr(player) {
   c.set(4, { icon: "textures/nations/globe", name: `§6§lZyther Kingdoms`, lore: [`المواقع المبنية: §f${SITES.filter(siteReady).length}/${SITES.length}${building ? ` §e(${siteName(building)})` : ""}`, `اللاعبين: §f${world.getAllPlayers().length}`] });
   c.set(19, { icon: LIME, green: true, name: "§a§lتشغيل وإطفاء", lore: [`${SWITCHES.length} ميزة`, off ? `§cمطفي منها: ${off}` : "§aكلها شغالة", "§eاضغط للفتح"], run: () => switches(player) });
   c.set(12, { icon: "textures/items/diamond_sword", green: true, name: "§d§lالفعاليات", lore: ["قتال فردي، دولة ضد دولة، 3 دول", duelLine(), "§eاضغط للفتح"], run: () => openDuels(player) });
+  c.set(13, { icon: NUMBERS[5][1], name: "§3§lالسفن الطائرة", lore: ["قوة القذيفة، الوقود، التصليح", "§8التشغيل والإطفاء من «تشغيل وإطفاء»", "§eاضغط للتعديل"], run: () => numbers(player, 5) });
   c.set(14, { icon: "textures/items/iron_pickaxe", name: "§a§lالكل إلى Survival", lore: ["يحول كل اللاعبين المتصلين", "ما عدا الأدمنية", "§eاضغط للتحويل"], run: () => {
     const n = allSurvival();
     say(player, n ? `§aتحولوا ${n} لاعب إلى Survival` : "§aكل اللاعبين أصلاً بالسرفايفل");

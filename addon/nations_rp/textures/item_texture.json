@@ -4,6 +4,33 @@
   "texture_data": {
     "nations_passport": {
       "textures": "textures/nations/passport"
+    },
+    "nations_ship_small": {
+      "textures": "textures/nations/items/ship_small"
+    },
+    "nations_ship_medium": {
+      "textures": "textures/nations/items/ship_medium"
+    },
+    "nations_ship_large": {
+      "textures": "textures/nations/items/ship_large"
+    },
+    "nations_ship_engine": {
+      "textures": "textures/nations/items/ship_engine"
+    },
+    "nations_ship_cannon": {
+      "textures": "textures/nations/items/ship_cannon"
+    },
+    "nations_ship_hull": {
+      "textures": "textures/nations/items/ship_hull"
+    },
+    "nations_ship_bag": {
+      "textures": "textures/nations/items/ship_bag"
+    },
+    "nations_cannonball": {
+      "textures": "textures/nations/items/cannonball"
+    },
+    "nations_ship_fuel": {
+      "textures": "textures/nations/items/ship_fuel"
     }
   }
 }

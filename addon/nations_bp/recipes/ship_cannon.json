@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shaped":{"description":{"identifier":"nations:ship_cannon"},"tags":["crafting_table"],"pattern":["III","OHO","III"],"key":{"I":{"item":"minecraft:iron_block"},"O":{"item":"minecraft:obsidian"},"H":{"item":"minecraft:heavy_core"}},"unlock":[{"item":"minecraft:iron_block"}],"result":{"item":"nations:ship_cannon","count":1}}}

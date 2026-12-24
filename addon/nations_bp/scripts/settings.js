@@ -28,12 +28,14 @@ export const SWITCHES = [
   ["dark", "برج الظلام", "textures/items/netherite_ingot"],
   ["event", "ساحة الفعاليات", "textures/items/nether_star"],
   ["totem", "توتم الفعاليات بالنص", "textures/items/totem"],
+  ["ships", "السفن الطائرة", "textures/nations/items/ship_large"],
+  ["siege", "مدافع السفن تكسر أرض العدو بالحرب", "textures/nations/items/cannonball"],
   ["flags", "بناء العلم العملاق", "textures/nations/globe"],
   ["end", "بوابة الإيند باللوبي", "textures/items/ender_eye"],
   ["ends", "باقي بوابات الإيند بالعالم", "textures/items/ender_pearl"],
 ];
 /** These stay shut until an admin opens them. */
-const SHUT = new Set(["end", "ends"]);
+const SHUT = new Set(["end", "ends", "siege"]);
 export const isOff = (key) => !!(meta.off?.[key] ?? SHUT.has(key));
 /** Told whenever a switch moved. @type {(() => any)[]} */
 const watchers = [];
@@ -74,6 +76,9 @@ export const NUMBERS = [
   ]],
   ["§dالفعاليات", "textures/items/diamond_sword", [
     ["DUEL_WAIT_SEC", "التجهيز قبل القتال", 10, 300, "ثانية"], ["DUEL_TOTEM_SEC", "كل كم ثانية ينزل توتم", 20, 600, "ثانية"], ["DUEL_PRIZE", "جائزة كل فائز", 0, 10000000, "$"],
+  ]],
+  ["§3السفن الطائرة", "textures/nations/items/ship_large", [
+    ["SHIP_BOOM", "قوة القذيفة", 1, 8, ""], ["SHIP_BURN_PCT", "صرف الوقود", 10, 500, "%"], ["SHIP_REPAIR", "تصليح سفينة محطمة", 0, 10000000, "$"],
   ]],
 ];
 const DEFAULT = Object.fromEntries(NUMBERS.flatMap((g) => g[2].map(([k]) => [k, C[k]])));

@@ -1,0 +1,1 @@
+{"format_version":"1.20.10","minecraft:recipe_shaped":{"description":{"identifier":"nations:ship_hull"},"tags":["crafting_table"],"pattern":["LIL","IDI","LIL"],"key":{"L":{"tag":"minecraft:logs"},"I":{"item":"minecraft:iron_block"},"D":{"item":"minecraft:diamond_block"}},"unlock":[{"item":"minecraft:iron_block"}],"result":{"item":"nations:ship_hull","count":1}}}

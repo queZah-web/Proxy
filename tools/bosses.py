@@ -56,6 +56,9 @@ class Model:
                     elif mode == 'feather':
                         v = 3.9 + (n - .5) * 1.3 - (1.5 if x == w - 1 and w > 1 else 0) + (1.0 if y >= h - 1 else 0) - (1.6 if r.random() < .12 else 0) + (y / h - .5) * .9
                     elif mode == 'scale': v += (1.0 if (x + (y // 2 % 2) * 1) % 2 == 0 and y % 2 == 0 else -.7 if y % 2 else 0)
+                    elif mode == 'plank':  # boards along the longer side, with seams and nails
+                        u, q = (y, x) if w >= h or side not in ('up', 'down') else (x, y); row = u // 4
+                        v += (patch.setdefault(('b', row), r.random()) - .5) * 1.6 - (1.5 if u % 4 == 3 else 0) - (1.3 if (q + row * 7) % 19 == 0 else 0)
                     elif mode == 'stone': v += -1.6 if r.random() < .07 else 0
                     elif mode == 'fur': v += (patch.setdefault(('s', x), r.random()) - .5) * 1.8
                     im.putpixel((x, y), c[max(0, min(5, round(v)))] + (255,))

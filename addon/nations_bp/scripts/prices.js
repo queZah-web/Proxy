@@ -30,6 +30,17 @@ export const generators = {
   }),
 };
 
+/** Flying ships (ships.js). Nothing of it is bought back. */
+export const ships = {
+  id: "ships", name: "§3السفن الطائرة", icon: "textures/nations/items/ship_large",
+  list: /** @type {[string, string, string, number, number][]} */ ([["ship_small", "سفينة الصقر", "3 مقاعد، مدفع، الأسرع", 1000000, 1], ["ship_medium", "سفينة العاصفة", "5 مقاعد، مدفعين", 1000000, 1], ["ship_large", "سفينة التنين", "10 مقاعد، 4 مدافع", 1000000, 1],
+    ["cannonball", "قذيفة مدفع", "للسفن", 500, 64], ["ship_fuel", "وقود السفن", "أحسن وقود", 1200, 64]]).map(([n, name, ar, buy, max]) => {
+    const w = { id: `nations:${n}`, name, ar, buy, sell: 0, icon: `textures/nations/items/${n}`, cat: "ships", max };
+    wares.set(w.id, w);
+    return w;
+  }),
+};
+
 const OWN = { "nations:passport": "textures/nations/passport", "minecraft:enchanted_book": "textures/items/book_enchanted" };
-export const iconOf = (id) => wares.get(id)?.icon ?? OWN[id] ?? (id.startsWith("nations:flag_") ? `textures/nations/flags/${id.slice(13)}` : UNKNOWN);
+export const iconOf = (id) => wares.get(id)?.icon ?? OWN[id] ?? (/^nations:(ship_|cannonball)/.test(id) ? `textures/nations/items/${id.slice(8)}` : id.startsWith("nations:flag_") ? `textures/nations/flags/${id.slice(13)}` : UNKNOWN);
 export const maxOf = (w) => (w.max ||= new ItemStack(w.id, 1).maxAmount);

@@ -9,6 +9,7 @@ import { friends, fighting, title, score } from "./politics.js";
 import { lockedFor, ownerName } from "./plots.js";
 import { trialHurt, trialChest, isTrialMob, forgetTrial } from "./trial.js";
 import { duelHurt, duelUse, duelBreak, duelPlaced, inFight } from "./duel.js";
+import { shipHurt, shipClick, shipItem, isAboard, siege, shotBy } from "./ships.js";
 import { softSave, arenaAt, hardKill, forgetArena } from "./arena.js";
 
 export const BYPASS = "nations_bypass";
@@ -75,6 +76,12 @@ const combat = new Map();
 export const inCombat = (id) => Math.max(0, Math.ceil(((combat.get(id) ?? 0) - Date.now()) / 1000));
 /** Counts as fighting for a few seconds more: no way out by command. */
 export const engage = (id, sec = 3) => combat.set(id, Math.max(combat.get(id) ?? 0, Date.now() + sec * 1000));
+/** Both are in a fight now. */
+const fight = (a, b) => {
+  const until = Date.now() + COMBAT_SEC * 1000;
+  combat.set(a.id, until);
+  combat.set(b.id, until);
+};
 export function forget(id) {
   lastWarn.delete(id);
   combat.delete(id);
@@ -83,11 +90,11 @@ export function forget(id) {
   forgetTrial(id);
 }
 
-/** May a hurt b here? */
-export function pvpAllowed(a, b) {
+/** May a hurt b here? A ship counts as its owner's nation (nb). */
+export function pvpAllowed(a, b, nb = players.get(b.id)?.nat) {
   const ring = arenaAt(a);
   if (ring || arenaAt(b)) return ring === arenaAt(b); // everybody against everybody
-  const na = players.get(a.id)?.nat, nb = players.get(b.id)?.nat;
+  const na = players.get(a.id)?.nat;
   const la = a.location, lb = b.location;
   const za = zoneAt(Math.floor(la.x), Math.floor(la.z), a.dimension.id), zb = zoneAt(Math.floor(lb.x), Math.floor(lb.z), b.dimension.id);
   if (["hub", "arena"].includes(za.kind) || ["hub", "arena"].includes(zb.kind)) return false;
@@ -119,6 +126,11 @@ export function installProtection(openMenu) {
       ev.cancel = true;
       return;
     }
+    if (itemStack && (/^nations:ship_(small|medium|large)$/.test(itemStack.typeId) || (itemStack.typeId === "nations:cannonball" && isAboard(player.id)))) {
+      ev.cancel = true;
+      if (ev.isFirstEvent) system.run(() => player.isValid && shipItem(player, itemStack.typeId));
+      return;
+    }
     if (trialChest(ev) || duelUse(ev)) return;
     let why = denyUse(player, block, !!itemStack);
     if (!why && itemStack) {
@@ -136,7 +148,7 @@ export function installProtection(openMenu) {
   });
 
   world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
-    if (inFight(ev.player.id)) return;
+    if (inFight(ev.player.id) || shipClick(ev)) return;
     const { x, z } = ev.target.location;
     const why = ready ? denyBuild(ev.player, Math.floor(x), Math.floor(z)) : "";
     if (!why || ev.target.typeId === "minecraft:player") return;
@@ -159,14 +171,14 @@ export function installProtection(openMenu) {
     const open = all.filter((b) => {
       if (!inWorld(b.x, b.z, dim)) return false;
       const zone = zoneAt(b.x, b.z, dim);
-      return zone.kind === "wild" || zone.kind === "open" || (zone.kind === "sector" && !claims[zone.sector]);
+      return zone.kind === "wild" || zone.kind === "open" || siege(zone) || (zone.kind === "sector" && !claims[zone.sector]);
     });
     if (open.length !== all.length) ev.setImpactedBlocks(open);
   });
 
   world.beforeEvents.entityHurt.subscribe((ev) => {
     const a = ev.damageSource.damagingEntity, b = ev.hurtEntity;
-    if (!ready || trialHurt(ev) || duelHurt(ev)) return;
+    if (!ready || shipHurt(ev, fight) || trialHurt(ev) || duelHurt(ev)) return;
     if (a?.typeId !== "minecraft:player" || a.id === b.id) {
       if (softSave(ev)) ev.cancel = true; // falls and fire count too
       return;
@@ -177,9 +189,7 @@ export function installProtection(openMenu) {
         warn(/** @type {any} */ (a), "§cالقتال ممنوع هنا، هاي منطقة محمية.");
         return;
       }
-      const until = Date.now() + COMBAT_SEC * 1000;
-      combat.set(a.id, until);
-      combat.set(b.id, until);
+      fight(a, b);
       if (softSave(ev)) {
         ev.cancel = true;
         combat.delete(a.id);
@@ -210,7 +220,7 @@ export function installProtection(openMenu) {
       dead.deaths++;
       combat.delete(deadEntity.id);
       savePlayer(deadEntity.id);
-      const by = damageSource.damagingEntity, killer = by && by.id !== deadEntity.id ? players.get(by.id) : undefined;
+      const by = damageSource.damagingEntity ?? shotBy(deadEntity.id), killer = by && by.id !== deadEntity.id ? players.get(by.id) : undefined;
       if (!killer) return;
       killer.kills++;
       savePlayer(by.id);

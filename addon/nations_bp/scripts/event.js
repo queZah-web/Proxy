@@ -33,6 +33,9 @@ function ground(p) {
   }
   for (let x = 4 - H; x <= H - 4; x++) for (let z = 4 - H; z <= H - 4; z++) {
     const v = noise(x, 101, z);
+    // paved later: the rings and the ways to them
+    if (Object.values(RINGS).some((r) => Math.max(Math.abs(x - r.x), Math.abs(z - r.z)) <= r.half + 2 || (Math.abs(x - r.x) <= 3 && z > r.z && z < 113))) continue;
+    if ((Math.abs(x) <= 3 && z > 107) || (z > 107 && z < 113 && x >= RINGS.small.x - 3 && x <= RINGS.big.x + 3)) continue;
     if (v < 0.03 && !(z >= YARD.z0 - 1 && Math.abs(x) <= YARD.x + 1)) p.set(x, rise(x, z) + 1, z, v < 0.022 ? "short_grass" : PLANTS[Math.floor(noise(x, 102, z) * PLANTS.length)]);
   }
   // a loose belt of trees inside the fence

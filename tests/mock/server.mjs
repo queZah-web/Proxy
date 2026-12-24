@@ -6,6 +6,7 @@ import { readFileSync, readdirSync, existsSync } from "node:fs";
 const VALID = new Set(JSON.parse(readFileSync(new URL("./ids.json", import.meta.url), "utf8")));
 for (const n of ["france", "germany", "russia", "mongolia", "italy", "china", "turkey", "japan", "algeria", "egypt", "iraq", "uae"]) { VALID.add(`nations:flag_${n}`); VALID.add(`nations:panel_${n}`); }
 VALID.add("nations:passport");
+for (const f of readdirSync(new URL("../../addon/nations_bp/items", import.meta.url))) VALID.add(`nations:${f.slice(0, -5)}`);
 for (const f of readdirSync(new URL("../../addon/nations_bp/blocks", import.meta.url))) if (/^(sp|fm)_/.test(f)) VALID.add(`nations:${f.slice(0, -5)}`);
 
 const STATES = JSON.parse(readFileSync(new URL("./states.json", import.meta.url), "utf8"));
@@ -132,14 +133,31 @@ export class Dimension {
   }
   containsBlock(v, f) { const no = f.excludeTypes.map((i) => ids.get(i)); let hit = false; this.each(v, (c, i) => { if (!no.includes(c[i])) { hit = true; return false; } }); return hit; }
   setBlockType(l, t) { free("setBlockType"); check(t); if (/barrel|shulker_box/.test(t)) boxes.set(at_(l), filled()); else boxes.delete(at_(l)); this.each({ from: l, to: l }, (c, i) => { c[i] = num(t); }); }
-  spawnParticle(id, l) { if (id !== "minecraft:totem_particle" && !existsSync(new URL(`../../addon/nations_rp/particles/${id.slice(8)}.particle.json`, import.meta.url)) || ![l.x, l.y, l.z].every(Number.isFinite)) throw new Error(id); }
+  spawnParticle(id, l) { if (id !== "minecraft:totem_particle" && !/^minecraft:(large_explosion|huge_explosion_emitter)$/.test(id) && !existsSync(new URL(`../../addon/nations_rp/particles/${id.slice(8)}.particle.json`, import.meta.url)) || ![l.x, l.y, l.z].every(Number.isFinite)) throw new Error(id); }
   items = []; spawnItem(i, l) { free("spawnItem"); if (![l.x, l.y, l.z].every(Number.isFinite)) throw new Error("spawnItem"); this.items.push(i); }
   entities = [];
+  getBlockBelow(l, { maxDistance = 64 } = {}) { for (let y = Math.floor(l.y) - 1; y >= l.y - maxDistance - 1; y--) if (this.raw(Math.floor(l.x), y, Math.floor(l.z))) return this.getBlock({ x: l.x, y, z: l.z }); }
+  getBlockFromRay() { return undefined; } playSound() { free("sound"); }
+  /** Everybody within the radius is hurt by 40, all within the call, as measured on a real server. */
+  createExplosion(l, r) {
+    free("boom"); const ev = { source: undefined, dimension: this, cancel: false, hit: [], getImpactedBlocks: () => [this.getBlock({ x: l.x, y: l.y - 1, z: l.z })], setImpactedBlocks: (v) => { ev.hit = v; } }; ev.hit = ev.getImpactedBlocks(); world.beforeEvents.explosion.fire(ev); stats.boom = ev.hit.length;
+    for (const e of [...players, ...this.entities]) if (e.isValid && e.dimension === this && Math.hypot(e.location.x - l.x, e.location.y - l.y, e.location.z - l.z) <= r) { const h = { hurtEntity: e, damage: 40, damageSource: { cause: "blockExplosion" }, cancel: false }; world.beforeEvents.entityHurt.fire(h); if (!h.cancel) e.took = (e.took ?? 0) + h.damage; }
+    return true;
+  }
+  ship(e) {
+    const spec = JSON.parse(readFileSync(new URL(`../../addon/nations_bp/entities/${e.typeId.slice(8)}.json`, import.meta.url), "utf8"))["minecraft:entity"], sig = world.afterEvents.dataDrivenEntityTrigger, dyn = {}; e.riders = []; e.props = {}; e.events = [];
+    const say = (eventId) => queueMicrotask(() => sig.fire({ entity: e, eventId }));
+    const seat = { seatCount: spec.components["minecraft:rideable"].seat_count, getRiders: () => [...e.riders], addRider: (p) => { free("ride"); if (e.riders.length >= seat.seatCount) return false; e.riders.push(p); p.on = e; say("nations:board"); return true; }, ejectRider: (p) => { free("ride"); e.riders = e.riders.filter((v) => v !== p); p.on = undefined; say("nations:leave"); }, ejectRiders: () => [...e.riders].forEach(seat.ejectRider) };
+    return Object.assign(e, { getDynamicProperty: (k) => dyn[k], setDynamicProperty: (k, v) => { free("prop"); dyn[k] = v; }, setProperty: (k, v) => { free("prop"); if (!spec.description.properties[k] || v < 0 || v > 8) throw new Error(`${k} ${v}`); e.props[k] = v; }, triggerEvent: (n) => { free("event"); if (!spec.events[n]) throw new Error(n); e.events.push(n); }, clearVelocity() { free("push"); }, applyImpulse() { free("push"); }, getRotation: () => ({ x: 0, y: 0 }),
+      getComponent: (c) => (c.endsWith("rideable") ? seat : undefined), matches: () => false, playAnimation: (n) => { const a = JSON.parse(readFileSync(new URL(`../../addon/nations_rp/animations/${e.typeId.slice(8)}.animation.json`, import.meta.url), "utf8")); if (!a.animations[n]) throw new Error(n); e.casts = (e.casts ?? 0) + 1; } });
+  }
   spawnEntity(typeId, l) {
     free("spawnEntity"); const holo = typeId === "nations:hologram", kind = typeId.replace("minecraft:", "");
     if ((!holo && !MOBS.has(kind) && !existsSync(new URL(`../../addon/nations_bp/entities/${kind.slice(8)}.json`, import.meta.url))) || !this.isChunkLoaded(l)) throw new Error(`spawn ${typeId}`);
     const tags = new Set(), e = { id: `e${++born}`, typeId, dimension: this, location: { ...l }, nameTag: "", isValid: true, hp: 20, effects: [], teleport(t) { this.location = { ...t }; }, addTag: (t) => tags.add(t), hasTag: (t) => tags.has(t), getTags: () => [...tags], matches: () => !holo, addEffect: (n) => e.effects.push(n),
       getComponent: (c) => (c.endsWith("health") ? { currentValue: e.hp, effectiveMax: 20 } : undefined), playAnimation: (n) => { if (!/^animation\.nations\.boss_[a-t]\.cast$/.test(n)) throw new Error(n); e.casts = (e.casts ?? 0) + 1; }, remove: () => { this.entities = this.entities.filter((v) => v !== e); e.isValid = false; } };
+    if (typeId.startsWith("nations:ship_")) this.ship(e);
+    if (typeId === "nations:cannonball") e.getComponent = () => ({ shoot(v) { if (![v.x, v.y, v.z].every(Number.isFinite)) throw new Error("shoot"); e.aim = v; } });
     this.entities.push(e);
     queueMicrotask(() => e.isValid && world.afterEvents.entitySpawn.fire({ entity: e }));
     return e;
@@ -185,6 +203,7 @@ const FITS = (item, e) => item === "minecraft:enchanted_book" || (/unbreaking|me
 export class ItemStack {
   lockMode = "none"; keepOnDeath = false; nameTag = undefined; lore = []; ench = []; wear = 0;
   constructor(t, n = 1) { this.typeId = check(t); this.maxAmount = GEAR.test(t) || SINGLE.test(t) ? 1 : /pearl|:egg$|snowball|_sign$|:bucket$|armor_stand|honey_bottle/.test(t) ? 16 : 64; if (n > this.maxAmount || n < 1 || !Number.isInteger(n)) throw new Error(`stack ${t} x${n}`); this.amount = n; }
+  dyn = {}; getDynamicProperty(k) { return this.dyn[k]; } setDynamicProperty(k, v) { this.dyn = { ...this.dyn, [k]: v }; }
   getLore() { return [...this.lore]; } setLore(l) { this.lore = [...(l ?? [])]; }
   clone() { return Object.assign(new ItemStack(this.typeId, this.amount), { ...this, lore: [...this.lore], ench: this.ench.map((e) => ({ ...e })) }); }
   isStackableWith(o) { return this.maxAmount > 1 && o.typeId === this.typeId && o.nameTag === this.nameTag && JSON.stringify(o.lore) === JSON.stringify(this.lore); }
@@ -228,6 +247,7 @@ export class Player {
   getComponent(c) { return c.endsWith("cursor_inventory") ? { item: undefined, clear() { free("cursor"); } } : c.endsWith("inventory") ? { container: this.inv } : c.endsWith("health") ? { currentValue: this.hp, setCurrentValue: (v) => { free("heal"); this.hp = v; }, resetToMaxValue: () => { free("heal"); this.hp = 20; } } : c.endsWith("equippable") ? { setEquipment: (slot, v) => { free("equip"); slot === "Offhand" ? (this.offhand = v) : /Head|Chest|Legs|Feet/.test(slot) ? ((this.worn ??= {})[slot] = v) : this.inv.setItem(this.selectedSlotIndex, v); }, getEquipment: (slot) => (slot === "Offhand" ? this.offhand : slot === "Mainhand" ? this.inv.getItem(this.selectedSlotIndex) : this.worn?.[slot]) } : undefined; }
   held = false; inputPermissions = { setPermissionCategory: (c, on) => { free("input"); if (c !== 2) throw new Error("input"); this.held = !on; } }; getEffects() { return []; } getBlockFromViewDirection() { return this.looks && { block: this.looks }; }
   hits = 0; applyDamage(n, o) { free("damage"); if (!(n > 0) || !o?.damagingEntity) throw new Error("damage"); this.hits++; return true; } applyKnockback(h, v) { free("push"); if (![h.x, h.z, v].every(Number.isFinite)) throw new Error("knock"); }
+  getHeadLocation() { return { ...this.location, y: this.location.y + 1.6 }; }
   selectedSlotIndex = 0; xp = 0; view = { x: 0, y: 0, z: 1 }; mode = "Survival"; commandPermissionLevel = 0; playerPermissionLevel = 1; getGameMode() { return this.mode; } setGameMode(m) { free("mode"); const fromGameMode = this.mode; this.mode = m; if (m !== fromGameMode) world.afterEvents.playerGameModeChange.fire({ player: this, fromGameMode, toGameMode: m }); } getViewDirection() { return this.view; } addExperience(n) { free("xp"); if (!Number.isInteger(n) || n < 1) throw new Error("xp"); this.xp += n; }
   hasTag(t) { return this.tags.has(t); } addEffect() { free("effect"); } removeEffect() { free("effect"); } addTag(t) { this.tags.add(t); } removeTag(t) { this.tags.delete(t); }
   setSpawnPoint(s) { free("spawn"); this.spawn = s; } playSound() {} extinguishFire() { free("fire"); return true; } getRotation() { return { x: 0, y: this.yaw }; }
@@ -244,7 +264,7 @@ const objectives = new Map();
 export const world = {
   beforeEvents: signals(true), afterEvents: signals(false), tickingAreaManager, structureManager,
   getLootTableManager: () => ({ generateLootFromBlock: (b, t) => (/diamond_ore/.test(b.typeId) && /stone_|wooden_/.test(t.typeId) ? undefined : [new ItemStack(b.typeId, 1)]) }),
-  getAllPlayers: () => [...players], getDimension: (id) => dims[id],
+  getAllPlayers: () => [...players], getEntity: (id) => players.find((p) => p.id === id) ?? Object.values(dims).flatMap((d) => d.entities).find((e) => e.id === id), getDimension: (id) => dims[id],
   sendMessage: (m) => players.forEach((p) => p.sendMessage(m)), setDefaultSpawnLocation: (l) => { world.spawn = l; },
   getDynamicProperty: (k) => props.get(k), getDynamicPropertyIds: () => [...props.keys()],
   setDynamicProperty(k, v) { free("prop"); if (typeof v === "string" && Buffer.byteLength(v) > 32767) throw new Error(`property ${k} too long`); stats.props++; v === undefined ? props.delete(k) : props.set(k, v); },

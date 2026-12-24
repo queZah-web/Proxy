@@ -1,0 +1,1 @@
+{"format_version":"1.26.30","minecraft:item":{"description":{"identifier":"nations:ship_medium","menu_category":{"category":"items"}},"components":{"minecraft:icon":{"textures":{"default":"nations_ship_medium"}},"minecraft:display_name":{"value":"item.nations:ship_medium.name"},"minecraft:max_stack_size":1,"minecraft:interact_button":"أنزل السفينة"}}}

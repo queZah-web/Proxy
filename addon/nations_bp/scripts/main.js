@@ -24,6 +24,7 @@ import { openHomes, setHomeHere, askVisit, answer, openVisits, openBack, byName,
 import { openDaily, openKits, openCrates, openBounty, dailyReady, installRewards } from "./rewards.js";
 import { openTools, installTools } from "./tools.js";
 import { openGear, openHand } from "./gear.js";
+import { installShips, openShip, isAboard, shipItem, forgetShip, onPassport } from "./ships.js";
 import { installWind } from "./wind.js";
 import { installSpawners } from "./spawners.js";
 import { forgetForms } from "./chest.js";
@@ -35,7 +36,7 @@ import * as P from "./politics.js";
 
 /** What still works for somebody in a fight of an event. */
 const DURING = new Set(["nc", "events", "opr", "nadmin", "money"]);
-const openPassport = (player) => (inDuel(player.id) ? openEvents(player) : openMenu(player));
+const openPassport = (player) => (inDuel(player.id) ? openEvents(player) : isAboard(player.id) ? openShip(player) : openMenu(player));
 
 system.beforeEvents.startup.subscribe(({ customCommandRegistry: reg }) => {
   const add = (name, description, level, fn, mandatoryParameters = [], optionalParameters = []) =>
@@ -76,6 +77,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: reg }) => {
   add("crates", "صناديق الحظ", Any, openCrates);
   add("bounty", "المطلوبين", Any, openBounty);
   add("tools", "عدد التعدين: شجرة، عرق، مطرقة، صهر، بيع الصندوق", Any, openTools);
+  add("ship", "سفينتك: وقود، تصليح، رجوعها لحقيبتك", Any, (p) => openShip(p));
   add("gear", "العدد والدروع المطورة", Any, (p) => openGear(p));
   add("upgrade", "تطوير اللي بإيدك", Any, (p) => openHand(p));
   add("tower", "الذهاب للبرج: مكانك وترتيب الدول", Any, (p) => travel(p, "towers"));
@@ -95,9 +97,13 @@ installWind();
 installRewards();
 installTools();
 installSpawners();
+installShips();
+onPassport(openMenu);
 
 world.afterEvents.itemUse.subscribe(({ source, itemStack }) => {
-  if (itemStack?.typeId === MENU_ITEM && ready) openPassport(source);
+  if (!ready) return;
+  if (itemStack?.typeId === MENU_ITEM) openPassport(source);
+  else shipItem(source, itemStack?.typeId);
 });
 
 /* ---------- players ---------- */
@@ -152,6 +158,7 @@ world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
 world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   forget(playerId);
   forgetTrip(playerId);
+  forgetShip(playerId);
   forgetHud(playerId);
   forgetBoard(playerId);
   forgetAuto(playerId);
