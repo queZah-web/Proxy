@@ -47,7 +47,7 @@ const catOf = (l) => wares.get(l.i.i)?.cat ?? "";
 const TABS = [
   ["§fالكل", "textures/smp/blocks/chest", () => true],
   ["§bالمعادن", "textures/items/diamond", (l) => catOf(l) === "ores"],
-  ["§cالأسلحة والعُدد", "textures/items/diamond_sword", (l) => GEAR.has(catOf(l))],
+  ["§cالأسلحة والعدد", "textures/items/diamond_sword", (l) => GEAR.has(catOf(l))],
   ["§dالمسحور", "textures/items/book_enchanted", (l) => !!l.i.e],
   ["§eالأكل والزراعة", "textures/items/beef_cooked", (l) => ["food", "farming"].includes(catOf(l))],
   ["§6البلوكات", "textures/smp/blocks/stone_bricks", (l) => BLOCKS.has(catOf(l))],
@@ -114,13 +114,13 @@ export function take(player, id, price) {
 /** @type {[number, string][]} */
 const STEPS = [[0.5, "§aبيع سريع"], [0.75, "§2سعر زين"], [1, "§eسعر المتجر"], [1.25, "§6سعر عالي"]];
 function offer(player, slot, item, up) {
-  const why = item ? cannotPack(item) : "الغرض تغيّر مكانه.";
+  const why = item ? cannotPack(item) : "الغرض تغير مكانه.";
   if (why) return no(player, why), up();
   const w = wares.get(item.typeId), full = w ? w.buy * item.amount : 0, was = JSON.stringify(pack(item));
   const c = new Chest("§0§lعرض بالمزاد").set(13, { icon: iconOf(item.typeId), amount: item.amount, name: `§f${pretty(item.typeId)}`, lore: [...(full ? [`سعر المتجر: ${coins(full)}`] : []), "§8زخرفة الدروع والتروس ما تنحفظ"] });
   const put = (price) => {
     const now = invOf(player).getItem(slot);
-    if (!now || JSON.stringify(pack(now)) !== was) no(player, "الغرض تغيّر مكانه.");
+    if (!now || JSON.stringify(pack(now)) !== was) no(player, "الغرض تغير مكانه.");
     else list(player, slot, now, price);
     return up();
   };
@@ -139,7 +139,7 @@ const told = new Map();
 export function list(player, slot, item, price) {
   if (closed(player, "auction")) return;
   if (shut(player)) return;
-  if (mineOf(player.id).length >= MAX_LISTINGS) return no(player, `الحد ${MAX_LISTINGS} عروض. رجّع واحد من «عروضي».`);
+  if (mineOf(player.id).length >= MAX_LISTINGS) return no(player, `الحد ${MAX_LISTINGS} عروض. رجع واحد من «عروضي».`);
   const why = cannotPack(item);
   if (why) return no(player, why);
   const now = Date.now(), id = now.toString(36) + Math.floor(Math.random() * 46656).toString(36), l = { s: player.id, p: price, t: now, e: now + LISTING_HOURS * 3600000, i: pack(item) };
@@ -182,6 +182,6 @@ export function endListing(id) {
   if (!l) return;
   l.e = 0;
   saveListing(id);
-  mail(l.s, `§6[المزاد] §cالإدارة أنهت عرضك §f${label(l)}§c. رجّعه من «عروضي».`);
+  mail(l.s, `§6[المزاد] §cالإدارة أنهت عرضك §f${label(l)}§c. رجعه من «عروضي».`);
 }
 export const openListings = () => [...listings].filter(([, l]) => !over(l)).map(([id, l]) => ({ id, text: `${label(l)}\n§8${seller(l)} - ${num(l.p)}`, icon: iconOf(l.i.i) }));

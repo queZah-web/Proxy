@@ -10,6 +10,7 @@ import argparse, json, os, sys
 from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, os.path.dirname(__file__))
 import flags as F
+import font as PX
 from build import NAME
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -29,7 +30,12 @@ def new(w, h, c=(0, 0, 0, 0)): return Image.new('RGBA', (w * K, h * K), c)
 
 
 def write(im, xy, text, size, fill, anchor='rm', shadow=True):
-    """xy and size in units; Arabic is shaped by raqm."""
+    """xy and size in units. Arabic is written with the pack's own pixel font, like everything the game writes."""
+    if size < 20:
+        k = K * (1.5 if size > 8 else 1); t = PX.render(text, k, fill[:3]); x, y = xy[0] * K, xy[1] * K
+        x -= {'r': t.width, 'm': t.width / 2, 'l': 0}[anchor[0]]; y -= t.height * .5
+        if shadow: im.alpha_composite(PX.render(text, k, (24, 18, 8) if fill[0] < 120 else (0, 0, 0)), (round(x + k), round(y + k)))
+        return im.alpha_composite(t, (round(x), round(y)))
     f = ImageFont.truetype(FONT if any(ord(c) > 0x600 for c in text) else LATIN, round(size * K))
     rtl = {'direction': 'rtl', 'language': 'ar'} if any(ord(c) > 0x600 for c in text) else {}
     d, (x, y) = ImageDraw.Draw(im), (xy[0] * K, xy[1] * K)
@@ -267,7 +273,7 @@ def passport():
         d.ellipse([(58 - r) * K, (150 - r * .6) * K, (58 + r) * K, (150 + r * .6) * K], outline=(214, 190, 140, 255), width=1)
     d.rectangle([0, 0, page.width, 17 * K], fill=(122, 26, 34)); d.line([0, 17 * K, page.width, 17 * K], fill=GOLD, width=5)
     write(page, (IDW / 2 - 4, 8), 'جواز سفر', 10, PALE, 'mm')
-    labels = [('الاسم', 'name'), ('الرتبة', 'role'), ('فلوسي', 'money'), ('خزينة الدولة', 'bank'), ('ترتيب الثروة', 'rank'), ('المواطنين', 'people'), ('قتل وموت', 'kd')]
+    labels = [('الاسم', 'name'), ('الرتبة', 'role'), ('فلوسي', 'money'), ('الخزينة', 'bank'), ('ترتيب الثروة', 'rank'), ('المواطنين', 'people'), ('قتل وموت', 'kd')]
     top, step = 87, 14
     for i, (t, _) in enumerate(labels):
         write(page, (IDW - 6, top + i * step + 5), t, 6.8, (120, 84, 44), shadow=False)
@@ -295,13 +301,13 @@ def passport():
     grid = at({'type': 'grid', 'grid_dimensions': [3, 4], 'grid_item_template': 'server_form.nations_tile', 'collection_name': 'form_buttons',
                'bindings': [{'binding_name': '#form_button_length', 'binding_name_override': '#maximum_grid_items'}]}, 5, 22, 174, 168, 2)
     kids += [{'grid': grid},
-             {'note': at({'type': 'label', 'text': '#form_text', 'bindings': [{'binding_name': '#form_text'}], 'localize': False, 'shadow': True, 'color': WHITE, 'text_alignment': 'center'}, 7, 191, 168, 20, 4)},
+             {'note': at({'type': 'label', 'text': '#form_text', 'bindings': [{'binding_name': '#form_text'}], 'localize': False, 'shadow': True, 'color': WHITE, 'text_alignment': 'center', 'font_scale_factor': 0.8}, 7, 191, 168, 20, 4)},
              {'close@common.close_button': {'anchor_from': 'top_right', 'anchor_to': 'top_right', 'offset': [-7, 6], 'layer': 30}}]
     screen = {'type': 'panel', 'size': [PW, PH], 'layer': 2, 'controls': kids}
     tile = {'type': 'panel', 'size': [58, 42], 'controls': [
         {'press': button([56, 40], 'tile', 'tile_on')},
         {'icon': picture([16, 16], anchor_from='top_middle', anchor_to='top_middle', offset=[0, 4])},
-        {'text': caption(anchor_from='top_middle', anchor_to='top_middle', offset=[0, 21], size=[54, 'default'], text_alignment='center')}]}
+        {'text': caption(anchor_from='top_middle', anchor_to='top_middle', offset=[0, 21], size=[54, 'default'], text_alignment='center', font_scale_factor=0.8)}]}
     return screen, tile
 
 

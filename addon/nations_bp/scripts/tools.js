@@ -55,7 +55,7 @@ function digAll(player, at, blocks, smelt) {
   let used = 0;
   for (const b of blocks) {
     if (wear && wear.damage + used >= wear.maxDurability - 1) {
-      no(player, "عدتك راح تنكسر، صلّحها!");
+      no(player, "عدتك راح تنكسر، صلحها!");
       break;
     }
     if (denyBuild(player, b.x, b.z)) continue;
@@ -182,7 +182,7 @@ const leftOf = (d, key) => {
 /** As in the owner's add-on: the tool, and right under it a pane that says and switches its state. */
 export function openTools(player) {
   if (closed(player, "tools")) return;
-  const p = rec(player), d = (p.dig ??= {}), again = () => openTools(player), c = new Chest("§0§lعُدد التعدين");
+  const p = rec(player), d = (p.dig ??= {}), again = () => openTools(player), c = new Chest("§0§lعدد التعدين");
   const flip = (key, name) => () => {
     if (d[key]) delete d[key];
     else d[key] = true;

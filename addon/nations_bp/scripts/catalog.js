@@ -1011,7 +1011,7 @@ export const CATALOG = [
     ["shield", 500, 25, "*", "ترس"],
     ["wind_charge", 135, 10, "textures/items/wind_charge", "كرة ريح"],
   ]],
-  ["tools", "§fالعُدد", "minecraft:diamond_pickaxe", [
+  ["tools", "§fالعدد", "minecraft:diamond_pickaxe", [
     ["wooden_pickaxe", 90, 7, "textures/items/wood_pickaxe", "معول خشب"],
     ["wooden_axe", 90, 7, "textures/items/wood_axe", "فأس خشب"],
     ["wooden_shovel", 30, 3, "textures/items/wood_shovel", "مجرفة خشب"],

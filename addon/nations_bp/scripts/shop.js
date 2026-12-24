@@ -204,7 +204,7 @@ export function gearWorth(item) {
 export function sellSlot(player, slot, item, up = () => {}) {
   if (closed(player, "sell")) return;
   if (shut(player)) return;
-  if (!item) return no(player, "الغرض تغيّر مكانه."), up();
+  if (!item) return no(player, "الغرض تغير مكانه."), up();
   const w = wares.get(item.typeId);
   if (w?.sell && isPlain(item)) {
     invOf(player).setItem(slot, undefined);
@@ -219,7 +219,7 @@ export function sellSlot(player, slot, item, up = () => {}) {
     .set(13, { icon: iconOf(item.typeId), name: `§f${name}`, lore: [coins(value), ...(enchantsOf(item).length ? ["§eالسحر ما ينحسب، بالمزاد تبيعه أغلى"] : [])] })
     .set(29, { icon: "textures/smp/pane_lime", name: "§a§lنعم، بيعه", run: () => {
       const now = invOf(player).getItem(slot);
-      if (!now || now.typeId !== item.typeId || now.nameTag !== item.nameTag || gearWorth(now) !== value) no(player, "الغرض تغيّر مكانه.");
+      if (!now || now.typeId !== item.typeId || now.nameTag !== item.nameTag || gearWorth(now) !== value) no(player, "الغرض تغير مكانه.");
       else if (!shut(player)) {
         invOf(player).setItem(slot, undefined);
         cash(player, earn(player, value), `بيع §f${name}`);

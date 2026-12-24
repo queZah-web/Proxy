@@ -42,6 +42,8 @@ export function spec(text, turn = 0) {
   else if (name === "chiseled_bookshelf") Object.assign(s, { direction: "swne".indexOf(dir ?? "s"), books_stored: 45 });
   else if (/candle$/.test(name)) Object.assign(s, { candles: 2, lit: true });
   else if (name === "campfire" || name === "soul_campfire") Object.assign(s, { extinguished: false, "minecraft:cardinal_direction": NAME[dir ?? "s"] });
+  else if (name === "end_portal_frame") Object.assign(s, { end_portal_eye_bit: flags.includes("!"), "minecraft:cardinal_direction": NAME[dir ?? "s"] });
+  else if (name === "chorus_flower") s.age = 5; // full grown
   else if (dir) s["minecraft:cardinal_direction"] = NAME[dir];
   if (m[3]) s.pillar_axis = turn % 2 ? (m[3] === "x" ? "z" : "x") : m[3];
   if (m[4]) {

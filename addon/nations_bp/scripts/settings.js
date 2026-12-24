@@ -10,10 +10,10 @@ export const SWITCHES = [
   ["shop", "المتجر", "textures/items/emerald"],
   ["sell", "بيع الأغراض", "textures/items/gold_ingot"],
   ["auction", "المزاد", "textures/items/name_tag"],
-  ["gear", "العُدد المطورة والتطوير", "textures/items/netherite_chestplate"],
+  ["gear", "العدد المطورة والتطوير", "textures/items/netherite_chestplate"],
   ["pay", "تحويل الفلوس", "textures/items/paper"],
   ["gens", "السبونرات", "textures/smp/spawners/zombie"],
-  ["tools", "عُدد التعدين", "textures/items/diamond_pickaxe"],
+  ["tools", "عدد التعدين", "textures/items/diamond_pickaxe"],
   ["daily", "الجائزة اليومية", "textures/items/gold_nugget"],
   ["kits", "الأطقم المجانية", "textures/items/iron_sword"],
   ["crates", "صناديق الحظ", "textures/smp/blocks/purple_shulker_box"],
@@ -27,8 +27,15 @@ export const SWITCHES = [
   ["light", "برج النور", "textures/items/diamond"],
   ["dark", "برج الظلام", "textures/items/netherite_ingot"],
   ["flags", "بناء العلم العملاق", "textures/nations/globe"],
+  ["end", "بوابة الإيند باللوبي", "textures/items/ender_eye"],
+  ["ends", "باقي بوابات الإيند بالعالم", "textures/items/ender_pearl"],
 ];
-export const isOff = (key) => !!meta.off?.[key];
+/** These stay shut until an admin opens them. */
+const SHUT = new Set(["end", "ends"]);
+export const isOff = (key) => !!(meta.off?.[key] ?? SHUT.has(key));
+/** Told whenever a switch moved. @type {(() => any)[]} */
+const watchers = [];
+export const onSwitch = (fn) => watchers.push(fn);
 /** First line of whatever a switch covers: true, and the player is told, when it is off. */
 export function closed(player, key) {
   if (!isOff(key)) return false;
@@ -38,6 +45,7 @@ export function closed(player, key) {
 export function flip(key) {
   meta.off = { ...meta.off, [key]: isOff(key) ? 0 : 1 };
   saveMeta();
+  for (const fn of watchers) fn();
 }
 
 /** The numbers, by page: [key, name, lowest, highest, unit]. @type {[string, string, [string, string, number, number, string][]][]} */
@@ -108,4 +116,5 @@ export function resetAll() {
   meta.off = {};
   reprice();
   saveMeta();
+  for (const fn of watchers) fn();
 }

@@ -3,13 +3,15 @@
 with the texts the scripts really sent, and checks that every value lands in its row.
 
   DUMP=<dir> node --import ./tests/mock/hooks.mjs tests/run.mjs   # writes <dir>/ui.json
-  python3 tests/ui_preview.py <dir>/ui.json <out.png> <vanilla resource_pack> <arabic .ttf>
+  python3 tests/ui_preview.py <dir>/ui.json <out.png> <vanilla resource_pack>
 
-It is a stand-in for the game's renderer: positions and pictures are exact, the font is not."""
+It is a stand-in for the game's renderer: positions, pictures and letters are the pack's own, the spacing of the letters is close."""
 import json, os, re, sys
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); RP = f'{ROOT}/addon/nations_rp'
-data, dest, vanilla, font = json.load(open(sys.argv[1])), sys.argv[2], sys.argv[3], sys.argv[4]
+sys.path.insert(0, f'{ROOT}/tools')
+import font as PX
+data, dest, vanilla = json.load(open(sys.argv[1])), sys.argv[2], sys.argv[3]
 K = 4
 
 
@@ -38,18 +40,22 @@ def picture(tex):
 
 
 COL = {'n': (180, 104, 77), '6': (255, 170, 0), '7': (170, 170, 170), 'a': (85, 255, 85), 'c': (255, 85, 85), 'e': (255, 255, 85), 'f': (255, 255, 255)}
-def label(im, x, y, w, text, colour, align, shadow):
-    d, c = ImageDraw.Draw(im), tuple(round(v * 255) for v in colour)
-    for i, line in enumerate(text.split('\n')):
+def label(im, x, y, w, text, colour, align, shadow, scale=1.0):
+    c = tuple(round(v * 255) for v in colour)
+    rows = []
+    for line in text.split('\n'):  # long lines break at a space, as in the game
+        rows.append('')
+        for word in line.split(' '):
+            if rows[-1] and PX.width(re.sub('§.', '', rows[-1] + ' ' + word), scale) > w: rows.append(word)
+            else: rows[-1] += (' ' if rows[-1] else '') + word
+    for i, line in enumerate(rows):
         for m in re.findall('§(.)', line): c = COL.get(m, c)
         line = re.sub('§.', '', line).strip(); line = re.sub('[\ue000-\uf8ff]', '', line)
-        ar = any('\u0600' <= ch <= '\u06ff' for ch in line)
-        f = ImageFont.truetype(font if ar and not re.search('[!-~]', line) else '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 7 * K if ar else 27)
-        px = x * K if align == 'left' else (x + w / 2) * K if align == 'center' else (x + w) * K
-        kw = {'direction': 'rtl', 'language': 'ar'} if ar else {}
-        a = {'left': 'l', 'center': 'm', 'right': 'r'}[align] + 'm'
-        if shadow: d.text((px + 3, (y + 5 + i * 10) * K + 3), line, font=f, fill=(0, 0, 0, 160), anchor=a, **kw)
-        d.text((px, (y + 5 + i * 10) * K), line, font=f, fill=c, anchor=a, **kw)
+        ink, black = PX.render(line, K * scale, c), PX.render(line, K * scale, (24, 24, 24)); k = round(K * .9)
+        px = x * K if align == 'left' else (x + w / 2) * K - ink.width / 2 if align == 'center' else (x + w) * K - ink.width
+        at = (round(px), round((y - 1.5 + i * 10 * scale) * K))
+        if shadow: im.alpha_composite(black, (max(0, at[0] + k), max(0, at[1] + k)))
+        im.alpha_composite(ink, (max(0, at[0]), max(0, at[1])))
 
 
 def paste(im, p, x, y, w, h):
@@ -80,7 +86,7 @@ def draw(im, node, x, y, env, out):
     if node.get('type') == 'image': paste(im, picture(node['texture']), x, y, *size)
     if node.get('type') == 'label':
         t = env.get('text', '') if node['text'] != '#form_text' else env['form_text']; out.append(re.sub('§.', '', t).strip())
-        label(im, x, y, size[0], t, node['color'], node.get('text_alignment', 'left'), node.get('shadow'))
+        label(im, x, y, size[0], t, node['color'], node.get('text_alignment', 'left'), node.get('shadow'), node.get('font_scale_factor', 1.0))
     for kid in sorted(node.get('controls', []), key=lambda k: next(iter(k.values())).get('layer', 0)):
         (name, k), = kid.items()
         if '@' in name or k.get('type') == 'grid' or name == 'list': continue
@@ -99,8 +105,7 @@ def text(im, x, y, w, t, base, align, scale=1.0, step=9.4):
             else: runs += [(q, c) for q in re.split('([\u0600-\u06ff][\u0600-\u06ff ،]*)', part) if q]
         def piece(p):
             if '\ue300' <= p[0] <= '\ue3ff': g = ord(p[0]) - 0xe300; return GLYPH.crop((g % 16 * 16, g // 16 * 16, g % 16 * 16 + 16, g // 16 * 16 + 16)).resize((15 * K, 15 * K), 0), 14
-            ar = any('\u0600' <= ch <= '\u06ff' for ch in p); f = ImageFont.truetype(font if ar else '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', round((6.6 if ar else 6.7) * K * scale))
-            kw = {'direction': 'rtl', 'language': 'ar'} if ar else {}; return (f, kw), f.getlength(p, **kw) / K
+            return p, PX.width(p, scale)
         got = [(p, c, *piece(p)) for p, c in runs]; total = sum(g[3] for g in got)
         # a line that starts with a flag runs from the left, as the owner's screenshot shows
         px = x if align == 'left' else x + (w - total) / 2 if align == 'center' else x + w - total
@@ -108,7 +113,8 @@ def text(im, x, y, w, t, base, align, scale=1.0, step=9.4):
         for p, c, how, wide in got:
             if isinstance(how, Image.Image): im.alpha_composite(how, (round(px * K), round((cy - 7.5) * K)))
             else:
-                for off, col in ((3, (0, 0, 0)), (0, c)): d.text((px * K + off, cy * K + off), p, font=how[0], fill=col, anchor='lm', **how[1])
+                for off, col in ((round(K * .9 * scale), (24, 24, 24)), (0, c)):
+                    t = PX.render(p, K * scale, col); im.alpha_composite(t, (max(0, round(px * K + off)), max(0, round(cy * K + off - t.height * .5))))
             px += wide
 
 
@@ -183,7 +189,7 @@ def form_shot(f, kind):
     if kind == 'pass':
         for i, b in enumerate(f['buttons']):
             x, y = 5 + i % 3 * 58 + 1, 22 + i // 3 * 42 + 1
-            paste(im, picture('textures/nations/ui/tile'), x, y, 56, 40); paste(im, picture(b['icon']), x + 20, y + 3, 16, 16); label(im, x, y + 20, 56, b['t'], (1, 1, 1), 'center', True)
+            paste(im, picture('textures/nations/ui/tile'), x, y, 56, 40); paste(im, picture(b['icon']), x + 20, y + 3, 16, 16); label(im, x, y + 20, 56, b['t'], (1, 1, 1), 'center', True, 0.8)
     else:
         for i, b in enumerate(f['buttons'][:6]):
             y = 32 + i * 29

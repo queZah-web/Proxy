@@ -6,6 +6,7 @@ import { NATIONS, ARENAS, HUB_RADIUS, LOBBY_HALF, COURT } from "./config.js";
 import * as A from "./arch.js";
 import * as D from "./decor.js";
 import { drawPortals } from "./court.js";
+import { drawEndHall } from "./endhall.js";
 const { TILE, TREE, noise, toro, bench, bed, pond, grove, torii, pagoda, bridge, eaves, irimoya, stairRing, house, blob, petals, meadow } = A;
 
 export const HUB = HUB_RADIUS;
@@ -563,6 +564,7 @@ export function drawHub(p) {
   // walls and bridges went through a few plants
   for (const x of [-26, -14]) p.box(x, 1, 100, x, 16, 100, "air", ["minecraft:bamboo"]);
   for (const [x, z] of [[86, -11], [89, -9], [91, 10]]) p.box(x, 1, z, x, 1, z, "air", ["minecraft:waterlily"]);
+  drawEndHall(p);
   drawButton(p);
   drawBoards(p);
   drawLimit(p);

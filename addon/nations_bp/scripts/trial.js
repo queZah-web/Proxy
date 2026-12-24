@@ -17,7 +17,7 @@ import { iconOf } from "./prices.js";
 import { make, give, giveStack, pretty, coins, roman, invOf } from "./items.js";
 
 const TAG = "nations_trial";
-const AR_MOB = { zombie: "زومبي", husk: "زومبي الصحراء", zombie_villager_v2: "قروي زومبي", skeleton: "هيكل", stray: "هيكل الجليد", bogged: "هيكل المستنقع", parched: "هيكل العطش", creeper: "كريبر", vindicator: "حامل الفأس", pillager: "نهّاب", witch: "ساحرة", wither_skeleton: "هيكل الويذر", blaze: "بليز", ravager: "المدمّر" };
+const AR_MOB = { zombie: "زومبي", husk: "زومبي الصحراء", zombie_villager_v2: "قروي زومبي", skeleton: "هيكل", stray: "هيكل الجليد", bogged: "هيكل المستنقع", parched: "هيكل العطش", creeper: "كريبر", vindicator: "حامل الفأس", pillager: "نهاب", witch: "ساحرة", wither_skeleton: "هيكل الويذر", blaze: "بليز", ravager: "المدمر" };
 /** What lives on each storey, and who waits at its end. None of them breaks blocks, splits or turns into something else. */
 const LIFE = [
   { mobs: ["zombie", "zombie", "zombie_villager_v2"], boss: "husk" },
@@ -325,7 +325,7 @@ export function leave(player) {
 function nextWave(player) {
   const s = inside.get(player.id);
   if (!s) return leave(player);
-  if (s.state !== "clear") return no(player, "صفّي الطابق أول، وبعدها تعبر.");
+  if (s.state !== "clear") return no(player, "صفي الطابق أول، وبعدها تعبر.");
   if (s.wave >= WAVES) {
     say(player, "§aوصلت لقمة البرج! مبروك");
     return leave(player);
@@ -385,15 +385,15 @@ export function openTower(player, T) {
   const again = () => openTower(player, T), p = rec(player), at = waveOf(p, T.id), done = at >= WAVES, teams = teamsFor(player, T), c = new Chest(`§0§l${T.name}`);
   c.set(4, { icon: iconOf(T.soft ? "minecraft:diamond" : "minecraft:netherite_ingot"), green: true, name: `${T.c}§l${T.name}`, lore: [`وصلت: §e${at}/${WAVES}`, T.soft ? "§aكيب انفنتوري: ما تخسر أغراضك" : "§cبدون كيب: تموت = تطيح أغراضك", ...(T.soft ? [] : ["§6الجوائز ضعف برج النور"])] });
   c.set(20, { icon: "textures/items/diamond_sword", green: !done, name: done ? "§a§lخلصت البرج كله" : `§a§lابدأ الموجة ${at + 1}`, lore: done ? ["تكدر تساعد فريق من دولتك"] : [`§f${LOOKS[levelOf(at + 1)]}`, "تبدي من وين ما وصلت.", "أهل دولتك يكدرون ينضمون لك.", "§eاضغط للدخول"], run: () => (done ? again() : T.soft ? enter(player, T) : sure(player, T, again)) });
-  c.set(22, { icon: "textures/items/book_normal", name: "§e§lشلون يشتغل؟", lore: ["كل طابق موجة، وكل موجة أصعب.", "صفّي الوحوش حتى ينفتح الصندوق", "وتشتغل «الموجة التالية».", "كل 10 موجات زعيم وقاعة جديدة.", "إذا خسرت ترجع لنفس الموجة."] });
-  c.set(24, { icon: "textures/items/ender_pearl", amount: teams.length, green: teams.length > 0, name: "§b§lانضم لفريق دولتك", lore: [teams.length ? `${teams.length} فريق جوّا` : "§8ماكو فريق جوّا هسه"], run: () => (teams.length ? pickTeam(player, T, again) : again()) });
+  c.set(22, { icon: "textures/items/book_normal", name: "§e§lشلون يشتغل؟", lore: ["كل طابق موجة، وكل موجة أصعب.", "صفي الوحوش حتى ينفتح الصندوق", "وتشتغل «الموجة التالية».", "كل 10 موجات زعيم وقاعة جديدة.", "إذا خسرت ترجع لنفس الموجة."] });
+  c.set(24, { icon: "textures/items/ender_pearl", amount: teams.length, green: teams.length > 0, name: "§b§lانضم لفريق دولتك", lore: [teams.length ? `${teams.length} فريق جوا` : "§8ماكو فريق جوا هسه"], run: () => (teams.length ? pickTeam(player, T, again) : again()) });
   c.set(30, { icon: "textures/items/gold_ingot", name: "§6§lالجوائز", lore: ["كل موجة وجائزتها", "§eاضغط للعرض"], run: () => prizes(player, T, Math.min(1, Math.floor(at / 50)), again) });
   c.set(32, { icon: "textures/nations/globe", name: "§d§lترتيب الدول", lore: ranking(T).map(({ n, best, name }, i) => `§e#${i + 1} ${n.glyph} ${n.c}${n.name} §f${best}${name ? ` §8${name}` : ""}`), run: again });
   return c.set(49, close).glass().show(player);
 }
 export const ranking = (T) => NATIONS.map((n) => ({ n, ...nationBest(n.id, T.id) })).sort((a, b) => b.best - a.best);
 function sure(player, T, up) {
-  return new Chest("§0§lمتأكد؟").set(13, { icon: "textures/items/netherite_sword", name: "§c§lبرج الظلام بدون كيب", lore: ["إذا متت تطيح كل أغراضك جوّا", "وما تكدر تطلع بنص الموجة."] })
+  return new Chest("§0§lمتأكد؟").set(13, { icon: "textures/items/netherite_sword", name: "§c§lبرج الظلام بدون كيب", lore: ["إذا متت تطيح كل أغراضك جوا", "وما تكدر تطلع بنص الموجة."] })
     .set(29, { icon: "textures/smp/pane_lime", name: "§a§lادخل", run: () => enter(player, T) }).set(33, { icon: "textures/smp/pane_red", name: "§c§lرجوع", run: up }).glass().show(player);
 }
 function pickTeam(player, T, up) {

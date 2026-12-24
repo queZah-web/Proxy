@@ -168,7 +168,7 @@ function page(player, w, sel) {
     c.set(18 + row * 9 + Math.floor((9 - n) / 2) + (i % 9), {
       icon: "textures/items/book_enchanted", amount: cur, green: cur > min, name: `${cur ? "§a" : "§d"}${pretty(e.id)}${cur ? ` ${roman(cur)}` : ""}`,
       lore: [`§b${AR[e.id]}`, ...Array.from({ length: top }, (_, k) => k + 1).filter((l) => l > min && l <= top).map((l) => `${roman(l)}: ${coins(levelCost(e.id, l) - (min ? levelCost(e.id, min) : 0))}`),
-        ...(rival.length && !cur ? [`§6يبدّل ${rival.map((o) => AR[o.id]).join(" و")}`] : []), min >= top ? "§8كامل" : cur >= top ? "§cاضغط للإزالة" : `§eاضغط للمستوى ${roman(to)}`],
+        ...(rival.length && !cur ? [`§6يبدل ${rival.map((o) => AR[o.id]).join(" و")}`] : []), min >= top ? "§8كامل" : cur >= top ? "§cاضغط للإزالة" : `§eاضغط للمستوى ${roman(to)}`],
       run: () => {
         if (min >= top) return again(sel);
         const s = { ...sel };
@@ -198,11 +198,11 @@ function page(player, w, sel) {
   }
   const idle = held && !Object.keys(sel).length;
   c.set(45, back(w.up)).set(47, purse(player)).set(53, close);
-  c.set(49, { icon: `${PANE}${idle ? "gray" : money >= total ? "lime" : "red"}`, name: idle ? "§7اختار تطوير أول" : held ? "§a§lطوّر" : "§a§lشراء", lore: [coins(total), ...(idle ? [] : [money >= total ? "§eاضغط للتأكيد" : `§cناقصك ${coins(total - money, "c")}`])], run: () => {
+  c.set(49, { icon: `${PANE}${idle ? "gray" : money >= total ? "lime" : "red"}`, name: idle ? "§7اختار تطوير أول" : held ? "§a§lطور" : "§a§lشراء", lore: [coins(total), ...(idle ? [] : [money >= total ? "§eاضغط للتأكيد" : `§cناقصك ${coins(total - money, "c")}`])], run: () => {
     if (!idle && pay(player, w, sel, total, name)) return w.up();
     return again(sel);
   } });
-  if (!held) c.set(51, { icon: iconOf("minecraft:anvil"), name: "§b§lطوّر اللي بإيدي", lore: ["تدفع الفرق بس"], run: () => openHand(player, () => again(sel)) });
+  if (!held) c.set(51, { icon: iconOf("minecraft:anvil"), name: "§b§lطور اللي بإيدي", lore: ["تدفع الفرق بس"], run: () => openHand(player, () => again(sel)) });
   return c.show(player);
 }
 
@@ -210,7 +210,7 @@ function page(player, w, sel) {
 function pay(player, w, sel, total, name) {
   if (shut(player)) return false;
   const inv = invOf(player), held = w.slot !== undefined, now = held ? inv.getItem(w.slot) : undefined;
-  if (held && (!now || JSON.stringify(pack(now)) !== w.was)) return no(player, "الغرض تغيّر مكانه."), false;
+  if (held && (!now || JSON.stringify(pack(now)) !== w.was)) return no(player, "الغرض تغير مكانه."), false;
   if (!held && !inv.emptySlotsCount) return no(player, "حقيبتك ممتلئة."), false;
   if (rec(player).money < total) return charge(player, total);
   const made = forge(player, now ?? w.item, sel);
@@ -233,7 +233,7 @@ const KINDS = [["iron", "§fحديد"], ["diamond", "§bألماس"], ["netherit
 export function openGear(player, up, kind = "diamond") {
   if (closed(player, "gear")) return;
   if (shut(player)) return;
-  const again = (k = kind) => openGear(player, up, k), c = new Chest("§0§lالعُدد والدروع المطورة"), word = KINDS.find(([k]) => k === kind)?.[1] ?? "";
+  const again = (k = kind) => openGear(player, up, k), c = new Chest("§0§lالعدد والدروع المطورة"), word = KINDS.find(([k]) => k === kind)?.[1] ?? "";
   KINDS.forEach(([k, name], i) => c.set(3 + i, { icon: iconOf(`minecraft:${k}_chestplate`), name: `§l${name}`, green: k === kind, lore: [k === kind ? "§aمختار" : "§eاضغط للعرض"], run: () => again(k) }));
   const put = (at, id) => {
     const w = wares.get(id);
@@ -245,7 +245,7 @@ export function openGear(player, up, kind = "diamond") {
   ONE.forEach((p, i) => put(28 + i + (i > 2 ? 1 : 0), `minecraft:${p}`));
   const parts = ARMOUR.map((p) => `minecraft:${kind}_${p}`), total = parts.reduce((s, id) => s + fullCost(id), 0);
   c.set(16, { icon: iconOf(parts[1]), amount: 4, green: true, name: `§a§lطقم كامل مطور - ${word}`, lore: ["الأربع قطع بأقوى تطوير", coins(total), rec(player).money >= total ? "§eاضغط للشراء" : "§cفلوسك ما تكفي"], run: () => sure(player, parts, total, word, again) });
-  c.set(40, { icon: iconOf("minecraft:anvil"), name: "§b§lطوّر اللي بإيدي", lore: ["يضيف أو يرقّي التطويرات", "على الغرض اللي ماسكه،", "وتدفع الفرق بس."], run: () => openHand(player, again) });
+  c.set(40, { icon: iconOf("minecraft:anvil"), name: "§b§lطور اللي بإيدي", lore: ["يضيف أو يرقي التطويرات", "على الغرض اللي ماسكه،", "وتدفع الفرق بس."], run: () => openHand(player, again) });
   if (up) c.set(45, back(up));
   return c.set(49, purse(player)).set(53, close).show(player);
 }

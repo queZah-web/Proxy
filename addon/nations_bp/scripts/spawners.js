@@ -58,7 +58,7 @@ export function openGen(player, key, block) {
     if (!Object.keys(g.s).length && !g.x) g.u = 0;
   };
   const c = new Chest(`§0§l${k.name}`);
-  c.set(4, { icon: k.icon, amount: g.n, name: `§f§l${k.name} x${g.n}`, lore: [`بالساعة: §f${num(k.rate * g.n)}`, `المخزن: §f${Math.floor((g.u / cap) * 100)}%`, `يشتغل ${GEN_HOURS} ساعة وبعدها يوگف`, "لحد ما تفرّغه، حتى لو انت مو متصل."] });
+  c.set(4, { icon: k.icon, amount: g.n, name: `§f§l${k.name} x${g.n}`, lore: [`بالساعة: §f${num(k.rate * g.n)}`, `المخزن: §f${Math.floor((g.u / cap) * 100)}%`, `يشتغل ${GEN_HOURS} ساعة وبعدها يوگف`, "لحد ما تفرغه، حتى لو انت مو متصل."] });
   Object.entries(g.s).slice(0, 27).forEach(([id, n], i) => c.set(9 + i, { icon: iconOf(id), amount: n, name: `§f${pretty(id)}`, lore: [`العدد: §f${num(n)}`, coins(n * (wares.get(id)?.sell ?? 0)), "§eاضغط لأخذه"], run: () => {
     const got = here() ? Math.min(g.s[id] ?? 0, room(player, id)) : 0;
     if (!got) no(player, "حقيبتك ممتلئة.");

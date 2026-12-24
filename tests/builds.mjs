@@ -14,7 +14,7 @@ for (const id of process.argv.length > 2 ? process.argv.slice(2) : SITES) {
     if (k === undefined) { BlockPermutation.resolve(o.t.id, o.t.states); num.set(o.t.key, (k = ids.length)); ids.push(o.t); }
     const air = o.t.id === "minecraft:air";
     if (air && (o.b[0] - o.a[0]) * (o.b[2] - o.a[2]) > 4000) continue;
-    if (o.a[1] < -8) continue;
+    if (o.a[1] < -30) continue;
     for (let x = o.a[0]; x <= o.b[0]; x++) for (let z = o.a[2]; z <= o.b[2]; z++) for (let y = o.a[1]; y <= o.b[1]; y++) {
       const c = K(x, y, z);
       if (o.only) { const cur = m.get(c); if (!o.only.includes(cur === undefined ? "minecraft:air" : ids[cur].id)) continue; }
@@ -50,6 +50,14 @@ for (const id of process.argv.length > 2 ? process.argv.slice(2) : SITES) {
     const goals = id === "hub" ? { "soft floor": [-68, 70], "hard floor": [68, 70], "soft seats": [-44, 68], "hard seats": [44, 68], "seats far side": [-68, 44], keep: [0, -64], "castle pagoda": [-19, -55], "lake pagoda": [68, -11], "torii bridge": [90, 0], "tea house": [-56, -17], "garden pagoda": [-85, -14], "village hall": [-68, -86], well: [-60, -56], shrine: [68, -85], "bamboo shrine": [20, 72], ...Object.fromEntries(NATIONS.map((n) => { const g = gateOf(n); return ["gate " + n.id, [g.x + Math.sign(g.x) * (n.gz ? 0 : 3), g.z + n.gz * 3]]; })) } : id === "towers" ? { "light door": [-33, -136], "dark door": [33, -136], "light stand": [-33, -123], "avenue end": [0, -188] } : { "way in": [0, 9], back: [-2, -8], "table side": [6, 3] };
     for (const [name, [x, z]] of Object.entries(goals)) if (!seen.has(x + "," + z)) say(`cannot walk to ${name}`, x, 0, z);
     if (id === "hub") { const h = seen.get("-68,44"); if (!(h >= 7)) say(`seats are at height ${h}`, 0, 0, 0); if (process.env.WALK) console.log(Object.entries(goals).map(([k, v]) => k + "=" + seen.get(v.join())).join(" ")); }
+  }
+  if (id === "hub") { // down the stair to the portal; the lid on it and the shell hold
+    const seen = new Set(["0,18,0,1"]), todo = [[0, 18, 1]], air = (x, y, z) => { const b = at(x, y, z); return !b || /lantern$|chorus|end_rod|slab$|carpet$/.test(b.id); }, h = (x, y, z) => { const b = at(x, y, z); return !b ? 0 : /_slab$/.test(b.id) ? 0.5 : 1; };
+    let down = false;
+    while (todo.length) { const [x, z, y] = todo.pop(); if (Math.abs(x) <= 2 && z === 63 && y === -17) down = true; for (const [a, d] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (const u of [1, 0, -1]) { const X = x + a, Z = z + d, Y = y + u, k = `${X},${Z},0,${Y}`; if (seen.has(k) || Z < 17 || Z > 88 || Math.abs(X) > 24 || (Z < 20 && Y !== 1) || h(X, Y - 1, Z) < 1 || !air(X, Y, Z) || !air(X, Y + 1, Z)) continue; seen.add(k); todo.push([X, Z, Y]); } }
+    if (!down) say("cannot walk down to the End portal", 0, -17, 63);
+    for (let x = -1; x <= 1; x++) for (let z = 65; z <= 67; z++) if (!/obsidian/.test(at(x, -17, z)?.id)) say("the portal is not shut", x, -17, z);
+    for (let x = -21; x <= 21; x++) for (let z = 45; z <= 87; z++) if (Math.hypot(x, z - 66) < 21.5 && (!at(x, -4, z) || !at(x, -22, z))) say("hole in the hall", x, -4, z);
   }
   for (const [w, l] of problems) { bad += l.length; console.log(`${id}: ${w} x${l.length}: ${l.slice(0, 6).join(" ")}`); }
   console.log(`ok - ${id}: ${m.size} blocks, ${ids.length} kinds, ${p.ops.length} steps`);

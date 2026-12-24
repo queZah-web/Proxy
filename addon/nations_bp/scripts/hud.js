@@ -41,7 +41,7 @@ function hintFor(zone, owner, nat) {
   if (zone.kind === "arena") return zone.arena.soft ? "§aما تخسر أغراضك إذا متت" : "§cإذا متت تطيح أغراضك";
   if (zone.kind === "hub") return "§aمنطقة محمية";
   if (zone.kind === "open") return "§cبدون حماية: القتال والتكسير مسموح";
-  if (zone.kind === "capital") return "§7السبون محمي، ابنِ حوله";
+  if (zone.kind === "capital") return "§7السبون محمي، ابن حوله";
   if (!owner) return "§7تكدر تبني وتقاتل";
   return owner === nat ? "§aأرض دولتك" : "§7البناء لمواطنيها بس";
 }

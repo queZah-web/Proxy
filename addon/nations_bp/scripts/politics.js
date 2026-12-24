@@ -51,7 +51,7 @@ export const isFull = (id) => members(id).length >= C.MAX_MEMBERS;
 /** Every action returns "" when it worked, or the reason it did not. */
 export function join(player, id) {
   const p = rec(player);
-  if (p.nat) return "انت أصلاً بدولة، اطلع منها أول.";
+  if (p.nat) return "انت أصلا بدولة، اطلع منها أول.";
   const wait = p.left + C.SWITCH_HOURS * 60 * MIN - Date.now();
   if (wait > 0) return `لازم تنتظر ${Math.ceil(wait / (60 * MIN))} ساعة قبل ما تنضم لدولة ثانية.`;
   if (isFull(id)) return `هاي الدولة ممتلئة (${C.MAX_MEMBERS} لاعبين: رئيس و${C.MAX_MEMBERS - 1} مواطنين). اختار دولة ثانية.`;
@@ -113,7 +113,7 @@ export function setRole(id, pid, role) {
     }
     n.president = pid;
     saveNation(id);
-  } else if (n.president === pid) return "ما ينفع تنزّل الرئيس، انقل الرئاسة أول.";
+  } else if (n.president === pid) return "ما ينفع تنزل الرئيس، انقل الرئاسة أول.";
   p.role = role;
   savePlayer(pid);
   for (const o of online(id)) tag(o);
@@ -141,7 +141,7 @@ export const allied = (a, b) => !!a && !!b && a !== b && nations[a].allies.inclu
 export const friends = (a, b) => !!a && (a === b || allied(a, b));
 
 export function askAlly(a, b) {
-  if (a === b || allied(a, b)) return "انتو أصلاً حلفاء.";
+  if (a === b || allied(a, b)) return "انتو أصلا حلفاء.";
   if (atWar(a, b)) return "ما ينفع حلف وسط حرب بينكم.";
   const A = nations[a], B = nations[b];
   if (A.asks.includes(b)) {
@@ -184,8 +184,8 @@ const pair = (a, b) => [a, b].sort().join("|");
 export function declareWar(a, b) {
   if (meta.off?.wars) return "إعلان الحروب طافي من الإدارة.";
   if (a === b) return "ما ينفع تحارب دولتك.";
-  if (allied(a, b)) return "هاي دولة حليفة، أنهِ الحلف أول.";
-  if (warOf(a)) return "انتو أصلاً بحرب.";
+  if (allied(a, b)) return "هاي دولة حليفة، أنه الحلف أول.";
+  if (warOf(a)) return "انتو أصلا بحرب.";
   if (warOf(b)) return "هاي الدولة مشغولة بحرب ثانية.";
   if (!online(b).length) return "ماكو أحد متصل من هاي الدولة، الحرب لازم تكون عادلة.";
   const rest = (meta.history[pair(a, b)] ?? 0) + C.WAR_COOLDOWN_MIN * MIN - Date.now();
@@ -261,13 +261,13 @@ export function claimHere(player) {
   const z = zoneAt(Math.floor(l.x), Math.floor(l.z), player.dimension.id);
   if (z.kind !== "sector") return "لازم توگف بالأراضي الحرة، وهي ورا حدود الدول.";
   const owner = claims[z.sector];
-  if (owner === id) return "هذا القطاع إلكم أصلاً.";
+  if (owner === id) return "هذا القطاع إلكم أصلا.";
   if (owner) return "هذا القطاع محجوز، تكدر تحتله بالحرب فقط.";
   if (sectorsOf(id).length >= maxSectors(id)) return `وصلتوا الحد (${maxSectors(id)}). كل ما زاد عدد مواطنيكم زاد الحد.`;
   if (!treasury(id, -C.SECTOR_COST)) return `الخزينة تحتاج $${commas(C.SECTOR_COST)}`;
   claims[z.sector] = id;
   saveClaims();
-  news(`${title(id)} §7ضمّت قطاع جديد §8[${z.sector}]`);
+  news(`${title(id)} §7ضمت قطاع جديد §8[${z.sector}]`);
   return "";
 }
 export function dropSector(key) {

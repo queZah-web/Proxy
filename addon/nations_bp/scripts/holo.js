@@ -14,6 +14,7 @@ import { BOARD } from "./nations.js";
 import { STAND } from "./tower.js";
 import { ranking, waveOf } from "./trial.js";
 import { isOff } from "./settings.js";
+import { HALL } from "./endhall.js";
 
 const HOLO = "nations:hologram";
 const RANK = ["§6", "§f", "§n"];
@@ -35,6 +36,7 @@ const towerText = (T) => {
   const top = ranking(T)[0];
   return `${ICON.star} ${T.c}§l${T.name}§r ${ICON.star}\n§f${WAVES} موجة §8| ${T.soft ? "§aأغراضك تبقى وياك" : "§cتموت = تطيح أغراضك"}\n${top.best ? `§7الأعلى: ${top.n.glyph} ${top.n.c}${top.n.name} §e${top.best} §8${cut(top.name)}` : "§7ماكو أحد صعد بعد"}\n${isOff(T.id) ? "§cمغلق هسه" : "§eاضغط الزر للدخول"}`;
 };
+const endText = () => `${ICON.star} §d§lبوابة الإيند§r ${ICON.star}\n${isOff("end") ? "§cمغلقة هسه\n§7تنفتح من الإدارة بس" : "§aمفتوحة\n§eادخل البوابة"}`;
 const wildText = () => `${ICON.globe} §b§lالانتقال العشوائي§r ${ICON.globe}\n§fاضغط الزر وتنتقل لمكان عشوائي بالعالم\n§eاجمع موارد قبل ما تختار دولتك\n§7الرجوع: الجواز أو §f/hub`;
 
 /** @type {{tag: string, site: string, at: () => {x: number, y: number, z: number}, text: () => string}[]} */
@@ -42,6 +44,8 @@ const TEXTS = [
   { tag: "h_wild", site: "hub", at: () => spot("hub", 0, 4.6, 0), text: wildText },
   { tag: "h_rich", site: "hub", at: () => spot("hub", BOARDS[0][0], 5.4, BOARDS[0][1]), text: richText },
   { tag: "h_wave", site: "hub", at: () => spot("hub", BOARDS[1][0], 5.4, BOARDS[1][1]), text: waveText },
+  { tag: "h_end", site: "hub", at: () => spot("hub", 0, 2.4, 22), text: endText },
+  { tag: "h_end2", site: "hub", at: () => spot("hub", HALL.x, HALL.portal + 2.6, HALL.z), text: endText },
   ...TOWERS.map((T) => ({ tag: `h_${T.id}`, site: "towers", at: () => spot("hub", T.x + STAND.x, 6.6, T.z + STAND.z), text: () => towerText(T) })),
   ...NATIONS.map((n) => ({ tag: `h_${n.id}`, site: n.id, at: () => { const [x, z] = new Plan(n.x, 0, n.z, n.turn).xz(BOARD.x, BOARD.z); return spot(n.id, x, 4.4, z); }, text: () => nationText(n) })),
 ];
@@ -49,7 +53,7 @@ const spot = (site, x, y, z) => ({ x: x + 0.5, y: meta.sites[site].y + y, z: z +
 
 /** Exactly one floating text at its place, whatever happened to it. */
 function keep(h) {
-  if (!siteReady(h.site) || (meta.extras ?? 0) < 2) return;
+  if (!siteReady(h.site) || (meta.extras ?? 0) < 3) return;
   const dim = world.getDimension(OVERWORLD), at = h.at();
   if (!dim.isChunkLoaded(at)) return;
   const near = dim.getEntities({ type: HOLO, location: at, maxDistance: 3 }), mine = near.filter((e) => e.hasTag(h.tag));

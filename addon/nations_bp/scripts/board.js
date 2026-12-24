@@ -60,7 +60,7 @@ function values(p) {
   ];
 }
 /** The panel is as wide as its money needs: a..d in ui.py. */
-const widthOf = (p) => (p.aside ? "efgh" : "abcd")[Math.min(3, Math.max(0, Math.ceil((Math.max(commas(p.money).length, p.nat ? commas(nations[p.nat].treasury).length : 0) - 9) / 3)))];
+const widthOf = (p) => (p.aside ? "efgh" : "abcd")[Math.min(3, Math.max(0, Math.ceil((Math.max(commas(p.money).length, p.nat ? commas(nations[p.nat].treasury).length : 0) - 7) / 3)))];
 
 /** @type {Map<string, {text: string, at: number}>} */
 const sent = new Map();

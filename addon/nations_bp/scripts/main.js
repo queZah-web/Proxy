@@ -15,6 +15,7 @@ import { openOpr } from "./opr.js";
 import { applySettings } from "./settings.js";
 import { installTrial, strayGuest } from "./trial.js";
 import { installHolograms } from "./holo.js";
+import { installEnder, syncSeal, guardEnd, forgetEnder } from "./ender.js";
 import { openMenu, pickNation, transfer, pay, richest } from "./ui.js";
 import { openShop, openSell, sellAll, sellHand, openAuto, syncAuto, forgetAuto } from "./shop.js";
 import { openAuction, listHand, forgetAuction } from "./auction.js";
@@ -69,8 +70,8 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: reg }) => {
   add("kit", "الأطقم المجانية", Any, openKits);
   add("crates", "صناديق الحظ", Any, openCrates);
   add("bounty", "المطلوبين", Any, openBounty);
-  add("tools", "عُدد التعدين: شجرة، عرق، مطرقة، صهر، بيع الصندوق", Any, openTools);
-  add("gear", "العُدد والدروع المطورة", Any, (p) => openGear(p));
+  add("tools", "عدد التعدين: شجرة، عرق، مطرقة، صهر، بيع الصندوق", Any, openTools);
+  add("gear", "العدد والدروع المطورة", Any, (p) => openGear(p));
   add("upgrade", "تطوير اللي بإيدك", Any, (p) => openHand(p));
   add("tower", "الذهاب للبرج: مكانك وترتيب الدول", Any, (p) => travel(p, "towers"));
   add("opr", "لوحة تحكم المود: تشغيل وإطفاء وتعديل كل شي", CommandPermissionLevel.Admin, openOpr);
@@ -81,6 +82,7 @@ installProtection(openMenu);
 installWild();
 installTrial();
 installHolograms();
+installEnder();
 installVisits();
 installWind();
 installRewards();
@@ -126,7 +128,7 @@ function welcome(player) {
   }
   r.met = 1;
   P.setHome(player);
-  player.sendMessage(`${ICON.globe} §6أهلاً بيك بعالم الدول!§r §7استخدم §fالجواز§7 أو اكتب §f/menu§7. المتجر §f/shop§7 والمزاد §f/ah§7. تريد تجمع موارد أول؟ زر الانتقال العشوائي بنص اللوبي.`);
+  player.sendMessage(`${ICON.globe} §6أهلا بيك بعالم الدول!§r §7استخدم §fالجواز§7 أو اكتب §f/menu§7. المتجر §f/shop§7 والمزاد §f/ah§7. تريد تجمع موارد أول؟ زر الانتقال العشوائي بنص اللوبي.`);
   system.runTimeout(() => {
     if (player.isValid && !rec(player).nat) pickNation(player).catch((e) => console.warn(`[nations] pick: ${e}`));
   }, 60);
@@ -148,6 +150,7 @@ world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   forgetAuction(playerId);
   forgetAsks(playerId);
   forgetForms(playerId);
+  forgetEnder(playerId);
   waiting.delete(playerId);
   greeted.delete(playerId);
   const r = players.get(playerId);
@@ -160,7 +163,7 @@ const greeted = new Set();
 
 /* ---------- main loop ---------- */
 
-const STEPS = /** @type {[string, (p: any) => void][]} */ ([["hud", hud], ["board", board], ["tag", P.tag], ["arena", (p) => holdFighters(p, inCombat(p.id) > 0)], ["glow", borderGlow], ["plots", plotGlow]]);
+const STEPS = /** @type {[string, (p: any) => void][]} */ ([["end", guardEnd], ["hud", hud], ["board", board], ["tag", P.tag], ["arena", (p) => holdFighters(p, inCombat(p.id) > 0)], ["glow", borderGlow], ["plots", plotGlow]]);
 /** Each player is handled once a second, but never all in the same tick. */
 function perSecond(player) {
   if (!greeted.has(player.id)) {
@@ -225,7 +228,7 @@ world.afterEvents.worldLoad.subscribe(() => {
       if (id === "hub" && waiting.delete(p.id)) welcome(p);
       else if (rec(p).nat === id) P.setHome(p);
     }
-  }).then(() => console.info("[nations] world ready")).then(() => NATIONS.every((n) => siteReady(n.id)) || console.warn("[nations] some sites are unfinished; use /nadmin to rebuild"));
+  }).then(() => console.info("[nations] world ready")).then(syncSeal).then(() => NATIONS.every((n) => siteReady(n.id)) || console.warn("[nations] some sites are unfinished; use /nadmin to rebuild"));
 });
 
 system.beforeEvents.shutdown.subscribe(() => safely("save", flushAll));

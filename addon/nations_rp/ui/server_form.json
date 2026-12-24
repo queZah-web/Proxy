@@ -1104,6 +1104,7 @@
       1
      ],
      "text_alignment": "center",
+     "font_scale_factor": 0.8,
      "anchor_from": "top_left",
      "anchor_to": "top_left",
      "offset": [
@@ -1252,6 +1253,7 @@
       "default"
      ],
      "text_alignment": "center",
+     "font_scale_factor": 0.8,
      "bindings": [
       {
        "binding_name": "#form_button_text",

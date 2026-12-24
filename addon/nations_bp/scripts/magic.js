@@ -27,7 +27,7 @@ export const AR = {
   feather_falling: "سقوط خفيف", depth_strider: "سابح الأعماق", frost_walker: "ماشي الجليد", soul_speed: "سرعة الأرواح", swift_sneak: "تسلل سريع",
   sharpness: "حدة", smite: "ضد الموتى", bane_of_arthropods: "ضد الحشرات", knockback: "دفع", fire_aspect: "لهب", looting: "نهب", density: "كثافة", breach: "اختراق الدرع", wind_burst: "عصفة ريح", lunge: "اندفاع",
   efficiency: "كفاءة", fortune: "حظ", silk_touch: "لمسة حرير", power: "قوة", punch: "لكمة", flame: "سهم ناري", infinity: "لانهاية", multishot: "ثلاث سهام", piercing: "اختراق", quick_charge: "شحن سريع",
-  impaling: "طعن", riptide: "تيار", loyalty: "وفاء", channeling: "صاعقة", luck_of_the_sea: "حظ البحر", lure: "طُعم", unbreaking: "متانة", mending: "إصلاح",
+  impaling: "طعن", riptide: "تيار", loyalty: "وفاء", channeling: "صاعقة", luck_of_the_sea: "حظ البحر", lure: "طعم", unbreaking: "متانة", mending: "إصلاح",
 };
 const tops = new Map();
 const topLevel = (id) => {
@@ -50,8 +50,8 @@ export function magicSlots(player, up) {
   return /** @type {[number, any][]} */ ([
     [26, { icon: "textures/smp/potions/pot_d_strength", name: "§d§lالجرعات", lore: ["§eاضغط للفتح"], run: () => potions(player, 0, up) }],
     [30, { icon: "textures/items/book_enchanted", name: "§d§lكتب السحر", lore: ["§eاضغط للفتح"], run: () => books(player, up) }],
-    [32, { icon: iconOf("minecraft:enchanting_table"), name: "§5§lطوّر اللي بإيدي", lore: ["يضيف أو يرقّي سحر", "على الغرض اللي ماسكه"], run: () => openHand(player, up) }],
-    [36, { icon: "textures/items/netherite_chestplate", name: "§b§lالعُدد والدروع المطورة", green: true, lore: ["تختار القطعة وتطويراتها", "وتشتريها جاهزة", "§eاضغط للفتح"], run: () => openGear(player, up) }],
+    [32, { icon: iconOf("minecraft:enchanting_table"), name: "§5§lطور اللي بإيدي", lore: ["يضيف أو يرقي سحر", "على الغرض اللي ماسكه"], run: () => openHand(player, up) }],
+    [36, { icon: "textures/items/netherite_chestplate", name: "§b§lالعدد والدروع المطورة", green: true, lore: ["تختار القطعة وتطويراتها", "وتشتريها جاهزة", "§eاضغط للفتح"], run: () => openGear(player, up) }],
   ]);
 }
 

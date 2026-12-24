@@ -28,6 +28,6 @@ export const GENERATORS = [
   ["nations:sp_wither_skeleton", "سبونر ويذر سكلتون", 1035000, 150, 5, "textures/smp/spawners/wither_skeleton", [["minecraft:coal",1,1,0.33],["minecraft:bone",0,2,1],["minecraft:wither_skeleton_skull",1,1,0.005]]],
   ["nations:sp_iron_golem", "سبونر غولم حديد", 3942000, 150, 0, "textures/smp/spawners/iron_golem", [["minecraft:iron_ingot",3,5,1],["minecraft:poppy",0,2,1]]],
   ["nations:fm_sugarcane", "مزرعة قصب", 174000, 120, 0, "textures/smp/farms/sugarcane", [["minecraft:sugar_cane",2,4,1]]],
-  ["nations:fm_cobblestone", "مولّد حجر", 225000, 120, 0, "textures/smp/farms/cobblestone", [["minecraft:cobblestone",4,6,1],["minecraft:stone",1,2,0.1]]],
+  ["nations:fm_cobblestone", "مولد حجر", 225000, 120, 0, "textures/smp/farms/cobblestone", [["minecraft:cobblestone",4,6,1],["minecraft:stone",1,2,0.1]]],
   ["nations:fm_gold", "مزرعة ذهب", 420000, 120, 5, "textures/smp/farms/gold", [["minecraft:gold_nugget",1,3,1],["minecraft:rotten_flesh",0,1,1],["minecraft:gold_ingot",1,1,0.1],["minecraft:golden_sword",1,1,0.03]]],
 ];

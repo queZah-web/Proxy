@@ -70,7 +70,7 @@ export function holdFighters(player, fighting) {
   if (!last) return;
   if (fighting && zoneAt(Math.floor(player.location.x), Math.floor(player.location.z), player.dimension.id).kind === "hub") {
     player.teleport(last);
-    notice(player, "§cما تكدر تهرب! §7كمّل القتال أو انتظر 15 ثانية", 2);
+    notice(player, "§cما تكدر تهرب! §7كمل القتال أو انتظر 15 ثانية", 2);
   } else inside.delete(player.id);
 }
 export function forgetArena(id) {

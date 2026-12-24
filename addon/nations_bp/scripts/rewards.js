@@ -52,7 +52,7 @@ export function openDaily(player) {
 const KITS = [
   ["starter", "§aطقم البداية", "leather_chestplate", 0, [["stone_shovel", 1], ["leather_helmet", 1], ["leather_chestplate", 1], ["leather_leggings", 1], ["leather_boots", 1], ["cooked_beef", 16], ["torch", 16], ["oak_log", 16]]],
   ["daily", "§eالطقم اليومي", "bread", 24, [["bread", 16], ["torch", 16], ["iron_ingot", 4], ["coal", 8]]],
-  ["miner", "§bطقم المعدّن", "iron_pickaxe", 72, [["iron_pickaxe", 1, { efficiency: 2, unbreaking: 1 }], ["iron_shovel", 1, { efficiency: 1 }], ["torch", 32], ["cooked_beef", 16], ["ladder", 16]]],
+  ["miner", "§bطقم المعدن", "iron_pickaxe", 72, [["iron_pickaxe", 1, { efficiency: 2, unbreaking: 1 }], ["iron_shovel", 1, { efficiency: 1 }], ["torch", 32], ["cooked_beef", 16], ["ladder", 16]]],
   ["farmer", "§2طقم الفلاح", "iron_hoe", 72, [["iron_hoe", 1, { efficiency: 1 }], ["wheat_seeds", 32], ["carrot", 16], ["potato", 16], ["bone_meal", 32], ["water_bucket", 1]]],
   ["warrior", "§cطقم المحارب", "iron_sword", 168, [["iron_sword", 1, { sharpness: 1 }], ["shield", 1], ["iron_helmet", 1], ["iron_chestplate", 1], ["iron_leggings", 1], ["iron_boots", 1], ["bow", 1], ["arrow", 32], ["golden_apple", 2]]],
 ];
@@ -149,7 +149,7 @@ export function unlock(player, k, luck = Math.random()) {
 export async function openBounty(player) {
   if (closed(player, "bounty")) return;
   const list = [...players].filter(([, p]) => p.bounty > 0).sort(([, a], [, b]) => b.bounty - a.bounty).slice(0, 15);
-  const f = new List().title("المطلوبين").body(["§7اللي يقتل المطلوب ياخذ المكافأة. ما تنحسب بالأرينا ولا بين أهل الدولة وحلفائها.", "", ...(list.length ? list.map(([, p]) => `§c${p.name} §8- ${coins(p.bounty)}`) : ["§8ماكو مطلوبين حالياً."])].join("\n"));
+  const f = new List().title("المطلوبين").body(["§7اللي يقتل المطلوب ياخذ المكافأة. ما تنحسب بالأرينا ولا بين أهل الدولة وحلفائها.", "", ...(list.length ? list.map(([, p]) => `§c${p.name} §8- ${coins(p.bounty)}`) : ["§8ماكو مطلوبين حاليا."])].join("\n"));
   const others = world.getAllPlayers().filter((o) => o.id !== player.id);
   for (const o of others) f.button(`§0${o.name}\n§8ضع مكافأة على راسه`);
   if (!others.length) f.button("§8إغلاق");

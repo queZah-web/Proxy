@@ -120,7 +120,7 @@ export function cannotPack(item) {
   if (item.lockMode !== "none" || item.keepOnDeath) return "هذا الغرض خاص بيك.";
   if (item.typeId.startsWith("nations:")) return "أغراض الدول ما تنعرض بالمزاد.";
   if (LOSSY.test(item.typeId)) return "هذا النوع ما ينعرض بالمزاد.";
-  if (holds(item)) return "فرّغ الصندوق أول.";
+  if (holds(item)) return "فرغ الصندوق أول.";
   try {
     const d = pack(item), back = unpack(d);
     if (JSON.stringify(pack(back)) !== JSON.stringify(d) || (item.maxAmount > 1 && !back.isStackableWith(item))) return "هذا الغرض ما ينحفظ كامل، فما نعرضه.";

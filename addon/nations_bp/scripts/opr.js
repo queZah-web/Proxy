@@ -31,11 +31,11 @@ export function openOpr(player) {
   c.set(4, { icon: "textures/nations/globe", name: `§6§lZyther Kingdoms`, lore: [`المواقع المبنية: §f${SITES.filter(siteReady).length}/${SITES.length}${building ? ` §e(${siteName(building)})` : ""}`, `اللاعبين: §f${world.getAllPlayers().length}`] });
   c.set(19, { icon: LIME, green: true, name: "§a§lتشغيل وإطفاء", lore: [`${SWITCHES.length} ميزة`, off ? `§cمطفي منها: ${off}` : "§aكلها شغالة", "§eاضغط للفتح"], run: () => switches(player) });
   NUMBERS.forEach(([name, icon, list], i) => c.set(20 + i, { icon, name: `${name.slice(0, 2)}§l${name.slice(2)}`, lore: [`${list.length} رقم`, "§eاضغط للتعديل"], run: () => numbers(player, i) }));
-  c.set(24, { icon: "textures/items/emerald", name: "§e§lأغراض المتجر", lore: ["غيّر سعر أي غرض", "أو أوقفه من المتجر", "§eاضغط للفتح"], run: () => goods(player) });
+  c.set(24, { icon: "textures/items/emerald", name: "§e§lأغراض المتجر", lore: ["غير سعر أي غرض", "أو أوقفه من المتجر", "§eاضغط للفتح"], run: () => goods(player) });
   c.set(25, { icon: "textures/items/spyglass", name: "§d§lشكل العالم والشاشة", lore: ["الحدود، اللوحة، الفلوس فوگ الراس", "§eاضغط للفتح"], run: () => looks(player) });
   c.set(29, { icon: "textures/nations/passport", name: "§b§lاللاعبين", lore: ["الدولة، الرئاسة، الفلوس، الموجات"], run: () => adminPlayers(player, again) });
   c.set(30, { icon: "textures/items/map_filled", name: "§6§lالدول", lore: ["الخزينة والضريبة"], run: () => states(player) });
-  c.set(31, { icon: "textures/items/name_tag", name: "§b§lعروض المزاد", lore: ["أنهِ أي عرض، ويرجع لصاحبه"], run: () => adminAuction(player, again) });
+  c.set(31, { icon: "textures/items/name_tag", name: "§b§lعروض المزاد", lore: ["أنه أي عرض، ويرجع لصاحبه"], run: () => adminAuction(player, again) });
   c.set(32, { icon: "textures/items/iron_pickaxe", name: "§e§lإعادة بناء موقع", lore: ["اللوبي، البرجين، أو سبون دولة"], run: () => adminSites(player, again) });
   c.set(33, { icon: "textures/items/netherite_sword", name: "§c§lإنهاء كل الحروب", lore: [meta.wars.length ? `§e${meta.wars.length} حرب شغالة` : "§8ماكو حروب هسه"], run: () => (endWars(), again()) });
   c.set(39, { icon: by ? LIME : RED, green: by, name: by ? "§a§lتجاوز الحماية: شغال" : "§c§lتجاوز الحماية: مطفي", lore: ["إلك وحدك: تبني وتكسر بأي مكان"], run: () => {
@@ -43,9 +43,22 @@ export function openOpr(player) {
     else player.addTag(BYPASS);
     return again();
   } });
-  c.set(41, { icon: "textures/blocks/tnt_side", name: "§4§lرجّع كل شي مثل الأصل", lore: ["الأرقام والأسعار والمفاتيح بس.", "اللاعبين وفلوسهم ما تتأثر."], run: () =>
-    new Chest("§0§lمتأكد؟").set(20, { icon: LIME, name: "§a§lإي، رجّع الأصل", run: () => (resetAll(), say(player, "§aرجعت كل الإعدادات مثل الأصل"), again()) }).set(24, { icon: RED, name: "§c§lلا", run: again }).glass().show(player) });
+  const ways = [["end", "بوابة اللوبي"], ["ends", "باقي البوابات"]];
+  c.set(40, { icon: "textures/items/ender_eye", green: ways.some(([k]) => !isOff(k)), name: "§5§lبوابات الإيند", lore: [...ways.map(([k, t]) => `${t}: ${isOff(k) ? "§cمغلقة" : "§aمفتوحة"}`), "§eاضغط للفتح أو الإغلاق"], run: () => ends(player) });
+  c.set(41, { icon: "textures/blocks/tnt_side", name: "§4§lرجع كل شي مثل الأصل", lore: ["الأرقام والأسعار والمفاتيح بس.", "اللاعبين وفلوسهم ما تتأثر."], run: () =>
+    new Chest("§0§lمتأكد؟").set(20, { icon: LIME, name: "§a§lإي، رجع الأصل", run: () => (resetAll(), say(player, "§aرجعت كل الإعدادات مثل الأصل"), again()) }).set(24, { icon: RED, name: "§c§lلا", run: again }).glass().show(player) });
   return c.set(49, close).glass().show(player);
+}
+
+/** The two ways into the End. */
+function ends(player) {
+  const c = new Chest("§0§lبوابات الإيند"), again = () => ends(player);
+  [["end", "بوابة اللوبي", "القاعة اللي جوا اللوبي"], ["ends", "باقي بوابات العالم", "بوابات القلاع، وحط العيون بيها"]].forEach(([key, name, about], i) => {
+    const off = isOff(key);
+    c.set(20 + i * 4, { icon: off ? RED : LIME, green: !off, name: `${off ? "§c" : "§a"}§l${name}`, lore: [about, off ? "§cمغلقة، محد يدخل" : "§aمفتوحة للكل", off ? "§eاضغط للفتح" : "§eاضغط للإغلاق"], run: () => (flip(key), again()) });
+  });
+  c.set(31, { icon: "textures/items/book_normal", name: "§eانتبه", lore: ["الإليترا بالإيند مجانية،", "وتنباع بالمتجر بـ $120,000.", "اللي جوا الإيند يبقى جوا", "بعد الإغلاق لحد ما يطلع."] });
+  return c.set(45, back(() => openOpr(player))).set(53, close).glass().show(player);
 }
 
 function switches(player) {
@@ -79,7 +92,7 @@ function numbers(player, page) {
 function goods(player, list = Object.keys(meta.goods ?? {}).map((id) => wares.get(id)).filter(Boolean), page = 0, title = "أغراض عدلتها") {
   const c = new Chest(`§0§l${title}`), pages = Math.max(1, Math.ceil(list.length / 45)), again = () => goods(player, list, page, title);
   list.slice(page * 45, (page + 1) * 45).forEach((w, i) => c.set(i, { icon: w.icon, green: !!meta.goods?.[w.id], name: `§f${w.name}`, lore: [...(w.ar ? [`§b${w.ar}`] : []), `§aشراء: ${coins(w.buy)}`, w.sell ? `§cبيع: ${coins(w.sell, "c")}` : "§8ما ينباع", ...(w.off ? ["§4موقوف من المتجر"] : []), "§eاضغط للتعديل"], run: () => good(player, w, again) }));
-  if (!list.length) c.set(22, { icon: "textures/items/book_normal", name: "§eما عدلت أي غرض بعد", lore: ["دوّر غرض من البحث،", "أو اضغط غرض من حقيبتك."] });
+  if (!list.length) c.set(22, { icon: "textures/items/book_normal", name: "§eما عدلت أي غرض بعد", lore: ["دور غرض من البحث،", "أو اضغط غرض من حقيبتك."] });
   c.set(45, back(() => openOpr(player))).set(47, prev(() => goods(player, list, page - 1, title), page, pages)).set(51, next(() => goods(player, list, page + 1, title), page, pages)).set(53, close);
   c.set(49, { icon: "textures/items/spyglass", name: "§e§lبحث", lore: ["بالعربي أو الإنجليزي"], run: async () => {
     const r = await showLatest(player, new ModalFormData().title("بحث بالمتجر").textField("اسم الغرض", "ألماس / diamond").submitButton("بحث")), q = String((r && !r.canceled && r.formValues?.[0]) || "").trim().slice(0, 40);
@@ -93,7 +106,7 @@ function goods(player, list = Object.keys(meta.goods ?? {}).map((id) => wares.ge
 async function good(player, w, up) {
   const [buy, sell] = listPrice(w.id) ?? [w.buy, w.sell], own = meta.goods?.[w.id];
   const f = new ModalFormData().title(w.name).textField(`سعر الشراء §7(الأصل $${num(buy)})`, String(buy), { defaultValue: String(w.buy) }).textField(`سعر البيع §7(الأصل $${num(sell)}، و0 يعني ما ينباع)`, String(sell), { defaultValue: String(w.sell || 0) })
-    .toggle("موقوف من المتجر", { defaultValue: !!w.off }).toggle("رجّعه مثل الأصل", { defaultValue: false }).submitButton("حفظ");
+    .toggle("موقوف من المتجر", { defaultValue: !!w.off }).toggle("رجعه مثل الأصل", { defaultValue: false }).submitButton("حفظ");
   const r = await showLatest(player, f);
   if (!r || r.canceled) return up();
   const [b0, s0, off, reset] = r.formValues ?? [];
@@ -120,7 +133,7 @@ function looks(player) {
   const rows = [
     ["توهج الحدود", meta.borders, "textures/items/ender_eye", "يظهر للقريب من حدود محمية", () => (meta.borders = !meta.borders)],
     ["لوحة اللاعب اليمين", !meta.noRight, "textures/items/map_filled", "عن كل اللاعبين مرة وحدة", () => (meta.noRight = !meta.noRight)],
-    ["الفلوس فوگ رؤوس اللاعبين", !meta.noPurse, "textures/items/gold_nugget", "تظهر جوّا الاسم", () => (meta.noPurse = !meta.noPurse)],
+    ["الفلوس فوگ رؤوس اللاعبين", !meta.noPurse, "textures/items/gold_nugget", "تظهر جوا الاسم", () => (meta.noPurse = !meta.noPurse)],
     ["النذرايت يطير بالويند چارج", !meta.noWind, "textures/items/wind_charge", "مثل الدايموند", () => (meta.noWind = !meta.noWind)],
   ];
   rows.forEach(([name, on, icon, about, turn], i) => c.set(19 + i * 2, { icon: on ? icon : RED, green: on, name: `${on ? "§a" : "§c"}§l${name}`, lore: [on ? "§aشغال" : "§cمطفي", about, "§eاضغط للتبديل"], run: () => (turn(), saveMeta(), again()) }));

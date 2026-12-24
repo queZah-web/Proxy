@@ -27,7 +27,7 @@ export function denyBuild(player, x, z) {
   const zone = zoneAt(x, z, player.dimension.id), nat = players.get(player.id)?.nat;
   if (zone.kind === "void") return "§cهنا نهاية العالم.";
   if (zone.kind === "hub" || zone.kind === "arena") return "§cاللوبي محمي، ما تكدر تبني أو تكسر بيه.";
-  if (zone.kind === "capital") return "§cسبون الدولة محمي (15×15)، ابنِ حوله.";
+  if (zone.kind === "capital") return "§cسبون الدولة محمي (15×15)، ابن حوله.";
   if (zone.kind === "fence") return "§cسياج الحدود محمي.";
   const owner = ownerAt(zone);
   if (!owner) return "";
@@ -35,7 +35,7 @@ export function denyBuild(player, x, z) {
     const lock = zone.kind === "nation" && lockedFor(player.id, nat, x, z);
     return lock ? `§cهاي المنطقة محمية باسم §f${ownerName(lock)}§c.` : "";
   }
-  return `§cهاي أرض ${title(owner)}§c، ما تكدر تعدّل بيها.`;
+  return `§cهاي أرض ${title(owner)}§c، ما تكدر تعدل بيها.`;
 }
 
 function denyUse(player, block, holding) {
@@ -100,7 +100,7 @@ const STEP = { Up: [0, 0], Down: [0, 0], North: [0, -1], South: [0, 1], West: [-
 
 export function installProtection(openMenu) {
   world.beforeEvents.playerBreakBlock.subscribe((ev) => {
-    const why = ready ? denyBuild(ev.player, ev.block.x, ev.block.z) : "§7لحظة، العالم يتحمّل...";
+    const why = ready ? denyBuild(ev.player, ev.block.x, ev.block.z) : "§7لحظة، العالم يتحمل...";
     if (!why) return;
     ev.cancel = true;
     warn(ev.player, why);
