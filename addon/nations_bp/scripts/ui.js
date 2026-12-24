@@ -1,5 +1,6 @@
 // All menus. Every handler re-checks the rules after the form closes, because
 // ranks, money and wars can change while somebody is reading a menu.
+import { anyDuel, openEvents } from "./duel.js";
 import { world, system } from "@minecraft/server";
 import { ActionFormData, ModalFormData, MessageFormData, FormCancelationReason } from "@minecraft/server-ui";
 import * as C from "./config.js";
@@ -133,7 +134,7 @@ export async function services(player, back) {
     ["§1العدد والدروع المطورة  §8/gear", "textures/items/netherite_chestplate", () => openGear(player)],
     ["§1طور اللي بإيدي  §8/upgrade", "textures/items/nether_star", () => openHand(player)],
     ["§1الأبراج: 100 موجة وجوائز  §8/tower", "textures/items/diamond_sword", () => travel(player, "towers")],
-    ["§1ساحة الفعاليات  §8/events", "textures/items/nether_star", () => travel(player, "event")],
+    ["§1الفعاليات  §8/events", "textures/items/nether_star", () => openEvents(player)],
     ["§1الجائزة اليومية  §8/daily", "textures/items/gold_nugget", () => openDaily(player)],
     ["§1الأطقم المجانية  §8/kit", "textures/items/iron_sword", () => openKits(player)],
     ["§1صناديق الحظ  §8/crates", "textures/smp/blocks/purple_shulker_box", () => openCrates(player)],
@@ -477,6 +478,7 @@ export const adminSites = (player, up) =>
   menu(player, "إعادة بناء", "§cيمسح كل شي داخل المنطقة ويبنيها من جديد.", SITES.map((id) => [`§0${siteName(id)}`, byId[id] ? flagIcon(id) : "textures/nations/globe", async () => {
     if (building) return oops(player, "أكو بناء شغال، انتظر.");
     if (id === "towers" && anyTrial()) return oops(player, "أكو لاعبين جوا البرج هسه.");
+    if (id === "event" && anyDuel()) return oops(player, "أكو فعالية شغالة هسه.");
     const first = id === "event" && !meta.sites[id];
     if (!(await confirm(player, "تأكيد", first ? "§cراح ينمسح كل شي بمساحة 400×400 شمال روسيا (0, -1500)، حتى بيوت اللاعبين اللي بيها. متأكد؟" : "§cمتأكد؟")) || (!first && !meta.sites[id])) return;
     if (first) meta.wantEvent = true;

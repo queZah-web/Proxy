@@ -2,7 +2,7 @@
 // nations and the waves their people reached. One text is looked at every half
 // second, in turn, and only where somebody is near; it is sent when it changed.
 import { world, system } from "@minecraft/server";
-import { NATIONS, TOWERS, WAVES, ICON, EVENT } from "./config.js";
+import { NATIONS, TOWERS, WAVES, ICON, EVENT, DUEL_TOTEM_SEC } from "./config.js";
 import { OVERWORLD } from "./geo.js";
 import { Plan } from "./blocks.js";
 import { meta, players } from "./store.js";
@@ -14,7 +14,8 @@ import { BOARD } from "./nations.js";
 import { STAND } from "./tower.js";
 import { ranking, waveOf } from "./trial.js";
 import { isOff } from "./settings.js";
-import { EVENT_TEXT } from "./event.js";
+import { EVENT_TEXT, RINGS } from "./event.js";
+import { duelText } from "./duel.js";
 import { HALL } from "./endhall.js";
 
 const HOLO = "nations:hologram";
@@ -40,7 +41,9 @@ const towerText = (T) => {
 const endText = () => `${ICON.star} §d§lبوابة الإيند§r ${ICON.star}\n${isOff("end") ? "§cمغلقة هسه\n§7تنفتح من الإدارة بس" : "§aمفتوحة\n§eادخل البوابة"}`;
 const wildText = () => `${ICON.globe} §b§lالانتقال العشوائي§r ${ICON.globe}\n§fاضغط الزر وتنتقل لمكان عشوائي بالعالم\n§eاجمع موارد قبل ما تختار دولتك\n§7الرجوع: الجواز أو §f/hub`;
 
-const eventText = () => `${ICON.star} §d§lساحة الفعاليات§r ${ICON.star}\n§fأول فعالية قريباً\n§7الرجوع: الجواز أو §f/hub`;
+const eventText = () => `${ICON.star} §d§lساحة الفعاليات§r ${ICON.star}\n${duelText()}\n§7الرجوع: الجواز أو §f/hub`;
+
+const middleText = () => `${ICON.star} §6§lتوتم المنتصف§r ${ICON.star}\n${isOff("totem") ? "§cطافي هسه" : `§fكل ${DUEL_TOTEM_SEC === 60 ? "دقيقة" : `${DUEL_TOTEM_SEC} ثانية`} ينزل توتم واحد هنا\n§eأول واحد يوصل ياخذه`}`;
 
 /** @type {{tag: string, site: string, at: () => {x: number, y: number, z: number}, text: () => string}[]} */
 const TEXTS = [
@@ -50,6 +53,7 @@ const TEXTS = [
   { tag: "h_end", site: "hub", at: () => spot("hub", 0, 2.4, 22), text: endText },
   { tag: "h_end2", site: "hub", at: () => spot("hub", HALL.x, HALL.portal + 2.6, HALL.z), text: endText },
   { tag: "h_event", site: "event", at: () => spot("event", EVENT.x + EVENT_TEXT.x, 5, EVENT.z + EVENT_TEXT.z), text: eventText },
+  ...Object.entries(RINGS).map(([k, r]) => ({ tag: `h_mid_${k}`, site: "event", at: () => spot("event", EVENT.x + r.x, 5.2, EVENT.z + r.z), text: middleText })),
   ...TOWERS.map((T) => ({ tag: `h_${T.id}`, site: "towers", at: () => spot("hub", T.x + STAND.x, 6.6, T.z + STAND.z), text: () => towerText(T) })),
   ...NATIONS.map((n) => ({ tag: `h_${n.id}`, site: n.id, at: () => { const [x, z] = new Plan(n.x, 0, n.z, n.turn).xz(BOARD.x, BOARD.z); return spot(n.id, x, 4.4, z); }, text: () => nationText(n) })),
 ];
@@ -57,7 +61,7 @@ const spot = (site, x, y, z) => ({ x: x + 0.5, y: meta.sites[site].y + y, z: z +
 
 /** Exactly one floating text at its place, whatever happened to it. */
 function keep(h) {
-  if (!siteReady(h.site) || (meta.extras ?? 0) < 3) return;
+  if (!siteReady(h.site) || (h.text === middleText && !meta.rings) || (meta.extras ?? 0) < 3) return;
   const dim = world.getDimension(OVERWORLD), at = h.at();
   if (!dim.isChunkLoaded(at)) return;
   const near = dim.getEntities({ type: HOLO, location: at, maxDistance: 3 }), mine = near.filter((e) => e.hasTag(h.tag));

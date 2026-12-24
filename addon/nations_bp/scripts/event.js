@@ -1,6 +1,6 @@
 // The ground for events, north of Russia's land: a wide level meadow behind a low
-// fence with a gate on every side, and a square where people arrive. The field
-// itself stays empty for whatever will be played on it. Reached with /events.
+// fence with a gate on every side, a square where people arrive, and two closed
+// rings to fight in (duel.js). Reached with /events.
 import { EVENT, NATIONS } from "./config.js";
 import { TREE, TILE, noise, toro, bench, flagpole } from "./arch.js";
 import { SOFT, smooth } from "./terrain.js";
@@ -99,8 +99,51 @@ function yard(p) {
   });
 }
 
+/**
+ * Where people fight. half: the free ground inside the fence reaches from -half to half,
+ * so 37 is 75 x 75. Nothing gets over the fence: invisible walls and a roof close it.
+ */
+export const RINGS = {
+  small: { x: -66, z: 50, half: 37, name: "حلبة 75×75" },
+  big: { x: 60, z: 50, half: 52, name: "الحلبة الكبيرة 105×105" },
+};
+export const ROOF = 24;
+/** Nobody builds this close to the middle, where the totem comes down. */
+export const MIDDLE = 7;
+/** Ground, middle and empty air of one ring: put back before and after every fight. */
+export function drawInside(p, h) {
+  p.box(-h, 1, -h, h, ROOF - 1, h, "air").box(-h, 0, -h, h, 0, h, "stone_bricks");
+  for (let i = -h; i <= h; i += 5) for (let j = -h; j <= h; j += 5) if (((i + j + 2 * h) / 5) % 2 === 0) p.box(i, 0, j, Math.min(i + 4, h), 0, Math.min(j + 4, h), "polished_andesite");
+  for (const s of [-h, h]) p.box(-h, 0, s, h, 0, s, "purple_concrete").box(s, 0, -h, s, 0, h, "purple_concrete");
+  // a low round stand with a golden stone, between four pillars
+  p.cyl(0, 0, 6.4, 0, 0, "smooth_quartz").cyl(0, 0, 6.4, 0, 0, "purple_concrete", 5.4);
+  p.cyl(0, 0, 3.4, 1, 1, "polished_blackstone_brick_slab").cyl(0, 0, 2.4, 1, 1, "polished_blackstone_bricks").box(-1, 1, -1, 1, 1, 1, "sea_lantern").set(0, 1, 0, "gold_block");
+  both((a) => both((b) => p.box(a * 4, 1, b * 4, a * 4, 3, b * 4, "purpur_pillar").set(a * 4, 4, b * 4, "sea_lantern").set(a * 4, 5, b * 4, "dark_oak_slab")));
+}
+function ring(p, r) {
+  const h = r.half + 1;
+  drawInside(p, r.half);
+  for (let k = 0; k < 4; k++) {
+    const q = p.at(0, 0, 0, k);
+    q.box(-h, 0, h, h - 1, 0, h, "polished_andesite").box(-h, 1, h, h - 1, 1, h, "stone_brick_wall").box(-h, 2, h, h - 1, 2, h, "dark_oak_fence").box(-h, 3, h, h - 1, ROOF, h, "barrier");
+    q.box(-h, 1, h + 1, h, 2, h + 1, "barrier"); // or things would slip out between the posts
+    for (let m = -h, i = 0; m < h; m += h / 4, i++) q.box(Math.round(m), 1, h, Math.round(m), 3, h, "polished_andesite").set(Math.round(m), 2, h, i % 2 ? "yellow_concrete" : "purple_concrete").set(Math.round(m), 4, h, "lantern");
+  }
+  p.box(-h, ROOF, -h, h, ROOF, h, "barrier");
+}
+/** Both rings and the way to them from the square. */
+export function drawRings(p) {
+  p.box(-3, 0, 112, 3, 0, YARD.z0 - 1, "polished_andesite").box(RINGS.small.x - 3, 0, 108, RINGS.big.x + 3, 0, 112, "polished_andesite");
+  for (const r of Object.values(RINGS)) {
+    p.box(r.x - 3, 0, r.z + r.half + 2, r.x + 3, 0, 108, "polished_andesite");
+    ring(p.at(r.x, 0, r.z), r);
+  }
+  for (const x of [-48, -28, -8, 8, 28, 48]) toro(p, x, 115);
+}
+
 export function drawEvent(p) {
   ground(p);
   fence(p);
   yard(p);
+  drawRings(p);
 }

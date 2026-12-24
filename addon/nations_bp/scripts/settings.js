@@ -27,6 +27,7 @@ export const SWITCHES = [
   ["light", "برج النور", "textures/items/diamond"],
   ["dark", "برج الظلام", "textures/items/netherite_ingot"],
   ["event", "ساحة الفعاليات", "textures/items/nether_star"],
+  ["totem", "توتم الفعاليات بالنص", "textures/items/totem"],
   ["flags", "بناء العلم العملاق", "textures/nations/globe"],
   ["end", "بوابة الإيند باللوبي", "textures/items/ender_eye"],
   ["ends", "باقي بوابات الإيند بالعالم", "textures/items/ender_pearl"],
@@ -70,6 +71,9 @@ export const NUMBERS = [
   ]],
   ["§cالأبراج", "textures/items/nether_star", [
     ["TOWER_HARD_PCT", "صعوبة الوحوش", 25, 400, "%"], ["TOWER_LOOT_PCT", "فلوس الجوائز", 0, 1000, "%"], ["TOWER_TEAM", "أكثر لاعبين بالفريق", 1, 10, ""], ["TOWER_WAVE_MIN", "وقت الموجة", 2, 60, "دقيقة"],
+  ]],
+  ["§dالفعاليات", "textures/items/diamond_sword", [
+    ["DUEL_WAIT_SEC", "التجهيز قبل القتال", 10, 300, "ثانية"], ["DUEL_TOTEM_SEC", "كل كم ثانية ينزل توتم", 20, 600, "ثانية"], ["DUEL_PRIZE", "جائزة كل فائز", 0, 10000000, "$"],
   ]],
 ];
 const DEFAULT = Object.fromEntries(NUMBERS.flatMap((g) => g[2].map(([k]) => [k, C[k]])));

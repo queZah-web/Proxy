@@ -131,7 +131,7 @@ export class Dimension {
     stats.fills++; stats.volume += size; stats.tickVolume += size;
   }
   containsBlock(v, f) { const no = f.excludeTypes.map((i) => ids.get(i)); let hit = false; this.each(v, (c, i) => { if (!no.includes(c[i])) { hit = true; return false; } }); return hit; }
-  setBlockType(l, t) { free("setBlockType"); check(t); this.each({ from: l, to: l }, (c, i) => { c[i] = num(t); }); }
+  setBlockType(l, t) { free("setBlockType"); check(t); if (/barrel|shulker_box/.test(t)) boxes.set(at_(l), filled()); else boxes.delete(at_(l)); this.each({ from: l, to: l }, (c, i) => { c[i] = num(t); }); }
   spawnParticle(id, l) { if (id !== "minecraft:totem_particle" && !existsSync(new URL(`../../addon/nations_rp/particles/${id.slice(8)}.particle.json`, import.meta.url)) || ![l.x, l.y, l.z].every(Number.isFinite)) throw new Error(id); }
   items = []; spawnItem(i, l) { free("spawnItem"); if (![l.x, l.y, l.z].every(Number.isFinite)) throw new Error("spawnItem"); this.items.push(i); }
   entities = [];
@@ -166,7 +166,13 @@ const tickingAreaManager = {
 const GEAR = /_(pickaxe|axe|shovel|hoe|sword|helmet|chestplate|leggings|boots)$|:(bow|crossbow|shield|elytra|trident|mace|fishing_rod|shears)$/, SINGLE = /passport|totem|shulker|_bucket$|enchanted_book|potion|saddle|minecart|music_disc|_bed$|boat|banner_pattern|horse_armor|spyglass|flint_and_steel|brush|cake|goat_horn/;
 /** Chests with something in them, and the saved chests of the pack: one tool with an Efficiency no script could give. */
 export const boxes = new Map();
-const structureManager = { place(id, dim, at) {
+const saves = new Map(), at_ = (l) => `${l.x},${l.y},${l.z}`;
+export const boxAt = (l) => boxes.get(at_(l))?.container;
+const filled = (n = 27) => { const s = Array(n); return { container: { size: n, s, get emptySlotsCount() { return n - s.filter(Boolean).length; }, getItem: (i) => s[i]?.clone(), setItem: (i, v) => { free("setItem"); s[i] = v?.clone(); }, clearAll: () => s.fill(undefined) } }; };
+const structureManager = { get: (id) => saves.get(id), delete: (id) => { free("structure"); return saves.delete(id); },
+createFromWorld(id, dim, a, b, o) { free("structure"); if (saves.has(id) || o.saveMode !== "World" || !/^nations:[a-z0-9_]+$/.test(id)) throw new Error(`save ${id}`); const l = []; for (let y = a.y; y <= b.y; y++) l.push([dim.id_(a.x, y, a.z), boxes.get(at_({ ...a, y }))?.container.s.map((i) => i?.clone())]); saves.set(id, l); },
+place(id, dim, at) {
+  if (saves.has(id)) { free("structure"); saves.get(id).forEach(([t, s], i) => { const l = { ...at, y: at.y + i }; dim.setBlockType(l, t); if (s) { const c = filled(); s.forEach((v, k) => (c.container.s[k] = v?.clone())); boxes.set(at_(l), c); } }); return; }
   free("structure"); const [, item, star] = /^nations:up_(\w+)_(\d)$/.exec(id);
   if (!existsSync(new URL(`../../addon/nations_bp/structures/nations/${id.slice(8)}.mcstructure`, import.meta.url))) throw new Error(id);
   const it = new ItemStack(`minecraft:${item}`), s = [it]; it.ench = [{ type: EnchantmentTypes.get("efficiency"), level: 5 + Number(star) }];
@@ -219,7 +225,8 @@ export class Player {
   set nameTag(v) { free("nameTag"); this.nameTag_ = v; } get nameTag() { return this.nameTag_; }
   sendMessage(m) { if (typeof m !== "string" || /undefined|NaN|null/.test(m)) throw new Error(`bad message ${m}`); this.log.push(m); }
   teleport(l, o) { free("teleport"); this.location = { x: l.x, y: l.y, z: l.z }; if (o?.dimension) this.dimension = o.dimension; }
-  getComponent(c) { return c.endsWith("inventory") ? { container: this.inv } : c.endsWith("health") ? { currentValue: this.hp, setCurrentValue: (v) => { free("heal"); this.hp = v; }, resetToMaxValue: () => { free("heal"); this.hp = 20; } } : c.endsWith("equippable") ? { setEquipment: (slot, v) => { free("equip"); slot === "Offhand" ? (this.offhand = v) : this.inv.setItem(this.selectedSlotIndex, v); }, getEquipment: (slot) => (slot === "Offhand" ? this.offhand : slot === "Mainhand" ? this.inv.getItem(this.selectedSlotIndex) : undefined) } : undefined; }
+  getComponent(c) { return c.endsWith("cursor_inventory") ? { item: undefined, clear() { free("cursor"); } } : c.endsWith("inventory") ? { container: this.inv } : c.endsWith("health") ? { currentValue: this.hp, setCurrentValue: (v) => { free("heal"); this.hp = v; }, resetToMaxValue: () => { free("heal"); this.hp = 20; } } : c.endsWith("equippable") ? { setEquipment: (slot, v) => { free("equip"); slot === "Offhand" ? (this.offhand = v) : /Head|Chest|Legs|Feet/.test(slot) ? ((this.worn ??= {})[slot] = v) : this.inv.setItem(this.selectedSlotIndex, v); }, getEquipment: (slot) => (slot === "Offhand" ? this.offhand : slot === "Mainhand" ? this.inv.getItem(this.selectedSlotIndex) : this.worn?.[slot]) } : undefined; }
+  held = false; inputPermissions = { setPermissionCategory: (c, on) => { free("input"); if (c !== 2) throw new Error("input"); this.held = !on; } }; getEffects() { return []; } getBlockFromViewDirection() { return this.looks && { block: this.looks }; }
   hits = 0; applyDamage(n, o) { free("damage"); if (!(n > 0) || !o?.damagingEntity) throw new Error("damage"); this.hits++; return true; } applyKnockback(h, v) { free("push"); if (![h.x, h.z, v].every(Number.isFinite)) throw new Error("knock"); }
   selectedSlotIndex = 0; xp = 0; view = { x: 0, y: 0, z: 1 }; getGameMode() { return "Survival"; } getViewDirection() { return this.view; } addExperience(n) { free("xp"); if (!Number.isInteger(n) || n < 1) throw new Error("xp"); this.xp += n; }
   hasTag(t) { return this.tags.has(t); } addEffect() { free("effect"); } removeEffect() { free("effect"); } addTag(t) { this.tags.add(t); } removeTag(t) { this.tags.delete(t); }
@@ -248,4 +255,5 @@ export const DisplaySlotId = { Sidebar: "Sidebar" }, ObjectiveSortOrder = { Desc
 export const CommandPermissionLevel = { Any: 0, Admin: 2 }, CustomCommandParamType = { String: "String", Integer: "Integer", Enum: "Enum" }, GameMode = { Survival: "Survival", Creative: "Creative" }, CustomCommandStatus = { Success: 0, Failure: 1 };
 const warn = console.warn;
 console.warn = (m) => { stats.warnings.push(m); warn(m); };
+export const StructureSaveMode = { World: "World", Memory: "Memory" }, InputPermissionCategory = { Movement: 2 };
 export const EquipmentSlot = { Head: "Head", Chest: "Chest", Legs: "Legs", Feet: "Feet", Mainhand: "Mainhand", Offhand: "Offhand" };

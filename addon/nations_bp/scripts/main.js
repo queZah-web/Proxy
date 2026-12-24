@@ -15,6 +15,7 @@ import { openOpr } from "./opr.js";
 import { applySettings } from "./settings.js";
 import { installTrial, strayGuest } from "./trial.js";
 import { installHolograms } from "./holo.js";
+import { installDuel, inDuel, duelWelcome, openEvents } from "./duel.js";
 import { installEnder, syncSeal, guardEnd, forgetEnder } from "./ender.js";
 import { openMenu, pickNation, transfer, pay, richest } from "./ui.js";
 import { openShop, openSell, sellAll, sellHand, openAuto, syncAuto, forgetAuto } from "./shop.js";
@@ -32,12 +33,16 @@ import * as P from "./politics.js";
 
 /* ---------- commands ---------- */
 
+/** What still works for somebody in a fight of an event. */
+const DURING = new Set(["nc", "events", "opr", "nadmin", "money"]);
+const openPassport = (player) => (inDuel(player.id) ? openEvents(player) : openMenu(player));
+
 system.beforeEvents.startup.subscribe(({ customCommandRegistry: reg }) => {
   const add = (name, description, level, fn, mandatoryParameters = [], optionalParameters = []) =>
     reg.registerCommand({ name: `nations:${name}`, description, permissionLevel: level, cheatsRequired: false, mandatoryParameters, optionalParameters }, (origin, ...args) => {
       const player = origin.sourceEntity;
       if (player?.typeId !== "minecraft:player" || !ready) return { status: CustomCommandStatus.Failure, message: "§cللاعبين فقط." };
-      system.run(() => fn(player, ...args));
+      system.run(() => (inDuel(player.id) && !DURING.has(name) ? no(player, "ممنوع وقت الفعالية. تريد تطلع؟ §f/events") : fn(player, ...args)));
       return { status: CustomCommandStatus.Success };
     });
   const Any = CommandPermissionLevel.Any;
@@ -74,12 +79,13 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: reg }) => {
   add("gear", "العدد والدروع المطورة", Any, (p) => openGear(p));
   add("upgrade", "تطوير اللي بإيدك", Any, (p) => openHand(p));
   add("tower", "الذهاب للبرج: مكانك وترتيب الدول", Any, (p) => travel(p, "towers"));
-  add("events", "ساحة الفعاليات", Any, (p) => travel(p, "event"));
+  add("events", "الفعاليات: دخول أو طلوع أو الذهاب للساحة", Any, openEvents);
   add("opr", "لوحة تحكم المود: تشغيل وإطفاء وتعديل كل شي", CommandPermissionLevel.Admin, openOpr);
   add("nadmin", "إدارة مود الدول", CommandPermissionLevel.Admin, openOpr);
 });
 
-installProtection(openMenu);
+installProtection(openPassport);
+installDuel();
 installWild();
 installTrial();
 installHolograms();
@@ -91,7 +97,7 @@ installTools();
 installSpawners();
 
 world.afterEvents.itemUse.subscribe(({ source, itemStack }) => {
-  if (itemStack?.typeId === MENU_ITEM && ready) openMenu(source);
+  if (itemStack?.typeId === MENU_ITEM && ready) openPassport(source);
 });
 
 /* ---------- players ---------- */
@@ -119,6 +125,7 @@ function welcome(player) {
   syncAuto(player);
   readMail(player);
   strayGuest(player);
+  duelWelcome(player);
   if (r.met && dailyReady(player)) player.sendMessage("§6جائزة اليوم تنتظرك! §f/daily");
   // whoever is out gathering before choosing a nation stays where they were
   if (r.nat || r.met) return;

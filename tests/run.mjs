@@ -440,5 +440,59 @@ if (process.env.DUMP) { for (const [k, f] of [["shop", () => shop.openShop(op)],
   const who = { id: "ev", name: "ev", hasTag: () => false, dimension: { id: G.OVERWORLD } }; ok("nobody builds there, beside it everybody", !!P.denyBuild(who, x, z) && !!P.denyBuild(who, x + half, z) && !P.denyBuild(who, x + half + 1, z) && P.tooClose(who, x + half + 5, z));
   const was = store.meta.sites.event; delete store.meta.sites.event; store.meta.wantEvent = false; await Q.buildSites(); ok("in a world with people it waits for an admin", !store.meta.sites.event && !Q.siteSpawn("event")); store.meta.sites.event = was; store.meta.wantEvent = true;
 }
+{ // fights on that ground
+  const C = await import(S + "config.js"), E = await import(S + "event.js"), U = await import(S + "duel.js"), B = await import(S + "bag.js"), X = await import(S + "settings.js"), { x, z } = C.EVENT, y = store.meta.sites.event.y, D = U.duel(), pass = "nations:passport";
+  const sec = (k) => tick(k * 20), T = (n, i = 1) => new mc.ItemStack(`minecraft:${n}`, i);
+  const { openArea } = await import(S + "blocks.js"), area = async (...a) => { let c; openArea(ow, ...a).then((v) => (c = v)); while (!c) await tick(1); return c; };
+  U.shut(); store.meta.duel = {}; if (X.isOff("event")) X.flip("event"); if (X.isOff("totem")) X.flip("totem");
+  ok("the rings stand", store.meta.rings === 1);
+  for (const [k, r] of Object.entries(E.RINGS)) { const h = r.half + 1; const close = await area( x + r.x - h, z + r.z - h, x + r.x + h, z + r.z + h); let bad = 0;
+    for (let m = -h; m <= h; m++) for (const [a, b] of [[m, h], [m, -h], [h, m], [-h, m]]) for (let v = 1; v < 24; v++) if (ow.id_(x + r.x + a, y + v, z + r.z + b) === "minecraft:air") bad++;
+    for (let a = -h; a <= h; a += 3) for (let b = -h; b <= h; b += 3) if (ow.id_(x + r.x + a, y + 24, z + r.z + b) !== "minecraft:barrier") bad++;
+    ok(`${k}: closed all round and above, ${2 * r.half + 1} wide inside`, !bad && ow.id_(x + r.x + r.half, y + 1, z + r.z + 9) === "minecraft:air" && G2(r)); close(); }
+  function G2(r) { return Math.abs(r.x) + r.half < 141 && Math.abs(r.z) + r.half < 141; }
+  { const far = (m, order, n) => { const l = [...U.places(m, order, () => n).values()].flat(), h = E.RINGS[m.ring].half, sp = l.map((v) => [Math.round(v.x), Math.round(v.z)]), bx = l.map((v, i) => [sp[i][0] + Math.round(v.dx * 2), sp[i][1] + Math.round(v.dz * 2)]), all = [...sp, ...bx]; let near = 99; sp.forEach((a, i) => sp.forEach((b, j) => { if (i < j) near = Math.min(near, Math.hypot(a[0] - b[0], a[1] - b[1])); }));
+      return { near, ok: all.every(([a, b]) => Math.max(Math.abs(a), Math.abs(b)) <= h - 1 && Math.max(Math.abs(a), Math.abs(b)) > E.MIDDLE) && new Set(all.map(String)).size === all.length }; };
+    const names = (n) => Array.from({ length: n }, (_, i) => `s${i}`), r = [2, 24, 25, 60].map((n) => far(U.MODES.solo, names(n), 1)).concat([1, 10, 30].map((n) => far(U.MODES.two, names(2), n)), [1, 10, 30].map((n) => far(U.MODES.three, names(3), n)));
+    if (!r.every((v) => v.ok && v.near >= 4)) console.log(r);
+    ok("everybody has a place and a box of their own, inside", r.every((v) => v.ok && v.near >= 4)); }
+  const mk = (n, nat, i) => { const p = connect(n, { x: x + i + 0.5, y: y + 1, z: z + 182.5 }); Object.assign(store.rec(p), { nat, met: 1, money: 0 }); p.inv.s = Array(36); p.inv.s[0] = T("diamond_sword"); p.inv.s[0].nameTag = `own ${n}`; p.inv.s[20] = T("bread", 7); p.inv.s[8] = new mc.ItemStack(pass, 1); p.worn = { Head: T("iron_helmet") }; p.offhand = T("shield"); return p; };
+  const own = (p) => p.inv.s[0]?.nameTag === `own ${p.name}` && p.inv.s[20]?.amount === 7 && p.inv.s[8]?.typeId === pass && p.worn.Head?.typeId === "minecraft:iron_helmet" && p.offhand?.typeId === "minecraft:shield" && p.inv.s.filter(Boolean).length === 3 && !p.held && !B.hasBag(p);
+  const [a, b, c, d, e] = [["Fa", "iraq"], ["Fb", "iraq"], ["Fc", "germany"], ["Fd", "germany"], ["Fe", "japan"]].map(([n, k], i) => mk(n, k, i)); await tick(80); [a, b, c, d, e].forEach((p, i) => { p.location = { x: x + i + 0.5, y: y + 1, z: z + 182.5 }; p.dimension = ow; p.forms = []; }); await tick(25);
+  const bang = (from, to, hp) => { const was = to.hp; to.hp = hp; const ev = { hurtEntity: to, damageSource: { damagingEntity: from }, damage: 5, cancel: false }; world.beforeEvents.entityHurt.fire(ev); if (ev.cancel) to.hp = was; return !ev.cancel; };
+  const click = (p, l, type, item) => world.beforeEvents.playerInteractWithBlock.fire({ player: p, block: { ...l, typeId: type }, blockFace: "Up", itemStack: item, isFirstEvent: true, cancel: false }).cancel;
+  ok("no fight without a kit or a filled box", !!U.saveKit(a, 0) && U.open() === "" && U.join(a) && U.join(c) && !!U.start()); U.shut();
+  const at = { x: x + 3, y: y + 1, z: z + 170 }; ow.setBlockType(at, "minecraft:red_shulker_box"); a.looks = ow.getBlock(at); ok("an empty box is refused", !!U.saveKit(a, 0));
+  { const s = mc.boxAt(at); s.setItem(0, T("iron_sword")); s.setItem(5, T("golden_apple", 3)); } ok("a filled one is kept", U.saveKit(a, 0) === "" && store.meta.duel.kits[0].n === 2 && mc.boxAt(at).getItem(5).amount === 3 && ow.id_(at.x, 318, at.z) === "minecraft:air");
+  // two nations
+  store.meta.duel.mode = "two"; store.meta.duel.nats = ["iraq"]; ok("nations have to be picked", !!U.open()); store.meta.duel.nats = ["iraq", "germany"];
+  ok("joining is open for these nations only", U.open() === "" && U.joinAll() >= 4 && !D.list.has(e.id)); for (const f of [...D.list.values()]) if (![a, b, c, d].includes(f.p)) U.quit(f.p);
+  ok("it starts", U.start() === ""); for (let i = 0; i < 300 && D.phase !== "wait"; i++) await tick(1);
+  const box = (p) => D.list.get(p.id).box; ok("own things away, a full box in front, feet held", D.phase === "wait" && [a, b, c, d].every((p) => p.held && B.hasBag(p) && p.inv.s.filter(Boolean).length === 1 && p.inv.s[8].typeId === pass && ow.id_(box(p).x, box(p).y, box(p).z) === "minecraft:red_shulker_box" && mc.boxAt(box(p)).getItem(5).amount === 3));
+  ok("the teams face each other", a.location.z > c.location.z + 40 && Math.abs(a.location.z - b.location.z) < 1);
+  ok("everybody opens their own box only", !click(a, box(a), "minecraft:red_shulker_box") && click(b, box(a), "minecraft:red_shulker_box") && click(e, box(a), "minecraft:red_shulker_box") && world.beforeEvents.playerBreakBlock.fire({ player: a, block: { ...box(a), typeId: "x" }, cancel: false }).cancel);
+  ok("no hits before the start", !bang(c, a, 10)); const spot = { ...a.location }; a.location = { ...spot, x: spot.x + 5 }; await sec(2); ok("walking off leads back", Math.abs(a.location.x - spot.x) < 0.1 && a.bar.includes("القتال بعد"));
+  a.log = []; cmd(a, "shop"); cmd(a, "hub"); await tick(130); ok("no shop and no way out by command", a.location.x === spot.x && D.phase === "wait");
+  await sec(50); ok("one minute to get ready", D.phase === "wait"); await sec(12); ok("then it begins", D.phase === "fight" && !a.held);
+  ok("enemies can be hit, friends and strangers not", bang(a, c, 10) && !bang(a, b, 10) && !bang(e, a, 10) && !bang(a, e, 10));
+  const blk = (dx, dy, dz) => ({ player: a, block: { x: x - 66 + dx, y: y + dy, z: z + 50 + dz, typeId: "minecraft:stone" }, cancel: false }), dig = (...l) => world.beforeEvents.playerBreakBlock.fire(blk(...l)).cancel;
+  ok("own blocks may go, floor, fence and middle stay", !dig(20, 1, 20) && dig(20, 0, 20) && dig(38, 1, 0) && dig(2, 1, 0) && !click(a, { x: x - 46, y, z: z + 70 }, "minecraft:stone", T("obsidian")) && click(a, { x: x - 66, y: y + 1, z: z + 50 }, "minecraft:gold_block", T("obsidian")));
+  a.location = { ...a.location, x: x + 40 }; await sec(2); ok("nobody gets out of the ring", Math.abs(a.location.x - (x - 66)) < 37);
+  { const n = ow.items.length; await sec(40); ok("a warning before the totem", D.phase === "fight" && ow.items.length === n); await sec(15); ok("and one totem after a minute", ow.items.length === n + 1 && ow.items.at(-1).typeId.endsWith("totem_of_undying")); X.flip("totem"); await sec(70); ok("none when it is switched off", ow.items.length === n + 1); X.flip("totem"); }
+  c.offhand = T("totem_of_undying"); ok("a totem in the hand is left to the game", bang(a, c, 0)); c.offhand = undefined; c.hp = 20; c.inv.s[3] = T("iron_sword");
+  ok("a deadly hit never kills", !bang(a, c, -3)); await tick(3); ok("the loser is on the square with everything of their own", own(c) && c.location.z > z + 170 && !U.inDuel(c.id) && D.phase === "fight" && D.list.get(a.id).kills === 1 && ow.items.at(-1).typeId === "minecraft:iron_sword");
+  // one leaves the server and comes back
+  d.inv.s[4] = T("golden_apple", 3); disconnect(d); await tick(3); ok("the last nation wins", D.phase === "over"); ok("and nobody is hit after it", !bang(a, b, -3)); await sec(15); ok("winners go home with their things and the prize", own(a) && own(b) && store.rec(a).money >= C.DUEL_PRIZE && store.rec(b).money >= C.DUEL_PRIZE && store.rec(c).money < C.DUEL_PRIZE && D.phase === "idle" && !store.meta.duel.live);
+  d.isValid = true; d.location = { x: x - 60, y: y + 1, z: z + 40 }; mc.rejoin(d); await tick(60); ok("whoever left finds their own things again, not the kit", own(d));
+  { const r = E.RINGS.small, close = await area( x + r.x - 37, z + r.z - 37, x + r.x + 37, z + r.z + 37); let left = 0; for (let i = -37; i <= 37; i++) for (let j = -37; j <= 37; j++) if (/shulker|orange|cyan|red_con/.test(ow.id_(x + r.x + i, y + 1, z + r.z + j) + ow.id_(x + r.x + i, y, z + r.z + j))) left++; ok("the ring is clean again, no loaded chunks left", !left); close(); ok("no area is left open", world.tickingAreaManager.chunkCount === 0); }
+  // three nations through the admin's page, called off
+  const boss = a; boss.looks = undefined; boss.forms = ["3 دول", "اليابان", "§lافتح التسجيل", "دخل كل المتصلين", "§lابدأ الفعالية"]; (await import(S + "dueladmin.js")).openDuels(boss); await tick(10); ok("the admin's page does it all", D.mode === U.MODES.three && D.nats.length === 3 && D.list.has(e.id)); if (process.env.DUMP) { const O = await import(S + "dueladmin.js"); D.phase = "open"; O.openDuels(boss); await tick(2); D.phase = "load"; writeFileSync(`${process.env.DUMP}/duels.json`, JSON.stringify(boss.lastForm)); } for (let i = 0; i < 400 && D.phase !== "wait"; i++) await tick(1);
+  ok("three nations stand in the big ring", D.phase === "wait" && D.ring === E.RINGS.big && U.inDuel(e.id) && Math.hypot(e.location.x - x - 60, e.location.z - z - 50) > 35); U.stop(); await sec(12); ok("called off: everything back, no prize", own(e) && own(a) && store.rec(e).money < C.DUEL_PRIZE && D.phase === "idle");
+  // everybody alone; a real death; one gives up
+  store.meta.duel.mode = "solo"; U.open(); for (const p of [a, c, e]) U.join(p); U.start(); for (let i = 0; i < 400 && D.phase !== "wait"; i++) await tick(1); await sec(62);
+  a.hp = 0; world.afterEvents.entityDie.fire({ deadEntity: a, damageSource: {} }); await tick(5); ok("the dead wait for their new life", B.hasBag(a) && !U.inDuel(a.id)); a.hp = 20; world.afterEvents.playerSpawn.fire({ player: a, initialSpawn: false }); await tick(5); ok("and get everything there", own(a));
+  e.forms = ["أطلع"]; cmd(e, "events"); await tick(5); ok("giving up ends it", own(e) && D.phase === "over"); await sec(15); ok("the last one wins", store.rec(c).money >= C.DUEL_PRIZE && own(c) && D.phase === "idle");
+  for (const p of [a, b, c, d, e]) disconnect(p);
+}
 console.log(`\n${n} checks passed`);
 process.exit(0);

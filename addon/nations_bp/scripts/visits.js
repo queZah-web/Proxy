@@ -1,4 +1,5 @@
 // Homes, visits to other players and the way back to where you died.
+import { inDuel } from "./duel.js";
 import { world } from "@minecraft/server";
 import { ModalFormData } from "@minecraft/server-ui";
 import { MAX_HOMES, ASK_SEC } from "./config.js";
@@ -95,6 +96,7 @@ export function answer(player, yes) {
   say(from, `§a${player.name} وافق على طلبك.`);
   countdown(mover, () => {
     if (!goal.isValid) return "§cاللاعب طلع من السيرفر.";
+    if (inDuel(mover.id) || inDuel(goal.id)) return "§cواحد منكم بالفعالية هسه.";
     const l = goal.location, kind = zoneAt(Math.floor(l.x), Math.floor(l.z), goal.dimension.id).kind;
     if (kind === "arena" || kind === "void" || hallAt(l)) return "§cاللاعب بمكان ما ينتقلون إله.";
     moveTo(mover, l, { dimension: goal.dimension });

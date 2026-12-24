@@ -8,7 +8,7 @@ import { FLAGS, FLAG_BLOCKS } from "./flags.js";
 import { drawTower } from "./tower.js";
 import { drawCourt } from "./court.js";
 import { ARRIVE, drawNation, plantRound, drawBoard } from "./nations.js";
-import { drawEvent, EVENT_ARRIVE } from "./event.js";
+import { drawEvent, drawRings, EVENT_ARRIVE } from "./event.js";
 import { drawEndHall } from "./endhall.js";
 import { HUB_ARRIVE, drawHub, drawButton, wallAndGates, drawLimit } from "./lobby.js";
 import { route, band, drawWay, drawFence, fenceColumns } from "./roads.js";
@@ -123,6 +123,7 @@ async function buildEvent(y) {
   ease(p, map, x, z, half, half + EVENT_EASE, y);
   await execute(p);
   await execute(planFor("event", y));
+  meta.rings = 1;
 }
 /** May it be put there? In a world people already play in only when an admin says so: somebody may live on that land. */
 export const eventAllowed = () => !!(meta.sites.event || meta.wantEvent);
@@ -216,6 +217,15 @@ export async function buildSites(report = (_id, _f) => {}) {
       if ((meta.extras ?? 0) < 2) for (const n of NATIONS) drawBoard(new Plan(n.x, meta.sites[n.id].y, n.z, n.turn, p.ops), n.id);
       await execute(p);
       meta.extras = 3;
+      saveMeta();
+    }
+    if (siteReady("event") && !meta.rings) {
+      // the ground was built before there was anything to fight in: it is protected, so nobody owns a block there
+      building = "event";
+      const p = new Plan(EVENT.x, meta.sites.event.y, EVENT.z);
+      drawRings(p);
+      await execute(p);
+      meta.rings = 1;
       saveMeta();
     }
   } catch (e) {

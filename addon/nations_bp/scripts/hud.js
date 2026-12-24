@@ -11,6 +11,7 @@ import { ownerAt } from "./protect.js";
 import { plots } from "./store.js";
 import { plotAt, ownerName, marking, showing } from "./plots.js";
 import { status } from "./trial.js";
+import { duelStatus } from "./duel.js";
 import { building, SITES, siteReady } from "./sites.js";
 
 const lastZone = new Map();
@@ -59,7 +60,7 @@ export function hud(player) {
   }
   // the status line is only there while there is something to follow
   const w = p.nat && warOf(p.nat), line = [];
-  const trial = status(player.id);
+  const trial = status(player.id) || duelStatus(player.id);
   if (trial) line.push(trial);
   else if (p.noRight || meta.noRight) line.push(`§a$${commas(p.money)}`); // else it is on the dashboard
   if (w && !trial) line.push(`${ICON.sword} ${byId[w.a].glyph}§c${w.sa}§7-§c${w.sb}${byId[w.b].glyph} §f${clock(w.ends - Date.now())}`);

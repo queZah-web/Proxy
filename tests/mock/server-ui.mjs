@@ -26,3 +26,5 @@ class Form {
 }
 export const seen = [];
 export class ActionFormData extends Form {} export class ModalFormData extends Form {} export class MessageFormData extends Form {}
+
+export const uiManager = { closeAllForms() {} };

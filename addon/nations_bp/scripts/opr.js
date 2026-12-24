@@ -12,6 +12,7 @@ import { wares } from "./prices.js";
 import { find } from "./shop.js";
 import { SITES, siteReady, building, siteName } from "./sites.js";
 import { adminSites, adminPlayers, adminAuction, endWars } from "./ui.js";
+import { openDuels, duelLine } from "./dueladmin.js";
 import { BYPASS } from "./protect.js";
 import { byId } from "./geo.js";
 
@@ -30,7 +31,8 @@ export function openOpr(player) {
   const again = () => openOpr(player), off = SWITCHES.filter(([k]) => isOff(k)).length, by = player.hasTag(BYPASS), c = new Chest("§0§lلوحة تحكم المود");
   c.set(4, { icon: "textures/nations/globe", name: `§6§lZyther Kingdoms`, lore: [`المواقع المبنية: §f${SITES.filter(siteReady).length}/${SITES.length}${building ? ` §e(${siteName(building)})` : ""}`, `اللاعبين: §f${world.getAllPlayers().length}`] });
   c.set(19, { icon: LIME, green: true, name: "§a§lتشغيل وإطفاء", lore: [`${SWITCHES.length} ميزة`, off ? `§cمطفي منها: ${off}` : "§aكلها شغالة", "§eاضغط للفتح"], run: () => switches(player) });
-  NUMBERS.forEach(([name, icon, list], i) => c.set(20 + i, { icon, name: `${name.slice(0, 2)}§l${name.slice(2)}`, lore: [`${list.length} رقم`, "§eاضغط للتعديل"], run: () => numbers(player, i) }));
+  c.set(13, { icon: "textures/items/diamond_sword", green: true, name: "§d§lالفعاليات", lore: ["قتال فردي، دولة ضد دولة، 3 دول", duelLine(), "§eاضغط للفتح"], run: () => openDuels(player) });
+  NUMBERS.slice(0, 4).forEach(([name, icon, list], i) => c.set(20 + i, { icon, name: `${name.slice(0, 2)}§l${name.slice(2)}`, lore: [`${list.length} رقم`, "§eاضغط للتعديل"], run: () => numbers(player, i) }));
   c.set(24, { icon: "textures/items/emerald", name: "§e§lأغراض المتجر", lore: ["غير سعر أي غرض", "أو أوقفه من المتجر", "§eاضغط للفتح"], run: () => goods(player) });
   c.set(25, { icon: "textures/items/spyglass", name: "§d§lشكل العالم والشاشة", lore: ["الحدود، اللوحة، الفلوس فوگ الراس", "§eاضغط للفتح"], run: () => looks(player) });
   c.set(29, { icon: "textures/nations/passport", name: "§b§lاللاعبين", lore: ["الدولة، الرئاسة، الفلوس، الموجات"], run: () => adminPlayers(player, again) });
@@ -70,8 +72,8 @@ function switches(player) {
   return c.set(45, back(() => openOpr(player))).set(53, close).glass().show(player);
 }
 
-function numbers(player, page) {
-  const [title, icon, list] = NUMBERS[page], c = new Chest(`§0§l${title.slice(2)}`), again = () => numbers(player, page);
+export function numbers(player, page, up = () => openOpr(player)) {
+  const [title, icon, list] = NUMBERS[page], c = new Chest(`§0§l${title.slice(2)}`), again = () => numbers(player, page, up);
   list.forEach(([key, name, low, high, u], i) => {
     const now = C[key], was = defaultOf(key);
     c.set(9 + i + 2 * Math.floor(i / 7) + 1, { icon: now === was ? icon : "textures/items/emerald", green: now !== was, name: `§e§l${name}`, lore: [`هسه: §f${unit(now, u)}`, `الأصل: §f${unit(was, u)}`, "§eاضغط للتغيير"], run: async () => {
@@ -85,7 +87,7 @@ function numbers(player, page) {
       return again();
     } });
   });
-  return c.set(45, back(() => openOpr(player))).set(53, close).glass().show(player);
+  return c.set(45, back(up)).set(53, close).glass().show(player);
 }
 
 /* ---------- goods of the shop ---------- */

@@ -44,6 +44,10 @@ export let TOWER_HARD_PCT = 100;
 export let TOWER_LOOT_PCT = 100;
 export let TOWER_TEAM = 5;
 export let TOWER_WAVE_MIN = 12;
+/** Fights on the ground for events: seconds to get ready, between two totems, and the money of each winner. */
+export let DUEL_WAIT_SEC = 60;
+export let DUEL_TOTEM_SEC = 60;
+export let DUEL_PRIZE = 5000;
 /** Percent of the listed prices: shop, what the shop pays, enchantments. */
 export let BUY_PCT = 100;
 export let SELL_PCT = 100;
@@ -160,5 +164,8 @@ const TUNE = {
   TOWER_LOOT_PCT: (v) => (TOWER_LOOT_PCT = v),
   TOWER_TEAM: (v) => (TOWER_TEAM = v),
   TOWER_WAVE_MIN: (v) => (TOWER_WAVE_MIN = v),
+  DUEL_WAIT_SEC: (v) => (DUEL_WAIT_SEC = v),
+  DUEL_TOTEM_SEC: (v) => (DUEL_TOTEM_SEC = v),
+  DUEL_PRIZE: (v) => (DUEL_PRIZE = v),
 };
 export const tune = (key, value) => TUNE[key]?.(value);

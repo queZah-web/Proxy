@@ -8,6 +8,7 @@ import { tell, forgetNotice } from "./notice.js";
 import { friends, fighting, title, score } from "./politics.js";
 import { lockedFor, ownerName } from "./plots.js";
 import { trialHurt, trialChest, isTrialMob, forgetTrial } from "./trial.js";
+import { duelHurt, duelUse, duelBreak, duelPlaced, inFight } from "./duel.js";
 import { softSave, arenaAt, hardKill, forgetArena } from "./arena.js";
 
 export const BYPASS = "nations_bypass";
@@ -100,6 +101,7 @@ const STEP = { Up: [0, 0], Down: [0, 0], North: [0, -1], South: [0, 1], West: [-
 
 export function installProtection(openMenu) {
   world.beforeEvents.playerBreakBlock.subscribe((ev) => {
+    if (duelBreak(ev)) return;
     const why = ready ? denyBuild(ev.player, ev.block.x, ev.block.z) : "§7لحظة، العالم يتحمل...";
     if (!why) return;
     ev.cancel = true;
@@ -117,7 +119,7 @@ export function installProtection(openMenu) {
       ev.cancel = true;
       return;
     }
-    if (trialChest(ev)) return;
+    if (trialChest(ev) || duelUse(ev)) return;
     let why = denyUse(player, block, !!itemStack);
     if (!why && itemStack) {
       // the block would be placed on the clicked side: check that column too
@@ -134,6 +136,7 @@ export function installProtection(openMenu) {
   });
 
   world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
+    if (inFight(ev.player.id)) return;
     const { x, z } = ev.target.location;
     const why = ready ? denyBuild(ev.player, Math.floor(x), Math.floor(z)) : "";
     if (!why || ev.target.typeId === "minecraft:player") return;
@@ -143,6 +146,7 @@ export function installProtection(openMenu) {
 
   // safety net for placements that skip the interact event
   world.afterEvents.playerPlaceBlock.subscribe(({ player, block }) => {
+    if (duelPlaced(player, block)) return;
     const why = denyBuild(player, block.x, block.z);
     if (!why) return;
     block.setType("minecraft:air");
@@ -162,7 +166,7 @@ export function installProtection(openMenu) {
 
   world.beforeEvents.entityHurt.subscribe((ev) => {
     const a = ev.damageSource.damagingEntity, b = ev.hurtEntity;
-    if (!ready || trialHurt(ev)) return;
+    if (!ready || trialHurt(ev) || duelHurt(ev)) return;
     if (a?.typeId !== "minecraft:player" || a.id === b.id) {
       if (softSave(ev)) ev.cancel = true; // falls and fire count too
       return;
