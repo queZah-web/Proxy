@@ -1,15 +1,15 @@
 // The game in the two towers: teams, waves, prizes. A wave is a floor; ten of
 // them are fought in one hall, then the team goes a storey up. There is no loop
 // while nobody is inside, and one short step a second for all teams while somebody is.
-import { world, system, MolangVariableMap } from "@minecraft/server";
-import { TOWERS, TOWER_HALF, WAVES, TOWER_HARD_PCT, TOWER_TEAM, TOWER_WAVE_MIN, NATIONS, ICON } from "./config.js";
+import { world, system, MolangVariableMap, GameMode, CommandPermissionLevel, PlayerPermissionLevel } from "@minecraft/server";
+import { TOWERS, TOWER_HALF, WAVES, TOWER_HARD_PCT, TOWER_TEAM, TOWER_WAVE_MIN, ANY_MODE, NATIONS, ICON } from "./config.js";
 import { OVERWORLD } from "./geo.js";
 import { Plan } from "./blocks.js";
 import { FLOORS, SPOT, STAND, GATE, LOOKS } from "./tower.js";
 import { rec, players, meta, savePlayer } from "./store.js";
 import { notice, say, no, cash } from "./notice.js";
 import { closed } from "./settings.js";
-import { inCombat, engage } from "./protect.js";
+import { inCombat, engage, BYPASS } from "./protect.js";
 import { money as addMoney, title } from "./politics.js";
 import { prizeOf } from "./prizes.js";
 import { chiefOf, cast } from "./bosses.js";
@@ -72,6 +72,32 @@ export function hallAt(l) {
   return { T, level, k: x ? (z ? 0 : 3) : z ? 1 : 2 };
 }
 const inHall = (s, l) => { const h = hallAt(l); return !!h && h.T === s.T && h.level === s.level && h.k === s.k; };
+
+/* ---------- game mode ---------- */
+const anyMode = (player) => ANY_MODE.some((n) => n.toLowerCase() === player.name.toLowerCase());
+/** Between the walls of a tower, from the first hall to the roof of the last. */
+function inTower(player) {
+  if (inside.has(player.id)) return true;
+  const l = player.location, y = l.y - ground();
+  return player.dimension.id === OVERWORLD && y > FLOORS[0] - 2 && y < FLOORS[FLOORS.length - 1] + 14 && TOWERS.some((t) => Math.abs(l.x - t.x - 0.5) < 22 && Math.abs(l.z - t.z - 0.5) < 22);
+}
+/** Once a second for each player (main.js), and at once when somebody goes in or changes their mode. */
+export function towerMode(player) {
+  if (!inTower(player) || player.getGameMode() === GameMode.Survival || anyMode(player)) return;
+  player.setGameMode(GameMode.Survival);
+  no(player, "الأبراج بالسرفايفل بس، للكل.");
+}
+export const isStaff = (player) => player.hasTag(BYPASS) || player.commandPermissionLevel >= CommandPermissionLevel.GameDirectors || player.playerPermissionLevel === PlayerPermissionLevel.Operator;
+/** Everybody online but the admins. Returns how many were changed. */
+export function allSurvival() {
+  let n = 0;
+  for (const p of world.getAllPlayers()) if (p.getGameMode() !== GameMode.Survival && !isStaff(p) && !anyMode(p)) {
+    p.setGameMode(GameMode.Survival);
+    notice(p, "§aتحولت إلى Survival");
+    n++;
+  }
+  return n;
+}
 
 /* ---------- progress ---------- */
 /** What a player reached: the highest cleared wave of each tower, and prizes not taken yet. */
@@ -142,6 +168,7 @@ export function enter(player, T) {
 function add(s, player) {
   s.team.set(player.id, player);
   inside.set(player.id, s);
+  towerMode(player);
   deliver(player, false);
   settleIn(s, player);
   player.playSound("mob.endermen.portal");
@@ -332,17 +359,29 @@ export function status(id) {
 
 /* ---------- hits ---------- */
 const saved = new Set();
-/** The hand that holds a totem. */
-function totemHand(p) {
-  const e = p.getComponent("minecraft:equippable");
-  return e && ["Mainhand", "Offhand"].find((v) => e.getEquipment(/** @type {any} */ (v))?.typeId === "minecraft:totem_of_undying");
+const TOTEM = "minecraft:totem_of_undying";
+/** The hand that holds a totem, else the slot of the bag with one, else undefined. Looked for only when a blow would kill. */
+function findTotem(p) {
+  const e = p.getComponent("minecraft:equippable"), hand = e && ["Offhand", "Mainhand"].find((v) => e.getEquipment(/** @type {any} */ (v))?.typeId === TOTEM);
+  if (hand) return hand;
+  const inv = invOf(p);
+  for (let i = 0; i < inv.size; i++) if (inv.getItem(i)?.typeId === TOTEM) return i;
+  return undefined;
+}
+function totemsLeft(p) {
+  const inv = invOf(p);
+  let n = p.getComponent("minecraft:equippable")?.getEquipment("Offhand")?.typeId === TOTEM ? 1 : 0;
+  for (let i = 0; i < inv.size; i++) if (inv.getItem(i)?.typeId === TOTEM) n++;
+  return n;
 }
 /**
- * A totem does here what it does everywhere. The game itself can not be left to it: when a script has
+ * A totem does here what it does everywhere, and works from the bag too, one after the other. The game itself can not be left to it: when a script has
  * changed the damage of the blow, it uses the totem up and lets the player die all the same (measured).
  */
-function useTotem(p, hand) {
-  p.getComponent("minecraft:equippable").setEquipment(hand, undefined);
+function useTotem(p) {
+  const at = findTotem(p); // looked up again: things may have moved since the blow
+  if (typeof at === "number") invOf(p).setItem(at, undefined);
+  else if (at) p.getComponent("minecraft:equippable").setEquipment(at, undefined);
   p.getComponent("minecraft:health").setCurrentValue(1);
   for (const e of ["poison", "wither", "slowness", "weakness"]) p.removeEffect(e);
   p.addEffect("regeneration", 900, { amplifier: 1 });
@@ -352,11 +391,12 @@ function useTotem(p, hand) {
   try {
     p.dimension.spawnParticle("minecraft:totem_particle", { x: p.location.x, y: p.location.y + 1, z: p.location.z });
   } catch {} // only for the eye
-  notice(p, "§eالتوتم أنقذك!", 2.5);
+  const left = totemsLeft(p);
+  notice(p, `§eالتوتم أنقذك! §8| ${left ? `§fباقي §a${left}` : "§cهذا چان آخر توتم"}`, 2.5);
 }
 /** Before-event of every hit. True: it belongs to the tower and nothing else has to look at it. */
 export function trialHurt(ev) {
-  if (!mobs.size && !saved.size) return false;
+  if (!inside.size && !mobs.size && !saved.size) return false;
   const b = ev.hurtEntity, a = ev.damageSource.damagingEntity, m = mobs.get(b.id);
   if (m) {
     if (m.gone || (a && (mobs.has(a.id) || (a.typeId === "minecraft:player" && inside.get(a.id) !== m.s)))) {
@@ -386,11 +426,10 @@ export function trialHurt(ev) {
   if (by) ev.damage = before * by.hit;
   const left = (b.getComponent("minecraft:health")?.currentValue ?? 20) + before - ev.damage;
   if (left >= 0.5) return true;
-  const hand = totemHand(b);
-  if (hand) {
+  if (findTotem(b) !== undefined) {
     ev.cancel = true;
     saved.add(b.id);
-    system.run(() => /** @type {any} */ (b).isValid && useTotem(b, hand));
+    system.run(() => /** @type {any} */ (b).isValid && useTotem(b));
     system.runTimeout(() => saved.delete(b.id), 10); // as long as after any other blow
     return true;
   }
@@ -551,6 +590,9 @@ export const forgetTrial = (id) => {
 };
 
 export function installTrial() {
+  world.afterEvents.playerGameModeChange.subscribe(({ player, toGameMode }) => {
+    if (toGameMode !== GameMode.Survival) towerMode(player);
+  });
   world.afterEvents.buttonPush.subscribe(({ block, source, dimension }) => {
     if (source?.typeId !== "minecraft:player" || dimension.id !== OVERWORLD) return;
     const v = placeAt(block), player = /** @type {any} */ (source);

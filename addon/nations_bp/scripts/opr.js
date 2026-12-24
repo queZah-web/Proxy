@@ -13,6 +13,7 @@ import { find } from "./shop.js";
 import { SITES, siteReady, building, siteName } from "./sites.js";
 import { adminSites, adminPlayers, adminAuction, endWars } from "./ui.js";
 import { openDuels, duelLine } from "./dueladmin.js";
+import { allSurvival } from "./trial.js";
 import { BYPASS } from "./protect.js";
 import { byId } from "./geo.js";
 
@@ -31,7 +32,12 @@ export function openOpr(player) {
   const again = () => openOpr(player), off = SWITCHES.filter(([k]) => isOff(k)).length, by = player.hasTag(BYPASS), c = new Chest("§0§lلوحة تحكم المود");
   c.set(4, { icon: "textures/nations/globe", name: `§6§lZyther Kingdoms`, lore: [`المواقع المبنية: §f${SITES.filter(siteReady).length}/${SITES.length}${building ? ` §e(${siteName(building)})` : ""}`, `اللاعبين: §f${world.getAllPlayers().length}`] });
   c.set(19, { icon: LIME, green: true, name: "§a§lتشغيل وإطفاء", lore: [`${SWITCHES.length} ميزة`, off ? `§cمطفي منها: ${off}` : "§aكلها شغالة", "§eاضغط للفتح"], run: () => switches(player) });
-  c.set(13, { icon: "textures/items/diamond_sword", green: true, name: "§d§lالفعاليات", lore: ["قتال فردي، دولة ضد دولة، 3 دول", duelLine(), "§eاضغط للفتح"], run: () => openDuels(player) });
+  c.set(12, { icon: "textures/items/diamond_sword", green: true, name: "§d§lالفعاليات", lore: ["قتال فردي، دولة ضد دولة، 3 دول", duelLine(), "§eاضغط للفتح"], run: () => openDuels(player) });
+  c.set(14, { icon: "textures/items/iron_pickaxe", name: "§a§lالكل إلى Survival", lore: ["يحول كل اللاعبين المتصلين", "ما عدا الأدمنية", "§eاضغط للتحويل"], run: () => {
+    const n = allSurvival();
+    say(player, n ? `§aتحولوا ${n} لاعب إلى Survival` : "§aكل اللاعبين أصلاً بالسرفايفل");
+    return again();
+  } });
   NUMBERS.slice(0, 4).forEach(([name, icon, list], i) => c.set(20 + i, { icon, name: `${name.slice(0, 2)}§l${name.slice(2)}`, lore: [`${list.length} رقم`, "§eاضغط للتعديل"], run: () => numbers(player, i) }));
   c.set(24, { icon: "textures/items/emerald", name: "§e§lأغراض المتجر", lore: ["غير سعر أي غرض", "أو أوقفه من المتجر", "§eاضغط للفتح"], run: () => goods(player) });
   c.set(25, { icon: "textures/items/spyglass", name: "§d§lشكل العالم والشاشة", lore: ["الحدود، اللوحة، الفلوس فوگ الراس", "§eاضغط للفتح"], run: () => looks(player) });

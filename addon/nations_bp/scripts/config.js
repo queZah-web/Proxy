@@ -40,6 +40,8 @@ export const COURT = { x0: -63, x1: 63, z0: -189, z1: -116 };
 /** The level ground for events, north of the nations: its middle, height and half side. */
 export const EVENT = { x: 0, y: 67, z: -1500, half: 200 };
 export const WAVES = 100;
+/** Everybody plays the towers in Survival, admins too; only these names keep their game mode. */
+export const ANY_MODE = ["ZahraaBelle"];
 export let TOWER_HARD_PCT = 100;
 export let TOWER_LOOT_PCT = 100;
 export let TOWER_TEAM = 5;

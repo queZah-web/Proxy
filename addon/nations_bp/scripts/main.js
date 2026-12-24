@@ -13,7 +13,7 @@ import { hud, borderGlow, plotGlow, dropOldRanking, forgetHud } from "./hud.js";
 import { board, count, forgetBoard } from "./board.js";
 import { openOpr } from "./opr.js";
 import { applySettings } from "./settings.js";
-import { installTrial, strayGuest } from "./trial.js";
+import { installTrial, strayGuest, towerMode } from "./trial.js";
 import { installHolograms } from "./holo.js";
 import { installDuel, inDuel, duelWelcome, openEvents } from "./duel.js";
 import { installEnder, syncSeal, guardEnd, forgetEnder } from "./ender.js";
@@ -171,7 +171,7 @@ const greeted = new Set();
 
 /* ---------- main loop ---------- */
 
-const STEPS = /** @type {[string, (p: any) => void][]} */ ([["end", guardEnd], ["hud", hud], ["board", board], ["tag", P.tag], ["arena", (p) => holdFighters(p, inCombat(p.id) > 0)], ["glow", borderGlow], ["plots", plotGlow]]);
+const STEPS = /** @type {[string, (p: any) => void][]} */ ([["end", guardEnd], ["mode", towerMode], ["hud", hud], ["board", board], ["tag", P.tag], ["arena", (p) => holdFighters(p, inCombat(p.id) > 0)], ["glow", borderGlow], ["plots", plotGlow]]);
 /** Each player is handled once a second, but never all in the same tick. */
 function perSecond(player) {
   if (!greeted.has(player.id)) {
