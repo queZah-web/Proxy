@@ -1,7 +1,7 @@
 // The game in the two towers: teams, waves, prizes. A wave is a floor; ten of
 // them are fought in one hall, then the team goes a storey up. There is no loop
 // while nobody is inside, and one short step a second for all teams while somebody is.
-import { world, system } from "@minecraft/server";
+import { world, system, MolangVariableMap } from "@minecraft/server";
 import { TOWERS, TOWER_HALF, WAVES, TOWER_HARD_PCT, TOWER_TEAM, TOWER_WAVE_MIN, NATIONS, ICON } from "./config.js";
 import { OVERWORLD } from "./geo.js";
 import { Plan } from "./blocks.js";
@@ -12,41 +12,43 @@ import { closed } from "./settings.js";
 import { inCombat, engage } from "./protect.js";
 import { money as addMoney, title } from "./politics.js";
 import { prizeOf } from "./prizes.js";
+import { chiefOf, cast } from "./bosses.js";
+import { showBar } from "./bossbar.js";
 import { Chest, back, close } from "./chest.js";
 import { iconOf } from "./prices.js";
 import { make, give, giveStack, pretty, coins, roman, invOf } from "./items.js";
 
 const TAG = "nations_trial";
 const AR_MOB = { zombie: "زومبي", husk: "زومبي الصحراء", zombie_villager_v2: "قروي زومبي", skeleton: "هيكل", stray: "هيكل الجليد", bogged: "هيكل المستنقع", parched: "هيكل العطش", creeper: "كريبر", vindicator: "حامل الفأس", pillager: "نهاب", witch: "ساحرة", wither_skeleton: "هيكل الويذر", blaze: "بليز", ravager: "المدمر" };
-/** What lives on each storey, and who waits at its end. None of them breaks blocks, splits or turns into something else. */
+/** What lives on each storey; who waits at its end is in bosses.js. None of them breaks blocks, splits or turns into something else. */
 const LIFE = [
-  { mobs: ["zombie", "zombie", "zombie_villager_v2"], boss: "husk" },
-  { mobs: ["zombie", "zombie", "skeleton"], boss: "stray" },
-  { mobs: ["husk", "husk", "skeleton", "zombie_villager_v2"], boss: "vindicator" },
-  { mobs: ["husk", "stray", "zombie"], boss: "bogged" },
-  { mobs: ["husk", "bogged", "creeper"], boss: "pillager" },
-  { mobs: ["vindicator", "stray", "husk", "husk"], boss: "vindicator" },
-  { mobs: ["pillager", "creeper", "vindicator", "husk"], boss: "ravager" },
-  { mobs: ["stray", "vindicator", "bogged"], boss: "wither_skeleton" },
-  { mobs: ["wither_skeleton", "husk", "blaze"], boss: "wither_skeleton" },
-  { mobs: ["wither_skeleton", "wither_skeleton", "vindicator", "pillager", "witch"], boss: "ravager" },
+  { mobs: ["zombie", "zombie", "zombie_villager_v2"] },
+  { mobs: ["zombie", "zombie", "skeleton"] },
+  { mobs: ["husk", "husk", "skeleton", "zombie_villager_v2"] },
+  { mobs: ["husk", "stray", "zombie"] },
+  { mobs: ["husk", "bogged", "creeper"] },
+  { mobs: ["vindicator", "stray", "husk", "husk"] },
+  { mobs: ["pillager", "creeper", "vindicator", "husk"] },
+  { mobs: ["stray", "vindicator", "bogged"] },
+  { mobs: ["wither_skeleton", "husk", "blaze"] },
+  { mobs: ["wither_skeleton", "wither_skeleton", "vindicator", "pillager", "witch"] },
 ];
 const levelOf = (wave) => Math.floor((wave - 1) / 10);
 const hard = () => TOWER_HARD_PCT / 100;
-/** Every wave: more of them, tougher, hitting harder. */
-export const strength = (wave) => ({ hp: (1 + 0.035 * wave) * hard(), hit: (0.8 + 0.032 * wave) * hard(), count: 4 + Math.floor(wave / 9), alive: 5 + Math.floor(wave / 20) });
-/** Damage a boss takes in all, whatever its kind, and how hard it hits. */
-const bossLife = (wave) => (150 + 8 * wave) * hard(), BOSS_HIT = 1.4;
+/** Every wave: more of them, tougher, hitting harder. About three and a half times what version 5.1 had. */
+export const strength = (wave) => ({ hp: (1.7 + 0.068 * wave) * hard(), hit: (1.2 + 0.048 * wave) * hard(), count: 5 + Math.floor(wave / 7), alive: 5 + Math.floor(wave / 20) });
+/** Damage a chief takes in all, how hard it hits, and the seconds between its special blows. */
+const bossLife = (wave) => (340 + 17 * wave) * hard(), BOSS_HIT = 1.15, REST = 7;
 
 /**
  * @typedef {{T: any, level: number, k: number, wave: number, state: "wait" | "fight" | "clear", team: Map<string, any>, queue: string[],
- *   mobs: Map<string, any>, until: number, boss?: any, ticks: number}} Session
+ *   mobs: Map<string, any>, until: number, boss?: any, ticks: number, rest?: number, turn?: number, barDue?: boolean}} Session
  */
 /** @type {Map<string, Session>} by hall */
 const sessions = new Map();
 /** @type {Map<string, Session>} by player */
 const inside = new Map();
-/** @type {Map<string, {s: Session, boss: boolean, hp: number, hit: number}>} by mob */
+/** @type {Map<string, {s: Session, boss: boolean, hp: number, hit: number, gone?: boolean}>} by mob */
 const mobs = new Map();
 const hallKey = (T, level, k) => `${T.id}${level}${k}`;
 export const isTrialMob = (e) => mobs.has(e.id) || e.hasTag(TAG);
@@ -93,6 +95,8 @@ function drop(id) {
   const s = inside.get(id);
   if (!s) return;
   inside.delete(id);
+  const p = s.team.get(id);
+  if (p?.isValid) showBar(p);
   s.team.delete(id);
   if (!s.team.size) end(s);
 }
@@ -170,7 +174,7 @@ function begin(s) {
   const life = LIFE[s.level], { count } = strength(s.wave), boss = s.wave % 10 === 0;
   const n = Math.min(40, Math.round((boss ? count / 2 : count) * (1 + 0.4 * (s.team.size - 1))));
   s.queue = Array.from({ length: n }, () => life.mobs[Math.floor(Math.random() * life.mobs.length)]);
-  if (boss) s.queue.unshift(`!${life.boss}`);
+  if (boss) s.queue.unshift("!");
   s.boss = undefined;
   s.state = "fight";
   s.until = Date.now() + TOWER_WAVE_MIN * 60000;
@@ -178,24 +182,80 @@ function begin(s) {
 }
 const CORNERS = [[4, 9], [16, 9], [5, 13], [15, 13], [10, 13], [7, 15], [13, 15], [12, 10]];
 function spawn(s) {
-  const kind = s.queue[0], boss = kind[0] === "!", id = boss ? kind.slice(1) : kind, [x, z] = boss ? [10, 13] : CORNERS[Math.floor(Math.random() * CORNERS.length)];
+  const kind = s.queue[0], boss = kind[0] === "!", chief = chiefOf(s.T, s.level), id = boss ? chief.id : `minecraft:${kind}`, [x, z] = boss ? [10, 13] : CORNERS[Math.floor(Math.random() * CORNERS.length)];
   const at = spot(s, x, 1.1, z);
   if (!dimOf().isChunkLoaded(at)) return false;
   s.queue.shift();
-  const e = dimOf().spawnEntity(/** @type {any} */ (`minecraft:${id}`), at), f = strength(s.wave);
+  const e = dimOf().spawnEntity(/** @type {any} */ (id), at), f = strength(s.wave);
   e.addTag(TAG);
-  e.nameTag = boss ? `§c§l${ICON.crown} زعيم الطابق ${s.wave}` : `§c${AR_MOB[id]}`; // named ones never vanish by themselves
-  if (id !== "blaze" && id !== "creeper") e.addEffect("fire_resistance", 1200000, { showParticles: false });
+  e.nameTag = boss ? `${s.T.c}§l${ICON.crown} ${chief.name}` : `§c${AR_MOB[kind]}`; // named ones never vanish by themselves
+  if (!boss && kind !== "blaze" && kind !== "creeper") e.addEffect("fire_resistance", 1200000, { showParticles: false });
   if (s.wave > 50 || boss) e.addEffect("speed", 1200000, { amplifier: 0, showParticles: false });
   s.mobs.set(e.id, e);
   mobs.set(e.id, { s, boss, hp: boss ? (bossLife(s.wave) * (1 + 0.5 * (s.team.size - 1))) / (e.getComponent("minecraft:health")?.effectiveMax ?? 20) : f.hp, hit: f.hit * (boss ? BOSS_HIT : 1) });
-  if (boss) s.boss = e;
+  if (boss) {
+    s.boss = e;
+    s.rest = REST;
+    bar(s);
+  }
   return true;
+}
+/** The team sees the chief's health at the top; sent when it changes, twice a second at most. */
+function bar(s) {
+  const hp = s.boss?.isValid && s.boss.getComponent("minecraft:health"), letter = hp && chiefOf(s.T, s.level).letter;
+  for (const p of s.team.values()) if (p.isValid) letter ? showBar(p, letter, hp.currentValue / hp.effectiveMax) : showBar(p);
+}
+function barSoon(s) {
+  if (s.barDue) return;
+  s.barDue = true;
+  system.runTimeout(() => {
+    s.barDue = false;
+    if (s.state === "fight") bar(s);
+  }, 8);
+}
+/** The last blow: gone at once, without a body, without things on the floor. */
+function vanish(e, by) {
+  const m = mobs.get(e.id);
+  if (!m) return;
+  const l = { ...e.location }, dim = e.dimension;
+  mobs.delete(e.id);
+  m.s.mobs.delete(e.id);
+  if (m.boss) m.s.boss = undefined;
+  e.remove();
+  try {
+    dim.spawnParticle("nations:gone", l, PUFF());
+  } catch {} // nobody has the place loaded
+  if (m.boss) bar(m.s);
+  if (by?.isValid && by.typeId === "minecraft:player") {
+    by.addExperience(m.boss ? 60 : 5);
+    by.playSound("random.pop", { volume: 0.5 });
+  }
+  if (m.boss) for (const p of m.s.team.values()) if (p.isValid) p.playSound("mob.wither.death", { volume: 0.5 });
+}
+let puff;
+function PUFF() {
+  if (!puff) {
+    puff = new MolangVariableMap();
+    puff.setColorRGB("variable.color", { red: 0.9, green: 0.9, blue: 0.95 });
+  }
+  return puff;
+}
+/** A special blow every few seconds, faster when the chief is nearly beaten. */
+function chiefTurn(s) {
+  if (!s.boss?.isValid || --s.rest > 0) return;
+  const hp = s.boss.getComponent("minecraft:health"), { moves } = chiefOf(s.T, s.level), team = [...s.team.values()].filter((p) => p.isValid);
+  s.rest = hp.currentValue < hp.effectiveMax * 0.35 ? REST - 3 : REST;
+  s.turn = (s.turn ?? 0) + 1;
+  cast(s.boss, s.T, moves[s.turn % moves.length], team, { alive: () => s.state === "fight" && s.team.size > 0, call: () => {
+    const life = LIFE[s.level].mobs;
+    for (let i = 0; i < 2 && s.queue.length + s.mobs.size < 24; i++) s.queue.push(life[Math.floor(Math.random() * life.length)]);
+  } });
 }
 function cleared(s) {
   s.state = "clear";
   s.until = Date.now() + 180000;
   s.boss = undefined;
+  bar(s);
   const tens = s.wave % 10 === 0;
   for (const p of s.team.values()) {
     const r = rec(p), t = progress(r);
@@ -241,8 +301,9 @@ function step() {
         if (!e.isValid) (s.mobs.delete(id), mobs.delete(id));
         else if (s.ticks % 5 === 0 && !inHall(s, e.location)) e.teleport(spot(s, 10, 1.1, 10));
       }
+      chiefTurn(s);
       // a crowded tower keeps fewer of them on their feet at once; the wave stays as long
-      const most = alive >= 120 ? 2 : alive >= 90 ? 3 : strength(s.wave).alive + (s.team.size - 1) * 2;
+      const most = alive >= 70 ? 2 : alive >= 45 ? 3 : strength(s.wave).alive + (s.team.size - 1) * 2;
       for (let i = 0; i < 2 && s.queue.length && s.mobs.size < most && spawn(s); i++) alive++;
       if (!s.queue.length && !s.mobs.size) cleared(s);
       else if (Date.now() > s.until) fail(s);
@@ -265,22 +326,54 @@ export function status(id) {
   const head = `${s.T.c}${s.T.name} §8| §fالموجة ${s.wave}/${WAVES}`;
   if (s.state === "wait") return `${head} §8| §eاستعد`;
   if (s.state === "clear") return `${head} §8| §aخلصت`;
-  const left = Math.max(0, Math.ceil((s.until - Date.now()) / 1000)), hp = s.boss?.isValid && s.boss.getComponent("minecraft:health");
-  return `${head} §8| ${hp ? `§cالزعيم ${Math.max(1, Math.round((hp.currentValue / hp.effectiveMax) * 100))}% §8| ` : ""}§cباقي ${s.queue.length + s.mobs.size} §8| §7${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+  const left = Math.max(0, Math.ceil((s.until - Date.now()) / 1000));
+  return `${head} §8| ${s.boss?.isValid ? "§cالزعيم §8| " : ""}§cباقي ${s.queue.length + s.mobs.size} §8| §7${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
 }
 
 /* ---------- hits ---------- */
 const saved = new Set();
+/** The hand that holds a totem. */
+function totemHand(p) {
+  const e = p.getComponent("minecraft:equippable");
+  return e && ["Mainhand", "Offhand"].find((v) => e.getEquipment(/** @type {any} */ (v))?.typeId === "minecraft:totem_of_undying");
+}
+/**
+ * A totem does here what it does everywhere. The game itself can not be left to it: when a script has
+ * changed the damage of the blow, it uses the totem up and lets the player die all the same (measured).
+ */
+function useTotem(p, hand) {
+  p.getComponent("minecraft:equippable").setEquipment(hand, undefined);
+  p.getComponent("minecraft:health").setCurrentValue(1);
+  for (const e of ["poison", "wither", "slowness", "weakness"]) p.removeEffect(e);
+  p.addEffect("regeneration", 900, { amplifier: 1 });
+  p.addEffect("absorption", 100, { amplifier: 1 });
+  p.addEffect("fire_resistance", 800);
+  p.playSound("random.totem");
+  try {
+    p.dimension.spawnParticle("minecraft:totem_particle", { x: p.location.x, y: p.location.y + 1, z: p.location.z });
+  } catch {} // only for the eye
+  notice(p, "§eالتوتم أنقذك!", 2.5);
+}
 /** Before-event of every hit. True: it belongs to the tower and nothing else has to look at it. */
 export function trialHurt(ev) {
   if (!mobs.size && !saved.size) return false;
   const b = ev.hurtEntity, a = ev.damageSource.damagingEntity, m = mobs.get(b.id);
   if (m) {
-    if (a && (mobs.has(a.id) || (a.typeId === "minecraft:player" && inside.get(a.id) !== m.s))) ev.cancel = true;
-    else if (m.boss) {
-      const max = b.getComponent("minecraft:health")?.effectiveMax ?? 20;
-      ev.damage = Math.min(ev.damage / m.hp, max * 0.12); // no boss falls in one blow of a mace
-    } else ev.damage /= m.hp;
+    if (m.gone || (a && (mobs.has(a.id) || (a.typeId === "minecraft:player" && inside.get(a.id) !== m.s)))) {
+      ev.cancel = true;
+      return true;
+    }
+    const hp = b.getComponent("minecraft:health"), old = ev.damage;
+    ev.damage = old / m.hp;
+    if (m.boss) {
+      ev.damage = Math.min(ev.damage, (hp?.effectiveMax ?? 20) * 0.12); // no chief falls in one blow of a mace
+      barSoon(m.s);
+    }
+    // measured on a real server: in this event the health already has the old damage taken off
+    if (hp && hp.currentValue + old - ev.damage < 0.5) {
+      ev.cancel = m.gone = true;
+      system.run(() => b.isValid && vanish(b, a));
+    }
     return true;
   }
   if (saved.has(b.id)) {
@@ -291,10 +384,17 @@ export function trialHurt(ev) {
   if (!s || a?.typeId === "minecraft:player" && a.id !== b.id) return false;
   const by = a && mobs.get(a.id), before = ev.damage;
   if (by) ev.damage = before * by.hit;
-  if (!s.T.soft) return true;
-  // measured on a real server: in this event the health already has the old damage taken off
   const left = (b.getComponent("minecraft:health")?.currentValue ?? 20) + before - ev.damage;
   if (left >= 0.5) return true;
+  const hand = totemHand(b);
+  if (hand) {
+    ev.cancel = true;
+    saved.add(b.id);
+    system.run(() => /** @type {any} */ (b).isValid && useTotem(b, hand));
+    system.runTimeout(() => saved.delete(b.id), 10); // as long as after any other blow
+    return true;
+  }
+  if (!s.T.soft) return true; // in the dark tower death is death
   ev.cancel = true;
   saved.add(b.id);
   system.run(() => {
@@ -383,9 +483,9 @@ export function openTower(player, T) {
   if (closed(player, T.id)) return;
   if (!towerReady()) return no(player, "البرج بعده ينبني.");
   const again = () => openTower(player, T), p = rec(player), at = waveOf(p, T.id), done = at >= WAVES, teams = teamsFor(player, T), c = new Chest(`§0§l${T.name}`);
-  c.set(4, { icon: iconOf(T.soft ? "minecraft:diamond" : "minecraft:netherite_ingot"), green: true, name: `${T.c}§l${T.name}`, lore: [`وصلت: §e${at}/${WAVES}`, T.soft ? "§aكيب انفنتوري: ما تخسر أغراضك" : "§cبدون كيب: تموت = تطيح أغراضك", ...(T.soft ? [] : ["§6الجوائز ضعف برج النور"])] });
+  c.set(4, { icon: iconOf(T.soft ? "minecraft:diamond" : "minecraft:netherite_ingot"), green: true, name: `${T.c}§l${T.name}`, lore: [`وصلت: §e${at}/${WAVES}`, T.soft ? "§aكيب انفنتوري: ترجع للزر بأغراضك" : "§cبدون كيب: تموت = تطيح أغراضك", ...(T.soft ? [] : ["§6أغراض الجوائز ضعف برج النور"])] });
   c.set(20, { icon: "textures/items/diamond_sword", green: !done, name: done ? "§a§lخلصت البرج كله" : `§a§lابدأ الموجة ${at + 1}`, lore: done ? ["تكدر تساعد فريق من دولتك"] : [`§f${LOOKS[levelOf(at + 1)]}`, "تبدي من وين ما وصلت.", "أهل دولتك يكدرون ينضمون لك.", "§eاضغط للدخول"], run: () => (done ? again() : T.soft ? enter(player, T) : sure(player, T, again)) });
-  c.set(22, { icon: "textures/items/book_normal", name: "§e§lشلون يشتغل؟", lore: ["كل طابق موجة، وكل موجة أصعب.", "صفي الوحوش حتى ينفتح الصندوق", "وتشتغل «الموجة التالية».", "كل 10 موجات زعيم وقاعة جديدة.", "إذا خسرت ترجع لنفس الموجة."] });
+  c.set(22, { icon: "textures/items/book_normal", name: "§e§lشلون يشتغل؟", lore: ["كل طابق موجة، وكل موجة أصعب.", "صفي الوحوش حتى ينفتح الصندوق", "وتشتغل «الموجة التالية».", "كل 10 موجات زعيم وقاعة جديدة.", "ضربة الزعيم الخاصة تنرسم بالأرض: ابتعد!", "التوتم يشتغل عادي بالبرجين.", "إذا خسرت ترجع لنفس الموجة."] });
   c.set(24, { icon: "textures/items/ender_pearl", amount: teams.length, green: teams.length > 0, name: "§b§lانضم لفريق دولتك", lore: [teams.length ? `${teams.length} فريق جوا` : "§8ماكو فريق جوا هسه"], run: () => (teams.length ? pickTeam(player, T, again) : again()) });
   c.set(30, { icon: "textures/items/gold_ingot", name: "§6§lالجوائز", lore: ["كل موجة وجائزتها", "§eاضغط للعرض"], run: () => prizes(player, T, Math.min(1, Math.floor(at / 50)), again) });
   c.set(32, { icon: "textures/nations/globe", name: "§d§lترتيب الدول", lore: ranking(T).map(({ n, best, name }, i) => `§e#${i + 1} ${n.glyph} ${n.c}${n.name} §f${best}${name ? ` §8${name}` : ""}`), run: again });
@@ -466,6 +566,10 @@ export function installTrial() {
       drop(deadEntity.id);
     }
   }, { entityTypes: ["minecraft:player"] });
+  // whatever still died by itself (a trap, a command) leaves no body either
+  world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => {
+    if (mobs.has(deadEntity.id) && deadEntity.isValid) vanish(deadEntity, damageSource.damagingEntity);
+  }, { entityTypes: [...new Set(LIFE.flatMap((l) => l.mobs))].map((m) => `minecraft:${m}`) });
   // left over in the world from before a stop: nobody fights them any more
   world.afterEvents.entityLoad.subscribe(({ entity }) => {
     if (entity.isValid && !mobs.has(entity.id) && entity.hasTag(TAG)) entity.remove();

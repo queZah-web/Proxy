@@ -11,6 +11,7 @@
 // JSON UI reads a cut piece like "4,123,456" as the number 4, so money is either
 // not cut at all (subtitle) or cut with a colour code already in front (ui.py).
 // Only the last part of the title can hold Arabic: cutting counts bytes.
+import { barOf, onBar, forgetBar } from "./bossbar.js";
 import { world } from "@minecraft/server";
 import { NATIONS } from "./config.js";
 import { byId } from "./geo.js";
@@ -64,7 +65,10 @@ const widthOf = (p) => (p.aside ? "efgh" : "abcd")[Math.min(3, Math.max(0, Math.
 
 /** @type {Map<string, {text: string, at: number}>} */
 const sent = new Map();
-export const forgetBoard = (id) => sent.delete(id);
+export const forgetBoard = (id) => {
+  sent.delete(id);
+  forgetBar(id);
+};
 const AGAIN = 40000;
 
 export function board(player) {
@@ -75,7 +79,7 @@ export function board(player) {
 }
 export function draw(player, p = rec(player)) {
   const note = noteOf(player.id), off = p.noRight || meta.noRight;
-  const title = `nd~${off ? "0" : widthOf(p)}${note.step}§r${note.text}`;
+  const title = `nd~${off ? "0" : widthOf(p)}${note.step}${barOf(player.id)}§r${note.text}`;
   const subtitle = off ? " " : values(p).join("\n");
   const text = title + subtitle, last = sent.get(player.id), now = Date.now();
   if (last && last.text === text && now - last.at < AGAIN) return;
@@ -85,3 +89,4 @@ export function draw(player, p = rec(player)) {
 }
 
 onNotice((player) => draw(player));
+onBar((player) => draw(player));

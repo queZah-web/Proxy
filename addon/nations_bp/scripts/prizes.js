@@ -29,10 +29,10 @@ const BOSS = [
   [[["enchanted_golden_apple", 1], ["netherite_ingot", 2]], [["enchanted_golden_apple", 3], ["netherite_ingot", 3]]],
   [[["netherite_sword", 1, { sharpness: 5, looting: 3, unbreaking: 3, mending: 1 }], ["nether_star", 1]], [["elytra", 1, { unbreaking: 3, mending: 1 }], ["netherite_chestplate", 1, { protection: 4, unbreaking: 3, mending: 1 }], ["nether_star", 2]]],
 ];
-/** The tower without keeping pays double. @returns {{money: number, items: Prize[]}} */
+/** Little money: $50 or $100 for a wave, $1,000 for every tenth. The things are what counts; the tower without keeping gives double. @returns {{money: number, items: Prize[]}} */
 export function prizeOf(T, wave) {
   const row = Math.floor((wave - 1) / 10), k = (wave - 1) % 10, boss = k === 9;
-  const money = Math.round(((4 + wave) * (boss ? 4 : 1) * (T.soft ? 1 : 2) * TOWER_LOOT_PCT) / 100) * 25;
+  const money = Math.round(((boss ? 1000 : T.soft ? 50 : 100) * TOWER_LOOT_PCT) / 100);
   if (boss) return { money, items: BOSS[row][T.soft ? 0 : 1] };
   const [id, n, e] = ROWS[row][k];
   return { money, items: [[id, n > 1 && !T.soft ? n * 2 : n, e]] };

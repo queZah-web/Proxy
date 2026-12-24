@@ -199,7 +199,7 @@ NAMES = [('', ''), ('الدولة', 'items/name_tag'), ('الرتبة', 'items/n
 GROUPS = [1, 3, 5, 8]  # a faint line above these rows
 WIDTHS = dict(a=98, b=114, c=130, d=150)
 ASIDE = dict(zip('abcd', 'efgh'))  # the same panel, left of the touch buttons
-HEAD = 5  # nd~, the width, how far the notification has faded
+HEAD = 10  # nd~, the width, how far the notification has faded, whose bar, its step, its percent
 
 
 def right_board(code, aside):
@@ -221,8 +221,26 @@ def note():
     rows = []
     for i, s in enumerate(STEPS):
         rows.append({f'n_{s}': {'type': 'label', 'text': '#text', 'color': WHITE, 'shadow': True, 'localize': False, 'text_alignment': 'center', 'size': ['100%', 'default'], 'anchor_from': 'bottom_middle', 'anchor_to': 'bottom_middle',
-            'alpha': round(1 - i / 9, 3), 'layer': 2, 'bindings': bind(T, f"({T} - ('%.{HEAD}s' * {T}))", '#text') + [{'binding_type': 'view', 'source_property_name': f"({cut(T, HEAD - 1, 1)} = '{s}')", 'target_property_name': '#visible'}]}})
+            'alpha': round(1 - i / 9, 3), 'layer': 2, 'bindings': bind(T, f"({T} - ('%.{HEAD}s' * {T}))", '#text') + [{'binding_type': 'view', 'source_property_name': f"({cut(T, 4, 1)} = '{s}')", 'target_property_name': '#visible'}]}})
     return {'type': 'panel', 'size': [236, 12], 'anchor_from': 'bottom_middle', 'anchor_to': 'bottom_middle', 'offset': [0, -62], 'layer': 45, 'controls': rows}
+
+
+BOSS, LETTERS = 'textures/nations/boss', 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
+BARS, PARTS = LETTERS[:20], 50  # as in bossbar.js: whose bar, and how much of it is lost
+
+
+def boss_bar():
+    """The chief's own bar (tools/bars.py) under the top edge, lower where the touch buttons are, like the game's own."""
+    is_ = lambda i, c: bind(T, f"({cut(T, i, 1)} = '{c}')", '#visible')
+    kids = [{f'b_{c}': {'type': 'panel', 'size': [200, 52], 'anchor_from': 'top_left', 'anchor_to': 'top_left', 'layer': 1, 'bindings': is_(5, c), 'controls': [
+        {'bust': {**image(f'{BOSS}/bust_{c}', 68, 0, 64, 40, 1), 'uv': '@hud.nations_beat', 'uv_size': [128, 80]}},
+        {'full': image(f'{BOSS}/full_{c}', 25, 31, 150, 8, 2)}, {'frame': image(f'{BOSS}/bar_{c}', 0, 0, 200, 52, 6)}]}} for c in BARS]
+    kids += [{f'l_{LETTERS[i]}': image(f'{BOSS}/lost', 175 - 3 * i, 31, 3 * i, 8, 4, bindings=is_(6, LETTERS[i]))} for i in range(1, PARTS)]
+    kids += [{'percent': {**at({'type': 'label', 'text': '#text', 'localize': False, 'shadow': True, 'text_alignment': 'right', 'color': WHITE, 'bindings': bind(T, text_cut(T, 7, 3), '#text')}, 65, 30, 40, 10, 9)}}]
+    pad = lambda h, on: {'type': 'panel', 'size': ['100%', h], 'visible': on, 'bindings': [{'binding_name': on, 'binding_name_override': '#visible', 'binding_condition': 'always'}]}
+    shown = {'type': 'panel', 'size': [200, 52], 'anchor_from': 'top_middle', 'anchor_to': 'top_middle', 'offset': [0, 2], 'layer': 38, 'controls': kids, 'bindings': bind(T, f"({has(T, 'nd~')} and (not ({cut(T, 5, 1)} = '-')))", '#visible')}
+    return {'nations_beat': {'anim_type': 'flip_book', 'initial_uv': [0, 0], 'frame_count': 10, 'frame_step': 128, 'fps': 8, 'reversible': True, 'easing': 'linear'}, 'nations_bar': shown,
+            'nations_boss': {'type': 'stack_panel', 'orientation': 'vertical', 'size': ['100%', '100%'], 'controls': [{'p1': pad(20, '#boss_hud_padding')}, {'p2': pad('15%', '#boss_hud_touch_padding')}, {'bar': {'type': 'panel', 'size': ['100%', 56], 'controls': [{'b@hud.nations_bar': {}}]}}]}}
 
 
 def hud():
@@ -231,11 +249,12 @@ def hud():
     for x in range(128): line.putpixel((x, 0), PALE + (round(255 * min(1, 1.6 * (1 - abs(x / 63.5 - 1)))),))
     save(line, 'line')
     boards = {f'nations_right_{ASIDE[c] if a else c}': right_board(c, a) for a in (False, True) for c in WIDTHS} | {'nations_note': note()}
+    chief = boss_bar()
     return {'namespace': 'hud',
             # titles with the mark are the dashboards' post, not something to read
             'hud_title_text': {'bindings': bind(T, lacks(T, 'nd~'), '#visible')},
-            'hud_actionbar_text': {'texture': f'{TEX}/clear', 'offset': [0, '50%-88px']}, **boards,
-            'root_panel': {'modifications': [{'array_name': 'controls', 'operation': 'insert_back', 'value': [{f'{b}@hud.{b}': {}} for b in boards]}]}}
+            'hud_actionbar_text': {'texture': f'{TEX}/clear', 'offset': [0, '50%-88px']}, **boards, **chief,
+            'root_panel': {'modifications': [{'array_name': 'controls', 'operation': 'insert_back', 'value': [{f'{b}@hud.{b}': {}} for b in [*boards, 'nations_boss']]}]}}
 
 
 # ---------------------------------------------------------------- forms

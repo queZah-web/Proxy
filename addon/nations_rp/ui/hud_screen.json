@@ -3829,7 +3829,7 @@
       },
       {
        "binding_type": "view",
-       "source_property_name": "(#hud_title_text_string - ('%.5s' * #hud_title_text_string))",
+       "source_property_name": "(#hud_title_text_string - ('%.10s' * #hud_title_text_string))",
        "target_property_name": "#text"
       },
       {
@@ -3867,7 +3867,7 @@
       },
       {
        "binding_type": "view",
-       "source_property_name": "(#hud_title_text_string - ('%.5s' * #hud_title_text_string))",
+       "source_property_name": "(#hud_title_text_string - ('%.10s' * #hud_title_text_string))",
        "target_property_name": "#text"
       },
       {
@@ -3905,7 +3905,7 @@
       },
       {
        "binding_type": "view",
-       "source_property_name": "(#hud_title_text_string - ('%.5s' * #hud_title_text_string))",
+       "source_property_name": "(#hud_title_text_string - ('%.10s' * #hud_title_text_string))",
        "target_property_name": "#text"
       },
       {
@@ -3943,7 +3943,7 @@
       },
       {
        "binding_type": "view",
-       "source_property_name": "(#hud_title_text_string - ('%.5s' * #hud_title_text_string))",
+       "source_property_name": "(#hud_title_text_string - ('%.10s' * #hud_title_text_string))",
        "target_property_name": "#text"
       },
       {
@@ -3981,7 +3981,7 @@
       },
       {
        "binding_type": "view",
-       "source_property_name": "(#hud_title_text_string - ('%.5s' * #hud_title_text_string))",
+       "source_property_name": "(#hud_title_text_string - ('%.10s' * #hud_title_text_string))",
        "target_property_name": "#text"
       },
       {
@@ -4019,7 +4019,7 @@
       },
       {
        "binding_type": "view",
-       "source_property_name": "(#hud_title_text_string - ('%.5s' * #hud_title_text_string))",
+       "source_property_name": "(#hud_title_text_string - ('%.10s' * #hud_title_text_string))",
        "target_property_name": "#text"
       },
       {
@@ -4057,7 +4057,7 @@
       },
       {
        "binding_type": "view",
-       "source_property_name": "(#hud_title_text_string - ('%.5s' * #hud_title_text_string))",
+       "source_property_name": "(#hud_title_text_string - ('%.10s' * #hud_title_text_string))",
        "target_property_name": "#text"
       },
       {
@@ -4095,7 +4095,7 @@
       },
       {
        "binding_type": "view",
-       "source_property_name": "(#hud_title_text_string - ('%.5s' * #hud_title_text_string))",
+       "source_property_name": "(#hud_title_text_string - ('%.10s' * #hud_title_text_string))",
        "target_property_name": "#text"
       },
       {
@@ -4133,13 +4133,3356 @@
       },
       {
        "binding_type": "view",
-       "source_property_name": "(#hud_title_text_string - ('%.5s' * #hud_title_text_string))",
+       "source_property_name": "(#hud_title_text_string - ('%.10s' * #hud_title_text_string))",
        "target_property_name": "#text"
       },
       {
        "binding_type": "view",
        "source_property_name": "((('%.5s' * #hud_title_text_string) - ('%.4s' * #hud_title_text_string)) = 'i')",
        "target_property_name": "#visible"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "nations_beat": {
+  "anim_type": "flip_book",
+  "initial_uv": [
+   0,
+   0
+  ],
+  "frame_count": 10,
+  "frame_step": 128,
+  "fps": 8,
+  "reversible": true,
+  "easing": "linear"
+ },
+ "nations_bar": {
+  "type": "panel",
+  "size": [
+   200,
+   52
+  ],
+  "anchor_from": "top_middle",
+  "anchor_to": "top_middle",
+  "offset": [
+   0,
+   2
+  ],
+  "layer": 38,
+  "controls": [
+   {
+    "b_a": {
+     "type": "panel",
+     "size": [
+      200,
+      52
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 1,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.6s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) = 'a')",
+       "target_property_name": "#visible"
+      }
+     ],
+     "controls": [
+      {
+       "bust": {
+        "type": "image",
+        "texture": "textures/nations/boss/bust_a",
+        "size": [
+         64,
+         40
+        ],
+        "offset": [
+         68,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 1,
+        "alpha": 1,
+        "keep_ratio": false,
+        "uv": "@hud.nations_beat",
+        "uv_size": [
+         128,
+         80
+        ]
+       }
+      },
+      {
+       "full": {
+        "type": "image",
+        "texture": "textures/nations/boss/full_a",
+        "size": [
+         150,
+         8
+        ],
+        "offset": [
+         25,
+         31
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "frame": {
+        "type": "image",
+        "texture": "textures/nations/boss/bar_a",
+        "size": [
+         200,
+         52
+        ],
+        "offset": [
+         0,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 6,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      }
+     ]
+    }
+   },
+   {
+    "b_b": {
+     "type": "panel",
+     "size": [
+      200,
+      52
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 1,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.6s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) = 'b')",
+       "target_property_name": "#visible"
+      }
+     ],
+     "controls": [
+      {
+       "bust": {
+        "type": "image",
+        "texture": "textures/nations/boss/bust_b",
+        "size": [
+         64,
+         40
+        ],
+        "offset": [
+         68,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 1,
+        "alpha": 1,
+        "keep_ratio": false,
+        "uv": "@hud.nations_beat",
+        "uv_size": [
+         128,
+         80
+        ]
+       }
+      },
+      {
+       "full": {
+        "type": "image",
+        "texture": "textures/nations/boss/full_b",
+        "size": [
+         150,
+         8
+        ],
+        "offset": [
+         25,
+         31
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "frame": {
+        "type": "image",
+        "texture": "textures/nations/boss/bar_b",
+        "size": [
+         200,
+         52
+        ],
+        "offset": [
+         0,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 6,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      }
+     ]
+    }
+   },
+   {
+    "b_c": {
+     "type": "panel",
+     "size": [
+      200,
+      52
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 1,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.6s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) = 'c')",
+       "target_property_name": "#visible"
+      }
+     ],
+     "controls": [
+      {
+       "bust": {
+        "type": "image",
+        "texture": "textures/nations/boss/bust_c",
+        "size": [
+         64,
+         40
+        ],
+        "offset": [
+         68,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 1,
+        "alpha": 1,
+        "keep_ratio": false,
+        "uv": "@hud.nations_beat",
+        "uv_size": [
+         128,
+         80
+        ]
+       }
+      },
+      {
+       "full": {
+        "type": "image",
+        "texture": "textures/nations/boss/full_c",
+        "size": [
+         150,
+         8
+        ],
+        "offset": [
+         25,
+         31
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "frame": {
+        "type": "image",
+        "texture": "textures/nations/boss/bar_c",
+        "size": [
+         200,
+         52
+        ],
+        "offset": [
+         0,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 6,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      }
+     ]
+    }
+   },
+   {
+    "b_d": {
+     "type": "panel",
+     "size": [
+      200,
+      52
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 1,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.6s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) = 'd')",
+       "target_property_name": "#visible"
+      }
+     ],
+     "controls": [
+      {
+       "bust": {
+        "type": "image",
+        "texture": "textures/nations/boss/bust_d",
+        "size": [
+         64,
+         40
+        ],
+        "offset": [
+         68,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 1,
+        "alpha": 1,
+        "keep_ratio": false,
+        "uv": "@hud.nations_beat",
+        "uv_size": [
+         128,
+         80
+        ]
+       }
+      },
+      {
+       "full": {
+        "type": "image",
+        "texture": "textures/nations/boss/full_d",
+        "size": [
+         150,
+         8
+        ],
+        "offset": [
+         25,
+         31
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "frame": {
+        "type": "image",
+        "texture": "textures/nations/boss/bar_d",
+        "size": [
+         200,
+         52
+        ],
+        "offset": [
+         0,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 6,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      }
+     ]
+    }
+   },
+   {
+    "b_e": {
+     "type": "panel",
+     "size": [
+      200,
+      52
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 1,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.6s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) = 'e')",
+       "target_property_name": "#visible"
+      }
+     ],
+     "controls": [
+      {
+       "bust": {
+        "type": "image",
+        "texture": "textures/nations/boss/bust_e",
+        "size": [
+         64,
+         40
+        ],
+        "offset": [
+         68,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 1,
+        "alpha": 1,
+        "keep_ratio": false,
+        "uv": "@hud.nations_beat",
+        "uv_size": [
+         128,
+         80
+        ]
+       }
+      },
+      {
+       "full": {
+        "type": "image",
+        "texture": "textures/nations/boss/full_e",
+        "size": [
+         150,
+         8
+        ],
+        "offset": [
+         25,
+         31
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "frame": {
+        "type": "image",
+        "texture": "textures/nations/boss/bar_e",
+        "size": [
+         200,
+         52
+        ],
+        "offset": [
+         0,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 6,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      }
+     ]
+    }
+   },
+   {
+    "b_f": {
+     "type": "panel",
+     "size": [
+      200,
+      52
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 1,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.6s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) = 'f')",
+       "target_property_name": "#visible"
+      }
+     ],
+     "controls": [
+      {
+       "bust": {
+        "type": "image",
+        "texture": "textures/nations/boss/bust_f",
+        "size": [
+         64,
+         40
+        ],
+        "offset": [
+         68,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 1,
+        "alpha": 1,
+        "keep_ratio": false,
+        "uv": "@hud.nations_beat",
+        "uv_size": [
+         128,
+         80
+        ]
+       }
+      },
+      {
+       "full": {
+        "type": "image",
+        "texture": "textures/nations/boss/full_f",
+        "size": [
+         150,
+         8
+        ],
+        "offset": [
+         25,
+         31
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "frame": {
+        "type": "image",
+        "texture": "textures/nations/boss/bar_f",
+        "size": [
+         200,
+         52
+        ],
+        "offset": [
+         0,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 6,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      }
+     ]
+    }
+   },
+   {
+    "b_g": {
+     "type": "panel",
+     "size": [
+      200,
+      52
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 1,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.6s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) = 'g')",
+       "target_property_name": "#visible"
+      }
+     ],
+     "controls": [
+      {
+       "bust": {
+        "type": "image",
+        "texture": "textures/nations/boss/bust_g",
+        "size": [
+         64,
+         40
+        ],
+        "offset": [
+         68,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 1,
+        "alpha": 1,
+        "keep_ratio": false,
+        "uv": "@hud.nations_beat",
+        "uv_size": [
+         128,
+         80
+        ]
+       }
+      },
+      {
+       "full": {
+        "type": "image",
+        "texture": "textures/nations/boss/full_g",
+        "size": [
+         150,
+         8
+        ],
+        "offset": [
+         25,
+         31
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "frame": {
+        "type": "image",
+        "texture": "textures/nations/boss/bar_g",
+        "size": [
+         200,
+         52
+        ],
+        "offset": [
+         0,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 6,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      }
+     ]
+    }
+   },
+   {
+    "b_h": {
+     "type": "panel",
+     "size": [
+      200,
+      52
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 1,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.6s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) = 'h')",
+       "target_property_name": "#visible"
+      }
+     ],
+     "controls": [
+      {
+       "bust": {
+        "type": "image",
+        "texture": "textures/nations/boss/bust_h",
+        "size": [
+         64,
+         40
+        ],
+        "offset": [
+         68,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 1,
+        "alpha": 1,
+        "keep_ratio": false,
+        "uv": "@hud.nations_beat",
+        "uv_size": [
+         128,
+         80
+        ]
+       }
+      },
+      {
+       "full": {
+        "type": "image",
+        "texture": "textures/nations/boss/full_h",
+        "size": [
+         150,
+         8
+        ],
+        "offset": [
+         25,
+         31
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "frame": {
+        "type": "image",
+        "texture": "textures/nations/boss/bar_h",
+        "size": [
+         200,
+         52
+        ],
+        "offset": [
+         0,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 6,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      }
+     ]
+    }
+   },
+   {
+    "b_i": {
+     "type": "panel",
+     "size": [
+      200,
+      52
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 1,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.6s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) = 'i')",
+       "target_property_name": "#visible"
+      }
+     ],
+     "controls": [
+      {
+       "bust": {
+        "type": "image",
+        "texture": "textures/nations/boss/bust_i",
+        "size": [
+         64,
+         40
+        ],
+        "offset": [
+         68,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 1,
+        "alpha": 1,
+        "keep_ratio": false,
+        "uv": "@hud.nations_beat",
+        "uv_size": [
+         128,
+         80
+        ]
+       }
+      },
+      {
+       "full": {
+        "type": "image",
+        "texture": "textures/nations/boss/full_i",
+        "size": [
+         150,
+         8
+        ],
+        "offset": [
+         25,
+         31
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "frame": {
+        "type": "image",
+        "texture": "textures/nations/boss/bar_i",
+        "size": [
+         200,
+         52
+        ],
+        "offset": [
+         0,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 6,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      }
+     ]
+    }
+   },
+   {
+    "b_j": {
+     "type": "panel",
+     "size": [
+      200,
+      52
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 1,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.6s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) = 'j')",
+       "target_property_name": "#visible"
+      }
+     ],
+     "controls": [
+      {
+       "bust": {
+        "type": "image",
+        "texture": "textures/nations/boss/bust_j",
+        "size": [
+         64,
+         40
+        ],
+        "offset": [
+         68,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 1,
+        "alpha": 1,
+        "keep_ratio": false,
+        "uv": "@hud.nations_beat",
+        "uv_size": [
+         128,
+         80
+        ]
+       }
+      },
+      {
+       "full": {
+        "type": "image",
+        "texture": "textures/nations/boss/full_j",
+        "size": [
+         150,
+         8
+        ],
+        "offset": [
+         25,
+         31
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "frame": {
+        "type": "image",
+        "texture": "textures/nations/boss/bar_j",
+        "size": [
+         200,
+         52
+        ],
+        "offset": [
+         0,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 6,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      }
+     ]
+    }
+   },
+   {
+    "b_k": {
+     "type": "panel",
+     "size": [
+      200,
+      52
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 1,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.6s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) = 'k')",
+       "target_property_name": "#visible"
+      }
+     ],
+     "controls": [
+      {
+       "bust": {
+        "type": "image",
+        "texture": "textures/nations/boss/bust_k",
+        "size": [
+         64,
+         40
+        ],
+        "offset": [
+         68,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 1,
+        "alpha": 1,
+        "keep_ratio": false,
+        "uv": "@hud.nations_beat",
+        "uv_size": [
+         128,
+         80
+        ]
+       }
+      },
+      {
+       "full": {
+        "type": "image",
+        "texture": "textures/nations/boss/full_k",
+        "size": [
+         150,
+         8
+        ],
+        "offset": [
+         25,
+         31
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "frame": {
+        "type": "image",
+        "texture": "textures/nations/boss/bar_k",
+        "size": [
+         200,
+         52
+        ],
+        "offset": [
+         0,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 6,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      }
+     ]
+    }
+   },
+   {
+    "b_l": {
+     "type": "panel",
+     "size": [
+      200,
+      52
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 1,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.6s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) = 'l')",
+       "target_property_name": "#visible"
+      }
+     ],
+     "controls": [
+      {
+       "bust": {
+        "type": "image",
+        "texture": "textures/nations/boss/bust_l",
+        "size": [
+         64,
+         40
+        ],
+        "offset": [
+         68,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 1,
+        "alpha": 1,
+        "keep_ratio": false,
+        "uv": "@hud.nations_beat",
+        "uv_size": [
+         128,
+         80
+        ]
+       }
+      },
+      {
+       "full": {
+        "type": "image",
+        "texture": "textures/nations/boss/full_l",
+        "size": [
+         150,
+         8
+        ],
+        "offset": [
+         25,
+         31
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "frame": {
+        "type": "image",
+        "texture": "textures/nations/boss/bar_l",
+        "size": [
+         200,
+         52
+        ],
+        "offset": [
+         0,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 6,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      }
+     ]
+    }
+   },
+   {
+    "b_m": {
+     "type": "panel",
+     "size": [
+      200,
+      52
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 1,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.6s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) = 'm')",
+       "target_property_name": "#visible"
+      }
+     ],
+     "controls": [
+      {
+       "bust": {
+        "type": "image",
+        "texture": "textures/nations/boss/bust_m",
+        "size": [
+         64,
+         40
+        ],
+        "offset": [
+         68,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 1,
+        "alpha": 1,
+        "keep_ratio": false,
+        "uv": "@hud.nations_beat",
+        "uv_size": [
+         128,
+         80
+        ]
+       }
+      },
+      {
+       "full": {
+        "type": "image",
+        "texture": "textures/nations/boss/full_m",
+        "size": [
+         150,
+         8
+        ],
+        "offset": [
+         25,
+         31
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "frame": {
+        "type": "image",
+        "texture": "textures/nations/boss/bar_m",
+        "size": [
+         200,
+         52
+        ],
+        "offset": [
+         0,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 6,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      }
+     ]
+    }
+   },
+   {
+    "b_n": {
+     "type": "panel",
+     "size": [
+      200,
+      52
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 1,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.6s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) = 'n')",
+       "target_property_name": "#visible"
+      }
+     ],
+     "controls": [
+      {
+       "bust": {
+        "type": "image",
+        "texture": "textures/nations/boss/bust_n",
+        "size": [
+         64,
+         40
+        ],
+        "offset": [
+         68,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 1,
+        "alpha": 1,
+        "keep_ratio": false,
+        "uv": "@hud.nations_beat",
+        "uv_size": [
+         128,
+         80
+        ]
+       }
+      },
+      {
+       "full": {
+        "type": "image",
+        "texture": "textures/nations/boss/full_n",
+        "size": [
+         150,
+         8
+        ],
+        "offset": [
+         25,
+         31
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "frame": {
+        "type": "image",
+        "texture": "textures/nations/boss/bar_n",
+        "size": [
+         200,
+         52
+        ],
+        "offset": [
+         0,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 6,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      }
+     ]
+    }
+   },
+   {
+    "b_o": {
+     "type": "panel",
+     "size": [
+      200,
+      52
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 1,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.6s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) = 'o')",
+       "target_property_name": "#visible"
+      }
+     ],
+     "controls": [
+      {
+       "bust": {
+        "type": "image",
+        "texture": "textures/nations/boss/bust_o",
+        "size": [
+         64,
+         40
+        ],
+        "offset": [
+         68,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 1,
+        "alpha": 1,
+        "keep_ratio": false,
+        "uv": "@hud.nations_beat",
+        "uv_size": [
+         128,
+         80
+        ]
+       }
+      },
+      {
+       "full": {
+        "type": "image",
+        "texture": "textures/nations/boss/full_o",
+        "size": [
+         150,
+         8
+        ],
+        "offset": [
+         25,
+         31
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "frame": {
+        "type": "image",
+        "texture": "textures/nations/boss/bar_o",
+        "size": [
+         200,
+         52
+        ],
+        "offset": [
+         0,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 6,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      }
+     ]
+    }
+   },
+   {
+    "b_p": {
+     "type": "panel",
+     "size": [
+      200,
+      52
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 1,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.6s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) = 'p')",
+       "target_property_name": "#visible"
+      }
+     ],
+     "controls": [
+      {
+       "bust": {
+        "type": "image",
+        "texture": "textures/nations/boss/bust_p",
+        "size": [
+         64,
+         40
+        ],
+        "offset": [
+         68,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 1,
+        "alpha": 1,
+        "keep_ratio": false,
+        "uv": "@hud.nations_beat",
+        "uv_size": [
+         128,
+         80
+        ]
+       }
+      },
+      {
+       "full": {
+        "type": "image",
+        "texture": "textures/nations/boss/full_p",
+        "size": [
+         150,
+         8
+        ],
+        "offset": [
+         25,
+         31
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "frame": {
+        "type": "image",
+        "texture": "textures/nations/boss/bar_p",
+        "size": [
+         200,
+         52
+        ],
+        "offset": [
+         0,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 6,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      }
+     ]
+    }
+   },
+   {
+    "b_q": {
+     "type": "panel",
+     "size": [
+      200,
+      52
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 1,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.6s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) = 'q')",
+       "target_property_name": "#visible"
+      }
+     ],
+     "controls": [
+      {
+       "bust": {
+        "type": "image",
+        "texture": "textures/nations/boss/bust_q",
+        "size": [
+         64,
+         40
+        ],
+        "offset": [
+         68,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 1,
+        "alpha": 1,
+        "keep_ratio": false,
+        "uv": "@hud.nations_beat",
+        "uv_size": [
+         128,
+         80
+        ]
+       }
+      },
+      {
+       "full": {
+        "type": "image",
+        "texture": "textures/nations/boss/full_q",
+        "size": [
+         150,
+         8
+        ],
+        "offset": [
+         25,
+         31
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "frame": {
+        "type": "image",
+        "texture": "textures/nations/boss/bar_q",
+        "size": [
+         200,
+         52
+        ],
+        "offset": [
+         0,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 6,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      }
+     ]
+    }
+   },
+   {
+    "b_r": {
+     "type": "panel",
+     "size": [
+      200,
+      52
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 1,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.6s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) = 'r')",
+       "target_property_name": "#visible"
+      }
+     ],
+     "controls": [
+      {
+       "bust": {
+        "type": "image",
+        "texture": "textures/nations/boss/bust_r",
+        "size": [
+         64,
+         40
+        ],
+        "offset": [
+         68,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 1,
+        "alpha": 1,
+        "keep_ratio": false,
+        "uv": "@hud.nations_beat",
+        "uv_size": [
+         128,
+         80
+        ]
+       }
+      },
+      {
+       "full": {
+        "type": "image",
+        "texture": "textures/nations/boss/full_r",
+        "size": [
+         150,
+         8
+        ],
+        "offset": [
+         25,
+         31
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "frame": {
+        "type": "image",
+        "texture": "textures/nations/boss/bar_r",
+        "size": [
+         200,
+         52
+        ],
+        "offset": [
+         0,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 6,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      }
+     ]
+    }
+   },
+   {
+    "b_s": {
+     "type": "panel",
+     "size": [
+      200,
+      52
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 1,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.6s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) = 's')",
+       "target_property_name": "#visible"
+      }
+     ],
+     "controls": [
+      {
+       "bust": {
+        "type": "image",
+        "texture": "textures/nations/boss/bust_s",
+        "size": [
+         64,
+         40
+        ],
+        "offset": [
+         68,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 1,
+        "alpha": 1,
+        "keep_ratio": false,
+        "uv": "@hud.nations_beat",
+        "uv_size": [
+         128,
+         80
+        ]
+       }
+      },
+      {
+       "full": {
+        "type": "image",
+        "texture": "textures/nations/boss/full_s",
+        "size": [
+         150,
+         8
+        ],
+        "offset": [
+         25,
+         31
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "frame": {
+        "type": "image",
+        "texture": "textures/nations/boss/bar_s",
+        "size": [
+         200,
+         52
+        ],
+        "offset": [
+         0,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 6,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      }
+     ]
+    }
+   },
+   {
+    "b_t": {
+     "type": "panel",
+     "size": [
+      200,
+      52
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 1,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.6s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) = 't')",
+       "target_property_name": "#visible"
+      }
+     ],
+     "controls": [
+      {
+       "bust": {
+        "type": "image",
+        "texture": "textures/nations/boss/bust_t",
+        "size": [
+         64,
+         40
+        ],
+        "offset": [
+         68,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 1,
+        "alpha": 1,
+        "keep_ratio": false,
+        "uv": "@hud.nations_beat",
+        "uv_size": [
+         128,
+         80
+        ]
+       }
+      },
+      {
+       "full": {
+        "type": "image",
+        "texture": "textures/nations/boss/full_t",
+        "size": [
+         150,
+         8
+        ],
+        "offset": [
+         25,
+         31
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      },
+      {
+       "frame": {
+        "type": "image",
+        "texture": "textures/nations/boss/bar_t",
+        "size": [
+         200,
+         52
+        ],
+        "offset": [
+         0,
+         0
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 6,
+        "alpha": 1,
+        "keep_ratio": false
+       }
+      }
+     ]
+    }
+   },
+   {
+    "l_b": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      3,
+      8
+     ],
+     "offset": [
+      172,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'b')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_c": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      6,
+      8
+     ],
+     "offset": [
+      169,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'c')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_d": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      9,
+      8
+     ],
+     "offset": [
+      166,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'd')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_e": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      12,
+      8
+     ],
+     "offset": [
+      163,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'e')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_f": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      15,
+      8
+     ],
+     "offset": [
+      160,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'f')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_g": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      18,
+      8
+     ],
+     "offset": [
+      157,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'g')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_h": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      21,
+      8
+     ],
+     "offset": [
+      154,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'h')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_i": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      24,
+      8
+     ],
+     "offset": [
+      151,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'i')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_j": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      27,
+      8
+     ],
+     "offset": [
+      148,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'j')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_k": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      30,
+      8
+     ],
+     "offset": [
+      145,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'k')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_l": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      33,
+      8
+     ],
+     "offset": [
+      142,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'l')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_m": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      36,
+      8
+     ],
+     "offset": [
+      139,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'm')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_n": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      39,
+      8
+     ],
+     "offset": [
+      136,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'n')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_o": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      42,
+      8
+     ],
+     "offset": [
+      133,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'o')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_p": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      45,
+      8
+     ],
+     "offset": [
+      130,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'p')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_q": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      48,
+      8
+     ],
+     "offset": [
+      127,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'q')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_r": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      51,
+      8
+     ],
+     "offset": [
+      124,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'r')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_s": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      54,
+      8
+     ],
+     "offset": [
+      121,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 's')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_t": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      57,
+      8
+     ],
+     "offset": [
+      118,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 't')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_u": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      60,
+      8
+     ],
+     "offset": [
+      115,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'u')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_v": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      63,
+      8
+     ],
+     "offset": [
+      112,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'v')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_w": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      66,
+      8
+     ],
+     "offset": [
+      109,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'w')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_x": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      69,
+      8
+     ],
+     "offset": [
+      106,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'x')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_y": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      72,
+      8
+     ],
+     "offset": [
+      103,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'y')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_z": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      75,
+      8
+     ],
+     "offset": [
+      100,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'z')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_A": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      78,
+      8
+     ],
+     "offset": [
+      97,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'A')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_B": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      81,
+      8
+     ],
+     "offset": [
+      94,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'B')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_C": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      84,
+      8
+     ],
+     "offset": [
+      91,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'C')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_D": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      87,
+      8
+     ],
+     "offset": [
+      88,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'D')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_E": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      90,
+      8
+     ],
+     "offset": [
+      85,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'E')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_F": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      93,
+      8
+     ],
+     "offset": [
+      82,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'F')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_G": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      96,
+      8
+     ],
+     "offset": [
+      79,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'G')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_H": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      99,
+      8
+     ],
+     "offset": [
+      76,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'H')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_I": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      102,
+      8
+     ],
+     "offset": [
+      73,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'I')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_J": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      105,
+      8
+     ],
+     "offset": [
+      70,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'J')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_K": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      108,
+      8
+     ],
+     "offset": [
+      67,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'K')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_L": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      111,
+      8
+     ],
+     "offset": [
+      64,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'L')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_M": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      114,
+      8
+     ],
+     "offset": [
+      61,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'M')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_N": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      117,
+      8
+     ],
+     "offset": [
+      58,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'N')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_O": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      120,
+      8
+     ],
+     "offset": [
+      55,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'O')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_P": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      123,
+      8
+     ],
+     "offset": [
+      52,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'P')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_Q": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      126,
+      8
+     ],
+     "offset": [
+      49,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'Q')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_R": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      129,
+      8
+     ],
+     "offset": [
+      46,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'R')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_S": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      132,
+      8
+     ],
+     "offset": [
+      43,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'S')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_T": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      135,
+      8
+     ],
+     "offset": [
+      40,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'T')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_U": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      138,
+      8
+     ],
+     "offset": [
+      37,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'U')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_V": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      141,
+      8
+     ],
+     "offset": [
+      34,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'V')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_W": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      144,
+      8
+     ],
+     "offset": [
+      31,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'W')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "l_X": {
+     "type": "image",
+     "texture": "textures/nations/boss/lost",
+     "size": [
+      147,
+      8
+     ],
+     "offset": [
+      28,
+      31
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 4,
+     "alpha": 1,
+     "keep_ratio": false,
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.7s' * #hud_title_text_string) - ('%.6s' * #hud_title_text_string)) = 'X')",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "percent": {
+     "type": "label",
+     "text": "#text",
+     "localize": false,
+     "shadow": true,
+     "text_alignment": "right",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(('§z' + ('%.10s' * #hud_title_text_string)) - ('%.7s' * #hud_title_text_string))",
+       "target_property_name": "#text"
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      65,
+      30
+     ],
+     "size": [
+      40,
+      10
+     ],
+     "layer": 9
+    }
+   }
+  ],
+  "bindings": [
+   {
+    "binding_name": "#hud_title_text_string",
+    "binding_type": "global"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "((not ((#hud_title_text_string - 'nd~') = #hud_title_text_string)) and (not ((('%.6s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) = '-')))",
+    "target_property_name": "#visible"
+   }
+  ]
+ },
+ "nations_boss": {
+  "type": "stack_panel",
+  "orientation": "vertical",
+  "size": [
+   "100%",
+   "100%"
+  ],
+  "controls": [
+   {
+    "p1": {
+     "type": "panel",
+     "size": [
+      "100%",
+      20
+     ],
+     "visible": "#boss_hud_padding",
+     "bindings": [
+      {
+       "binding_name": "#boss_hud_padding",
+       "binding_name_override": "#visible",
+       "binding_condition": "always"
+      }
+     ]
+    }
+   },
+   {
+    "p2": {
+     "type": "panel",
+     "size": [
+      "100%",
+      "15%"
+     ],
+     "visible": "#boss_hud_touch_padding",
+     "bindings": [
+      {
+       "binding_name": "#boss_hud_touch_padding",
+       "binding_name_override": "#visible",
+       "binding_condition": "always"
+      }
+     ]
+    }
+   },
+   {
+    "bar": {
+     "type": "panel",
+     "size": [
+      "100%",
+      56
+     ],
+     "controls": [
+      {
+       "b@hud.nations_bar": {}
       }
      ]
     }
@@ -4178,6 +7521,9 @@
      },
      {
       "nations_note@hud.nations_note": {}
+     },
+     {
+      "nations_boss@hud.nations_boss": {}
      }
     ]
    }

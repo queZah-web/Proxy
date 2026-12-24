@@ -132,13 +132,14 @@ export class Dimension {
   }
   containsBlock(v, f) { const no = f.excludeTypes.map((i) => ids.get(i)); let hit = false; this.each(v, (c, i) => { if (!no.includes(c[i])) { hit = true; return false; } }); return hit; }
   setBlockType(l, t) { free("setBlockType"); check(t); this.each({ from: l, to: l }, (c, i) => { c[i] = num(t); }); }
+  spawnParticle(id, l) { if (id !== "minecraft:totem_particle" && !existsSync(new URL(`../../addon/nations_rp/particles/${id.slice(8)}.particle.json`, import.meta.url)) || ![l.x, l.y, l.z].every(Number.isFinite)) throw new Error(id); }
   items = []; spawnItem(i, l) { free("spawnItem"); if (![l.x, l.y, l.z].every(Number.isFinite)) throw new Error("spawnItem"); this.items.push(i); }
   entities = [];
   spawnEntity(typeId, l) {
     free("spawnEntity"); const holo = typeId === "nations:hologram", kind = typeId.replace("minecraft:", "");
-    if ((!holo && !MOBS.has(kind)) || !this.isChunkLoaded(l)) throw new Error(`spawn ${typeId}`);
+    if ((!holo && !MOBS.has(kind) && !existsSync(new URL(`../../addon/nations_bp/entities/${kind.slice(8)}.json`, import.meta.url))) || !this.isChunkLoaded(l)) throw new Error(`spawn ${typeId}`);
     const tags = new Set(), e = { id: `e${++born}`, typeId, dimension: this, location: { ...l }, nameTag: "", isValid: true, hp: 20, effects: [], teleport(t) { this.location = { ...t }; }, addTag: (t) => tags.add(t), hasTag: (t) => tags.has(t), getTags: () => [...tags], matches: () => !holo, addEffect: (n) => e.effects.push(n),
-      getComponent: (c) => (c.endsWith("health") ? { currentValue: e.hp, effectiveMax: 20 } : undefined), remove: () => { this.entities = this.entities.filter((v) => v !== e); e.isValid = false; } };
+      getComponent: (c) => (c.endsWith("health") ? { currentValue: e.hp, effectiveMax: 20 } : undefined), playAnimation: (n) => { if (!/^animation\.nations\.boss_[a-t]\.cast$/.test(n)) throw new Error(n); e.casts = (e.casts ?? 0) + 1; }, remove: () => { this.entities = this.entities.filter((v) => v !== e); e.isValid = false; } };
     this.entities.push(e);
     queueMicrotask(() => e.isValid && world.afterEvents.entitySpawn.fire({ entity: e }));
     return e;
@@ -213,12 +214,13 @@ export class Player {
   typeId = "minecraft:player"; isValid = true; isSneaking = false; tags = new Set(); log = []; bar = ""; titles = []; particles = 0; forms = []; hp = 20; yaw = 180;
   constructor(name, at = { x: 0.5, y: 80, z: 0.5 }) {
     this.name = name; this.nameTag_ = name; this.id = `-${4294967296 * seq++}`; this.location = at; this.dimension = dims["minecraft:overworld"]; this.inv = new Container(); this.inv.changed = (itemStack) => queueMicrotask(() => world.afterEvents.playerInventoryItemChange.fire({ player: this, itemStack: itemStack.clone() }));
-    this.onScreenDisplay = { setActionBar: (t) => { free("bar"); this.bar = t; }, setTitle: (t, o) => { free("title"); if (/^nd~[0a-h][a-i-]§r[^\n]*$/.test(t.replace(/M/g, "B")) && (t[3] === "0" ? o?.subtitle === " " : o?.subtitle.split("\n").length === 10 && !/undefined|NaN/.test(o.subtitle))) stats.boards++; else { stats.titles++; stats.badTitle = [t, o?.subtitle]; } if (o && !("fadeInDuration" in o && "stayDuration" in o && "fadeOutDuration" in o)) throw new Error("title opts"); this.titles.push([t, o?.subtitle]); if (t[4] === "a" && t.slice(7) !== this.note) { this.note = t.slice(7); if (/undefined|NaN|null/.test(this.note)) throw new Error(`bad notice ${this.note}`); this.log.push(this.note); } else if (t[4] === "-") this.note = ""; } };
+    this.onScreenDisplay = { setActionBar: (t) => { free("bar"); this.bar = t; }, setTitle: (t, o) => { free("title"); if (/^nd~[0a-h][a-i-]([a-t][a-zA-X][ \d]{3}|--  0)§r[^\n]*$/.test(t.replace(/M/g, "B")) && (t[3] === "0" ? o?.subtitle === " " : o?.subtitle.split("\n").length === 10 && !/undefined|NaN/.test(o.subtitle))) stats.boards++; else { stats.titles++; stats.badTitle = [t, o?.subtitle]; } if (o && !("fadeInDuration" in o && "stayDuration" in o && "fadeOutDuration" in o)) throw new Error("title opts"); this.titles.push([t, o?.subtitle]); if (t[4] === "a" && t.slice(12) !== this.note) { this.note = t.slice(12); if (/undefined|NaN|null/.test(this.note)) throw new Error(`bad notice ${this.note}`); this.log.push(this.note); } else if (t[4] === "-") this.note = ""; } };
   }
   set nameTag(v) { free("nameTag"); this.nameTag_ = v; } get nameTag() { return this.nameTag_; }
   sendMessage(m) { if (typeof m !== "string" || /undefined|NaN|null/.test(m)) throw new Error(`bad message ${m}`); this.log.push(m); }
   teleport(l, o) { free("teleport"); this.location = { x: l.x, y: l.y, z: l.z }; if (o?.dimension) this.dimension = o.dimension; }
-  getComponent(c) { return c.endsWith("inventory") ? { container: this.inv } : c.endsWith("health") ? { currentValue: this.hp, resetToMaxValue: () => { free("heal"); this.hp = 20; } } : undefined; }
+  getComponent(c) { return c.endsWith("inventory") ? { container: this.inv } : c.endsWith("health") ? { currentValue: this.hp, setCurrentValue: (v) => { free("heal"); this.hp = v; }, resetToMaxValue: () => { free("heal"); this.hp = 20; } } : c.endsWith("equippable") ? { setEquipment: (slot, v) => { free("equip"); slot === "Offhand" ? (this.offhand = v) : this.inv.setItem(this.selectedSlotIndex, v); }, getEquipment: (slot) => (slot === "Offhand" ? this.offhand : slot === "Mainhand" ? this.inv.getItem(this.selectedSlotIndex) : undefined) } : undefined; }
+  hits = 0; applyDamage(n, o) { free("damage"); if (!(n > 0) || !o?.damagingEntity) throw new Error("damage"); this.hits++; return true; } applyKnockback(h, v) { free("push"); if (![h.x, h.z, v].every(Number.isFinite)) throw new Error("knock"); }
   selectedSlotIndex = 0; xp = 0; view = { x: 0, y: 0, z: 1 }; getGameMode() { return "Survival"; } getViewDirection() { return this.view; } addExperience(n) { free("xp"); if (!Number.isInteger(n) || n < 1) throw new Error("xp"); this.xp += n; }
   hasTag(t) { return this.tags.has(t); } addEffect() { free("effect"); } removeEffect() { free("effect"); } addTag(t) { this.tags.add(t); } removeTag(t) { this.tags.delete(t); }
   setSpawnPoint(s) { free("spawn"); this.spawn = s; } playSound() {} extinguishFire() { free("fire"); return true; } getRotation() { return { x: 0, y: this.yaw }; }

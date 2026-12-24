@@ -137,7 +137,9 @@ def dash(im, node, env, X, Y, W, H, out, name='', alpha=1):
     assert not isinstance(h, str), (name, h, 'heights are plain numbers: "100%c" adds up columns that stand side by side')
     x, y = place(node, X, Y, W, H, (w, h))
     if node['type'] == 'image':
-        p = picture(node['texture']).resize((max(1, round(w * K)), max(1, round(h * K))), Image.NEAREST if '/items/' in node['texture'] else Image.LANCZOS)
+        p = picture(node['texture'])
+        if 'uv_size' in node: p = p.crop((0, 0, *node['uv_size']))
+        p = p.resize((max(1, round(w * K)), max(1, round(h * K))), Image.NEAREST if '/items/' in node['texture'] or '/boss/' in node['texture'] else Image.LANCZOS)
         if node['texture'].endswith('board_black'): p = Image.new('RGBA', p.size, (0, 0, 0, 255))  # nine slices in the game: plain black with cut corners
         p.putalpha(p.getchannel('A').point(lambda v: round(v * node.get('alpha', 1)))); layer = Image.new('RGBA', im.size); layer.paste(p, (round(x * K), round(y * K))); im.alpha_composite(layer)
     if node['type'] == 'label':
@@ -172,11 +174,22 @@ def screen_of(env):
 def full(title): return data['title'][:4] + title[4:]  # this dashboard with that notification
 sold, refused = data['shots']
 screen, r, l = screen_of(env := {**env, 'hud_title_text_string': T(full(sold))})
-assert list(env['told']) == ['n_a'] and env['told']['n_a'].endswith(sold[7:]), env['told']
+assert list(env['told']) == ['n_a'] and env['told']['n_a'].endswith(sold[12:]), env['told']
 faded = {}; dash(Image.new('RGBA', (W * K, H * K)), hud['nations_note'], {**env, 'hud_title_text_string': T(data['title'][:4] + 'e' + data['title'][5:])}, 0, 0, W, H, faded); assert list(faded) == ['n_e']
 none = {}; dash(Image.new('RGBA', (W * K, H * K)), hud['nations_note'], {**env, 'hud_title_text_string': T(data['title'][:4] + '-' + data['title'][5:])}, 0, 0, W, H, none); assert not none
 t = full(refused); beside, _, _ = screen_of({**env, 'hud_title_text_string': T(t[:3] + 'abcdefgh'['abcd'.index(t[3]) + 4] + t[4:])})
 assert r['values'] == data['subtitle'] and r['values'].count('\n') == r['names'].count('\n'), r
+
+
+def chief(code, W=W, H=H):
+    """The screen with a chief's bar: exactly one bar, the right cover, the percent as sent."""
+    t = T(data['title'][:5] + code + '§r'); e = {**env, 'hud_title_text_string': t}; im, _, _ = screen_of(e)
+    node = hud['nations_bar']; seen = live(node, e); kids = [k for c in node['controls'] for k in c.items()]; on = [n for n, k in kids if live(k, {'hud_title_text_string': t}).get('visible', True)]
+    assert seen['visible'] and on == [f'b_{code[0]}'] + ([f'l_{code[1]}'] if code[1] != 'a' else []) + ['percent'], on
+    got = {}; dash(im, node, e, 0, 20, W, H, got); assert got['text' if 'text' in got else 'percent'].replace('§z', '').strip() == code[2:].strip(), got
+    return im
+assert live(hud['nations_bar'], {**env, 'hud_title_text_string': T('nd~aa--  0§r')})['visible'] is False, 'no chief, no bar'
+if len(sys.argv) > 4: chief(sys.argv[5]).save(sys.argv[4])
 
 
 def form_shot(f, kind):
