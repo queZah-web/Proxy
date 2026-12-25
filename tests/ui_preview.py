@@ -178,7 +178,7 @@ screen, r, l = screen_of(env := {**env, 'hud_title_text_string': T(full(sold))})
 assert list(env['told']) == ['n_a'] and env['told']['n_a'].endswith(sold[13:]), env['told']
 faded = {}; dash(Image.new('RGBA', (W * K, H * K)), hud['nations_note'], {**env, 'hud_title_text_string': T(data['title'][:4] + 'e' + data['title'][5:])}, 0, 0, W, H, faded); assert list(faded) == ['n_e']
 swords = lambda c: [n for k in hud['nations_charge']['controls'] for n, v in k.items() if live(v, {'hud_title_text_string': T(data['title'][:10] + c + data['title'][11:])})['visible']]
-assert all(swords(c) == [f'c_{c}'] for c in 'abcdef') and not swords('-'), 'one sword at a time, none at peace'
+assert all(swords(c) == [f'c_{c}'] for c in 'abcdefghijp') and not swords('-'), 'one sword at a time, none at peace'
 none = {}; dash(Image.new('RGBA', (W * K, H * K)), hud['nations_note'], {**env, 'hud_title_text_string': T(data['title'][:4] + '-' + data['title'][5:])}, 0, 0, W, H, none); assert not none
 t = full(refused); beside, _, _ = screen_of({**env, 'hud_title_text_string': T(t[:3] + 'abcdefgh'['abcd'.index(t[3]) + 4] + t[4:])})
 assert r['values'] == data['subtitle'] and r['values'].count('\n') == r['names'].count('\n'), r

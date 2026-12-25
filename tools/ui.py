@@ -226,25 +226,23 @@ def note():
 
 
 def charge():
-    """The strength of the arm (strike.js): a small sword between hearts and hunger, filling from below, bright when full."""
-    src = Image.open(f'{SWORD}').convert('RGBA'); rows = [y for y in range(16) if any(src.getpixel((x, y))[3] > 99 for x in range(16))]
+    """Java's attack indicator (strike.js), in the owner's picture of it: a lying sword of 16x4 pixels nine under the
+    crosshair's middle, filling from the handle to the tip; full, with somebody in reach, a green cross stands below."""
+    dark, light, white = (218, 218, 236), (234, 236, 243), (255, 255, 255)
+    sword = {(x, y): c for y in (1, 2) for x, c in enumerate([(62, 44, 28), (88, 66, 30), (107, 80, 34)])} | {(3, y): (107, 107, 107) for y in range(4)}
+    sword |= {(x, 1): dark if x < 10 else light if x < 13 else white for x in range(4, 16)} | {(x, 2): light if x < 6 else white for x in range(4, 14)}
+    cross = {(8, 4): (32, 222, 24), (7, 5): (12, 146, 8), (8, 5): (14, 174, 8), (9, 5): (18, 206, 10), (8, 6): (24, 132, 18)}
     kids = []
-    for i, c in enumerate('abcdef'):
-        im, line = Image.new('RGBA', (18, 18)), rows[-1] + 1 - round(len(rows) * i / 5)
-        solid = lambda x, y: 0 <= x < 16 and 0 <= y < 16 and src.getpixel((x, y))[3] > 99
-        for y in range(-1, 17):
-            for x in range(-1, 17):
-                if solid(x, y):
-                    r, g, b, _ = src.getpixel((x, y)); m = (r + g + b) // 3
-                    im.putpixel((x + 1, y + 1), (r, g, b, 255) if y >= line else (m // 4 + 20, m // 4 + 20, m // 4 + 24, 210))
-                elif any(solid(x + a, y + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                    im.putpixel((x + 1, y + 1), PALE + (255,) if i == 5 else (0, 0, 0, 150))
+    for i, c in enumerate('abcdefghijp'):
+        im = Image.new('RGBA', (16, 8))
+        for (x, y), col in sword.items(): im.putpixel((x, y), col + (255,) if x < 16 * i / 10 else (58, 58, 60, 170))
+        if c == 'p':
+            for at_, col in cross.items(): im.putpixel(at_, col + (255,))
         save(im, f'charge_{c}')
-        kids.append({f'c_{c}': {**image(f'{TEX}/charge_{c}', 0, 0, 14, 14, 1), 'bindings': bind(T, f"({cut(T, 10, 1)} = '{c}')", '#visible')}})
-    return {'type': 'panel', 'size': [14, 14], 'anchor_from': 'bottom_middle', 'anchor_to': 'bottom_middle', 'offset': [0, -45], 'layer': 44, 'controls': kids, 'bindings': bind(T, has(T, 'nd~'), '#visible')}
+        kids.append({f'c_{c}': {**image(f'{TEX}/charge_{c}', 0, 0, 16, 8, 1), 'bindings': bind(T, f"({cut(T, 10, 1)} = '{c}')", '#visible')}})
+    return {'type': 'panel', 'size': [16, 8], 'anchor_from': 'center', 'anchor_to': 'center', 'offset': [0, 13], 'layer': 44, 'controls': kids, 'bindings': bind(T, has(T, 'nd~'), '#visible')}
 
 
-SWORD = '/home/user/mojang/bedrock-samples/resource_pack/textures/items/iron_sword.png'
 BOSS, LETTERS = 'textures/nations/boss', 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
 BARS, PARTS = LETTERS[:20], 50  # as in bossbar.js: whose bar, and how much of it is lost
 

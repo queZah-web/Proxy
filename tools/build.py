@@ -13,7 +13,7 @@ import ships as Sh
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BP, RP = f'{ROOT}/addon/nations_bp', f'{ROOT}/addon/nations_rp'
-VERSION = [5, 8, 0]
+VERSION = [5, 9, 0]
 NAME = 'Zyther Kingdoms'  # the server's name: here once, for the packs, the dashboards and the pictures
 ENGINE = [1, 26, 70]
 ID = dict(bp='6a0f6b0e-53c0-4f0c-9a55-0f3d1b7a4c11', bp_data='c1d3a6de-0a6e-4a43-8f3c-6f1a7e2b9d22',

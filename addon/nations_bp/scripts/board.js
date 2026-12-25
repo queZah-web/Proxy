@@ -6,7 +6,7 @@
 // They travel as a title, which the resource pack keeps off the middle of the
 // screen: it hides every title that starts with "nd~".
 //   title:    nd~ <right panel: a..d by width, e..h the same beside the touch buttons, 0 off>
-//             <a..i: how far the notification has faded, - none> <the chief's bar, 5> <a..f: the strength of the arm, - none> <the notification>
+//             <a..i: how far the notification has faded, - none> <the chief's bar, 5> <a..j, p: the strength of the arm, - none> <the notification>
 //   subtitle: the values of the right panel, a line each, shown as they are.
 // JSON UI reads a cut piece like "4,123,456" as the number 4, so money is either
 // not cut at all (subtitle) or cut with a colour code already in front (ui.py).

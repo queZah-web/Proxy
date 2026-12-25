@@ -7,12 +7,12 @@
     "product_type": "addon"
   },
   "header": {
-    "name": "§l§6Zyther Kingdoms§r §7v5.8",
+    "name": "§l§6Zyther Kingdoms§r §7v5.9",
     "description": "§68 دول§r، لوبي ياباني، اقتصاد ومتجر ومزاد، أحلاف وحروب. عالم 10000×10000 لبيدروك 1.26.70+",
     "uuid": "0d9e2c47-1b8a-4d35-a6f2-7c4e5b3f8a44",
     "version": [
       5,
-      8,
+      9,
       0
     ],
     "min_engine_version": [
@@ -27,7 +27,7 @@
       "uuid": "8e7c1f52-3a9b-4c60-9d1e-5a2f6b8c7d55",
       "version": [
         5,
-        8,
+        9,
         0
       ]
     }
