@@ -28,6 +28,7 @@ export const SWITCHES = [
   ["dark", "برج الظلام", "textures/items/netherite_ingot"],
   ["event", "ساحة الفعاليات", "textures/items/nether_star"],
   ["totem", "توتم الفعاليات بالنص", "textures/items/totem"],
+  ["strike", "الضرب مثل Java (شحن الضربة)", "textures/items/iron_sword"],
   ["ships", "السفن الطائرة", "textures/nations/items/ship_large"],
   ["siege", "مدافع السفن تكسر أرض العدو بالحرب", "textures/nations/items/cannonball"],
   ["crash", "انفجار السفينة إذا اصطدمت بسرعة", "textures/items/fireball"],
@@ -67,7 +68,7 @@ export const NUMBERS = [
     ["WAR_LOOT_MAX", "أعلى غنيمة", 0, 10000000, "$"], ["BIG_FLAG_COST", "سعر العلم العملاق", 0, 1000000, "$"],
   ]],
   ["§aاللاعب", "textures/items/diamond_boots", [
-    ["TELEPORT_SEC", "الانتظار قبل الانتقال", 0, 60, "ثانية"], ["COMBAT_SEC", "وقت القتال", 5, 120, "ثانية"], ["WILD_COOLDOWN_SEC", "بين انتقالين عشوائيين", 0, 3600, "ثانية"],
+    ["TELEPORT_SEC", "الانتظار قبل الانتقال", 0, 60, "ثانية"], ["COMBAT_SEC", "وقت القتال", 5, 120, "ثانية"], ["SWING_MS", "شحن الضربة الكاملة (1000 = ثانية)", 300, 3000, "ملي ثانية"], ["WILD_COOLDOWN_SEC", "بين انتقالين عشوائيين", 0, 3600, "ثانية"],
     ["MAX_HOMES", "عدد البيوت", 0, 20, ""], ["MAX_PLOTS", "مناطق حماية البناء", 0, 20, ""], ["PLOT_SIDE", "أطول ضلع للمنطقة", 8, 200, "بلوكة"],
     ["MAX_LISTINGS", "عروض اللاعب بالمزاد", 1, 50, ""], ["LISTING_HOURS", "مدة العرض", 1, 240, "ساعة"], ["ASK_SEC", "وقت الرد على الزيارة", 10, 600, "ثانية"],
     ["GEN_EACH", "سبونرات اللاعب", 0, 100, ""], ["GEN_HOURS", "شغل السبونر بغياب صاحبه", 1, 168, "ساعة"],

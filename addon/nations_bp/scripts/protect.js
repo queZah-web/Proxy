@@ -9,6 +9,7 @@ import { friends, fighting, title, score } from "./politics.js";
 import { lockedFor, ownerName } from "./plots.js";
 import { trialHurt, trialChest, isTrialMob, forgetTrial } from "./trial.js";
 import { duelHurt, duelUse, duelBreak, duelPlaced, inFight } from "./duel.js";
+import { strike } from "./strike.js";
 import { shipHurt, shipClick, shipItem, siege, shotBy } from "./ships.js";
 import { softSave, arenaAt, hardKill, forgetArena } from "./arena.js";
 
@@ -178,7 +179,9 @@ export function installProtection(openMenu) {
 
   world.beforeEvents.entityHurt.subscribe((ev) => {
     const a = ev.damageSource.damagingEntity, b = ev.hurtEntity;
-    if (!ready || shipHurt(ev, fight) || trialHurt(ev) || duelHurt(ev)) return;
+    if (!ready) return;
+    strike(ev);
+    if (shipHurt(ev, fight) || trialHurt(ev) || duelHurt(ev)) return;
     if (a?.typeId !== "minecraft:player" || a.id === b.id) {
       if (softSave(ev)) ev.cancel = true; // falls and fire count too
       return;

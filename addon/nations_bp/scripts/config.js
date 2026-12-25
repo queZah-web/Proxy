@@ -54,6 +54,8 @@ export let DUEL_PRIZE = 5000;
 export let SHIP_BOOM = 4;
 /** A ship flown into the ground at full speed; the number of its guns is added. */
 export let SHIP_CRASH = 6;
+/** Milliseconds until a blow has its full strength again (strike.js). */
+export let SWING_MS = 1000;
 export let SHIP_BURN_PCT = 100;
 export let SHIP_REPAIR = 100000;
 export const SHIP_TOP = 300;
@@ -177,6 +179,7 @@ const TUNE = {
   DUEL_TOTEM_SEC: (v) => (DUEL_TOTEM_SEC = v),
   DUEL_PRIZE: (v) => (DUEL_PRIZE = v),
   SHIP_BOOM: (v) => (SHIP_BOOM = v),
+  SWING_MS: (v) => (SWING_MS = v),
   SHIP_CRASH: (v) => (SHIP_CRASH = v),
   SHIP_BURN_PCT: (v) => (SHIP_BURN_PCT = v),
   SHIP_REPAIR: (v) => (SHIP_REPAIR = v),

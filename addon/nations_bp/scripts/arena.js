@@ -1,5 +1,6 @@
 // The two arenas. "soft": a would-be death is stopped before it happens, so
 // nothing is ever dropped. "hard": normal deaths, and no running away.
+import { spared } from "./strike.js";
 import { world, system } from "@minecraft/server";
 import { ARENAS, ICON } from "./config.js";
 import { zoneAt } from "./geo.js";
@@ -44,7 +45,7 @@ export function softSave(ev) {
   if (!a?.soft) return false;
   // measured on a real server: inside this event the health already has the
   // damage taken off (below zero for a deadly hit), and cancelling restores it
-  const left = p.getComponent("minecraft:health")?.currentValue ?? 20;
+  const left = (p.getComponent("minecraft:health")?.currentValue ?? 20) + spared();
   if (left >= 0.5) return false;
   down.add(p.id);
   const by = ev.damageSource.damagingEntity;

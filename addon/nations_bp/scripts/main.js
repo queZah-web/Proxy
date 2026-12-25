@@ -25,6 +25,7 @@ import { openDaily, openKits, openCrates, openBounty, dailyReady, installRewards
 import { openTools, installTools } from "./tools.js";
 import { openGear, openHand } from "./gear.js";
 import { registerDeck } from "./deck.js";
+import { installStrike } from "./strike.js";
 import { installShips, openShip, isAboard, shipItem, forgetShip, onPassport } from "./ships.js";
 import { installWind } from "./wind.js";
 import { installSpawners } from "./spawners.js";
@@ -100,6 +101,7 @@ installRewards();
 installTools();
 installSpawners();
 installShips();
+installStrike();
 onPassport(openMenu);
 
 world.afterEvents.itemUse.subscribe(({ source, itemStack }) => {

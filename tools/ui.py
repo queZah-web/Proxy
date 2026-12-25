@@ -199,7 +199,7 @@ NAMES = [('', ''), ('الدولة', 'items/name_tag'), ('الرتبة', 'items/n
 GROUPS = [1, 3, 5, 8]  # a faint line above these rows
 WIDTHS = dict(a=98, b=114, c=130, d=150)
 ASIDE = dict(zip('abcd', 'efgh'))  # the same panel, left of the touch buttons
-HEAD = 10  # nd~, the width, how far the notification has faded, whose bar, its step, its percent
+HEAD = 11  # nd~, the width, how far the notification has faded, whose bar, its step, its percent, the arm's strength
 
 
 def right_board(code, aside):
@@ -225,6 +225,26 @@ def note():
     return {'type': 'panel', 'size': [236, 12], 'anchor_from': 'bottom_middle', 'anchor_to': 'bottom_middle', 'offset': [0, -62], 'layer': 45, 'controls': rows}
 
 
+def charge():
+    """The strength of the arm (strike.js): a small sword between hearts and hunger, filling from below, bright when full."""
+    src = Image.open(f'{SWORD}').convert('RGBA'); rows = [y for y in range(16) if any(src.getpixel((x, y))[3] > 99 for x in range(16))]
+    kids = []
+    for i, c in enumerate('abcdef'):
+        im, line = Image.new('RGBA', (18, 18)), rows[-1] + 1 - round(len(rows) * i / 5)
+        solid = lambda x, y: 0 <= x < 16 and 0 <= y < 16 and src.getpixel((x, y))[3] > 99
+        for y in range(-1, 17):
+            for x in range(-1, 17):
+                if solid(x, y):
+                    r, g, b, _ = src.getpixel((x, y)); m = (r + g + b) // 3
+                    im.putpixel((x + 1, y + 1), (r, g, b, 255) if y >= line else (m // 4 + 20, m // 4 + 20, m // 4 + 24, 210))
+                elif any(solid(x + a, y + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                    im.putpixel((x + 1, y + 1), PALE + (255,) if i == 5 else (0, 0, 0, 150))
+        save(im, f'charge_{c}')
+        kids.append({f'c_{c}': {**image(f'{TEX}/charge_{c}', 0, 0, 14, 14, 1), 'bindings': bind(T, f"({cut(T, 10, 1)} = '{c}')", '#visible')}})
+    return {'type': 'panel', 'size': [14, 14], 'anchor_from': 'bottom_middle', 'anchor_to': 'bottom_middle', 'offset': [0, -45], 'layer': 44, 'controls': kids, 'bindings': bind(T, has(T, 'nd~'), '#visible')}
+
+
+SWORD = '/home/user/mojang/bedrock-samples/resource_pack/textures/items/iron_sword.png'
 BOSS, LETTERS = 'textures/nations/boss', 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
 BARS, PARTS = LETTERS[:20], 50  # as in bossbar.js: whose bar, and how much of it is lost
 
@@ -249,7 +269,7 @@ def hud():
     line = Image.new('RGBA', (128, 1))
     for x in range(128): line.putpixel((x, 0), PALE + (round(255 * min(1, 1.6 * (1 - abs(x / 63.5 - 1)))),))
     save(line, 'line')
-    boards = {f'nations_right_{ASIDE[c] if a else c}': right_board(c, a) for a in (False, True) for c in WIDTHS} | {'nations_note': note()}
+    boards = {f'nations_right_{ASIDE[c] if a else c}': right_board(c, a) for a in (False, True) for c in WIDTHS} | {'nations_note': note(), 'nations_charge': charge()}
     chief = boss_bar()
     return {'namespace': 'hud',
             # titles with the mark are the dashboards' post, not something to read
