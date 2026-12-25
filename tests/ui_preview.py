@@ -175,10 +175,12 @@ def screen_of(env):
 def full(title): return data['title'][:4] + title[4:]  # this dashboard with that notification
 sold, refused = data['shots']
 screen, r, l = screen_of(env := {**env, 'hud_title_text_string': T(full(sold))})
-assert list(env['told']) == ['n_a'] and env['told']['n_a'].endswith(sold[13:]), env['told']
+assert list(env['told']) == ['n_a'] and env['told']['n_a'].endswith(sold[14:]), env['told']
 faded = {}; dash(Image.new('RGBA', (W * K, H * K)), hud['nations_note'], {**env, 'hud_title_text_string': T(data['title'][:4] + 'e' + data['title'][5:])}, 0, 0, W, H, faded); assert list(faded) == ['n_e']
 swords = lambda c: [n for k in hud['nations_charge']['controls'] for n, v in k.items() if live(v, {'hud_title_text_string': T(data['title'][:10] + c + data['title'][11:])})['visible']]
 assert all(swords(c) == [f'c_{c}'] for c in 'abcdefghijp') and not swords('-'), 'one sword at a time, none at peace'
+gold = lambda c: [n for k in hud['nations_sat']['controls'] for n, v in k.items() if live(v, {'hud_title_text_string': T(data['title'][:11] + c + data['title'][12:])})['visible']]
+assert all(gold(c) == [f's_{c}'] for c in 'abcdefghijklmnopqrst') and not gold('-'), 'one outline at a time'
 none = {}; dash(Image.new('RGBA', (W * K, H * K)), hud['nations_note'], {**env, 'hud_title_text_string': T(data['title'][:4] + '-' + data['title'][5:])}, 0, 0, W, H, none); assert not none
 t = full(refused); beside, _, _ = screen_of({**env, 'hud_title_text_string': T(t[:3] + 'abcdefgh'['abcd'.index(t[3]) + 4] + t[4:])})
 assert r['values'] == data['subtitle'] and r['values'].count('\n') == r['names'].count('\n'), r
@@ -186,12 +188,12 @@ assert r['values'] == data['subtitle'] and r['values'].count('\n') == r['names']
 
 def chief(code, W=W, H=H):
     """The screen with a chief's bar: exactly one bar, the right cover, the percent as sent."""
-    t = T(data['title'][:5] + code + '-§r'); e = {**env, 'hud_title_text_string': t}; im, _, _ = screen_of(e)
+    t = T(data['title'][:5] + code + '--§r'); e = {**env, 'hud_title_text_string': t}; im, _, _ = screen_of(e)
     node = hud['nations_bar']; seen = live(node, e); kids = [k for c in node['controls'] for k in c.items()]; on = [n for n, k in kids if live(k, {'hud_title_text_string': t}).get('visible', True)]
     assert seen['visible'] and on == [f'b_{code[0]}'] + ([f'l_{code[1]}'] if code[1] != 'a' else []), on
     got = {}; dash(im, node, e, 0, 20, W, H, got); assert got['text' if 'text' in got else 'percent'].replace('§z', '').strip() == code[2:].strip(), got
     return im
-assert live(hud['nations_bar'], {**env, 'hud_title_text_string': T('nd~aa--   -§r')})['visible'] is False, 'no chief, no bar'
+assert live(hud['nations_bar'], {**env, 'hud_title_text_string': T('nd~aa--   --§r')})['visible'] is False, 'no chief, no bar'
 assert not any('percent' in c for c in hud['nations_bar']['controls']), 'the percent belongs to a chief, or it stands alone in the middle of the screen'
 if len(sys.argv) > 4: chief(sys.argv[5]).save(sys.argv[4])
 

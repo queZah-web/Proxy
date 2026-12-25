@@ -6,7 +6,7 @@
 // They travel as a title, which the resource pack keeps off the middle of the
 // screen: it hides every title that starts with "nd~".
 //   title:    nd~ <right panel: a..d by width, e..h the same beside the touch buttons, 0 off>
-//             <a..i: how far the notification has faded, - none> <the chief's bar, 5> <a..j, p: the strength of the arm, - none> <the notification>
+//             <a..i: how far the notification has faded, - none> <the chief's bar, 5> <a..j, p: the strength of the arm, - none> <a..t: the saturation, 1 to 20, - none> <the notification>
 //   subtitle: the values of the right panel, a line each, shown as they are.
 // JSON UI reads a cut piece like "4,123,456" as the number 4, so money is either
 // not cut at all (subtitle) or cut with a colour code already in front (ui.py).
@@ -19,6 +19,7 @@ import { nations, players, rec, meta, savePlayer } from "./store.js";
 import { pad, exact, commas } from "./look.js";
 import { chargeOf, onCharge, forgetStrike } from "./strike.js";
 import { noteOf, onNotice } from "./notice.js";
+import { isOff } from "./settings.js";
 
 /** a..h in the order of NATIONS, "-" without a nation: the passport has a picture for each. */
 const CODE = Object.fromEntries(NATIONS.map((n, i) => [n.id, "abcdefgh"[i]]));
@@ -64,6 +65,9 @@ function values(p) {
 /** The panel is as wide as its money needs: a..d in ui.py. */
 const widthOf = (p) => (p.aside ? "efgh" : "abcd")[Math.min(3, Math.max(0, Math.ceil((Math.max(commas(p.money).length, p.nat ? commas(nations[p.nat].treasury).length : 0) - 7) / 3)))];
 
+/** How far the golden outline round the food goes (vital.js). */
+const fed = (player, p) => (p.noSat || isOff("regen") ? "-" : ("-abcdefghijklmnopqrst"[Math.max(0, Math.min(20, Math.ceil(player.getComponent("minecraft:player.saturation")?.currentValue ?? 0)))]));
+
 /** @type {Map<string, {text: string, at: number}>} */
 const sent = new Map();
 export const forgetBoard = (id) => {
@@ -81,7 +85,7 @@ export function board(player) {
 }
 export function draw(player, p = rec(player)) {
   const note = noteOf(player.id), off = p.noRight || meta.noRight;
-  const title = `nd~${off ? "0" : widthOf(p)}${note.step}${barOf(player.id)}${chargeOf(player.id)}§r${note.text}`;
+  const title = `nd~${off ? "0" : widthOf(p)}${note.step}${barOf(player.id)}${chargeOf(player.id)}${fed(player, p)}§r${note.text}`;
   const subtitle = off ? " " : values(p).join("\n");
   const text = title + subtitle, last = sent.get(player.id), now = Date.now();
   if (last && last.text === text && now - last.at < AGAIN) return;

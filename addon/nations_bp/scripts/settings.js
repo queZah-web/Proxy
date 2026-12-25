@@ -32,6 +32,7 @@ export const SWITCHES = [
   ["timing", "وقت كل سلاح مثل Java (إذا طافي: رقم شحن الضربة)", "textures/items/clock_item"],
   ["sweep", "ضربة السيف الواسعة (Sweeping)", "textures/items/diamond_sword"],
   ["numbers", "أرقام الدمج فوگ المضروب", "textures/items/redstone_dust"],
+  ["regen", "رجوع الدم مثل Java (حسب الأكل والتشبع)", "textures/items/apple_golden"],
   ["ships", "السفن الطائرة", "textures/nations/items/ship_large"],
   ["siege", "مدافع السفن تكسر أرض العدو بالحرب", "textures/nations/items/cannonball"],
   ["crash", "انفجار السفينة إذا اصطدمت بسرعة", "textures/items/fireball"],

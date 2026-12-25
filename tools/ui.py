@@ -199,7 +199,7 @@ NAMES = [('', ''), ('الدولة', 'items/name_tag'), ('الرتبة', 'items/n
 GROUPS = [1, 3, 5, 8]  # a faint line above these rows
 WIDTHS = dict(a=98, b=114, c=130, d=150)
 ASIDE = dict(zip('abcd', 'efgh'))  # the same panel, left of the touch buttons
-HEAD = 11  # nd~, the width, how far the notification has faded, whose bar, its step, its percent, the arm's strength
+HEAD = 12  # nd~, the width, how far the notification has faded, whose bar, its step, its percent, the arm's strength, the saturation
 
 
 def right_board(code, aside):
@@ -243,6 +243,23 @@ def charge():
     return {'type': 'panel', 'size': [16, 8], 'anchor_from': 'center', 'anchor_to': 'center', 'offset': [0, 13], 'layer': 44, 'controls': kids, 'bindings': bind(T, has(T, 'nd~'), '#visible')}
 
 
+def saturation():
+    """The owner's golden outline round the drumsticks: as many as there is saturation, from the right like the food itself."""
+    rows = ['..xx.....', '.x..x....', 'x....x...', 'x.....x..', '.x....x..', '..x...x..', '...xxx.xx', '......x.x', '......xx.']
+    whole = Image.new('RGBA', (9, 9))
+    for y, r in enumerate(rows):
+        for x, c in enumerate(r):
+            if c == 'x': whole.putpixel((x, y), (255, 214, 64, 255) if y < 3 else (214, 170, 40, 255))
+    half = whole.copy(); half.paste((0, 0, 0, 0), (0, 0, 4, 9)); kids = []
+    for n in range(1, 21):
+        im = Image.new('RGBA', (81, 9))
+        for i in range((n + 1) // 2):
+            p = half if n % 2 and i == n // 2 else whole; im.alpha_composite(p, (72 - 8 * i, 0))
+        save(im, f'sat_{LETTERS[n - 1]}')
+        kids.append({f's_{LETTERS[n - 1]}': {**image(f'{TEX}/sat_{LETTERS[n - 1]}', 0, 0, 81, 9, 1), 'bindings': bind(T, f"({cut(T, 11, 1)} = '{LETTERS[n - 1]}')", '#visible')}})
+    return {'type': 'panel', 'size': [81, 9], 'layer': 5, 'controls': kids, 'bindings': bind(T, has(T, 'nd~'), '#visible')}
+
+
 BOSS, LETTERS = 'textures/nations/boss', 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
 BARS, PARTS = LETTERS[:20], 50  # as in bossbar.js: whose bar, and how much of it is lost
 
@@ -273,6 +290,10 @@ def hud():
             # titles with the mark are the dashboards' post, not something to read
             'hud_title_text': {'bindings': bind(T, lacks(T, 'nd~'), '#visible')},
             'hud_actionbar_text': {'texture': f'{TEX}/clear', 'offset': [0, '50%-88px']}, **boards, **chief,
+            # over the game's own drumsticks, wherever each screen layout has them
+            'nations_sat': saturation(), **{name: {'modifications': [{'array_name': 'controls', 'operation': 'insert_back', 'value': [{'nations_food': {'type': 'panel', 'size': [81, 9], 'anchor_from': corner, 'anchor_to': corner, 'offset': place, 'layer': 5,
+                'bindings': [{'binding_name': '#show_survival_ui', 'binding_name_override': '#visible'}], 'controls': [{'sat@hud.nations_sat': {}}]}}]}]}
+                for name, corner, place in (('centered_gui_elements_at_bottom_middle', 'top_left', [100, 9]), ('centered_gui_elements_at_bottom_middle_touch', 'top_left', [120, 9]), ('not_centered_gui_elements', 'top_right', [-2, 2]))},
             'root_panel': {'modifications': [{'array_name': 'controls', 'operation': 'insert_back', 'value': [{f'{b}@hud.{b}': {}} for b in [*boards, 'nations_boss']]}]}}
 
 

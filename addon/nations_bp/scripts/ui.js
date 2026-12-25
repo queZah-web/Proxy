@@ -124,6 +124,12 @@ export async function openSettings(player, back) {
       savePlayer(player.id);
       return again();
     }],
+    [p.noSat ? "§4إطار التشبع على الأكل: مطفي" : "§2إطار التشبع على الأكل: شغال", "textures/items/beef_cooked", () => {
+      p.noSat = p.noSat ? 0 : 1;
+      savePlayer(player.id);
+      draw(player);
+      return again();
+    }],
     ["§1لوحات الشاشة", "textures/items/map_filled", () => boards(player, again)],
   ], back);
 }

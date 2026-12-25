@@ -26,6 +26,7 @@ import { openTools, installTools } from "./tools.js";
 import { openGear, openHand } from "./gear.js";
 import { registerDeck } from "./deck.js";
 import { installStrike } from "./strike.js";
+import { installVital } from "./vital.js";
 import { installShips, openShip, isAboard, shipItem, forgetShip, onPassport } from "./ships.js";
 import { installWind } from "./wind.js";
 import { installSpawners } from "./spawners.js";
@@ -103,6 +104,7 @@ installTools();
 installSpawners();
 installShips();
 installStrike();
+installVital();
 onPassport(openMenu);
 
 world.afterEvents.itemUse.subscribe(({ source, itemStack }) => {

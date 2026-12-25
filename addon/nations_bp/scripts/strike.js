@@ -7,8 +7,10 @@
 // beside the one it struck; and every blow shows its damage above whom it struck.
 //
 // Nothing runs for those who do not fight: a blow brings its own timer, which ends with the fight.
-// Measured on a real server: the hurt event comes first, the swing right after it in
-// the same tick; and the health in that event has the damage taken off as it was
+// Swing and hurt come in any order: a player on the server itself hurts first and swings
+// in the same tick, a real client tells of its swing first and the blow may arrive ticks
+// later. Both are one blow (TOGETHER), or every blow would find the arm already spent.
+// Measured on a real server: and the health in that event has the damage taken off as it was
 // before anybody changed it.
 import { world, system, MolangVariableMap } from "@minecraft/server";
 import { SWING_MS } from "./config.js";
@@ -26,6 +28,8 @@ const SLACK = 1.5;
 const FILL = "abcdefghij", STRIKE = "p";
 /** So long after the last blow it still counts as a fight. */
 const FIGHT = 200, REACH = 3;
+/** Swing and blow so few ticks apart belong together. */
+const TOGETHER = 4;
 const held = (player) => invOf(player).getItem(player.selectedSlotIndex);
 /** Ticks until the arm is ready again with this in hand. */
 function spanOf(player, item = held(player)) {
@@ -67,6 +71,15 @@ function show(player) {
   };
   system.runTimeout(turn, 2);
 }
+/** player id -> a swing whose blow has not come: when, and how strong the arm was @type {Map<string, {at: number, t: number}>} */
+const swung = new Map();
+/** Something other than a blow that came through: a swing, or another thing in hand. */
+function swing(player) {
+  const now = system.currentTick, b = blows.get(player.id);
+  if (b && now - b.at <= TOGETHER && !b.swung) return void (b.swung = true); // the swing of a blow already counted
+  swung.set(player.id, { at: now, t: charge(player, spanOf(player)) });
+  spend(player);
+}
 function spend(player) {
   if (last.get(player.id) === system.currentTick) return;
   last.set(player.id, system.currentTick);
@@ -86,7 +99,7 @@ let sweeping;
 export const isSweep = () => sweeping !== undefined;
 /** The event was called off because the blow brought the other one down: it counted all the same. */
 export const felled = () => blow && (blow.felled = true);
-/** @type {Map<string, {at: number, t: number}>} */
+/** player id -> the last blow @type {Map<string, {at: number, t: number, swung: boolean}>} */
 const blows = new Map();
 
 /** First of all in the hurt event, for every one of them. */
@@ -101,14 +114,20 @@ export function strike(ev) {
   if (!MELEE.has(cause) || isOff("strike")) return;
   const item = held(a);
   if (isSpear(item?.typeId)) return;
-  const now = blows.get(a.id), span = spanOf(a, item), t = now?.at === system.currentTick ? now.t : charge(a, span), was = ev.damage;
-  blows.set(a.id, { at: system.currentTick, t }); // one blow may hurt several
+  const tick = system.currentTick, now = blows.get(a.id), span = spanOf(a, item), was = ev.damage;
+  let t = now?.t ?? 0;
+  if (now?.at !== tick) { // one blow may hurt several
+    const s = swung.get(a.id), one = s && tick - s.at <= TOGETHER;
+    t = one ? s.t : charge(a, span);
+    swung.delete(a.id);
+    blows.set(a.id, { at: tick, t, swung: !!one });
+    if (!one) spend(a);
+  }
   const j = javaBlow(was, a, b, item, t);
   ev.damage = j.d;
   cut = was - j.d;
   heavy = Math.max(1, Math.min(4, ((was / Math.max(0.1, j.full)) * span) / 10));
   Object.assign(blow, { d: j.d, kind: j.crit ? "crit" : t < 0.9 ? "weak" : "full", sweep: j.sweep, t, item });
-  spend(a);
 }
 /** Last of all: what came through shows its number, and a sword sweeps. */
 export function struck(ev) {
@@ -120,7 +139,7 @@ export function struck(ev) {
   if (!wide && !told) return;
   system.run(() => {
     if (!a.isValid || a.dimension.id !== dim.id) return;
-    if (told) number(a, top, d, kind);
+    if (told) number(a, top, box.extent.y, d, kind);
     if (wide) sweep(a, wide.who, w.item, w.t);
   });
 }
@@ -129,13 +148,23 @@ export function struck(ev) {
 const TINT = { weak: [0.72, 0.72, 0.72, 0.85], full: [1, 0.36, 0.3, 1], crit: [1, 0.8, 0.15, 1.3], sweep: [0.65, 0.88, 1, 0.9] };
 /** Its place in the picture of all numbers (tools/strike.py). */
 export const cellOf = (d) => (d < 29.95 ? Math.round(d * 10) : d < 400.5 ? 270 + Math.round(d) : 671);
+/** A block between the eye and there? */
+function hidden(dim, eye, at) {
+  const d = { x: at.x - eye.x, y: at.y - eye.y, z: at.z - eye.z }, far = Math.hypot(d.x, d.y, d.z);
+  return far > 0.3 && far < 12 && !!dim.getBlockFromRay(eye, { x: d.x / far, y: d.y / far, z: d.z / far }, { maxDistance: far, includePassableBlocks: false });
+}
 /** Only the one who struck gets it: one particle, a little to a side so that quick blows do not cover each other. */
-function number(a, top, d, kind) {
+function number(a, top, tall, d, kind) {
   const [red, green, blue, size] = TINT[kind], m = new MolangVariableMap(), l = a.location, away = Math.hypot(l.x - top.x, l.z - top.z) || 1, toX = (l.x - top.x) / away, toZ = (l.z - top.z) / away, side = Math.random() * 0.8 - 0.4;
   m.setColorRGB("variable.color", { red, green, blue });
   m.setFloat("variable.number", cellOf(d));
   m.setFloat("variable.size", size);
   const at = { x: top.x + toX * 0.45 - toZ * side, y: top.y + 0.15, z: top.z + toZ * 0.45 + toX * side };
+  // above the head, but where the one who struck can see it: not over the edge of the screen, nor behind a roof
+  const eye = a.getHeadLocation(), v = a.getViewDirection(), flat = Math.hypot(at.x - eye.x, at.z - eye.z), low = top.y - tall;
+  const line = eye.y + flat * Math.tan(Math.min(1.4, Math.asin(Math.max(-1, Math.min(1, v.y))) + 0.35));
+  at.y = Math.max(low, Math.min(at.y, line));
+  if (hidden(a.dimension, eye, at)) at.y = Math.max(low, Math.min(at.y, eye.y + flat * (v.y / Math.max(0.2, Math.hypot(v.x, v.z))) + 0.1));
   if (a.dimension.isChunkLoaded(at)) a.spawnParticle("nations:damage", at, m);
 }
 
@@ -178,14 +207,18 @@ function sweep(a, who, item, t) {
 export function forgetStrike(id) {
   last.delete(id);
   blows.delete(id);
+  swung.delete(id);
   shown.delete(id);
 }
 export function installStrike() {
   world.afterEvents.playerSwingStart.subscribe(({ player, swingSource }) => {
-    if (swingSource === "Attack" && !isOff("strike") && !isAboard(player.id)) spend(player);
+    if (swingSource === "Attack" && !isOff("strike") && !isAboard(player.id)) swing(player);
   });
   world.afterEvents.playerHotbarSelectedSlotChange.subscribe(({ player }) => {
     // only within a fight: who builds or trades does not need the sword
-    if (!isOff("strike") && !isAboard(player.id) && system.currentTick - (last.get(player.id) ?? -1e6) < FIGHT) spend(player);
+    if (!isOff("strike") && !isAboard(player.id) && system.currentTick - (last.get(player.id) ?? -1e6) < FIGHT) {
+      swung.delete(player.id);
+      spend(player);
+    }
   });
 }
