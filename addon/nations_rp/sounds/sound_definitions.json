@@ -1,0 +1,12 @@
+{
+  "format_version": "1.14.0",
+  "sound_definitions": {
+    "nations.sweep": {
+      "category": "player",
+      "max_distance": 16,
+      "sounds": [
+        "sounds/nations/sweep"
+      ]
+    }
+  }
+}

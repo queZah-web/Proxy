@@ -17,7 +17,7 @@ import { installTrial, strayGuest, towerMode } from "./trial.js";
 import { installHolograms } from "./holo.js";
 import { installDuel, inDuel, duelWelcome, openEvents } from "./duel.js";
 import { installEnder, syncSeal, guardEnd, forgetEnder } from "./ender.js";
-import { openMenu, pickNation, transfer, pay, richest } from "./ui.js";
+import { openMenu, pickNation, transfer, pay, richest, openSettings } from "./ui.js";
 import { openShop, openSell, sellAll, sellHand, openAuto, syncAuto, forgetAuto } from "./shop.js";
 import { openAuction, listHand, forgetAuction } from "./auction.js";
 import { openHomes, setHomeHere, askVisit, answer, openVisits, openBack, byName, forgetAsks, installVisits } from "./visits.js";
@@ -51,6 +51,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: reg, blockCompon
     });
   const Any = CommandPermissionLevel.Any;
   add("menu", "قائمة الدول", Any, openMenu);
+  add("settings", "إعداداتك: لون ضربة السيف، أرقام الدمج، لوحات الشاشة", Any, openSettings);
   add("hub", "اللوبي", Any, (p) => travel(p, "hub"));
   add("capital", "سبون دولتك", Any, (p) => travel(p, rec(p).nat || "hub"));
   add("nc", "محادثة الدولة", Any, (p, text) => {

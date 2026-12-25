@@ -16,6 +16,7 @@ import { openAuction, openListings, endListing } from "./auction.js";
 import { openHomes, openVisits, openBack } from "./visits.js";
 import { openDaily, openKits, openCrates, openBounty, dailyReady } from "./rewards.js";
 import { openTools } from "./tools.js";
+import { SWEEPS } from "./strike.js";
 import { openShip } from "./ships.js";
 import { openGear, openHand } from "./gear.js";
 import { flagSpot, flagSpotClear, buildFlag, building, SITES, siteName, buildSites } from "./sites.js";
@@ -102,7 +103,7 @@ async function main(player) {
     [w ? "§cالحرب الحالية" : "§fالحرب والحلف", "textures/items/diamond_sword", () => diplomacy(player, back)],
     ["§fكل الدول", "textures/nations/globe", () => allNations(player, back)],
     ["§fتحويل فلوس", "textures/items/paper", () => transfer(player)],
-    ["§fلوحات الشاشة", "textures/items/map_filled", () => boards(player, back)],
+    ["§fالإعدادات", "textures/items/map_filled", () => openSettings(player, back)],
   ];
   const list = [0, 3, 6, 9].flatMap((i) => rows.slice(i, i + 3).reverse());
   const f = new ActionFormData().title(PASS + columns(p) + pad(`${P.members(n.id).length}/${C.MAX_MEMBERS}`, 6) + p.name)
@@ -111,6 +112,30 @@ async function main(player) {
   const r = await show(f, player);
   if (r.canceled || r.selection === undefined || !player.isValid) return;
   await list[r.selection][2]();
+}
+
+/** /settings: what everybody chooses for themselves. */
+export async function openSettings(player, back) {
+  const p = rec(player), again = () => openSettings(player, back);
+  await menu(player, "الإعدادات", "§7هاي اختياراتك إلك وحدك.", [
+    [`§1لون ضربة السيف: ${SWEEPS[p.sw ?? 0]?.[0] ?? SWEEPS[0][0]}`, "textures/items/diamond_sword", () => sweepColour(player, again)],
+    [p.noNum ? "§4أرقام الدمج: مطفية" : "§2أرقام الدمج: شغالة", "textures/items/redstone_dust", () => {
+      p.noNum = p.noNum ? 0 : 1;
+      savePlayer(player.id);
+      return again();
+    }],
+    ["§1لوحات الشاشة", "textures/items/map_filled", () => boards(player, again)],
+  ], back);
+}
+/** The colour of the sweep: seen by everybody near. */
+async function sweepColour(player, back) {
+  const p = rec(player);
+  await menu(player, "لون ضربة السيف", "§7يشوفه كل اللي يمك. الأبيض هو العادي مثل Java.", SWEEPS.map(([name], i) => [`${(p.sw ?? 0) === i ? "§2✔ " : ""}${name}`, i ? "textures/items/diamond_sword" : "textures/items/iron_sword", () => {
+    p.sw = i;
+    savePlayer(player.id);
+    say(player, `§aلون الضربة صار: ${name.replace(/^§./, "§f")}`);
+    return back();
+  }]), back);
 }
 
 /** Which dashboards a player wants on screen. */

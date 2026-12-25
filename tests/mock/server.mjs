@@ -156,7 +156,7 @@ export class Dimension {
   spawnEntity(typeId, l) {
     free("spawnEntity"); const holo = typeId === "nations:hologram", kind = typeId.replace("minecraft:", "");
     if ((!holo && !MOBS.has(kind) && !existsSync(new URL(`../../addon/nations_bp/entities/${kind.slice(8)}.json`, import.meta.url))) || !this.isChunkLoaded(l)) throw new Error(`spawn ${typeId}`);
-    const tags = new Set(), e = { id: `e${++born}`, typeId, dimension: this, location: { ...l }, nameTag: "", isValid: true, hp: 20, effects: [], teleport(t) { this.location = { ...t }; }, addTag: (t) => tags.add(t), hasTag: (t) => tags.has(t), getTags: () => [...tags], matches: () => !holo, addEffect: (n) => e.effects.push(n),
+    const tags = new Set(), e = { id: `e${++born}`, typeId, dimension: this, location: { ...l }, nameTag: "", isValid: true, hp: 20, getEffect: () => undefined, getAABB() { return { center: { ...this.location, y: this.location.y + 0.95 }, extent: { x: 0.3, y: 0.95, z: 0.3 } }; }, effects: [], teleport(t) { this.location = { ...t }; }, addTag: (t) => tags.add(t), hasTag: (t) => tags.has(t), getTags: () => [...tags], matches: ({ families }) => (families[0] === "undead" ? /zombie/.test(typeId) : families[0] === "arthropod" ? /spider/.test(typeId) : !holo), applyDamage(n, o) { return hurt(e, n, o); }, addEffect: (n) => e.effects.push(n),
       getComponent: (c) => (c.endsWith("health") ? { currentValue: e.hp, effectiveMax: 20 } : undefined), playAnimation: (n) => { if (!/^animation\.nations\.boss_[a-t]\.cast$/.test(n)) throw new Error(n); e.casts = (e.casts ?? 0) + 1; }, remove: () => { this.entities = this.entities.filter((v) => v !== e); e.isValid = false; } };
     if (typeId.startsWith("nations:ship_")) this.ship(e);
     if (typeId.startsWith("nations:part_")) { const dyn = {}; e.getDynamicProperty = (k) => dyn[k]; e.setDynamicProperty = (k, v) => { dyn[k] = v; }; }
@@ -165,7 +165,7 @@ export class Dimension {
     queueMicrotask(() => e.isValid && world.afterEvents.entitySpawn.fire({ entity: e }));
     return e;
   }
-  getEntities({ type, tags = [], location: o, maxDistance = Infinity } = {}) { return this.entities.filter((e) => (!type || e.typeId === type) && tags.every((t) => e.hasTag(t)) && (!o || Math.hypot(e.location.x - o.x, e.location.y - o.y, e.location.z - o.z) <= maxDistance)); }
+  getEntities({ type, tags = [], location: o, maxDistance = Infinity, excludeFamilies } = {}) { return [...(excludeFamilies ? players.filter((p) => p.dimension === this) : []), ...this.entities].filter((e) => (!type || e.typeId === type) && tags.every((t) => e.hasTag(t)) && (!o || Math.hypot(e.location.x - o.x, e.location.y - o.y, e.location.z - o.z) <= maxDistance)); }
 }
 let born = 0;
 const MOBS = new Set("zombie husk zombie_villager_v2 skeleton stray bogged parched creeper vindicator pillager witch wither_skeleton blaze ravager".split(" "));
@@ -237,6 +237,8 @@ class Container {
     this.changed?.(v); return undefined;
   }
 }
+/** What the game does with applyDamage of a player: asks first, then takes it. */
+function hurt(e, n, o) { free("damage"); if (!(n > 0)) throw new Error("damage"); e.hp -= n; const ev = { hurtEntity: e, damage: n, damageSource: o, cancel: false }; world.beforeEvents.entityHurt.fire(ev); if (ev.cancel) e.hp += n; else { e.hp += n - ev.damage; e.swept = (e.swept ?? 0) + ev.damage; } return !ev.cancel; }
 let seq = 1;
 export class Player {
   typeId = "minecraft:player"; isValid = true; isSneaking = false; tags = new Set(); log = []; bar = ""; titles = []; particles = 0; forms = []; hp = 20; yaw = 180;
@@ -249,7 +251,7 @@ export class Player {
   teleport(l, o) { free("teleport"); this.location = { x: l.x, y: l.y, z: l.z }; if (o?.dimension) this.dimension = o.dimension; }
   getComponent(c) { return c.endsWith("cursor_inventory") ? { item: undefined, clear() { free("cursor"); } } : c.endsWith("inventory") ? { container: this.inv } : c.endsWith("health") ? { currentValue: this.hp, setCurrentValue: (v) => { free("heal"); this.hp = v; }, resetToMaxValue: () => { free("heal"); this.hp = 20; } } : c.endsWith("equippable") ? { setEquipment: (slot, v) => { free("equip"); slot === "Offhand" ? (this.offhand = v) : /Head|Chest|Legs|Feet/.test(slot) ? ((this.worn ??= {})[slot] = v) : this.inv.setItem(this.selectedSlotIndex, v); }, getEquipment: (slot) => (slot === "Offhand" ? this.offhand : slot === "Mainhand" ? this.inv.getItem(this.selectedSlotIndex) : this.worn?.[slot]) } : undefined; }
   held = false; inputPermissions = { setPermissionCategory: (c, on) => { free("input"); if (c !== 2) throw new Error("input"); this.held = !on; } }; getEffects() { return []; } getBlockFromViewDirection() { return this.looks && { block: this.looks }; }
-  hits = 0; applyDamage(n, o) { free("damage"); if (!(n > 0) || !o?.damagingEntity) throw new Error("damage"); this.hits++; return true; } applyKnockback(h, v) { free("push"); if (![h.x, h.z, v].every(Number.isFinite)) throw new Error("knock"); }
+  hits = 0; applyDamage(n, o) { if (o?.damagingEntity?.typeId === "minecraft:player") return hurt(this, n, o); free("damage"); if (!(n > 0) || !o?.damagingEntity) throw new Error("damage"); this.hits++; return true; } applyKnockback(h, v) { free("push"); if (![h.x, h.z, v].every(Number.isFinite)) throw new Error("knock"); }
   getHeadLocation() { return { ...this.location, y: this.location.y + 1.6 }; }
   stick = { x: 0, y: 0 }; inputInfo = { getMovementVector: () => this.stick, getButtonState: () => "Released" }; hidden = new Set(); fov = undefined; cam = undefined;
   camera = { setCamera: (n) => { free("camera"); if (n !== "minecraft:first_person") throw new Error(n); this.cam = n; }, setFov: (o) => { free("camera"); if (o && !(o.fov >= 30 && o.fov <= 110)) throw new Error("fov"); this.fov = o?.fov; }, clear: () => { free("camera"); this.cam = undefined; } };
@@ -258,7 +260,9 @@ export class Player {
   selectedSlotIndex = 0; xp = 0; view = { x: 0, y: 0, z: 1 }; mode = "Survival"; commandPermissionLevel = 0; playerPermissionLevel = 1; getGameMode() { return this.mode; } setGameMode(m) { free("mode"); const fromGameMode = this.mode; this.mode = m; if (m !== fromGameMode) world.afterEvents.playerGameModeChange.fire({ player: this, fromGameMode, toGameMode: m }); } getViewDirection() { return this.view; } addExperience(n) { free("xp"); if (!Number.isInteger(n) || n < 1) throw new Error("xp"); this.xp += n; }
   hasTag(t) { return this.tags.has(t); } addEffect() { free("effect"); } removeEffect() { free("effect"); } addTag(t) { this.tags.add(t); } removeTag(t) { this.tags.delete(t); }
   setSpawnPoint(s) { free("spawn"); this.spawn = s; } playSound() {} extinguishFire() { free("fire"); return true; } getRotation() { return { x: 0, y: this.yaw }; }
-  spawnParticle(id, l, m) { if (!/^nations:border_[xz]$/.test(id)) throw new Error(id); if (!this.dimension.isChunkLoaded(l)) throw new Error("LocationInUnloadedChunkError"); this.particles++; }
+  sparks = []; isOnGround = true; isSprinting = false; fx = {}; getEffect(k) { return this.fx[k] === undefined ? undefined : { amplifier: this.fx[k] }; } matches({ families }) { return families.includes("player"); }
+  getAABB() { return { center: { ...this.location, y: this.location.y + 0.9 }, extent: { x: 0.3, y: 0.9, z: 0.3 } }; }
+  spawnParticle(id, l, m) { free("particle"); if (id === "nations:damage") { if (!(m.f["variable.number"] >= 0 && m.f["variable.number"] < 672 && m.f["variable.size"] > 0)) throw new Error("number"); return void this.sparks.push(m.f["variable.number"]); } if (!/^nations:border_[xz]$/.test(id)) throw new Error(id); if (!this.dimension.isChunkLoaded(l)) throw new Error("LocationInUnloadedChunkError"); this.particles++; }
 }
 const players = [];
 export function connect(name, at) { const p = new Player(name, at); players.push(p); world.afterEvents.playerSpawn.fire({ player: p, initialSpawn: true }); return p; }
@@ -277,7 +281,7 @@ export const world = {
   setDynamicProperty(k, v) { free("prop"); if (typeof v === "string" && Buffer.byteLength(v) > 32767) throw new Error(`property ${k} too long`); stats.props++; v === undefined ? props.delete(k) : props.set(k, v); },
   scoreboard: { getObjective: (i) => objectives.get(i), addObjective: (i) => { const o = { id: i, scores: {}, setScore: (n, v) => { if (!Number.isInteger(v)) throw new Error("score"); o.scores[n] = v; } }; objectives.set(i, o); return o; }, slot: undefined, setObjectiveAtDisplaySlot(s, o) { this.slot = o; }, getObjectiveAtDisplaySlot() { return this.slot; }, clearObjectiveAtDisplaySlot() { this.slot = undefined; } },
 };
-export class MolangVariableMap { setColorRGB(n, c) { if (![c.red, c.green, c.blue].every(Number.isFinite)) throw new Error("rgb"); } }
+export class MolangVariableMap { f = {}; setFloat(n, v) { if (!Number.isFinite(v)) throw new Error("float"); this.f[n] = v; } setColorRGB(n, c) { if (![c.red, c.green, c.blue].every(Number.isFinite)) throw new Error("rgb"); this.rgb = [c.red, c.green, c.blue]; } }
 export const DisplaySlotId = { Sidebar: "Sidebar" }, ObjectiveSortOrder = { Descending: 1 }, ItemLockMode = { inventory: "inventory" };
 export const CommandPermissionLevel = { Any: 0, GameDirectors: 1, Admin: 2 }, PlayerPermissionLevel = { Operator: 2 }, CustomCommandParamType = { String: "String", Integer: "Integer", Enum: "Enum" }, GameMode = { Survival: "Survival", Creative: "Creative" }, CustomCommandStatus = { Success: 0, Failure: 1 };
 const warn = console.warn;

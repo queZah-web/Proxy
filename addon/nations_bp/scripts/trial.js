@@ -1,7 +1,7 @@
 // The game in the two towers: teams, waves, prizes. A wave is a floor; ten of
 // them are fought in one hall, then the team goes a storey up. There is no loop
 // while nobody is inside, and one short step a second for all teams while somebody is.
-import { spared, weight } from "./strike.js";
+import { spared, weight, felled } from "./strike.js";
 import { world, system, MolangVariableMap, GameMode, CommandPermissionLevel, PlayerPermissionLevel } from "@minecraft/server";
 import { TOWERS, TOWER_HALF, WAVES, TOWER_HARD_PCT, TOWER_TEAM, TOWER_WAVE_MIN, ANY_MODE, NATIONS, ICON } from "./config.js";
 import { OVERWORLD } from "./geo.js";
@@ -413,6 +413,7 @@ export function trialHurt(ev) {
     // measured on a real server: in this event the health already has the old damage taken off
     if (hp && hp.currentValue + spared() + old - ev.damage < 0.5) {
       ev.cancel = m.gone = true;
+      felled();
       system.run(() => b.isValid && vanish(b, a));
     }
     return true;

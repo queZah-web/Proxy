@@ -9,7 +9,7 @@ import { friends, fighting, title, score } from "./politics.js";
 import { lockedFor, ownerName } from "./plots.js";
 import { trialHurt, trialChest, isTrialMob, forgetTrial } from "./trial.js";
 import { duelHurt, duelUse, duelBreak, duelPlaced, inFight } from "./duel.js";
-import { strike } from "./strike.js";
+import { strike, struck, isSweep } from "./strike.js";
 import { shipHurt, shipClick, shipItem, siege, shotBy } from "./ships.js";
 import { softSave, arenaAt, hardKill, forgetArena } from "./arena.js";
 
@@ -67,6 +67,7 @@ export function tooClose(player, x, z) {
 
 const lastWarn = new Map();
 function warn(player, msg) {
+  if (isSweep()) return; // the blade only brushed something
   const now = Date.now();
   if (now - (lastWarn.get(player.id) ?? 0) < 900) return;
   lastWarn.set(player.id, now);
@@ -181,6 +182,11 @@ export function installProtection(openMenu) {
     const a = ev.damageSource.damagingEntity, b = ev.hurtEntity;
     if (!ready) return;
     strike(ev);
+    judge(ev, a, b);
+    struck(ev);
+  });
+  /** @param {any} ev @param {any} a @param {any} b */
+  function judge(ev, a, b) {
     if (shipHurt(ev, fight) || trialHurt(ev) || duelHurt(ev)) return;
     if (a?.typeId !== "minecraft:player" || a.id === b.id) {
       if (softSave(ev)) ev.cancel = true; // falls and fire count too
@@ -207,7 +213,7 @@ export function installProtection(openMenu) {
       ev.cancel = true;
       warn(/** @type {any} */ (a), why);
     }
-  });
+  }
 
   // no monsters in the cities
   world.afterEvents.entitySpawn.subscribe(({ entity }) => {

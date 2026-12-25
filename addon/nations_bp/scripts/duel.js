@@ -3,7 +3,7 @@
 // a copy of it in front of them; one minute later the fight begins and goes on until
 // one side is left. Their own things wait in a safe place (bag.js). One fight at a
 // time, and nothing runs while there is none.
-import { spared } from "./strike.js";
+import { spared, felled } from "./strike.js";
 import { world, system, InputPermissionCategory, StructureSaveMode, ItemStack } from "@minecraft/server";
 import { uiManager, ActionFormData } from "@minecraft/server-ui";
 import { EVENT, ICON, DUEL_WAIT_SEC, DUEL_TOTEM_SEC, DUEL_PRIZE } from "./config.js";
@@ -521,6 +521,7 @@ export function duelHurt(ev) {
   const worn = b.getComponent("minecraft:equippable");
   if (["Mainhand", "Offhand"].some((s) => worn?.getEquipment(/** @type {any} */ (s))?.typeId === "minecraft:totem_of_undying")) return true; // the game uses it
   ev.cancel = true;
+  felled();
   down.add(b.id);
   system.run(() => {
     try {
