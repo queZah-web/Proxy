@@ -27,6 +27,7 @@ import { openGear, openHand } from "./gear.js";
 import { registerDeck } from "./deck.js";
 import { installStrike } from "./strike.js";
 import { installVital } from "./vital.js";
+import { installPacks, forgetPack, packLook, openPack } from "./packs.js";
 import { installShips, openShip, isAboard, shipItem, forgetShip, onPassport } from "./ships.js";
 import { installWind } from "./wind.js";
 import { installSpawners } from "./spawners.js";
@@ -70,6 +71,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: reg, blockCompon
   add("money", "فلوسك", Any, (p) => say(p, `§7فلوسك: ${coins(rec(p).money)}`));
   add("pay", "تحويل فلوس للاعب", Any, (p, name, sum) => (name && sum ? pay(p, byName(name), sum) : transfer(p)), [], [who, { name: "amount", type: Int }]);
   add("baltop", "أغنى اللاعبين", Any, richest);
+  add("backpack", "حقيبة الظهر: تنفتح وانت لابسها", Any, openPack);
   add("home", "بيوتك", Any, openHomes, [], [{ name: "name", type: Str }]);
   add("sethome", "حفظ بيت بمكانك", Any, setHomeHere, [], [{ name: "name", type: Str }]);
   add("tpa", "طلب زيارة لاعب", Any, (p, name) => (name ? askVisit(p, byName(name)) : openVisits(p)), [], [who]);
@@ -105,6 +107,7 @@ installSpawners();
 installShips();
 installStrike();
 installVital();
+installPacks();
 onPassport(openMenu);
 
 world.afterEvents.itemUse.subscribe(({ source, itemStack }) => {
@@ -166,6 +169,7 @@ world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   forget(playerId);
   forgetTrip(playerId);
   forgetShip(playerId);
+  forgetPack(playerId);
   forgetHud(playerId);
   forgetBoard(playerId);
   forgetAuto(playerId);
@@ -185,7 +189,7 @@ const greeted = new Set();
 
 /* ---------- main loop ---------- */
 
-const STEPS = /** @type {[string, (p: any) => void][]} */ ([["end", guardEnd], ["mode", towerMode], ["hud", hud], ["board", board], ["tag", P.tag], ["arena", (p) => holdFighters(p, inCombat(p.id) > 0)], ["glow", borderGlow], ["plots", plotGlow]]);
+const STEPS = /** @type {[string, (p: any) => void][]} */ ([["end", guardEnd], ["mode", towerMode], ["hud", hud], ["board", board], ["tag", P.tag], ["arena", (p) => holdFighters(p, inCombat(p.id) > 0)], ["pack", packLook], ["glow", borderGlow], ["plots", plotGlow]]);
 /** Each player is handled once a second, but never all in the same tick. */
 function perSecond(player) {
   if (!greeted.has(player.id)) {

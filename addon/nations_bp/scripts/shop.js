@@ -8,7 +8,7 @@ import { say, no, cash } from "./notice.js";
 import * as P from "./politics.js";
 import { inCombat } from "./protect.js";
 import { Chest, back, close, next, prev, showLatest } from "./chest.js";
-import { wares, shelves, fight, generators, ships, iconOf, maxOf } from "./prices.js";
+import { wares, shelves, fight, generators, ships, packs, iconOf, maxOf } from "./prices.js";
 import { invOf, isPlain, count, take, room, give, coins, num, enchantsOf, pretty } from "./items.js";
 import { magicSlots } from "./magic.js";
 import { fits, preset, fullCost, openForge } from "./gear.js";
@@ -55,7 +55,7 @@ const PLACE = {
   stone: 9, earth: 10, wood: 11, glass: 12, wool: 13, concrete: 14, colors: 15, nether: 16, lighting: 17,
   ores: 19, farming: 20, saplings: 21, plants: 22, ocean: 23, food: 24, mobs: 25,
   weapons: 27, tools: 28, armor: 29, pvp: 31, redstone: 33, transport: 34, utility: 35,
-  magic: 37, deco: 38, shulkers: 39, special: 40, collect: 41, eggs: 42, gen: 43, ships: 18,
+  magic: 37, deco: 38, shulkers: 39, special: 40, collect: 41, eggs: 42, gen: 43, ships: 18, packs: 44,
 };
 const priceLines = (player, w) => [`§aشراء: ${coins(w.buy)}`, w.sell ? `§cبيع: ${coins(w.sell, "c")}` : "§8ما ينباع للمتجر"];
 
@@ -75,7 +75,7 @@ export function openShop(player) {
   if (shut(player)) return;
   const again = () => openShop(player), c = new Chest("§0§lالمتجر");
   c.set(4, purse(player));
-  for (const s of [...shelves, fight, generators, ships])
+  for (const s of [...shelves, fight, generators, ships, packs])
     c.set(PLACE[s.id], { icon: s.icon, name: s.name, lore: [`${s.list.length} غرض`, "§eاضغط للفتح"], green: s.id === "pvp", run: () => shelf(player, s, 0, again) });
   for (const [i, slot] of magicSlots(player, again)) c.set(i, slot);
   c.set(45, { icon: iconOf("minecraft:hopper"), name: "§d§lالبيع التلقائي", lore: ["أغراض تختارها تنباع", "وحدها أول ما تاخذها"], run: () => openAuto(player) });
@@ -147,7 +147,7 @@ export function buy(player, w, n) {
   if (room(player, w.id) < n) return no(player, "حقيبتك ما تكفي لهالكمية.");
   if (!charge(player, w.buy * n)) return;
   give(player, w.id, n);
-  cash(player, -w.buy * n, `شراء §f${w.cat === "ships" ? w.name : w.ar || w.name} x${n}`);
+  cash(player, -w.buy * n, `شراء §f${w.cat === "ships" || w.cat === "packs" ? w.name : w.ar || w.name} x${n}`);
 }
 export function sell(player, w, n) {
   if (closed(player, "sell")) return;

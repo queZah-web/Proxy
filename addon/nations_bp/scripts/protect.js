@@ -11,6 +11,7 @@ import { trialHurt, trialChest, isTrialMob, forgetTrial } from "./trial.js";
 import { duelHurt, duelUse, duelBreak, duelPlaced, inFight } from "./duel.js";
 import { strike, struck, isSweep } from "./strike.js";
 import { shipHurt, shipClick, shipItem, siege, shotBy } from "./ships.js";
+import { packPut, packClick, packHurt } from "./packs.js";
 import { softSave, arenaAt, hardKill, forgetArena } from "./arena.js";
 
 export const BYPASS = "nations_bypass";
@@ -133,7 +134,7 @@ export function installProtection(openMenu) {
       if (ev.isFirstEvent) system.run(() => player.isValid && shipItem(player, itemStack.typeId));
       return;
     }
-    if (trialChest(ev) || duelUse(ev)) return;
+    if (trialChest(ev) || duelUse(ev) || packPut(ev)) return;
     let why = denyUse(player, block, !!itemStack);
     if (!why && itemStack) {
       // the block would be placed on the clicked side: check that column too
@@ -150,7 +151,7 @@ export function installProtection(openMenu) {
   });
 
   world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
-    if (inFight(ev.player.id) || shipClick(ev)) return;
+    if (inFight(ev.player.id) || (ready && packClick(ev)) || shipClick(ev)) return;
     const { x, z } = ev.target.location;
     const why = ready ? denyBuild(ev.player, Math.floor(x), Math.floor(z)) : "";
     if (!why || ev.target.typeId === "minecraft:player") return;
@@ -187,7 +188,7 @@ export function installProtection(openMenu) {
   });
   /** @param {any} ev @param {any} a @param {any} b */
   function judge(ev, a, b) {
-    if (shipHurt(ev, fight) || trialHurt(ev) || duelHurt(ev)) return;
+    if (packHurt(ev) || shipHurt(ev, fight) || trialHurt(ev) || duelHurt(ev)) return;
     if (a?.typeId !== "minecraft:player" || a.id === b.id) {
       if (softSave(ev)) ev.cancel = true; // falls and fire count too
       return;

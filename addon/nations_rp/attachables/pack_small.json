@@ -1,0 +1,1 @@
+{"format_version":"1.10.0","minecraft:attachable":{"description":{"identifier":"nations:pack_small","materials":{"default":"armor","enchanted":"armor_enchanted"},"textures":{"default":"textures/nations/pack/pack_small","enchanted":"textures/misc/enchanted_actor_glint"},"geometry":{"default":"geometry.nations_pack_small_worn"},"render_controllers":["controller.render.armor"]}}}

@@ -33,7 +33,7 @@ function coverOf(b) {
   let a = 0, t = 0, p = 0;
   const worn = b.typeId === "minecraft:player" && b.getComponent("minecraft:equippable");
   if (worn) SLOTS.forEach((slot, i) => {
-    const it = worn.getEquipment(slot), q = it && POINTS[it.typeId.slice(10, it.typeId.lastIndexOf("_"))];
+    const it = worn.getEquipment(slot), q = it && (it.typeId.startsWith("nations:pack_") ? [0, it.typeId.endsWith("large") ? 5 : 3, 0, 0, 0] : POINTS[it.typeId.slice(10, it.typeId.lastIndexOf("_"))]);
     if (!q) return;
     a += q[i];
     t += q[4];

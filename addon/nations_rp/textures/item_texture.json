@@ -31,6 +31,12 @@
     },
     "nations_ship_fuel": {
       "textures": "textures/nations/items/ship_fuel"
+    },
+    "nations_pack_small": {
+      "textures": "textures/nations/items/pack_small"
+    },
+    "nations_pack_large": {
+      "textures": "textures/nations/items/pack_large"
     }
   }
 }

@@ -33,6 +33,7 @@ export const SWITCHES = [
   ["sweep", "ضربة السيف الواسعة (Sweeping)", "textures/items/diamond_sword"],
   ["numbers", "أرقام الدمج فوگ المضروب", "textures/items/redstone_dust"],
   ["regen", "رجوع الدم مثل Java (حسب الأكل والتشبع)", "textures/items/apple_golden"],
+  ["packs", "حقائب الظهر", "textures/nations/items/pack_large"],
   ["ships", "السفن الطائرة", "textures/nations/items/ship_large"],
   ["siege", "مدافع السفن تكسر أرض العدو بالحرب", "textures/nations/items/cannonball"],
   ["crash", "انفجار السفينة إذا اصطدمت بسرعة", "textures/items/fireball"],

@@ -159,13 +159,14 @@ export class Dimension {
     const tags = new Set(), e = { id: `e${++born}`, typeId, dimension: this, location: { ...l }, nameTag: "", isValid: true, hp: 20, getEffect: () => undefined, getAABB() { return { center: { ...this.location, y: this.location.y + 0.95 }, extent: { x: 0.3, y: 0.95, z: 0.3 } }; }, effects: [], teleport(t) { this.location = { ...t }; }, addTag: (t) => tags.add(t), hasTag: (t) => tags.has(t), getTags: () => [...tags], matches: ({ families }) => (families[0] === "undead" ? /zombie/.test(typeId) : families[0] === "arthropod" ? /spider/.test(typeId) : !holo), applyDamage(n, o) { return hurt(e, n, o); }, addEffect: (n) => e.effects.push(n),
       getComponent: (c) => (c.endsWith("health") ? { currentValue: e.hp, effectiveMax: 20 } : undefined), playAnimation: (n) => { if (!/^animation\.nations\.boss_[a-t]\.cast$/.test(n)) throw new Error(n); e.casts = (e.casts ?? 0) + 1; }, remove: () => { this.entities = this.entities.filter((v) => v !== e); e.isValid = false; } };
     if (typeId.startsWith("nations:ship_")) this.ship(e);
+    if (typeId.startsWith("nations:pack_")) { const dyn = {}, spec = JSON.parse(readFileSync(new URL(`../../addon/nations_bp/entities/${kind.slice(8)}.json`, import.meta.url), "utf8"))["minecraft:entity"], box = filled(spec.components["minecraft:inventory"].inventory_size); e.props = { "nations:open": 0 }; Object.assign(e, { getDynamicProperty: (k) => dyn[k], setDynamicProperty: (k, v) => { free("prop"); dyn[k] = v; }, setProperty: (k, v) => { free("prop"); if (!(k in e.props)) throw new Error(k); e.props[k] = v; }, getProperty: (k) => e.props[k], setRotation: () => free("rotate"), matches: () => false, triggerEvent: (n) => { free("event"); if (!spec.events[n]) throw new Error(n); }, getComponent: (c) => (c === "minecraft:inventory" ? box : undefined) }); }
     if (typeId.startsWith("nations:part_")) { const dyn = {}; e.getDynamicProperty = (k) => dyn[k]; e.setDynamicProperty = (k, v) => { dyn[k] = v; }; }
     if (typeId === "nations:cannonball") e.getComponent = () => ({ shoot(v) { if (![v.x, v.y, v.z].every(Number.isFinite)) throw new Error("shoot"); e.aim = v; } });
     this.entities.push(e);
     queueMicrotask(() => e.isValid && world.afterEvents.entitySpawn.fire({ entity: e }));
     return e;
   }
-  getEntities({ type, tags = [], location: o, maxDistance = Infinity, excludeFamilies } = {}) { return [...(excludeFamilies ? players.filter((p) => p.dimension === this) : []), ...this.entities].filter((e) => (!type || e.typeId === type) && tags.every((t) => e.hasTag(t)) && (!o || Math.hypot(e.location.x - o.x, e.location.y - o.y, e.location.z - o.z) <= maxDistance)); }
+  getEntities({ type, tags = [], location: o, maxDistance = Infinity, excludeFamilies, families } = {}) { if (families) return this.entities.filter((e) => families[0] === "nations_pack" && e.typeId.startsWith("nations:pack_") && Math.hypot(e.location.x - o.x, e.location.y - o.y, e.location.z - o.z) <= maxDistance); return [...(excludeFamilies ? players.filter((p) => p.dimension === this) : []), ...this.entities].filter((e) => (!type || e.typeId === type) && tags.every((t) => e.hasTag(t)) && (!o || Math.hypot(e.location.x - o.x, e.location.y - o.y, e.location.z - o.z) <= maxDistance)); }
 }
 let born = 0;
 const MOBS = new Set("zombie husk zombie_villager_v2 skeleton stray bogged parched creeper vindicator pillager witch wither_skeleton blaze ravager".split(" "));
@@ -184,7 +185,7 @@ const tickingAreaManager = {
 };
 
 /* ---------- items and players ---------- */
-const GEAR = /_(pickaxe|axe|shovel|hoe|sword|helmet|chestplate|leggings|boots)$|:(bow|crossbow|shield|elytra|trident|mace|fishing_rod|shears)$/, SINGLE = /passport|totem|shulker|_bucket$|enchanted_book|potion|saddle|minecart|music_disc|_bed$|boat|banner_pattern|horse_armor|spyglass|flint_and_steel|brush|cake|goat_horn/;
+const GEAR = /_(pickaxe|axe|shovel|hoe|sword|helmet|chestplate|leggings|boots)$|:(bow|crossbow|shield|elytra|trident|mace|fishing_rod|shears)$/, SINGLE = /passport|totem|shulker|_bucket$|enchanted_book|potion|saddle|minecart|music_disc|_bed$|boat|banner_pattern|horse_armor|spyglass|flint_and_steel|brush|cake|goat_horn|nations:pack_/;
 /** Chests with something in them, and the saved chests of the pack: one tool with an Efficiency no script could give. */
 export const boxes = new Map();
 const saves = new Map(), at_ = (l) => `${l.x},${l.y},${l.z}`;
@@ -282,6 +283,7 @@ export const world = { gameRules: { naturalRegeneration: true }, getDifficulty: 
   scoreboard: { getObjective: (i) => objectives.get(i), addObjective: (i) => { const o = { id: i, scores: {}, setScore: (n, v) => { if (!Number.isInteger(v)) throw new Error("score"); o.scores[n] = v; } }; objectives.set(i, o); return o; }, slot: undefined, setObjectiveAtDisplaySlot(s, o) { this.slot = o; }, getObjectiveAtDisplaySlot() { return this.slot; }, clearObjectiveAtDisplaySlot() { this.slot = undefined; } },
 };
 export class MolangVariableMap { f = {}; setFloat(n, v) { if (!Number.isFinite(v)) throw new Error("float"); this.f[n] = v; } setColorRGB(n, c) { if (![c.red, c.green, c.blue].every(Number.isFinite)) throw new Error("rgb"); this.rgb = [c.red, c.green, c.blue]; } }
+export const BlockTypes = { get: (id) => (/^minecraft:(stone|dirt|oak_planks|cobblestone|torch)$/.test(id) ? { id } : undefined) }, InputButton = { Sneak: "Sneak", Jump: "Jump" };
 export const DisplaySlotId = { Sidebar: "Sidebar" }, ObjectiveSortOrder = { Descending: 1 }, ItemLockMode = { inventory: "inventory" };
 export const CommandPermissionLevel = { Any: 0, GameDirectors: 1, Admin: 2 }, PlayerPermissionLevel = { Operator: 2 }, CustomCommandParamType = { String: "String", Integer: "Integer", Enum: "Enum" }, GameMode = { Survival: "Survival", Creative: "Creative" }, CustomCommandStatus = { Success: 0, Failure: 1 };
 const warn = console.warn;

@@ -1,5 +1,6 @@
 // All menus. Every handler re-checks the rules after the form closes, because
 // ranks, money and wars can change while somebody is reading a menu.
+import { openPack } from "./packs.js";
 import { anyDuel, openEvents } from "./duel.js";
 import { world, system } from "@minecraft/server";
 import { ActionFormData, ModalFormData, MessageFormData, FormCancelationReason } from "@minecraft/server-ui";
@@ -175,6 +176,7 @@ export async function services(player, back) {
     ["§1الرجوع لمكان موتي  §8/back", "textures/items/compass_item", () => openBack(player)],
     ["§1عدد التعدين  §8/tools", "textures/items/diamond_pickaxe", () => openTools(player)],
     ["§1السفن الطائرة  §8/ship", "textures/nations/items/ship_large", () => openShip(player)],
+    ["§1حقيبة الظهر  §8/backpack", "textures/nations/items/pack_large", () => openPack(player)],
     ["§1المطلوبين  §8/bounty", "textures/items/diamond_sword", () => openBounty(player)],
     ["§1أغنى اللاعبين  §8/baltop", "textures/items/emerald", () => richest(player)],
   ], back);
