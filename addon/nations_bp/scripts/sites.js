@@ -208,7 +208,7 @@ export async function buildSites(report = (_id, _f) => {}) {
         }
       }
     }
-    if ((meta.extras ?? 0) < 6 && SITES.every((id) => id === "event" || siteReady(id))) {
+    if ((meta.extras ?? 0) < 7 && SITES.every((id) => id === "event" || siteReady(id))) {
       // also reaches worlds that were built before the button, the boards, the way to the End or the square arenas existed
       building = "hub";
       const p = new Plan(0, meta.sites.hub.y, 0);
@@ -217,6 +217,7 @@ export async function buildSites(report = (_id, _f) => {}) {
         // only the arenas are new; whoever is there steps out first
         const at = siteSpawn("hub");
         for (const a of ARENAS) {
+          if (a.soft && meta.extras === 6) continue; // the white one is up to date
           drawArena(p.at(a.x, 0, a.z), a.soft);
           for (const v of world.getAllPlayers()) if (v.dimension.id === OVERWORLD && Math.max(Math.abs(v.location.x - a.x), Math.abs(v.location.z - a.z)) < 34) v.teleport(at);
         }
@@ -224,7 +225,7 @@ export async function buildSites(report = (_id, _f) => {}) {
       else drawHub(p); // no clearing: people may stand there
       if ((meta.extras ?? 0) < 2) for (const n of NATIONS) drawBoard(new Plan(n.x, meta.sites[n.id].y, n.z, n.turn, p.ops), n.id);
       await execute(p);
-      meta.extras = 6;
+      meta.extras = 7;
       saveMeta();
     }
     if (siteReady("event") && !meta.rings) {
