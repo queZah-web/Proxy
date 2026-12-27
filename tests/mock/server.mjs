@@ -67,7 +67,7 @@ export class BlockPermutation {
   static resolve(id, states = {}) {
     check(id);
     for (const [k, v] of Object.entries(states)) {
-      const values = id.startsWith("nations:") ? { "nations:col": [...Array(id === "nations:paint" ? 16 : 6).keys()], "nations:row": [...Array(id === "nations:paint" ? 8 : 4).keys()], "nations:h": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], "minecraft:cardinal_direction": ["north", "south", "east", "west"] }[k] : STATES.blocks[id]?.includes(k) && STATES.values[k];
+      const values = id.startsWith("nations:") ? { "nations:col": [...Array(id === "nations:paint" ? 16 : 6).keys()], "nations:row": [...Array(id === "nations:paint" ? 16 : 4).keys()], "nations:h": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], "minecraft:cardinal_direction": ["north", "south", "east", "west"] }[k] : STATES.blocks[id]?.includes(k) && STATES.values[k];
       if (!values || !values.includes(v)) throw new Error(`bad state ${id} ${k}=${v}`);
     }
     const p = new BlockPermutation(); p.id = id; p.states = states; return p;

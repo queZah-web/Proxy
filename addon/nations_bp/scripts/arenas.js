@@ -1,6 +1,6 @@
 // The two arenas: four walls round a lawn, a drawing on the inside of each. White: beginners. Black: the strong.
 // Plain blocks only: once it stands, nothing here runs.
-import { WHITE, BLACK, MURAL_W, MURAL_H } from "./murals.js";
+import { WHITE, BLACK, MURAL_W, MURAL_H, ink } from "./murals.js";
 
 const R = 30; // the walls: pictures at 30, white cladding at 31, pilasters at 32
 const BASE = 6, TOP = BASE + MURAL_H + 1; // the pictures stand on a base, so the doors do not cut into them
@@ -14,13 +14,13 @@ const LOOK = {
 const both = (fn) => { for (const s of [-1, 1]) fn(s); };
 
 /** One picture on the wall at -z, seen from +z. Runs that repeat in the next rows become one box. */
-function mural(q, { ink, rows }) {
+function mural(q, picture) {
   let open = new Map();
-  const flush = ([x0, x1, c, top], bottom) => q.box(x0 - R + 1, bottom, -R, x1 - R + 1, top, -R, ink[c]);
-  rows.split(" ").forEach((row, r) => {
+  const flush = ([x0, x1, c, top], bottom) => q.box(x0 - R + 1, bottom, -R, x1 - R + 1, top, -R, ink(picture, c));
+  picture.rows.split(" ").forEach((row, r) => {
     const y = BASE + MURAL_H - r, next = new Map();
     let x = 0;
-    for (const [, n, c] of row.matchAll(/(\d*)([a-zA-Z])/g)) {
+    for (const [, n, c] of row.matchAll(/(\d*)(\D)/g)) {
       const len = Number(n || 1), k = `${x},${len},${c}`;
       next.set(k, open.get(k) ?? [x, x + len - 1, c, y]);
       open.delete(k);

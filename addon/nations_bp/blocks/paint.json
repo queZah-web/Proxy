@@ -33,7 +33,15 @@
           4,
           5,
           6,
-          7
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
         ]
       }
     },
@@ -1324,6 +1332,1535 @@
           "minecraft:material_instances": {
             "*": {
               "texture": "nations_paint_116",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 5 && q.block_state('nations:row') == 7",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_117",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 6 && q.block_state('nations:row') == 7",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_118",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 7 && q.block_state('nations:row') == 7",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_119",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 8 && q.block_state('nations:row') == 7",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_120",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 9 && q.block_state('nations:row') == 7",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_121",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 10 && q.block_state('nations:row') == 7",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_122",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 11 && q.block_state('nations:row') == 7",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_123",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 12 && q.block_state('nations:row') == 7",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_124",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 13 && q.block_state('nations:row') == 7",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_125",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 14 && q.block_state('nations:row') == 7",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_126",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 15 && q.block_state('nations:row') == 7",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_127",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 0 && q.block_state('nations:row') == 8",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_128",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 1 && q.block_state('nations:row') == 8",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_129",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 2 && q.block_state('nations:row') == 8",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_130",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 3 && q.block_state('nations:row') == 8",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_131",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 4 && q.block_state('nations:row') == 8",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_132",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 5 && q.block_state('nations:row') == 8",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_133",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 6 && q.block_state('nations:row') == 8",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_134",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 7 && q.block_state('nations:row') == 8",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_135",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 8 && q.block_state('nations:row') == 8",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_136",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 9 && q.block_state('nations:row') == 8",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_137",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 10 && q.block_state('nations:row') == 8",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_138",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 11 && q.block_state('nations:row') == 8",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_139",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 12 && q.block_state('nations:row') == 8",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_140",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 13 && q.block_state('nations:row') == 8",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_141",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 14 && q.block_state('nations:row') == 8",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_142",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 15 && q.block_state('nations:row') == 8",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_143",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 0 && q.block_state('nations:row') == 9",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_144",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 1 && q.block_state('nations:row') == 9",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_145",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 2 && q.block_state('nations:row') == 9",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_146",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 3 && q.block_state('nations:row') == 9",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_147",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 4 && q.block_state('nations:row') == 9",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_148",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 5 && q.block_state('nations:row') == 9",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_149",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 6 && q.block_state('nations:row') == 9",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_150",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 7 && q.block_state('nations:row') == 9",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_151",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 8 && q.block_state('nations:row') == 9",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_152",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 9 && q.block_state('nations:row') == 9",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_153",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 10 && q.block_state('nations:row') == 9",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_154",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 11 && q.block_state('nations:row') == 9",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_155",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 12 && q.block_state('nations:row') == 9",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_156",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 13 && q.block_state('nations:row') == 9",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_157",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 14 && q.block_state('nations:row') == 9",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_158",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 15 && q.block_state('nations:row') == 9",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_159",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 0 && q.block_state('nations:row') == 10",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_160",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 1 && q.block_state('nations:row') == 10",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_161",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 2 && q.block_state('nations:row') == 10",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_162",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 3 && q.block_state('nations:row') == 10",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_163",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 4 && q.block_state('nations:row') == 10",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_164",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 5 && q.block_state('nations:row') == 10",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_165",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 6 && q.block_state('nations:row') == 10",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_166",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 7 && q.block_state('nations:row') == 10",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_167",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 8 && q.block_state('nations:row') == 10",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_168",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 9 && q.block_state('nations:row') == 10",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_169",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 10 && q.block_state('nations:row') == 10",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_170",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 11 && q.block_state('nations:row') == 10",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_171",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 12 && q.block_state('nations:row') == 10",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_172",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 13 && q.block_state('nations:row') == 10",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_173",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 14 && q.block_state('nations:row') == 10",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_174",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 15 && q.block_state('nations:row') == 10",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_175",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 0 && q.block_state('nations:row') == 11",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_176",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 1 && q.block_state('nations:row') == 11",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_177",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 2 && q.block_state('nations:row') == 11",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_178",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 3 && q.block_state('nations:row') == 11",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_179",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 4 && q.block_state('nations:row') == 11",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_180",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 5 && q.block_state('nations:row') == 11",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_181",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 6 && q.block_state('nations:row') == 11",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_182",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 7 && q.block_state('nations:row') == 11",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_183",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 8 && q.block_state('nations:row') == 11",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_184",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 9 && q.block_state('nations:row') == 11",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_185",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 10 && q.block_state('nations:row') == 11",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_186",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 11 && q.block_state('nations:row') == 11",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_187",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 12 && q.block_state('nations:row') == 11",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_188",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 13 && q.block_state('nations:row') == 11",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_189",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 14 && q.block_state('nations:row') == 11",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_190",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 15 && q.block_state('nations:row') == 11",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_191",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 0 && q.block_state('nations:row') == 12",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_192",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 1 && q.block_state('nations:row') == 12",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_193",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 2 && q.block_state('nations:row') == 12",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_194",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 3 && q.block_state('nations:row') == 12",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_195",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 4 && q.block_state('nations:row') == 12",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_196",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 5 && q.block_state('nations:row') == 12",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_197",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 6 && q.block_state('nations:row') == 12",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_198",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 7 && q.block_state('nations:row') == 12",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_199",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 8 && q.block_state('nations:row') == 12",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_200",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 9 && q.block_state('nations:row') == 12",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_201",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 10 && q.block_state('nations:row') == 12",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_202",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 11 && q.block_state('nations:row') == 12",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_203",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 12 && q.block_state('nations:row') == 12",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_204",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 13 && q.block_state('nations:row') == 12",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_205",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 14 && q.block_state('nations:row') == 12",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_206",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 15 && q.block_state('nations:row') == 12",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_207",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 0 && q.block_state('nations:row') == 13",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_208",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 1 && q.block_state('nations:row') == 13",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_209",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 2 && q.block_state('nations:row') == 13",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_210",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 3 && q.block_state('nations:row') == 13",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_211",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 4 && q.block_state('nations:row') == 13",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_212",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 5 && q.block_state('nations:row') == 13",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_213",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 6 && q.block_state('nations:row') == 13",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_214",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 7 && q.block_state('nations:row') == 13",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_215",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 8 && q.block_state('nations:row') == 13",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_216",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 9 && q.block_state('nations:row') == 13",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_217",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 10 && q.block_state('nations:row') == 13",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_218",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 11 && q.block_state('nations:row') == 13",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_219",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 12 && q.block_state('nations:row') == 13",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_220",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 13 && q.block_state('nations:row') == 13",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_221",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 14 && q.block_state('nations:row') == 13",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_222",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 15 && q.block_state('nations:row') == 13",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_223",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 0 && q.block_state('nations:row') == 14",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_224",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 1 && q.block_state('nations:row') == 14",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_225",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 2 && q.block_state('nations:row') == 14",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_226",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 3 && q.block_state('nations:row') == 14",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_227",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 4 && q.block_state('nations:row') == 14",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_228",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 5 && q.block_state('nations:row') == 14",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_229",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 6 && q.block_state('nations:row') == 14",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_230",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 7 && q.block_state('nations:row') == 14",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_231",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 8 && q.block_state('nations:row') == 14",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_232",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 9 && q.block_state('nations:row') == 14",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_233",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 10 && q.block_state('nations:row') == 14",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_234",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 11 && q.block_state('nations:row') == 14",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_235",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 12 && q.block_state('nations:row') == 14",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_236",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 13 && q.block_state('nations:row') == 14",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_237",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 14 && q.block_state('nations:row') == 14",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_238",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 15 && q.block_state('nations:row') == 14",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_239",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 0 && q.block_state('nations:row') == 15",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_240",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 1 && q.block_state('nations:row') == 15",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_241",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 2 && q.block_state('nations:row') == 15",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_242",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 3 && q.block_state('nations:row') == 15",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_243",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 4 && q.block_state('nations:row') == 15",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_244",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 5 && q.block_state('nations:row') == 15",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_245",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 6 && q.block_state('nations:row') == 15",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_246",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 7 && q.block_state('nations:row') == 15",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_247",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 8 && q.block_state('nations:row') == 15",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_248",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 9 && q.block_state('nations:row') == 15",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_249",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 10 && q.block_state('nations:row') == 15",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_250",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 11 && q.block_state('nations:row') == 15",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_251",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 12 && q.block_state('nations:row') == 15",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_252",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 13 && q.block_state('nations:row') == 15",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_253",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 14 && q.block_state('nations:row') == 15",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_254",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('nations:col') == 15 && q.block_state('nations:row') == 15",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "nations_paint_255",
               "render_method": "opaque"
             }
           }

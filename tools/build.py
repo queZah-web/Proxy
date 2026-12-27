@@ -14,7 +14,7 @@ import packs as Pk
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BP, RP = f'{ROOT}/addon/nations_bp', f'{ROOT}/addon/nations_rp'
-VERSION = [6, 4, 0]
+VERSION = [6, 5, 0]
 NAME = 'Zyther Kingdoms'  # the server's name: here once, for the packs, the dashboards and the pictures
 ENGINE = [1, 26, 70]
 ID = dict(bp='6a0f6b0e-53c0-4f0c-9a55-0f3d1b7a4c11', bp_data='c1d3a6de-0a6e-4a43-8f3c-6f1a7e2b9d22',
@@ -188,7 +188,7 @@ def data():
     lang.append('tile.nations:paint.name=بلوكة ملونة')
     skin = lambda i: {'minecraft:material_instances': {'*': {'texture': f'nations_paint_{i}', 'render_method': 'opaque'}}}
     out(f'{BP}/blocks/paint.json', {'format_version': '1.26.30', 'minecraft:block': {
-        'description': {'identifier': 'nations:paint', 'menu_category': {'category': 'none'}, 'states': {'nations:col': list(range(16)), 'nations:row': list(range(8))}},
+        'description': {'identifier': 'nations:paint', 'menu_category': {'category': 'none'}, 'states': {'nations:col': list(range(16)), 'nations:row': list(range(16))}},
         'components': {'minecraft:geometry': 'minecraft:geometry.full_block', **skin(0), 'minecraft:destructible_by_mining': {'seconds_to_destroy': 2}, 'minecraft:destructible_by_explosion': {'explosion_resistance': 6}},
         'permutations': [{'condition': f"q.block_state('nations:col') == {i % 16} && q.block_state('nations:row') == {i // 16}", 'components': skin(i)} for i in range(1, len(paints))]}})
     terrain['nations_deck'] = {'textures': 'textures/nations/blocks/deck'}; sounds['nations:deck'] = {'sound': 'wood'}
