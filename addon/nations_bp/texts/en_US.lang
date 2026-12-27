@@ -1,4 +1,4 @@
-pack.name=§l§6Zyther Kingdoms§r §7v6.3
+pack.name=§l§6Zyther Kingdoms§r §7v6.4
 pack.description=§68 دول§r، لوبي ياباني، اقتصاد ومتجر ومزاد، أحلاف وحروب. عالم 10000×10000 لبيدروك 1.26.70+
 item.nations:passport.name=جواز الدول
 action.interact.nations_ship=اصعد للسفينة
@@ -37,6 +37,7 @@ tile.nations:flag_iraq.name=علم العراق
 tile.nations:panel_iraq.name=قماش علم العراق
 tile.nations:flag_japan.name=علم اليابان
 tile.nations:panel_japan.name=قماش علم اليابان
+tile.nations:paint.name=بلوكة ملونة
 tile.nations:sp_chicken.name=سبونر دجاج
 tile.nations:sp_pig.name=سبونر خنزير
 tile.nations:sp_squid.name=سبونر حبار

@@ -52,6 +52,9 @@
   "nations:panel_japan": {
     "sound": "cloth"
   },
+  "nations:paint": {
+    "sound": "stone"
+  },
   "nations:deck": {
     "sound": "wood"
   },

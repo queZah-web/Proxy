@@ -68,7 +68,7 @@ export function zoneAt(x, z, dim = OVERWORLD) {
   }
   const n = nationAt(x, z);
   if (!n) {
-    for (const a of ARENAS) if (a.half ? Math.max(Math.abs(x - a.x), Math.abs(z - a.z)) <= a.half : (x - a.x) ** 2 + (z - a.z) ** 2 <= (a.r + 0.5) ** 2) return { kind: "arena", arena: a, key: a.id };
+    for (const a of ARENAS) if (Math.max(Math.abs(x - a.x), Math.abs(z - a.z)) <= a.half) return { kind: "arena", arena: a, key: a.id };
     const far = Math.max(Math.abs(x), Math.abs(z));
     if (far <= LOBBY_HALF) return { kind: "hub", key: "hub" };
     if (inCourt(x, z)) {

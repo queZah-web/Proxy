@@ -9,7 +9,7 @@ import { drawTower } from "./tower.js";
 import { drawCourt } from "./court.js";
 import { ARRIVE, drawNation, plantRound, drawBoard } from "./nations.js";
 import { drawEvent, drawRings, EVENT_ARRIVE } from "./event.js";
-import { drawWhiteArena } from "./whitearena.js";
+import { drawArena } from "./arenas.js";
 import { drawEndHall } from "./endhall.js";
 import { HUB_ARRIVE, drawHub, drawButton, wallAndGates, drawLimit } from "./lobby.js";
 import { route, band, drawWay, drawFence, fenceColumns } from "./roads.js";
@@ -208,21 +208,23 @@ export async function buildSites(report = (_id, _f) => {}) {
         }
       }
     }
-    if ((meta.extras ?? 0) < 4 && SITES.every((id) => id === "event" || siteReady(id))) {
-      // also reaches worlds that were built before the button, the boards, the way to the End or the white arena existed
+    if ((meta.extras ?? 0) < 5 && SITES.every((id) => id === "event" || siteReady(id))) {
+      // also reaches worlds that were built before the button, the boards, the way to the End or the square arenas existed
       building = "hub";
       const p = new Plan(0, meta.sites.hub.y, 0);
       if (fresh) { wallAndGates(p); drawButton(p); drawLimit(p); } // the roads were cut through the wall; a button falls off while its stone is still missing
-      else if (meta.extras === 3) {
-        // only the white arena is new; whoever is there steps out first
-        const a = ARENAS[0], at = siteSpawn("hub");
-        drawWhiteArena(p.at(a.x, 0, a.z));
-        for (const v of world.getAllPlayers()) if (v.dimension.id === OVERWORLD && Math.max(Math.abs(v.location.x - a.x), Math.abs(v.location.z - a.z)) < 34) v.teleport(at);
+      else if (meta.extras >= 3) {
+        // only the arenas are new; whoever is there steps out first
+        const at = siteSpawn("hub");
+        for (const a of ARENAS) {
+          drawArena(p.at(a.x, 0, a.z), a.soft);
+          for (const v of world.getAllPlayers()) if (v.dimension.id === OVERWORLD && Math.max(Math.abs(v.location.x - a.x), Math.abs(v.location.z - a.z)) < 34) v.teleport(at);
+        }
       }
       else drawHub(p); // no clearing: people may stand there
       if ((meta.extras ?? 0) < 2) for (const n of NATIONS) drawBoard(new Plan(n.x, meta.sites[n.id].y, n.z, n.turn, p.ops), n.id);
       await execute(p);
-      meta.extras = 4;
+      meta.extras = 5;
       saveMeta();
     }
     if (siteReady("event") && !meta.rings) {

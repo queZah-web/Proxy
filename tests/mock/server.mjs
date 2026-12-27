@@ -5,7 +5,7 @@
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 const VALID = new Set(JSON.parse(readFileSync(new URL("./ids.json", import.meta.url), "utf8")));
 for (const n of ["france", "germany", "russia", "mongolia", "italy", "china", "turkey", "japan", "algeria", "egypt", "iraq", "uae"]) { VALID.add(`nations:flag_${n}`); VALID.add(`nations:panel_${n}`); }
-VALID.add("nations:passport"); VALID.add("nations:deck");
+VALID.add("nations:passport"); VALID.add("nations:deck"); VALID.add("nations:paint");
 for (const f of readdirSync(new URL("../../addon/nations_bp/items", import.meta.url))) VALID.add(`nations:${f.slice(0, -5)}`);
 for (const f of readdirSync(new URL("../../addon/nations_bp/blocks", import.meta.url))) if (/^(sp|fm)_/.test(f)) VALID.add(`nations:${f.slice(0, -5)}`);
 
@@ -67,7 +67,7 @@ export class BlockPermutation {
   static resolve(id, states = {}) {
     check(id);
     for (const [k, v] of Object.entries(states)) {
-      const values = id.startsWith("nations:") ? { "nations:col": [0, 1, 2, 3, 4, 5], "nations:row": [0, 1, 2, 3], "nations:h": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], "minecraft:cardinal_direction": ["north", "south", "east", "west"] }[k] : STATES.blocks[id]?.includes(k) && STATES.values[k];
+      const values = id.startsWith("nations:") ? { "nations:col": [...Array(id === "nations:paint" ? 16 : 6).keys()], "nations:row": [...Array(id === "nations:paint" ? 8 : 4).keys()], "nations:h": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], "minecraft:cardinal_direction": ["north", "south", "east", "west"] }[k] : STATES.blocks[id]?.includes(k) && STATES.values[k];
       if (!values || !values.includes(v)) throw new Error(`bad state ${id} ${k}=${v}`);
     }
     const p = new BlockPermutation(); p.id = id; p.states = states; return p;

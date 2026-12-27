@@ -52,6 +52,357 @@
     "nations_panel_japan": {
       "textures": "textures/nations/blocks/panel_japan"
     },
+    "nations_paint_0": {
+      "textures": "textures/nations/blocks/paint_0"
+    },
+    "nations_paint_1": {
+      "textures": "textures/nations/blocks/paint_1"
+    },
+    "nations_paint_2": {
+      "textures": "textures/nations/blocks/paint_2"
+    },
+    "nations_paint_3": {
+      "textures": "textures/nations/blocks/paint_3"
+    },
+    "nations_paint_4": {
+      "textures": "textures/nations/blocks/paint_4"
+    },
+    "nations_paint_5": {
+      "textures": "textures/nations/blocks/paint_5"
+    },
+    "nations_paint_6": {
+      "textures": "textures/nations/blocks/paint_6"
+    },
+    "nations_paint_7": {
+      "textures": "textures/nations/blocks/paint_7"
+    },
+    "nations_paint_8": {
+      "textures": "textures/nations/blocks/paint_8"
+    },
+    "nations_paint_9": {
+      "textures": "textures/nations/blocks/paint_9"
+    },
+    "nations_paint_10": {
+      "textures": "textures/nations/blocks/paint_10"
+    },
+    "nations_paint_11": {
+      "textures": "textures/nations/blocks/paint_11"
+    },
+    "nations_paint_12": {
+      "textures": "textures/nations/blocks/paint_12"
+    },
+    "nations_paint_13": {
+      "textures": "textures/nations/blocks/paint_13"
+    },
+    "nations_paint_14": {
+      "textures": "textures/nations/blocks/paint_14"
+    },
+    "nations_paint_15": {
+      "textures": "textures/nations/blocks/paint_15"
+    },
+    "nations_paint_16": {
+      "textures": "textures/nations/blocks/paint_16"
+    },
+    "nations_paint_17": {
+      "textures": "textures/nations/blocks/paint_17"
+    },
+    "nations_paint_18": {
+      "textures": "textures/nations/blocks/paint_18"
+    },
+    "nations_paint_19": {
+      "textures": "textures/nations/blocks/paint_19"
+    },
+    "nations_paint_20": {
+      "textures": "textures/nations/blocks/paint_20"
+    },
+    "nations_paint_21": {
+      "textures": "textures/nations/blocks/paint_21"
+    },
+    "nations_paint_22": {
+      "textures": "textures/nations/blocks/paint_22"
+    },
+    "nations_paint_23": {
+      "textures": "textures/nations/blocks/paint_23"
+    },
+    "nations_paint_24": {
+      "textures": "textures/nations/blocks/paint_24"
+    },
+    "nations_paint_25": {
+      "textures": "textures/nations/blocks/paint_25"
+    },
+    "nations_paint_26": {
+      "textures": "textures/nations/blocks/paint_26"
+    },
+    "nations_paint_27": {
+      "textures": "textures/nations/blocks/paint_27"
+    },
+    "nations_paint_28": {
+      "textures": "textures/nations/blocks/paint_28"
+    },
+    "nations_paint_29": {
+      "textures": "textures/nations/blocks/paint_29"
+    },
+    "nations_paint_30": {
+      "textures": "textures/nations/blocks/paint_30"
+    },
+    "nations_paint_31": {
+      "textures": "textures/nations/blocks/paint_31"
+    },
+    "nations_paint_32": {
+      "textures": "textures/nations/blocks/paint_32"
+    },
+    "nations_paint_33": {
+      "textures": "textures/nations/blocks/paint_33"
+    },
+    "nations_paint_34": {
+      "textures": "textures/nations/blocks/paint_34"
+    },
+    "nations_paint_35": {
+      "textures": "textures/nations/blocks/paint_35"
+    },
+    "nations_paint_36": {
+      "textures": "textures/nations/blocks/paint_36"
+    },
+    "nations_paint_37": {
+      "textures": "textures/nations/blocks/paint_37"
+    },
+    "nations_paint_38": {
+      "textures": "textures/nations/blocks/paint_38"
+    },
+    "nations_paint_39": {
+      "textures": "textures/nations/blocks/paint_39"
+    },
+    "nations_paint_40": {
+      "textures": "textures/nations/blocks/paint_40"
+    },
+    "nations_paint_41": {
+      "textures": "textures/nations/blocks/paint_41"
+    },
+    "nations_paint_42": {
+      "textures": "textures/nations/blocks/paint_42"
+    },
+    "nations_paint_43": {
+      "textures": "textures/nations/blocks/paint_43"
+    },
+    "nations_paint_44": {
+      "textures": "textures/nations/blocks/paint_44"
+    },
+    "nations_paint_45": {
+      "textures": "textures/nations/blocks/paint_45"
+    },
+    "nations_paint_46": {
+      "textures": "textures/nations/blocks/paint_46"
+    },
+    "nations_paint_47": {
+      "textures": "textures/nations/blocks/paint_47"
+    },
+    "nations_paint_48": {
+      "textures": "textures/nations/blocks/paint_48"
+    },
+    "nations_paint_49": {
+      "textures": "textures/nations/blocks/paint_49"
+    },
+    "nations_paint_50": {
+      "textures": "textures/nations/blocks/paint_50"
+    },
+    "nations_paint_51": {
+      "textures": "textures/nations/blocks/paint_51"
+    },
+    "nations_paint_52": {
+      "textures": "textures/nations/blocks/paint_52"
+    },
+    "nations_paint_53": {
+      "textures": "textures/nations/blocks/paint_53"
+    },
+    "nations_paint_54": {
+      "textures": "textures/nations/blocks/paint_54"
+    },
+    "nations_paint_55": {
+      "textures": "textures/nations/blocks/paint_55"
+    },
+    "nations_paint_56": {
+      "textures": "textures/nations/blocks/paint_56"
+    },
+    "nations_paint_57": {
+      "textures": "textures/nations/blocks/paint_57"
+    },
+    "nations_paint_58": {
+      "textures": "textures/nations/blocks/paint_58"
+    },
+    "nations_paint_59": {
+      "textures": "textures/nations/blocks/paint_59"
+    },
+    "nations_paint_60": {
+      "textures": "textures/nations/blocks/paint_60"
+    },
+    "nations_paint_61": {
+      "textures": "textures/nations/blocks/paint_61"
+    },
+    "nations_paint_62": {
+      "textures": "textures/nations/blocks/paint_62"
+    },
+    "nations_paint_63": {
+      "textures": "textures/nations/blocks/paint_63"
+    },
+    "nations_paint_64": {
+      "textures": "textures/nations/blocks/paint_64"
+    },
+    "nations_paint_65": {
+      "textures": "textures/nations/blocks/paint_65"
+    },
+    "nations_paint_66": {
+      "textures": "textures/nations/blocks/paint_66"
+    },
+    "nations_paint_67": {
+      "textures": "textures/nations/blocks/paint_67"
+    },
+    "nations_paint_68": {
+      "textures": "textures/nations/blocks/paint_68"
+    },
+    "nations_paint_69": {
+      "textures": "textures/nations/blocks/paint_69"
+    },
+    "nations_paint_70": {
+      "textures": "textures/nations/blocks/paint_70"
+    },
+    "nations_paint_71": {
+      "textures": "textures/nations/blocks/paint_71"
+    },
+    "nations_paint_72": {
+      "textures": "textures/nations/blocks/paint_72"
+    },
+    "nations_paint_73": {
+      "textures": "textures/nations/blocks/paint_73"
+    },
+    "nations_paint_74": {
+      "textures": "textures/nations/blocks/paint_74"
+    },
+    "nations_paint_75": {
+      "textures": "textures/nations/blocks/paint_75"
+    },
+    "nations_paint_76": {
+      "textures": "textures/nations/blocks/paint_76"
+    },
+    "nations_paint_77": {
+      "textures": "textures/nations/blocks/paint_77"
+    },
+    "nations_paint_78": {
+      "textures": "textures/nations/blocks/paint_78"
+    },
+    "nations_paint_79": {
+      "textures": "textures/nations/blocks/paint_79"
+    },
+    "nations_paint_80": {
+      "textures": "textures/nations/blocks/paint_80"
+    },
+    "nations_paint_81": {
+      "textures": "textures/nations/blocks/paint_81"
+    },
+    "nations_paint_82": {
+      "textures": "textures/nations/blocks/paint_82"
+    },
+    "nations_paint_83": {
+      "textures": "textures/nations/blocks/paint_83"
+    },
+    "nations_paint_84": {
+      "textures": "textures/nations/blocks/paint_84"
+    },
+    "nations_paint_85": {
+      "textures": "textures/nations/blocks/paint_85"
+    },
+    "nations_paint_86": {
+      "textures": "textures/nations/blocks/paint_86"
+    },
+    "nations_paint_87": {
+      "textures": "textures/nations/blocks/paint_87"
+    },
+    "nations_paint_88": {
+      "textures": "textures/nations/blocks/paint_88"
+    },
+    "nations_paint_89": {
+      "textures": "textures/nations/blocks/paint_89"
+    },
+    "nations_paint_90": {
+      "textures": "textures/nations/blocks/paint_90"
+    },
+    "nations_paint_91": {
+      "textures": "textures/nations/blocks/paint_91"
+    },
+    "nations_paint_92": {
+      "textures": "textures/nations/blocks/paint_92"
+    },
+    "nations_paint_93": {
+      "textures": "textures/nations/blocks/paint_93"
+    },
+    "nations_paint_94": {
+      "textures": "textures/nations/blocks/paint_94"
+    },
+    "nations_paint_95": {
+      "textures": "textures/nations/blocks/paint_95"
+    },
+    "nations_paint_96": {
+      "textures": "textures/nations/blocks/paint_96"
+    },
+    "nations_paint_97": {
+      "textures": "textures/nations/blocks/paint_97"
+    },
+    "nations_paint_98": {
+      "textures": "textures/nations/blocks/paint_98"
+    },
+    "nations_paint_99": {
+      "textures": "textures/nations/blocks/paint_99"
+    },
+    "nations_paint_100": {
+      "textures": "textures/nations/blocks/paint_100"
+    },
+    "nations_paint_101": {
+      "textures": "textures/nations/blocks/paint_101"
+    },
+    "nations_paint_102": {
+      "textures": "textures/nations/blocks/paint_102"
+    },
+    "nations_paint_103": {
+      "textures": "textures/nations/blocks/paint_103"
+    },
+    "nations_paint_104": {
+      "textures": "textures/nations/blocks/paint_104"
+    },
+    "nations_paint_105": {
+      "textures": "textures/nations/blocks/paint_105"
+    },
+    "nations_paint_106": {
+      "textures": "textures/nations/blocks/paint_106"
+    },
+    "nations_paint_107": {
+      "textures": "textures/nations/blocks/paint_107"
+    },
+    "nations_paint_108": {
+      "textures": "textures/nations/blocks/paint_108"
+    },
+    "nations_paint_109": {
+      "textures": "textures/nations/blocks/paint_109"
+    },
+    "nations_paint_110": {
+      "textures": "textures/nations/blocks/paint_110"
+    },
+    "nations_paint_111": {
+      "textures": "textures/nations/blocks/paint_111"
+    },
+    "nations_paint_112": {
+      "textures": "textures/nations/blocks/paint_112"
+    },
+    "nations_paint_113": {
+      "textures": "textures/nations/blocks/paint_113"
+    },
+    "nations_paint_114": {
+      "textures": "textures/nations/blocks/paint_114"
+    },
+    "nations_paint_115": {
+      "textures": "textures/nations/blocks/paint_115"
+    },
+    "nations_paint_116": {
+      "textures": "textures/nations/blocks/paint_116"
+    },
     "nations_deck": {
       "textures": "textures/nations/blocks/deck"
     },

@@ -6,7 +6,7 @@ import { NATIONS, ARENAS, HUB_RADIUS, LOBBY_HALF, COURT } from "./config.js";
 import * as A from "./arch.js";
 import * as D from "./decor.js";
 import { drawPortals } from "./court.js";
-import { drawWhiteArena, mowArena } from "./whitearena.js";
+import { drawArena, mowArena } from "./arenas.js";
 import { drawEndHall } from "./endhall.js";
 const { TILE, TREE, noise, toro, bench, bed, pond, grove, torii, pagoda, bridge, eaves, irimoya, stairRing, house, blob, petals, meadow } = A;
 
@@ -48,8 +48,8 @@ function streets(p) {
   }
   for (let k = 0; k < 4; k++) {
     const q = p.at(0, 0, 0, k);
-    // the white arena fills its corner to the street and has lamps of its own
-    const free = (x) => !((k === 0 && x < -36) || (k === 1 && x > 36));
+    // the arenas fill the two southern corners to the street and have lamps of their own
+    const free = (x) => !((k === 0 && Math.abs(x) > 36) || (k === 1 && x > 36) || (k === 3 && x < -36));
     for (const x of [-96, -84, -52, -40, -26, -14, 14, 26, 40, 52, 84, 96]) if (free(x)) toro(q, x, 101);
     if (k !== 1 && k !== 3) for (const x of [-90, -46, 46, 90]) if (free(x)) TREE.cherry(q, x, 99);
   }
@@ -447,42 +447,6 @@ function shrine(p) {
   both((s) => D.swing(green, s * 2, 5, 0, "cherry"));
 }
 
-/* ---------- south-east: the black arena (south-west, the white one: whitearena.js) ---------- */
-/** Two ways to the floor (local +-z), two to the seats (+-x). */
-function arena(p) {
-  const S = { wall: "polished_blackstone_bricks", dark: "polished_blackstone", seat: "deepslate_tiles", seat2: "mangrove_planks", cap: "polished_blackstone_brick_slab", floor: "deepslate_tiles", floor2: "cracked_deepslate_tiles", ring: "red_concrete", main: "red_concrete", light: "shroomlight", glass: "red_stained_glass", post: "stripped_mangrove_log", T: TILE.black };
-  p.cyl(0, 0, 31.4, 0, 0, S.dark);
-  for (let i = 0; i <= 7; i++) p.cyl(0, 0, 20.4 + i, 1, 4 + i, i % 2 ? S.seat2 : S.seat, 19.4 + i);
-  p.cyl(0, 0, 29.4, 1, 14, S.wall, 27.4).cyl(0, 0, 27.4, 12, 13, "air", 26.4);
-  // tiled roof over the outer wall
-  p.cyl(0, 0, 31.4, 14, 14, "deepslate_tile_slab^", 28.4).cyl(0, 0, 30.4, 15, 15, "deepslate_tiles", 26.4).cyl(0, 0, 29.4, 16, 16, "deepslate_tile_slab", 27.4);
-  p.cyl(0, 0, 19.4, 1, 5, S.wall, 18.4).cyl(0, 0, 19.4, 3, 3, S.main, 18.4).cyl(0, 0, 19.4, 6, 6, S.glass, 18.4);
-  ringPoints(24, 29, (x, z, i) => { p.box(x, 1, z, x, 13, z, S.post); if (i % 2) p.set(x, 17, z, S.light).set(x, 16, z, S.dark); }, 0);
-  ringPoints(24, 29, (x, z, i) => { p.box(x, 8, z, x, 11, z, S.glass); if (i % 2 === 0) p.box(x, 3, z, x, 5, z, S.main); }, 0.5);
-  ringPoints(12, 27, (x, z) => p.set(x, 12, z, S.light), 0.5);
-  p.cyl(0, 0, 18.4, 0, 0, S.floor).cyl(0, 0, 16.4, 0, 0, S.ring, 15.4).cyl(0, 0, 9.4, 0, 0, S.dark, 8.4).cyl(0, 0, 4.4, 0, 0, S.ring).cyl(0, 0, 3.4, 0, 0, S.dark).cyl(0, 0, 1.4, 0, 0, S.light);
-  for (let x = -18; x <= 18; x++) for (let z = -18; z <= 18; z++) if (noise(x, 12, z) < 0.18) p.box(x, 0, z, x, 0, z, S.floor2, [`minecraft:${S.floor}`]);
-  ringPoints(16, 17.6, (x, z) => p.set(x, 0, z, S.light), 0.5);
-  ringPoints(4, 12, (x, z) => { p.box(x - 1, 1, z - 1, x + 1, 1, z + 1, S.dark).box(x, 2, z, x, 6, z, S.post).set(x, 7, z, S.light).set(x, 8, z, S.cap); }, 0.5);
-  both((s) => p.box(s * 7, 1, -2, s * 7, 2, 2, S.wall).box(s * 7, 3, -1, s * 7, 3, 1, S.cap));
-  for (const k of [0, 2]) {
-    const q = p.at(0, 0, 0, k);
-    q.box(-3, 1, 19, 3, 6, 31, S.wall).box(-2, 1, 18, 2, 4, 32, "air").box(-2, 0, 17, 2, 0, 32, S.dark).box(0, 0, 17, 0, 0, 32, S.main);
-    q.box(-5, 1, 29, 5, 10, 31, S.wall).box(-2, 1, 28, 2, 5, 32, "air").box(-4, 7, 31, 4, 8, 31, S.main).box(-1, 7, 31, 1, 8, 31, S.light);
-    both((s) => q.box(s * 5, 1, 32, s * 5, 9, 32, S.post).set(s * 5, 10, 32, S.light).set(s * 5, 11, 32, S.cap).set(s * 2, 5, 31, `${S.T.st}@${s > 0 ? "e" : "w"}^`).set(s * 2, 5, 29, `${S.T.st}@${s > 0 ? "e" : "w"}^`));
-    q.box(-5, 11, 29, 5, 11, 31, S.cap).set(0, 5, 24, S.light);
-    q.sign(-3, 3, 32, "s", "§l§4أرينا الأقوياء\n§0تموت = تطيح أغراضك").sign(3, 3, 32, "s", "§l§4بدون كيب\n§0للأقوياء");
-  }
-  for (const k of [1, 3]) {
-    const q = p.at(0, 0, 0, k);
-    q.box(-2, 1, 21, 2, 9, 30, S.wall).box(-1, 1, 21, 1, 12, 31, "air").box(-2, 10, 21, 2, 12, 26, "air");
-    q.box(-1, 1, 21, 1, 4, 26, S.dark);
-    for (let i = 0; i < 4; i++) q.box(-1, 1, 27 + (3 - i), 1, i, 27 + (3 - i), S.dark).box(-1, 1 + i, 27 + (3 - i), 1, 1 + i, 27 + (3 - i), `${S.T.st}@n`);
-    q.box(-2, 10, 27, 2, 13, 30, S.wall).box(-1, 9, 30, 1, 9, 30, S.main);
-    q.sign(-2, 3, 31, "s", "§lالمدرجات\n§0للمتفرجين").sign(2, 3, 31, "s", "§lالمدرجات\n§0منطقة أمان");
-  }
-}
-
 /* ---------- the wall and its eight gates ---------- */
 export function wallAndGates(p) {
   const W = A.WALL.tiled(TILE.prism, "calcite", "stripped_dark_oak_log", "stone_bricks");
@@ -559,9 +523,7 @@ export function drawHub(p) {
   lake(p.at(68, 0, 0));
   garden(p.at(-68, 0, 0));
   bambooWalk(p);
-  const [white, black] = ARENAS;
-  drawWhiteArena(p.at(white.x, 0, white.z));
-  arena(p.at(black.x, 0, black.z));
+  for (const a of ARENAS) drawArena(p.at(a.x, 0, a.z), a.soft);
   streets(p);
   wallAndGates(p);
   // walls and bridges went through a few plants
@@ -572,5 +534,5 @@ export function drawHub(p) {
   drawBoards(p);
   drawLimit(p);
   meadow(p, -HUB + 2, -HUB + 2, HUB - 2, HUB - 2, 0.1);
-  mowArena(p.at(white.x, 0, white.z));
+  for (const a of ARENAS) mowArena(p.at(a.x, 0, a.z));
 }

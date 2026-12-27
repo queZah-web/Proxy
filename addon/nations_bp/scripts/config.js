@@ -20,10 +20,10 @@ export const SPAWN_HALF = 7;
 export const NATION_EDGE = 1232;
 /** Side of one claimable sector in the free lands. */
 export const SECTOR = 250;
-/** The two arenas: centre and radius of the fighting floor (half: a square one). soft = nobody loses items. */
+/** The two arenas: the middle of the lawn and how far it reaches to each side. soft = nobody loses items. */
 export const ARENAS = [
   { id: "soft", soft: true, name: "أرينا المبتدئين", x: -69, z: 69, half: 29 },
-  { id: "hard", soft: false, name: "أرينا الأقوياء", x: 68, z: 68, r: 18 },
+  { id: "hard", soft: false, name: "أرينا الأقوياء", x: 69, z: 69, half: 29 },
 ];
 
 /**
