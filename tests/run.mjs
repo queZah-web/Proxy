@@ -145,7 +145,7 @@ hans.hp = 12; ok("a hit that leaves some health is not stopped", blow(ali, hans,
 ok("the deadly hit is stopped in the soft arena", !blow(ali, hans, 14)); await tick(2);
 ok("the loser stands healed at the gate, the winner is healed too", hans.hp === 20 && geo.zoneAt(Math.floor(hans.location.x), Math.floor(hans.location.z)).kind === "hub" && ali.hp === 20);
 await tick(12); put(hans, soft.x, soft.z, hubY); hans.hp = 3; ok("a deadly fall is stopped as well", !blow(undefined, hans, 5)); await tick(12);
-put(hans, soft.x + 24, soft.z, hubY + 6); ok("no hits between floor and seats", !blow(ali, hans, 1) && !blow(hans, ali, 1));
+put(hans, soft.x + 33, soft.z, hubY); ok("no hits between the lawn and the street", !blow(ali, hans, 1) && !blow(hans, ali, 1));
 put(ali, hard.x, hard.z, hubY); put(hans, hard.x + 2, hard.z, hubY); ok("the hard arena lets people die", blow(ali, hans, 20)); hans.hp = 20;
 await tick(25); put(ali, hard.x, hard.z + 30, hubY); await tick(25); ok("no running away in the middle of a fight", geo.zoneAt(Math.floor(ali.location.x), Math.floor(ali.location.z)).key === "hard");
 skipTime(16000); put(ali, hard.x, hard.z + 30, hubY); await tick(25); ok("free to leave once it is over", geo.zoneAt(Math.floor(ali.location.x), Math.floor(ali.location.z)).kind === "hub");

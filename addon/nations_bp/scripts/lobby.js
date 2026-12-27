@@ -6,6 +6,7 @@ import { NATIONS, ARENAS, HUB_RADIUS, LOBBY_HALF, COURT } from "./config.js";
 import * as A from "./arch.js";
 import * as D from "./decor.js";
 import { drawPortals } from "./court.js";
+import { drawWhiteArena, mowArena } from "./whitearena.js";
 import { drawEndHall } from "./endhall.js";
 const { TILE, TREE, noise, toro, bench, bed, pond, grove, torii, pagoda, bridge, eaves, irimoya, stairRing, house, blob, petals, meadow } = A;
 
@@ -47,8 +48,10 @@ function streets(p) {
   }
   for (let k = 0; k < 4; k++) {
     const q = p.at(0, 0, 0, k);
-    for (const x of [-96, -84, -52, -40, -26, -14, 14, 26, 40, 52, 84, 96]) toro(q, x, 101);
-    if (k !== 1 && k !== 3) for (const x of [-90, -46, 46, 90]) TREE.cherry(q, x, 99);
+    // the white arena fills its corner to the street and has lamps of its own
+    const free = (x) => !((k === 0 && x < -36) || (k === 1 && x > 36));
+    for (const x of [-96, -84, -52, -40, -26, -14, 14, 26, 40, 52, 84, 96]) if (free(x)) toro(q, x, 101);
+    if (k !== 1 && k !== 3) for (const x of [-90, -46, 46, 90]) if (free(x)) TREE.cherry(q, x, 99);
   }
 }
 
@@ -444,12 +447,10 @@ function shrine(p) {
   both((s) => D.swing(green, s * 2, 5, 0, "cherry"));
 }
 
-/* ---------- south-west and south-east: the arenas ---------- */
+/* ---------- south-east: the black arena (south-west, the white one: whitearena.js) ---------- */
 /** Two ways to the floor (local +-z), two to the seats (+-x). */
-function arena(p, soft) {
-  const S = soft
-    ? { wall: "calcite", dark: "polished_diorite", seat: "smooth_quartz", seat2: "cherry_planks", cap: "cherry_slab", floor: "smooth_sandstone", floor2: "sandstone", ring: "pink_concrete", main: "pink_concrete", light: "sea_lantern", glass: "pink_stained_glass", post: "stripped_cherry_log", T: TILE.quartz }
-    : { wall: "polished_blackstone_bricks", dark: "polished_blackstone", seat: "deepslate_tiles", seat2: "mangrove_planks", cap: "polished_blackstone_brick_slab", floor: "deepslate_tiles", floor2: "cracked_deepslate_tiles", ring: "red_concrete", main: "red_concrete", light: "shroomlight", glass: "red_stained_glass", post: "stripped_mangrove_log", T: TILE.black };
+function arena(p) {
+  const S = { wall: "polished_blackstone_bricks", dark: "polished_blackstone", seat: "deepslate_tiles", seat2: "mangrove_planks", cap: "polished_blackstone_brick_slab", floor: "deepslate_tiles", floor2: "cracked_deepslate_tiles", ring: "red_concrete", main: "red_concrete", light: "shroomlight", glass: "red_stained_glass", post: "stripped_mangrove_log", T: TILE.black };
   p.cyl(0, 0, 31.4, 0, 0, S.dark);
   for (let i = 0; i <= 7; i++) p.cyl(0, 0, 20.4 + i, 1, 4 + i, i % 2 ? S.seat2 : S.seat, 19.4 + i);
   p.cyl(0, 0, 29.4, 1, 14, S.wall, 27.4).cyl(0, 0, 27.4, 12, 13, "air", 26.4);
@@ -470,7 +471,7 @@ function arena(p, soft) {
     q.box(-5, 1, 29, 5, 10, 31, S.wall).box(-2, 1, 28, 2, 5, 32, "air").box(-4, 7, 31, 4, 8, 31, S.main).box(-1, 7, 31, 1, 8, 31, S.light);
     both((s) => q.box(s * 5, 1, 32, s * 5, 9, 32, S.post).set(s * 5, 10, 32, S.light).set(s * 5, 11, 32, S.cap).set(s * 2, 5, 31, `${S.T.st}@${s > 0 ? "e" : "w"}^`).set(s * 2, 5, 29, `${S.T.st}@${s > 0 ? "e" : "w"}^`));
     q.box(-5, 11, 29, 5, 11, 31, S.cap).set(0, 5, 24, S.light);
-    q.sign(-3, 3, 32, "s", soft ? "§l§2أرينا المبتدئين\n§0أغراضك تبقى وياك" : "§l§4أرينا الأقوياء\n§0تموت = تطيح أغراضك").sign(3, 3, 32, "s", soft ? "§l§2كيب انفنتوري\n§0للضعفاء" : "§l§4بدون كيب\n§0للأقوياء");
+    q.sign(-3, 3, 32, "s", "§l§4أرينا الأقوياء\n§0تموت = تطيح أغراضك").sign(3, 3, 32, "s", "§l§4بدون كيب\n§0للأقوياء");
   }
   for (const k of [1, 3]) {
     const q = p.at(0, 0, 0, k);
@@ -558,7 +559,9 @@ export function drawHub(p) {
   lake(p.at(68, 0, 0));
   garden(p.at(-68, 0, 0));
   bambooWalk(p);
-  for (const a of ARENAS) arena(p.at(a.x, 0, a.z), a.soft);
+  const [white, black] = ARENAS;
+  drawWhiteArena(p.at(white.x, 0, white.z));
+  arena(p.at(black.x, 0, black.z));
   streets(p);
   wallAndGates(p);
   // walls and bridges went through a few plants
@@ -569,4 +572,5 @@ export function drawHub(p) {
   drawBoards(p);
   drawLimit(p);
   meadow(p, -HUB + 2, -HUB + 2, HUB - 2, HUB - 2, 0.1);
+  mowArena(p.at(white.x, 0, white.z));
 }

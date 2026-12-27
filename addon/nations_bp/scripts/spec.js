@@ -16,7 +16,7 @@ export function spec(text, turn = 0) {
   const k = text + turn;
   let r = cache.get(k);
   if (r) return r;
-  const m = /^([a-z_:]+)(?:@([nsew]))?(?:%([xz]))?(?:#(\d),(\d))?([\^!~]*)$/.exec(text);
+  const m = /^([a-z_:]+(?:_\d+)?)(?:@([nsew]))?(?:%([xz]))?(?:#(\d),(\d))?([\^!~]*)$/.exec(text);
   if (!m) throw new Error(`bad block spec ${text}`);
   const name = m[1], id = name.includes(":") ? name : `minecraft:${name}`;
   const dir = m[2] && TURN[(TURN.indexOf(m[2]) + turn) % 4], flags = m[6];
