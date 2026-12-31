@@ -33,6 +33,11 @@ function mural(q, picture) {
   for (const run of open.values()) flush(run, BASE + 1);
 }
 
+/** Lights nobody sees keep the drawings bright at night. */
+function wallLights(q) {
+  for (let x = -28; x <= 28; x += 8) for (let y = BASE + 4; y < TOP; y += 9) q.set(x, y, -R + 1, "light_block_15");
+}
+
 /** p: the middle of the arena on the lobby's ground. */
 export function drawArena(p, soft) {
   const L = soft ? LOOK.white : LOOK.black;
@@ -52,8 +57,7 @@ export function drawArena(p, soft) {
     // the lawn has a light kerb with lamps in it
     q.box(-R + 1, 0, -R + 1, R - 2, 0, -R + 1, L.kerb);
     for (let x = -28; x <= 28; x += 8) q.set(x, 0, -R + 1, L.lamp);
-    // lights nobody sees keep the drawings bright at night
-    for (let x = -28; x <= 28; x += 8) for (let y = BASE + 4; y < TOP; y += 9) q.set(x, y, -R + 1, "light_block_15");
+    wallLights(q);
     // outside: quiet, with pilasters
     q.box(-R - 1, BASE, -R - 1, R, BASE, -R - 1, L.line).box(-R - 1, TOP - 1, -R - 1, R, TOP - 1, -R - 1, L.line);
     for (const x of [-32, -22, -12, 12, 22]) {
@@ -66,8 +70,35 @@ export function drawArena(p, soft) {
     q.box(-3, BASE + 1, -R - 2, 3, BASE + 1, -R - 2, L.slab);
     both((s) => q.sign(s * 4, 3, -R - 2, "n", L.signs[s > 0 ? 1 : 0]));
   }
-  // and over the whole lawn, just above the heads, so its middle is as bright as its edge
+  lawnLights(p);
+  drawRoof(p);
+}
+/** Over the whole lawn, just above the heads, so its middle is as bright as its edge. */
+function lawnLights(p) {
   for (let x = -28; x <= 28; x += 4) for (let z = -28; z <= 28; z += 4) p.set(x, 3, z, "light_block_15");
+}
+/** An unseen lid from wall to wall: the doors are the only way in and out. */
+export const ROOF = TOP + 1;
+export const drawRoof = (p) => p.box(-R + 1, ROOF, -R + 1, R - 1, ROOF, R - 1, "barrier");
+/** What belongs into the open space of an arena at this place; undefined for walls and ground. */
+export function arenaRest(x, y, z) {
+  const ax = Math.abs(x), az = Math.abs(z);
+  if (y < 1) return undefined;
+  if (Math.max(ax, az) >= R) return Math.min(ax, az) <= 1 && y <= BASE - 2 && Math.max(ax, az) <= R + 2 ? "minecraft:air" : undefined; // the doorways
+  if (y >= ROOF) return undefined;
+  const lawn = y === 3 && x % 4 === 0 && z % 4 === 0 && Math.max(ax, az) <= 28;
+  const wall = y > BASE && y < TOP && (y - BASE - 4) % 9 === 0 && ((az === R - 1 && (x + 28) % 8 === 0) || (ax === R - 1 && (z + 28) % 8 === 0));
+  return lawn || wall ? "minecraft:light_block_15" : "minecraft:air";
+}
+/** The open space as it was built. */
+export function clearArena(p) {
+  p.box(-R + 1, 1, -R + 1, R - 1, TOP, R - 1, "air");
+  for (let k = 0; k < 4; k++) {
+    const q = p.at(0, 0, 0, k);
+    q.box(-1, 1, -R - 2, 1, BASE - 2, -R, "air");
+    wallLights(q);
+  }
+  lawnLights(p);
 }
 /** Nothing in the way of a fight: called after the lobby's flowers are sown. */
 export const mowArena = (p) => p.box(-R + 1, 1, -R + 1, R - 1, 1, R - 1, "air", PLANTS);

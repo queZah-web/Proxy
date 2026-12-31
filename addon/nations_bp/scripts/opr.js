@@ -15,6 +15,7 @@ import { adminSites, adminPlayers, adminAuction, endWars } from "./ui.js";
 import { openDuels, duelLine } from "./dueladmin.js";
 import { allSurvival } from "./trial.js";
 import { BYPASS } from "./protect.js";
+import { buildsInArena, toggleBuilder, setWipe, clearArenas, WIPES } from "./arenacare.js";
 import { byId } from "./geo.js";
 
 const LIME = "textures/smp/pane_lime", RED = "textures/smp/pane_red";
@@ -32,9 +33,10 @@ export function openOpr(player) {
   const again = () => openOpr(player), off = SWITCHES.filter(([k]) => isOff(k)).length, by = player.hasTag(BYPASS), c = new Chest("§0§lلوحة تحكم المود");
   c.set(4, { icon: "textures/nations/globe", name: `§6§lZyther Kingdoms`, lore: [`المواقع المبنية: §f${SITES.filter(siteReady).length}/${SITES.length}${building ? ` §e(${siteName(building)})` : ""}`, `اللاعبين: §f${world.getAllPlayers().length}`] });
   c.set(19, { icon: LIME, green: true, name: "§a§lتشغيل وإطفاء", lore: [`${SWITCHES.length} ميزة`, off ? `§cمطفي منها: ${off}` : "§aكلها شغالة", "§eاضغط للفتح"], run: () => switches(player) });
+  c.set(11, { icon: "textures/items/iron_sword", green: buildsInArena(player.id), name: "§f§lالحلبتين", lore: ["البناء والتكسير، ومسح البلوكات", `المسح: ${wipeName(meta.arenaWipe || 0)}`, "§eاضغط للفتح"], run: () => rings(player) });
   c.set(12, { icon: "textures/items/diamond_sword", green: true, name: "§d§lالفعاليات", lore: ["قتال فردي، دولة ضد دولة، 3 دول", duelLine(), "§eاضغط للفتح"], run: () => openDuels(player) });
-  c.set(13, { icon: NUMBERS[5][1], name: "§3§lالسفن الطائرة", lore: ["قوة القذيفة، الوقود، التصليح", "§8التشغيل والإطفاء من «تشغيل وإطفاء»", "§eاضغط للتعديل"], run: () => numbers(player, 5) });
-  c.set(14, { icon: "textures/items/iron_pickaxe", name: "§a§lالكل إلى Survival", lore: ["يحول كل اللاعبين المتصلين", "ما عدا الأدمنية", "§eاضغط للتحويل"], run: () => {
+  c.set(14, { icon: NUMBERS[5][1], name: "§3§lالسفن الطائرة", lore: ["قوة القذيفة، الوقود، التصليح", "§8التشغيل والإطفاء من «تشغيل وإطفاء»", "§eاضغط للتعديل"], run: () => numbers(player, 5) });
+  c.set(15, { icon: "textures/items/iron_pickaxe", name: "§a§lالكل إلى Survival", lore: ["يحول كل اللاعبين المتصلين", "ما عدا الأدمنية", "§eاضغط للتحويل"], run: () => {
     const n = allSurvival();
     say(player, n ? `§aتحولوا ${n} لاعب إلى Survival` : "§aكل اللاعبين أصلاً بالسرفايفل");
     return again();
@@ -47,7 +49,7 @@ export function openOpr(player) {
   c.set(31, { icon: "textures/items/name_tag", name: "§b§lعروض المزاد", lore: ["أنه أي عرض، ويرجع لصاحبه"], run: () => adminAuction(player, again) });
   c.set(32, { icon: "textures/items/iron_pickaxe", name: "§e§lإعادة بناء موقع", lore: ["اللوبي، البرجين، ساحة الفعاليات،", "أو سبون دولة"], run: () => adminSites(player, again) });
   c.set(33, { icon: "textures/items/netherite_sword", name: "§c§lإنهاء كل الحروب", lore: [meta.wars.length ? `§e${meta.wars.length} حرب شغالة` : "§8ماكو حروب هسه"], run: () => (endWars(), again()) });
-  c.set(39, { icon: by ? LIME : RED, green: by, name: by ? "§a§lتجاوز الحماية: شغال" : "§c§lتجاوز الحماية: مطفي", lore: ["إلك وحدك: تبني وتكسر بأي مكان"], run: () => {
+  c.set(39, { icon: by ? LIME : RED, green: by, name: by ? "§a§lتجاوز الحماية: شغال" : "§c§lتجاوز الحماية: مطفي", lore: ["إلك وحدك: تبني وتكسر بأي مكان", "ما عدا الحلبتين، إلهن خيار وحدهن"], run: () => {
     if (by) player.removeTag(BYPASS);
     else player.addTag(BYPASS);
     return again();
@@ -57,6 +59,22 @@ export function openOpr(player) {
   c.set(41, { icon: "textures/blocks/tnt_side", name: "§4§lرجع كل شي مثل الأصل", lore: ["الأرقام والأسعار والمفاتيح بس.", "اللاعبين وفلوسهم ما تتأثر."], run: () =>
     new Chest("§0§lمتأكد؟").set(20, { icon: LIME, name: "§a§lإي، رجع الأصل", run: () => (resetAll(), say(player, "§aرجعت كل الإعدادات مثل الأصل"), again()) }).set(24, { icon: RED, name: "§c§lلا", run: again }).glass().show(player) });
   return c.set(49, close).glass().show(player);
+}
+
+const spell = (sec) => (sec === 60 ? "دقيقة" : sec === 10 ? "10 ثواني" : `${sec} ثانية`);
+const wipeName = (sec) => (sec ? `§aبعد ${spell(sec)}` : "§cمطفي");
+/** The two arenas: who builds there, and how long it stands. */
+function rings(player) {
+  const c = new Chest("§0§lالحلبتين"), again = () => rings(player), on = buildsInArena(player.id), now = meta.arenaWipe || 0;
+  c.set(13, { icon: on ? LIME : RED, green: on, name: `${on ? "§a" : "§c"}§lالبناء والتكسير بالحلبات: ${on ? "شغال" : "مطفي"}`, lore: ["إلك وحدك، باقي الأدمنية ما يتأثرون", "ينطفي وحده إذا طلعت من السيرفر", on ? "§eاضغط للإطفاء" : "§eاضغط للتشغيل"], run: () => (toggleBuilder(player.id), again()) });
+  WIPES.forEach((sec, i) => c.set([28, 30, 32, 34][i], { icon: sec === now ? LIME : sec ? "textures/items/clock_item" : RED, green: sec === now, name: sec ? `§e§lامسح بعد ${spell(sec)}` : "§c§lبدون مسح", lore: [sec ? "كل بلوكة تنحط بالحلبة تختفي وحدها" : "البلوكات تبقى بمكانها", sec === now ? "§aهذا المختار هسه" : "§eاضغط للاختيار"], run: () => (setWipe(sec), again()) }));
+  c.set(40, { icon: "textures/blocks/tnt_side", name: "§6§lنظف الحلبتين هسه", lore: ["يمسح كل شي منحط جوا الحلبتين،", "حتى اللي انحط والمسح مطفي"], run: () =>
+    new Chest("§0§lمتأكد؟").set(20, { icon: LIME, name: "§a§lإي، نظفهن", run: async () => {
+      await clearArenas();
+      say(player, "§aنظفت الحلبتين");
+      return again();
+    } }).set(24, { icon: RED, name: "§c§lلا", run: again }).glass().show(player) });
+  return c.set(45, back(() => openOpr(player))).set(53, close).glass().show(player);
 }
 
 /** The two ways into the End. */

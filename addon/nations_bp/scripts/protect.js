@@ -12,7 +12,8 @@ import { duelHurt, duelUse, duelBreak, duelPlaced, inFight } from "./duel.js";
 import { strike, struck, isSweep } from "./strike.js";
 import { shipHurt, shipClick, shipItem, siege, shotBy } from "./ships.js";
 import { packPut, packClick, packHurt } from "./packs.js";
-import { softSave, arenaAt, hardKill, forgetArena } from "./arena.js";
+import { softSave, arenaAt, hardKill, forgetArena, noWingsUse } from "./arena.js";
+import { shellAt, buildsInArena, arenaPlaced, arenaWet } from "./arenacare.js";
 
 export const BYPASS = "nations_bypass";
 export const MENU_ITEM = "nations:passport";
@@ -27,6 +28,8 @@ export const ownerAt = (zone) => (zone.kind === "sector" ? claims[zone.sector] :
 
 /** "" = allowed, otherwise why not. */
 export function denyBuild(player, x, z) {
+  // the arenas, walls and all: closed to admins too, until they switch it on for themselves
+  if (shellAt(x, z, player.dimension.id)) return buildsInArena(player.id) ? "" : player.hasTag(BYPASS) ? "§cالحلبة مقفولة حتى للأدمن. فعلها إلك من /opr ← الحلبتين." : "§cالحلبة محمية، ما تكدر تبني أو تكسر بيها.";
   if (player.hasTag(BYPASS)) return "";
   const zone = zoneAt(x, z, player.dimension.id), nat = players.get(player.id)?.nat;
   if (zone.kind === "void") return "§cهنا نهاية العالم.";
@@ -43,7 +46,7 @@ export function denyBuild(player, x, z) {
 }
 
 function denyUse(player, block, holding) {
-  if (player.hasTag(BYPASS)) return "";
+  if (player.hasTag(BYPASS) && !shellAt(block.x, block.z, player.dimension.id)) return "";
   const zone = zoneAt(block.x, block.z, player.dimension.id);
   const nat = players.get(player.id)?.nat, owner = ownerAt(zone);
   if (PUBLIC.test(block.typeId) && !(player.isSneaking && holding)) {
@@ -54,9 +57,10 @@ function denyUse(player, block, holding) {
 
 /** Things that spread, flow or push into the land next door. */
 const DANGER = /lava|water_bucket|cod_bucket|salmon_bucket|pufferfish_bucket|tropical_fish_bucket|axolotl_bucket|tadpole_bucket|powder_snow_bucket|flint_and_steel|fire_charge|piston|dispenser/;
+const WET_ITEM = /_bucket$|flint_and_steel|fire_charge/;
 /** Too close to protected land for one of those? */
 export function tooClose(player, x, z) {
-  if (player.dimension.id !== OVERWORLD || player.hasTag(BYPASS)) return false;
+  if (player.dimension.id !== OVERWORLD || player.hasTag(BYPASS) || (buildsInArena(player.id) && shellAt(x, z))) return false;
   const R = DANGER_RANGE, nat = players.get(player.id)?.nat, far = Math.max(Math.abs(x), Math.abs(z));
   if (far <= LOBBY_HALF + R || inCourt(x, z, R) || inEvent(x, z, R)) return true;
   for (const dx of [-R, 0, R]) for (const dz of [-R, 0, R]) {
@@ -145,10 +149,17 @@ export function installProtection(openMenu) {
       }
     }
     if (!why && itemStack && DANGER.test(itemStack.typeId) && tooClose(player, block.x, block.z)) why = `§cممنوع هذا الشي على بعد ${DANGER_RANGE} بلوكات من أرض محمية.`;
-    if (!why) return;
+    if (!why) {
+      if (itemStack && WET_ITEM.test(itemStack.typeId) && shellAt(block.x, block.z, player.dimension.id)) {
+        const [dx, dz] = STEP[ev.blockFace] ?? [0, 0], y = block.y + (ev.blockFace === "Up" ? 1 : ev.blockFace === "Down" ? -1 : 0), { x, z } = block, dim = player.dimension.id;
+        system.run(() => arenaWet(x + dx, y, z + dz, dim));
+      }
+      return;
+    }
     ev.cancel = true;
     if (ev.isFirstEvent) warn(player, why);
   });
+  world.beforeEvents.itemUse.subscribe(noWingsUse);
 
   world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
     if (inFight(ev.player.id) || (ready && packClick(ev)) || shipClick(ev)) return;
@@ -163,7 +174,7 @@ export function installProtection(openMenu) {
   world.afterEvents.playerPlaceBlock.subscribe(({ player, block }) => {
     if (duelPlaced(player, block)) return;
     const why = denyBuild(player, block.x, block.z);
-    if (!why) return;
+    if (!why) return arenaPlaced(block.x, block.y, block.z, block.typeId, block.dimension.id);
     block.setType("minecraft:air");
     warn(player, why);
   });

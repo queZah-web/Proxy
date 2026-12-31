@@ -9,7 +9,7 @@ import { drawTower } from "./tower.js";
 import { drawCourt } from "./court.js";
 import { ARRIVE, drawNation, plantRound, drawBoard } from "./nations.js";
 import { drawEvent, drawRings, EVENT_ARRIVE } from "./event.js";
-import { drawArena } from "./arenas.js";
+import { drawArena, drawRoof } from "./arenas.js";
 import { drawEndHall } from "./endhall.js";
 import { HUB_ARRIVE, drawHub, drawButton, wallAndGates, drawLimit } from "./lobby.js";
 import { route, band, drawWay, drawFence, fenceColumns } from "./roads.js";
@@ -208,11 +208,12 @@ export async function buildSites(report = (_id, _f) => {}) {
         }
       }
     }
-    if ((meta.extras ?? 0) < 7 && SITES.every((id) => id === "event" || siteReady(id))) {
+    if ((meta.extras ?? 0) < 8 && SITES.every((id) => id === "event" || siteReady(id))) {
       // also reaches worlds that were built before the button, the boards, the way to the End or the square arenas existed
       building = "hub";
       const p = new Plan(0, meta.sites.hub.y, 0);
       if (fresh) { wallAndGates(p); drawButton(p); drawLimit(p); } // the roads were cut through the wall; a button falls off while its stone is still missing
+      else if (meta.extras === 7) for (const a of ARENAS) drawRoof(p.at(a.x, 0, a.z));
       else if (meta.extras >= 3) {
         // only the arenas are new; whoever is there steps out first
         const at = siteSpawn("hub");
@@ -225,7 +226,7 @@ export async function buildSites(report = (_id, _f) => {}) {
       else drawHub(p); // no clearing: people may stand there
       if ((meta.extras ?? 0) < 2) for (const n of NATIONS) drawBoard(new Plan(n.x, meta.sites[n.id].y, n.z, n.turn, p.ops), n.id);
       await execute(p);
-      meta.extras = 7;
+      meta.extras = 8;
       saveMeta();
     }
     if (siteReady("event") && !meta.rings) {

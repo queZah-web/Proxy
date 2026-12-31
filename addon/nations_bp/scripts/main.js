@@ -7,7 +7,8 @@ import { coins } from "./items.js";
 import { dropStaleAreas } from "./blocks.js";
 import { buildSites, SITES, siteReady, siteName } from "./sites.js";
 import { installProtection, forget, inCombat, MENU_ITEM } from "./protect.js";
-import { holdFighters } from "./arena.js";
+import { holdFighters, noWings } from "./arena.js";
+import { loadTemp } from "./arenacare.js";
 import { installWild, forgetTrip } from "./wild.js";
 import { hud, borderGlow, plotGlow, dropOldRanking, forgetHud } from "./hud.js";
 import { board, count, forgetBoard } from "./board.js";
@@ -189,7 +190,7 @@ const greeted = new Set();
 
 /* ---------- main loop ---------- */
 
-const STEPS = /** @type {[string, (p: any) => void][]} */ ([["end", guardEnd], ["mode", towerMode], ["hud", hud], ["board", board], ["tag", P.tag], ["arena", (p) => holdFighters(p, inCombat(p.id) > 0)], ["pack", packLook], ["glow", borderGlow], ["plots", plotGlow]]);
+const STEPS = /** @type {[string, (p: any) => void][]} */ ([["end", guardEnd], ["mode", towerMode], ["hud", hud], ["board", board], ["tag", P.tag], ["wings", noWings], ["arena", (p) => holdFighters(p, inCombat(p.id) > 0)], ["pack", packLook], ["glow", borderGlow], ["plots", plotGlow]]);
 /** Each player is handled once a second, but never all in the same tick. */
 function perSecond(player) {
   if (!greeted.has(player.id)) {
@@ -223,6 +224,7 @@ function safely(name, fn) {
 world.afterEvents.worldLoad.subscribe(() => {
   load();
   applySettings();
+  safely("arena", loadTemp);
   dropStaleAreas();
   let list = [], i = 0, tick = 0;
   system.runInterval(() => {

@@ -5,12 +5,16 @@ import { world, system } from "@minecraft/server";
 import { ARENAS, ICON } from "./config.js";
 import { zoneAt } from "./geo.js";
 import { meta } from "./store.js";
-import { notice } from "./notice.js";
+import { notice, no } from "./notice.js";
+import { ROOF } from "./arenas.js";
+import { forgetBuilder } from "./arenacare.js";
+
+const ELYTRA = "minecraft:elytra";
 
 export const arenaAt = (e) => {
   const { x, y, z } = e.location, zone = zoneAt(Math.floor(x), Math.floor(z), e.dimension.id);
-  // the seats and the sky above the walls are not the arena
-  return zone.kind === "arena" && y < (meta.sites.hub?.y ?? 0) + 12 ? zone.arena : undefined;
+  // on top of the unseen roof one is not in the arena
+  return zone.kind === "arena" && y < (meta.sites.hub?.y ?? 0) + ROOF ? zone.arena : undefined;
 };
 
 const near = (a, msg) => {
@@ -75,7 +79,28 @@ export function holdFighters(player, fighting) {
     notice(player, "§cما تكدر تهرب! §7كمل القتال أو انتظر 15 ثانية", 2);
   } else inside.delete(player.id);
 }
+/** Once a second per player: nobody wears an elytra in an arena. */
+export function noWings(player) {
+  const a = arenaAt(player), worn = a && player.getComponent("minecraft:equippable"), it = worn?.getEquipment("Chest");
+  if (it?.typeId !== ELYTRA) return;
+  const bag = player.getComponent("minecraft:inventory").container;
+  if (!bag.emptySlotsCount) {
+    // no room to put it: nobody loses one, so out to the gate
+    player.teleport(exitOf(a), { rotation: { x: 0, y: 180 } });
+    return no(player, "الإليترا ممنوعة بالحلبة. فضي خانة بحقيبتك أو انزعها.");
+  }
+  worn.setEquipment("Chest", undefined);
+  bag.addItem(it);
+  no(player, "الإليترا ممنوعة بالحلبة، رجعت لحقيبتك.");
+}
+/** Putting one on by hand is stopped before it happens. */
+export function noWingsUse(ev) {
+  if (ev.itemStack?.typeId !== ELYTRA || !arenaAt(ev.source)) return;
+  ev.cancel = true;
+  system.run(() => ev.source.isValid && no(ev.source, "الإليترا ممنوعة بالحلبة."));
+}
 export function forgetArena(id) {
+  forgetBuilder(id);
   inside.delete(id);
   down.delete(id);
 }
