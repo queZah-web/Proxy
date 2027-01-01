@@ -1,15 +1,15 @@
 // What a blow does, as Java Edition counts it. Bedrock's own numbers were measured on a
 // real server (strength of the arm, enchantments, effects, armour and critical hits), so
 // what it worked out can be taken apart and put together again by Java's rules:
-//   weapon (own table) + 3 per Strength - 4 per Weakness, times the charge, times 1.5 for
+//   weapon (own table) + 3 per Strength - 4 per Weakness, times the charge (shareOf), times 1.5 for
 //   a critical hit; plus Sharpness 0.5 x level + 0.5, Smite and Bane 2.5 x level, times
 //   the charge. Armour, Protection and Resistance follow the same rule in both games.
 import { enchantsOf } from "./items.js";
 
 const TIER = ["wooden", "golden", "stone", "copper", "iron", "diamond", "netherite"];
-/** What Bedrock counts, what Java counts, and blows a second. @type {Record<string, [number[], number[], number[]]>} */
+/** What Bedrock counts, what Java counts, and blows a second (the sword a little slower than Java's 1.6: 0.8 seconds). @type {Record<string, [number[], number[], number[]]>} */
 const KIND = {
-  sword: [[5, 5, 6, 6, 7, 8, 9], [4, 4, 5, 5, 6, 7, 8], Array(7).fill(1.6)],
+  sword: [[5, 5, 6, 6, 7, 8, 9], [4, 4, 5, 5, 6, 7, 8], Array(7).fill(1.25)],
   axe: [[4, 4, 5, 5, 6, 7, 8], [7, 7, 9, 9, 9, 9, 10], [0.8, 1, 0.8, 0.8, 0.9, 1, 1]],
   pickaxe: [[3, 3, 4, 4, 5, 6, 7], [2, 2, 3, 3, 4, 5, 6], Array(7).fill(1.2)],
   shovel: [[2, 2, 3, 3, 4, 5, 6], [2.5, 2.5, 3.5, 3.5, 4.5, 5.5, 6.5], Array(7).fill(1)],
@@ -53,11 +53,16 @@ function edge(item, b) {
   return [Math.floor(sharp * 1.25) + Math.floor(two * 2.5), (sharp ? sharp * 0.5 + 0.5 : 0) + two * 2.5];
 }
 
+/** What is left of a blow that comes too soon: 20% for the quickest clicking up to 50% for the
+ * slowest, by its speed; only the last moments before the arm is ready lead up to the whole. */
+const SPAM = [0.2, 0.5], ALMOST = 0.85;
+export const shareOf = (t) => (t < ALMOST ? SPAM[0] + (SPAM[1] - SPAM[0]) * (t / ALMOST) ** 2 : SPAM[1] + (1 - SPAM[1]) * ((t - ALMOST) / (1 - ALMOST)));
+
 /** Takes Bedrock's damage of a blow and gives Java's.
  * @param {number} was @param {any} a who strikes @param {any} b who is struck @param {any} item @param {number} t the charge, 0..1
  * @returns {{d: number, crit: boolean, full: number, sweep: boolean}} full: this blow with a full charge */
 export function javaBlow(was, a, b, item, t) {
-  const w = weaponOf(item?.typeId), part = 0.2 + 0.8 * t * t;
+  const w = weaponOf(item?.typeId), part = shareOf(t);
   if (item?.typeId === "minecraft:mace") return { d: was * part, crit: false, full: was, sweep: false }; // its fall counts the same in both
   const s = effect(a, "strength"), q = effect(a, "weakness"), [eb, ej] = edge(item, b), c = coverOf(b);
   let raw = w.b + eb;
@@ -67,7 +72,7 @@ export function javaBlow(was, a, b, item, t) {
   const plain = soak(raw, c) * c.k, high = soak(raw * 1.5, c) * c.k, leapt = was > Math.sqrt(plain * high) && !a.isOnGround;
   const crit = leapt && t > 0.848 && !a.isSprinting;
   const base = Math.max(0, w.j + 3 * s - 4 * q), java = (k, g, x) => (was * soak(base * k * x + ej * g, c)) / soak(leapt ? raw * 1.5 : raw, c);
-  return { d: java(part, t, crit ? 1.5 : 1), crit, full: java(1, 1, leapt ? 1.5 : 1), sweep: !!w.s && t > 0.9 && !crit && !!a.isOnGround && !a.isSprinting };
+  return { d: java(part, Math.min(t, part), crit ? 1.5 : 1), crit, full: java(1, 1, leapt ? 1.5 : 1), sweep: !!w.s && t > 0.9 && !crit && !!a.isOnGround && !a.isSprinting };
 }
 /** The sweep: one, and what the enchantments add. */
 export const sweepOf = (item, b, t) => (1 + edge(item, b)[1]) * t;

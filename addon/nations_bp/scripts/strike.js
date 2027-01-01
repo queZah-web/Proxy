@@ -1,6 +1,6 @@
 // Striking as in Java Edition: after a blow the arm needs a moment to gather its full
-// strength, each weapon its own (a sword 0.6 seconds, an axe a whole one; blows.js). A
-// blow before that does less: 20% + 80% x (share of the time gone by)². Swinging at the
+// strength, each weapon its own (a sword 0.8 seconds, an axe a whole one; blows.js). A
+// blow before that does less: 20% to 50%, by how much of the time has gone by (shareOf in blows.js). Swinging at the
 // air or taking another thing in hand starts it anew. Java's small sword under the
 // crosshair fills up meanwhile, and once it is full a green cross stands there while
 // somebody is within reach. A full blow of a sword, standing or walking, sweeps those
